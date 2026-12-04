@@ -2,7 +2,8 @@
 Serves the built site over http and checks, with Chromium standing in for each device:
 the front page lists every tool, every tool has its icons and manifest, each tool opens on an iPhone-sized
 and a desktop-sized window with no console errors, the Home Screen card shows on a phone, and a phone's
-file preview (scripts off) points to the tool's web address. A real iPhone and iPad check is still needed."""
+file preview (scripts off) points to the tool's web address. Every link on the front page (and install/) to this site
+goes to a page that exists. A real iPhone and iPad check is still needed."""
 import functools, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -27,6 +28,43 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{srv.server_address[1]}/'
+
+# ---- every link on the front page to this site goes to a page that exists (added in kit 1.10) ----
+import html.parser, posixpath, urllib.parse
+def site_links(page):
+    """href and src values in a built page, with the ids it has (for links to a place on the same page)"""
+    class P(html.parser.HTMLParser):
+        def __init__(s): super().__init__(); s.refs = []; s.ids = set()
+        def handle_starttag(s, tag, attrs):
+            a = dict(attrs)
+            if a.get('id'): s.ids.add(a['id'])
+            if tag == 'a' and a.get('name'): s.ids.add(a['name'])
+            for k in ('href', 'src'):
+                if a.get(k) is not None and tag in ('a', 'link', 'img', 'script', 'iframe', 'source', 'area'): s.refs.append((tag, a[k]))
+    p = P(); p.feed(open(os.path.join(SITE, page), encoding='utf-8').read()); return p.refs, p.ids
+def check_front_links(page):
+    try: base = json.load(open(os.path.join(SITE, 'site.json'), encoding='utf-8')).get('base', '')
+    except Exception: base = ''
+    refs, ids = site_links(page); here = posixpath.dirname(page); bad = []; n = 0
+    for tag, ref in refs:
+        ref = ref.strip()
+        if not ref or ref.startswith(('mailto:', 'tel:', 'javascript:', 'data:', 'blob:')): continue
+        if base and ref.startswith(base): ref = '/' + ref[len(base):]
+        u = urllib.parse.urlsplit(ref)
+        if u.scheme or u.netloc: continue                     # another site
+        n += 1
+        if not u.path:                                         # #place on this page
+            if u.fragment and u.fragment not in ids: bad.append(ref)
+            continue
+        path = u.path.lstrip('/') if u.path.startswith('/') else posixpath.normpath(posixpath.join(here, u.path))
+        if path.startswith('..'): bad.append(ref); continue
+        full = os.path.join(SITE, path)
+        if u.path.endswith('/') or os.path.isdir(full): full = os.path.join(full, 'index.html')
+        if not os.path.isfile(full): bad.append(ref)
+    check(not bad, f'{page}: all {n} links to this site go to pages that exist' + (': missing ' + ', '.join(bad[:8]) if bad else ''))
+print('== links on the front page')
+for page in ('index.html', 'install/index.html'):
+    if os.path.isfile(os.path.join(SITE, page)): check_front_links(page)
 
 def open_page(br, path, phone=True, js=True, scheme='light'):
     ctx = br.new_context(viewport={'width': 390, 'height': 844} if phone else {'width': 1280, 'height': 900},
