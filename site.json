@@ -1,6 +1,14 @@
 {
   "title": "Engineeringification",
   "tagline": "Interactive tools for learning physics, math and mechanics. Open one in any browser, then add it to your Home Screen.",
+  "app": {
+    "name": "Engineeringification",
+    "short": "ENG",
+    "blurb": "every tool behind one icon",
+    "version": "0.1",
+    "date": "4 Dec 2026",
+    "changes": "First version. The front page becomes a launcher: add it to your Home Screen once and every tool opens from it. New: Show Me How pictures for iPhone and iPad, Start Straight In, Back Up My Saves and Restore, and an Install button on Android."
+  },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "accent": "#B4532A",
   "foot": "Each tool is one HTML file that runs in your browser. Nothing is uploaded unless you turn on an optional AI helper and choose where it sends questions. Code licensed under GPL-3.0.",
