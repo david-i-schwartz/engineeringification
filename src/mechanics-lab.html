@@ -212,6 +212,17 @@ table.cand tr.obs td:first-child { font-weight: 700; }
 .ai-settings .small { margin: 0; }
 .tutor-status.live { background: color-mix(in srgb, var(--good) 18%, var(--card)); color: var(--good); }
 .small { font-size: 12px; color: var(--ink-3); }
+.card-about > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.card-about > summary { gap: 6px; list-style: none; }
+.card-about > summary::-webkit-details-marker { display: none; }
+.card-about > summary::before { content: "▸"; }
+.card-about[open] > summary::before { content: "▾"; }
+.card-about .mini { border-top: 1px solid var(--rule); }
+.card-about .mini > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2, var(--ink)); }
+.card-about .mini > summary::before { content: "▸"; color: var(--ink-3); }
+.card-about .mini[open] > summary::before { content: "▾"; }
+.card-about .mini > summary::-webkit-details-marker { display: none; }
+.card-about ul.small { padding-left: 18px; margin: 4px 0 10px; }
 .card-spec summary { cursor: pointer; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .card-spec pre { font-family: var(--font-mono); font-size: 11px; line-height: 1.45; max-height: 320px; overflow: auto; background: color-mix(in srgb, var(--chip) 50%, transparent); padding: 8px; border-radius: 6px; margin: 8px 0 6px; }
 .spec-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -363,10 +374,33 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
           <span class="small">The same spec can drive a Godot or Unity front end; the solver is independent of the renderer.</span>
         </div>
       </details>
-      <section class="card" id="card-sources">
-        <h3>Open sources behind the notes</h3>
-        <ul class="sources" id="sources"></ul>
-      </section>
+      <details class="card card-about" id="card-about" data-ui="aboutAll">
+        <summary>About</summary>
+        <details class="mini" data-ui="learn">
+          <summary>Learn the Ideas</summary>
+          <p class="small">The open textbooks and references behind the notes and equations:</p>
+          <ul class="sources" id="sources"></ul>
+        </details>
+        <details class="mini" data-ui="phone">
+          <summary>On Your Phone</summary>
+          <p class="small">Open <b>david-i-schwartz.github.io/engineeringification/mechanics-lab/</b> in Safari on an iPhone or iPad, or in Chrome on Android. iPhone and iPad: tap Share, then Add to Home Screen. Android: tap Install, or the ⋮ menu and Add to Home screen. A tablet held sideways gives the scene the most room.</p>
+        </details>
+        <details class="mini" data-ui="version">
+          <summary>This Version</summary>
+          <ul class="small">
+            <li><b>1.0</b> (5 Dec 2026): the first version number. Learn the Ideas (the open sources behind the notes), On Your Phone, This Version and Credits sit together in this About section, and it remembers which ones you left open.</li>
+            <li>Before 1.0: on the Engineeringification site since 15 Nov 2026, after a few hours on Web &amp; Mobile Apps on 14 Nov. Its outside fonts were removed then, and the optional AI tutor stays off until you set it up.</li>
+          </ul>
+        </details>
+        <details class="mini" data-ui="credits">
+          <summary>Credits</summary>
+          <ul class="small">
+            <li>Designed by Dave Schwartz.</li>
+            <li>The notes and equations draw on the open sources listed under Learn the Ideas.</li>
+            <li>The physics core, the scenes and every other part of the code were written for this app, with Claude (Anthropic). Nothing is loaded from anywhere else unless you turn on the AI tutor and point it at an AI you choose.</li>
+          </ul>
+        </details>
+      </details>
     </aside>
   </main>
 </div>
@@ -3525,6 +3559,10 @@ const _loadScenario = loadScenario;
 loadScenario = function (id, opts = {}) { _loadScenario(id, opts); if (!opts.silent) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* not allowed here */ } } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
+/* House rule 10: the About fold-outs remember how they were left, under mol:ui */
+(() => { const K = 'mol:ui'; let ui = {}; try { const v = JSON.parse(localStorage.getItem(K)); if (v && typeof v === 'object' && !Array.isArray(v)) ui = v; } catch (e) {}
+  document.querySelectorAll('details[data-ui]').forEach(d => { const k = d.dataset.ui; if (typeof ui[k] === 'boolean') d.open = ui[k];
+    d.addEventListener('toggle', () => { ui[k] = d.open; try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {} }); }); })();
 </script>
 
 </body></html>
