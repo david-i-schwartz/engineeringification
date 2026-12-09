@@ -103,7 +103,7 @@ with sync_playwright() as p:
         check(pg.locator('#hh').count() == 0 or not pg.locator('#hh').is_visible(), 'desktop: no Home Screen card')
         check(not errs, 'desktop, light: no console errors: ' + '; '.join(errs[:3]))
         pg.screenshot(path=os.path.join(OUT, f'{f}-desktop.png')); ctx.close()
-        # Only tools made with HTML App Generator carry the file-preview note.
+        # Only tools made with Manifest (formerly HTML App Generator) carry the file-preview note.
         if 'id="nojsNote"' in open(os.path.join(SITE, f, 'index.html'), encoding='utf-8').read():
             ctx, pg, errs = open_page(br, 'file://' + os.path.join(SITE, f, 'index.html'), js=False)
             href = pg.locator('#nojsNote a').get_attribute('href')

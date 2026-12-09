@@ -11,7 +11,7 @@ It works the same way as the owner's other site, Web & Mobile Apps (`david-i-sch
 
 - `src/` holds the published copy of each tool: one HTML file per tool. The master copies live in the owner's RIT Google Drive, under `Claude Apps`.
 - `site.json` lists the tools: which file, which folder, and the name and colour for tools that don't carry a spec. Its top part holds the site's title, tagline and address.
-- `tools/` is the build tool, from HTML App Generator's kit. It needs Node 18 or later and nothing to install. Keep it the same as `tools/` in `web-mobile-apps`.
+- `tools/` is the build tool, from Manifest's kit (Manifest was called HTML App Generator until 1.10.2). It needs Node 18 or later and nothing to install. Keep it the same as `tools/` in `web-mobile-apps`.
 - `tests/site.py` checks a built site (Python with Playwright and Chromium).
 - The tool folders (such as `mechanics-lab/`), `index.html` (the front page) and `README.md` are **built**. Never edit them by hand: every build rewrites them.
 - `HOUSE-RULES.md` lists the rules every tool follows. It's the same file as in `web-mobile-apps`. Read it.
