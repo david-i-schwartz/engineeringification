@@ -38,12 +38,12 @@ This site is public, and so is this repository. Only finished, shareable materia
    node tools/cli.js site site.json .
    ```
 6. **Check it.** Run `python3 tests/site.py .`. It must end with "All checks passed." Without Playwright, serve the folder (`python3 -m http.server 8000`) and open `http://localhost:8000/<folder>/` at a phone size (390 px wide) and a desktop size, with no console errors.
-7. **Commit and push to `main`**: the `src/` file, `site.json`, the new folder, `index.html` and `README.md`. Use a short message, such as "Add MOL: Mechanics Overlay Lab". The site updates in a minute or two.
-8. **Tell the owner** the new address. Remind them that the master copy belongs in RIT Drive, in `Claude Apps / <tool's folder>`, and that its row in the Apps Registry should name this site.
+7. **Commit and push to `main`**: the `src/` file, `site.json`, the new folder, `index.html` and `README.md`. Use a short message, such as "Add MOL: Mechanics Overlay Lab". Push straight to `main` once every check passes; no pull request is needed. The site updates in a minute or two.
+8. **File it, then tell the owner.** If you can reach the owner's RIT Drive and Apps Registry, do the filing yourself in the same sitting: save the same file in `Claude Apps / <tool's folder>` (the older version goes to its Archive), and set the tool's row in the Apps Registry to Live, with both versions filled in and this site named in its Site column. If you can't reach them, tell the owner exactly which file to save and where. Then give the owner the new address.
 
 ## Update a tool
 
-Replace `src/<folder>.html` with the new version. Then build, check, commit and push, as in steps 5 to 7.
+Replace `src/<folder>.html` with the new version. Then build, check, commit and push, as in steps 5 to 7, and file it as in step 8.
 
 ## Settings files next to a tool
 
@@ -67,4 +67,4 @@ Delete its entry in `site.json`, its `src/` file and its built folder. Then buil
 
 ## If you can't push to GitHub
 
-Prepare the HTML file, check it against `HOUSE-RULES.md`, and give it to the owner with the `site.json` entry from step 4.
+A Claude session in the cloud can usually attach this repository with push access itself (its add_repo tool), so try that first. Otherwise, prepare the HTML file, check it against `HOUSE-RULES.md`, and give it to the owner with the `site.json` entry from step 4.
