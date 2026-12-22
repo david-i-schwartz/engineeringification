@@ -1,0 +1,28 @@
+{
+  "name": "MOLE: Mechanics Overlay Lab, Engines Edition",
+  "short_name": "MOLE",
+  "description": "The same lab with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#0E7C7B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

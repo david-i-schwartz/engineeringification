@@ -4,6 +4,7 @@ Tools, demos and project pages from the Engineeringification work on digital-eng
 Site: https://david-i-schwartz.github.io/engineeringification/
 
 - [`mechanics-lab/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab/): MOL, Mechanics Overlay Lab
+- [`mechanics-lab-engines/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/): MOLE, Mechanics Overlay Lab, Engines Edition
 
 ## How it works
 
