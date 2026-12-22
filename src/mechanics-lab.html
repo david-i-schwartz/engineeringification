@@ -426,6 +426,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
             <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
             <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Lab edition, with only the Lab solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 12 MB.</li>
             <li><b>1.3</b> (22 Dec 2026): Build your own. Place blocks, tracks, pulleys, ropes, and springs, and one shared solver finds the forces and the motion. It starts with straight-line problems, and ten examples to change.</li>
@@ -1151,7 +1152,7 @@ function renderProblem() {
   const imp = S.imported;
   const textHTML = imp ? `<p class="statement">${esc(imp.text)}</p><p class="small">Interpreted as <b>${esc(d.title)}</b>${imp.notes ? ' — ' + esc(imp.notes) : ''}. The scene and numbers below come from that interpretation; check the givens.</p>` : `<p class="statement">${st.text}</p>`;
   box.innerHTML = `
-    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' ? 'Your build' : 'Built-in example'}</span>`}</div>
+    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' || d.id === 'frame' ? 'Your build' : 'Built-in example'}</span>`}</div>
     ${textHTML}
     ${imp && (imp.original || imp.image) ? `<details class="your-original" open><summary>Your original</summary>${imp.image ? `<img src="${imp.image}" alt="The problem you gave">` : ''}${imp.original ? `<p>${esc(imp.original)}</p>` : ''}</details>` : ''}
     <dl class="gfa">
@@ -4336,6 +4337,231 @@ defineScenario({
       el.onchange = () => { const v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi || (k === 'sweep' && Math.abs(v) < 1)) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}${k === 'sweep' ? ', and at least 1° either way' : ''}. Nothing was changed.`, 3400); buildParamsUI(); return; } Course.change(() => { tgt[k] = v; }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
   },
 });
+/* ===== Build a truss: the solver =====
+   A truss is plain data: joints (with an optional support and load) and members between them. Every member is a
+   two-force member, so its force lies along it; tension is positive. Each joint gives two equations, ΣFx = 0 and
+   ΣFy = 0. With m members and r support forces there are m + r unknowns and 2j equations. When those match and the
+   equations are independent, the truss is statically determinate and one linear solve gives every force.
+   Forces in kN, lengths in m. Nothing here draws or touches the page. */
+const Truss = {
+  SUP: { pin: [[1, 0], [0, 1]], roller: [[0, 1]], wall: [[1, 0]] }, // the directions each support can push in
+  solve(w) {
+    const bad = [], J = w.joints, M = w.members, idx = {}, n = 2 * J.length; J.forEach((j, i) => { idx[j.id] = i; });
+    const out = { bad, ok: false, T: {}, R: {}, len: {}, dir: {}, zero: [], count: { m: M.length, r: 0, j: J.length } };
+    if (J.length < 2) bad.push('Add at least two joints to get started.');
+    for (let a = 0; a < J.length; a++) for (let b = a + 1; b < J.length; b++) if (Math.hypot(J[a].x - J[b].x, J[a].y - J[b].y) < 1e-6) bad.push(`Joints ${J[a].id} and ${J[b].id} are in the same place.`);
+    const seen = new Set(), used = new Set();
+    for (const m of M) {
+      const a = J[idx[m.a]], b = J[idx[m.b]], key = [m.a, m.b].sort().join('-'); if (seen.has(key)) bad.push(`Joints ${m.a} and ${m.b} are joined twice.`); seen.add(key); used.add(m.a); used.add(m.b);
+      const L = Math.hypot(b.x - a.x, b.y - a.y); out.len[m.id] = L; out.dir[m.id] = L > 1e-9 ? [(b.x - a.x) / L, (b.y - a.y) / L] : [0, 0];
+    }
+    for (const j of J) if (!used.has(j.id) && J.length > 1) bad.push(`Joint ${j.id} isn't joined to anything.`);
+    const cols = []; // each unknown: a member force, or one support force
+    for (const m of M) cols.push({ m });
+    for (const j of J) for (const d of this.SUP[j.sup] || []) cols.push({ j, d });
+    out.count.r = cols.length - M.length;
+    if (bad.length) return out;
+    const k = cols.length, { m: nm, r, j: nj } = out.count, say = `It has ${nm} member${nm === 1 ? '' : 's'} and ${r} support force${r === 1 ? '' : 's'}, and ${nj} joints need ${n}.`;
+    if (r < 3) { bad.push(`The supports can't hold it still. A truss needs at least three support forces, such as a pin and a roller. ${say}`); return out; }
+    if (k < n) { bad.push(`This truss can move. ${say} Add a member.`); return out; }
+    const A = Array.from({ length: n }, () => new Array(k).fill(0)), b = new Array(n).fill(0);
+    cols.forEach((c, q) => {
+      if (c.m) { const u = out.dir[c.m.id], ia = idx[c.m.a], ib = idx[c.m.b]; A[2 * ia][q] += u[0]; A[2 * ia + 1][q] += u[1]; A[2 * ib][q] -= u[0]; A[2 * ib + 1][q] -= u[1]; }
+      else { const i = idx[c.j.id]; A[2 * i][q] += c.d[0]; A[2 * i + 1][q] += c.d[1]; }
+    });
+    J.forEach((j, i) => { b[2 * i] = -(j.Fx || 0); b[2 * i + 1] = -(j.Fy || 0); });
+    const rank = this.rank(A);
+    if (rank < n) { bad.push(k === n ? 'The count is right, but this truss can still move. Look for a four-sided panel with no diagonal, or supports that all push the same way.' : `Part of this truss can move, even though another part has more members than it needs. ${say}`); return out; }
+    if (k > n) { bad.push(`This truss is statically indeterminate: equilibrium alone can't find its forces. ${say} Remove ${k - n} member${k - n === 1 ? '' : 's'} or support force${k - n === 1 ? '' : 's'}.`); return out; }
+    const x = this.gauss(A, b), scale = Math.max(1, ...J.map(j => Math.hypot(j.Fx || 0, j.Fy || 0)));
+    cols.forEach((c, q) => { const v = Math.abs(x[q]) < 1e-9 * scale ? 0 : x[q]; if (c.m) { out.T[c.m.id] = v; if (v === 0) out.zero.push(c.m.id); } else { const R = out.R[c.j.id] || (out.R[c.j.id] = { x: 0, y: 0 }); R.x += c.d[0] * v; R.y += c.d[1] * v; } });
+    let fx = 0, fy = 0, mz = 0; const o = J[0];
+    for (const j of J) { const R = out.R[j.id] || { x: 0, y: 0 }, X = (j.Fx || 0) + R.x, Y = (j.Fy || 0) + R.y; fx += X; fy += Y; mz += (j.x - o.x) * Y - (j.y - o.y) * X; }
+    out.res = { fx, fy, mz, scale }; out.ok = true; return out;
+  },
+  /* The forces on one joint, each as a vector, and what they add up to. */
+  joint(w, sol, id) {
+    const j = w.joints.find(q => q.id === id), f = [];
+    for (const m of w.members) if (m.a === id || m.b === id) { const s = m.a === id ? 1 : -1, u = sol.dir[m.id], T = sol.T[m.id]; f.push({ kind: 'member', id: m.id, other: m.a === id ? m.b : m.a, T, ux: s * u[0], uy: s * u[1], x: s * u[0] * T, y: s * u[1] * T }); }
+    if (j.Fx || j.Fy) f.push({ kind: 'load', x: j.Fx || 0, y: j.Fy || 0 });
+    const R = sol.R[id]; if (R) f.push({ kind: 'support', x: R.x, y: R.y });
+    return { f, sx: f.reduce((s, q) => s + q.x, 0), sy: f.reduce((s, q) => s + q.y, 0) };
+  },
+  rank(A) {
+    const M = A.map(r => r.slice()), rows = M.length, cols = M[0] ? M[0].length : 0; let rk = 0;
+    for (let c = 0; c < cols && rk < rows; c++) { let p = rk; for (let i = rk + 1; i < rows; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; if (Math.abs(M[p][c]) < 1e-9) continue; [M[rk], M[p]] = [M[p], M[rk]]; for (let i = rk + 1; i < rows; i++) { const f = M[i][c] / M[rk][c]; if (f) for (let q = c; q < cols; q++) M[i][q] -= f * M[rk][q]; } rk++; }
+    return rk;
+  },
+  gauss(A, b) {
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let k = 0; k < n; k++) { let p = k; for (let i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i; [M[k], M[p]] = [M[p], M[k]]; for (let i = k + 1; i < n; i++) { const f = M[i][k] / M[k][k]; if (f) for (let q = k; q <= n; q++) M[i][q] -= f * M[k][q]; } }
+    const x = new Array(n); for (let k = n - 1; k >= 0; k--) { let s = M[k][n]; for (let q = k + 1; q < n; q++) s -= M[k][q] * x[q]; x[k] = s / M[k][k]; }
+    return x;
+  },
+};
+const TRUSS_KEY = 'mol:truss';
+const truss = (joints, pairs) => ({ ver: 1, joints: joints.map(([id, x, y, sup, Fx, Fy]) => ({ id, x, y, sup: sup || '', Fx: Fx || 0, Fy: Fy || 0 })), members: pairs.map((p, i) => ({ id: 'M' + (i + 1), a: p[0], b: p[1] })) });
+const bridge = (kind, n = 4, wd = 3, ht = 3, P = 20) => { // bottom joints first, then the top ones
+  const L = 'ABCDEFGHIJKLMNOPQRST', J = [], pr = [], warren = kind === 'warren', nt = warren ? n : n - 1, bot = i => L[i], top = i => L[n + 1 + i];
+  for (let i = 0; i <= n; i++) J.push([bot(i), i * wd, 0, i === 0 ? 'pin' : i === n ? 'roller' : '', 0, i > 0 && i < n ? -P : 0]);
+  for (let i = 0; i < nt; i++) J.push([top(i), warren ? (i + 0.5) * wd : (i + 1) * wd, ht]);
+  for (let i = 0; i < n; i++) pr.push([bot(i), bot(i + 1)]); for (let i = 0; i + 1 < nt; i++) pr.push([top(i), top(i + 1)]);
+  if (warren) for (let i = 0; i < n; i++) pr.push([bot(i), top(i)], [top(i), bot(i + 1)]);
+  else { pr.push([bot(0), top(0)], [top(n - 2), bot(n)]); for (let i = 1; i < n; i++) pr.push([bot(i), top(i - 1)]);
+    for (let i = 1; i < n; i++) { const left = i < n / 2, right = i > n / 2; if (kind === 'pratt') { if (left) pr.push([top(i - 1), bot(i + 1)]); if (right) pr.push([top(i - 1), bot(i - 1)]); } else { if (left && i + 1 <= n - 1) pr.push([bot(i), top(i)]); if (right && i - 1 >= 1) pr.push([bot(i), top(i - 2)]); } } }
+  return truss(J, pr);
+};
+const TRUSS_STARTS = {
+  triangle: ['One triangle', () => truss([['A', 0, 0, 'pin'], ['B', 4, 0, 'roller'], ['C', 2, 3, '', 0, -10]], ['AB', 'AC', 'BC'])],
+  pratt: ['Pratt bridge', () => bridge('pratt')],
+  howe: ['Howe bridge', () => bridge('howe')],
+  warren: ['Warren bridge', () => bridge('warren')],
+  roof: ['Roof truss with wind', () => truss([['A', 0, 0, 'pin'], ['B', 3, 0, '', 0, 0], ['C', 6, 0, '', 0, 0], ['D', 9, 0, 'roller'], ['E', 3, 2, '', 4, -8], ['F', 6, 2, '', 0, -8]], ['AB', 'BC', 'CD', 'AE', 'EF', 'FD', 'BE', 'CF', 'BF'])],
+  cantilever: ['Cantilever truss on a wall', () => truss([['A', 0, 0, 'wall'], ['B', 0, 2, 'pin'], ['C', 2, 0], ['D', 2, 2], ['E', 4, 0, '', 0, -12]], ['AB', 'AC', 'CE', 'BD', 'DE', 'CD', 'BC'])],
+  zero: ['Find the zero-force members', () => truss([['A', 0, 0, 'pin'], ['B', 3, 0], ['C', 6, 0], ['D', 9, 0], ['E', 12, 0, 'roller'], ['F', 3, 2], ['G', 6, 4, '', 0, -30], ['H', 9, 2]], ['AB', 'BC', 'CD', 'DE', 'AF', 'FG', 'GH', 'HE', 'BF', 'DH', 'CF', 'CH', 'CG'])],
+  empty: ['Two supports, nothing else', () => truss([['A', 0, 0, 'pin'], ['B', 4, 0, 'roller']], [])],
+};
+/* ===== Build a truss: the scene ===== */
+const SUP_NAMES = { '': 'None', pin: 'Pin (holds both ways)', roller: 'Roller (holds up and down)', wall: 'Roller on a wall (holds sideways)' };
+const Rig = {
+  w: null, sel: null, undo: [], link: null, warned: false,
+  load() { try { const w = this.clean(JSON.parse(localStorage.getItem(TRUSS_KEY))); if (w) return w; } catch (e) { /* start fresh */ } return TRUSS_STARTS.pratt[1](); },
+  clean(d) { // anything read from storage is rebuilt field by field
+    if (!d || typeof d !== 'object' || d.ver !== 1 || !Array.isArray(d.joints) || !Array.isArray(d.members) || d.joints.length > 20 || d.members.length > 45) return null;
+    const fin = (x, a, b) => typeof x === 'number' && isFinite(x) && x >= a && x <= b, ids = new Set(), w = { ver: 1, joints: [], members: [] };
+    for (const j of d.joints) { if (!j || !/^[A-T]$/.test(j.id) || ids.has(j.id) || !fin(j.x, -50, 80) || !fin(j.y, 0, 60) || !fin(j.Fx || 0, -1e6, 1e6) || !fin(j.Fy || 0, -1e6, 1e6)) return null; ids.add(j.id); w.joints.push({ id: j.id, x: j.x, y: j.y, sup: SUP_NAMES[j.sup] && j.sup ? j.sup : '', Fx: j.Fx || 0, Fy: j.Fy || 0 }); }
+    for (const m of d.members) { if (!m || !ids.has(m.a) || !ids.has(m.b) || m.a === m.b) return null; w.members.push({ id: 'M' + (w.members.length + 1), a: m.a, b: m.b }); }
+    return w;
+  },
+  save() { try { localStorage.setItem(TRUSS_KEY, JSON.stringify(this.w)); } catch (e) { if (!this.warned) { this.warned = true; toast('This browser isn\'t keeping your truss. It will be gone when you close the page.', 4500); } } },
+  mark() { this.undo.push(JSON.stringify(this.w)); if (this.undo.length > 60) this.undo.shift(); },
+  change(fn) { this.mark(); fn(this.w); this.refresh(); },
+  refresh() { const w = this.w; w.members.forEach((m, i) => { m.id = 'M' + (i + 1); }); if (this.sel && !this.part(this.sel)) this.sel = null; this.save(); solveCur(); buildParamsUI(); renderAll(); App.panelDirty = true; },
+  part(id) { const j = this.w.joints.find(q => q.id === id); if (j) return { kind: 'joint', p: j }; const m = this.w.members.find(q => q.id === id); return m ? { kind: 'member', p: m } : null; },
+  addJoint() {
+    const w = this.w, id = 'ABCDEFGHIJKLMNOPQRST'.split('').find(c => !w.joints.some(j => j.id === c)); if (!id) { toast('That\'s as many joints as one truss can hold.'); return; }
+    this.change(() => { let x = Math.max(0, ...w.joints.map(j => j.x)) + 2, y = 2; while (w.joints.some(j => Math.hypot(j.x - x, j.y - y) < 0.1)) y += 1; w.joints.push({ id, x, y, sup: '', Fx: 0, Fy: 0 }); this.sel = id; });
+  },
+  connect(a, b) {
+    const w = this.w; if (a === b) { toast('Pick two different joints.'); return false; }
+    if (w.members.some(m => (m.a === a && m.b === b) || (m.a === b && m.b === a))) { toast(`${a} and ${b} are already joined.`); return false; }
+    if (w.members.length >= 45) { toast('That\'s as many members as one truss can hold.'); return false; }
+    this.change(() => { w.members.push({ id: 'M' + (w.members.length + 1), a, b }); this.sel = 'M' + w.members.length; }); return true;
+  },
+  remove(id) { this.change(w => { const f = this.part(id); if (!f) return; if (f.kind === 'joint') { w.joints = w.joints.filter(j => j.id !== id); w.members = w.members.filter(m => m.a !== id && m.b !== id); } else w.members = w.members.filter(m => m.id !== id); this.sel = null; }); },
+};
+defineScenario({
+  id: 'frame', group: 'Build', topic: 'Plane trusses', title: 'Build a truss', short: 'Truss Builder',
+  tools: ['move', 'connect'], toolTips: { move: 'Drag a joint to move it. Tap a joint or a member to edit it', connect: 'Tap two joints to join them with a member' },
+  params: {}, notes: ['joints', 'sections', 'zero-force', 'determinacy', 'two-force'],
+  questions: ['Why is this member in compression?', 'How can I spot a zero-force member?', 'What makes a truss statically determinate?'],
+  units: { length: 'm', force: 'kN' },
+  init(S) { if (!Rig.w) Rig.w = Rig.load(); S.w = Rig.w; Rig.link = null; if (Rig.sel && !Rig.part(Rig.sel)) Rig.sel = null; },
+  onTool(S, t) { Rig.link = null; if (t !== 'move') toast(this.toolTips[t], 3200); },
+  solve(S) {
+    S.w = Rig.w; S.r = Truss.solve(S.w); S.ok = S.r.ok;
+    S.banner = Rig.link ? { text: `${Rig.link} → tap the joint to join it to`, kind: '' } : !S.ok ? { text: S.r.bad[0], kind: 'warn' } : null;
+  },
+  _name(S, m) { return m.a + m.b; },
+  bounds(S) {
+    const x = S.w.joints.map(j => j.x), y = S.w.joints.map(j => j.y); if (!x.length) { x.push(0, 6); y.push(0, 3); }
+    const x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), pad = Math.max(1.4, (x1 - x0) * 0.14);
+    return { x0: x0 - pad, x1: Math.max(x1, x0 + 3) + pad, y0: y0 - pad * 1.1, y1: Math.max(y1, y0 + 2) + pad * 1.1 };
+  },
+  handles(S) {
+    const grid = x => +(Math.round(x / 0.25) * 0.25).toFixed(4);
+    return S.w.joints.map(j => ({ id: 'j' + j.id, x: j.x, y: j.y, quiet: Rig.sel !== j.id, start: () => { Rig.mark(); if (Rig.sel !== j.id) { Rig.sel = j.id; buildParamsUI(); renderWork(); } }, drag: (x, y) => { j.x = clamp(grid(x), -50, 80); j.y = clamp(grid(y), 0, 60); solveCur(); }, end: () => Rig.refresh() }));
+  },
+  _hit(S, wx, wy, jointsOnly) {
+    let best = null, bd = 20 / View.s; for (const j of S.w.joints) { const d = hyp(wx - j.x, wy - j.y); if (d < bd) { bd = d; best = j.id; } }
+    if (best || jointsOnly) return best; bd = 10 / View.s;
+    for (const m of S.w.members) { const a = Rig.part(m.a).p, b = Rig.part(m.b).p, d = segDist(wx, wy, a.x, a.y, b.x, b.y); if (d < bd) { bd = d; best = m.id; } }
+    return best;
+  },
+  hoverPick(S, wx, wy, tool) { return this._hit(S, wx, wy, tool !== 'move'); },
+  pick(S, wx, wy, tool) {
+    const id = this._hit(S, wx, wy, tool !== 'move');
+    if (tool === 'move') { if (id === Rig.sel) return false; Rig.sel = id; buildParamsUI(); renderWork(); return true; }
+    if (!id) return false;
+    if (!Rig.link) { Rig.link = id; solveCur(); return true; }
+    const a = Rig.link; Rig.link = null; if (a !== id) Rig.connect(a, id); solveCur(); return true;
+  },
+  engine() { return 'Lab solver · joint equilibrium, one exact linear solve · forces in kN'; },
+  draw(S, D, o) {
+    const w = S.w, r = S.r, at = id => Rig.part(id).p, hot = id => Rig.sel === id || o.hl === id || Rig.link === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id);
+    const scale = r.ok ? Math.max(1e-9, ...Object.values(r.T).map(Math.abs), ...w.joints.map(j => hyp(j.Fx, j.Fy)), ...Object.values(r.R).map(R => hyp(R.x, R.y))) : Math.max(1, ...w.joints.map(j => hyp(j.Fx, j.Fy))), base = { scale: 70 / scale, lsize: 13, min: 22, max: 80 };
+    for (const j of w.joints) { if (j.sup === 'pin') D.pin(j.x, j.y); else if (j.sup === 'roller') D.roller(j.x, j.y); else if (j.sup === 'wall') { const X = View.X(j.x), Y = View.Y(j.y); D.linePx(X - 13, Y - 16, X - 13, Y + 16, C.ink, 2.2); for (const dy of [-8, 0, 8]) { D.ctx.beginPath(); D.ctx.arc(X - 8, Y + dy, 3.2, 0, Math.PI * 2); D.ctx.strokeStyle = C.ink; D.ctx.lineWidth = 1.4; D.ctx.stroke(); } } }
+    for (const m of w.members) {
+      const a = at(m.a), b = at(m.b), T = r.ok ? r.T[m.id] : null, col = hot(m.id) ? C.handle : T === null ? C.ink : T > 0 ? C.tension : T < 0 ? C.compress : alpha(C.ink, 0.5);
+      D.line(a.x, a.y, b.x, b.y, col, hot(m.id) ? 5 : 3.4, T === 0 ? [6, 5] : null);
+      if (o.layers.labels && T !== null && (o.stage >= 3 || T === 0) && View.s * hyp(b.x - a.x, b.y - a.y) > 46) D.mathLabelPx(View.X((a.x + b.x) / 2), View.Y((a.y + b.y) / 2) - 9, T === 0 ? '0' : `${num(Math.abs(T), 3)} ${T > 0 ? 'T' : 'C'}`, { size: 12, color: T === 0 ? C['ink-3'] : col, align: 'center', bg: true });
+    }
+    for (const j of w.joints) {
+      if (j.Fx || j.Fy) { const F = hyp(j.Fx, j.Fy); D.force(j.x, j.y, j.Fx, j.Fy, { ...base, mode: 'head', color: C.load, label: o.layers.labels ? `${num(F, 3)} kN` : null }); }
+      const R = r.ok && r.R[j.id]; if (R && o.stage >= 1 && o.layers.forces) { if (Math.abs(R.x) > 1e-9 * scale) D.force(j.x, j.y, R.x, 0, { ...base, mode: 'head', color: C.react, label: o.layers.labels ? (o.stage >= 3 ? `${j.id}_x = ${num(Math.abs(R.x), 3)} kN` : `${j.id}_x`) : null }); if (Math.abs(R.y) > 1e-9 * scale) D.force(j.x, j.y, 0, R.y, { ...base, mode: 'head', color: C.react, label: o.layers.labels ? (o.stage >= 3 ? `${j.id}_y = ${num(Math.abs(R.y), 3)} kN` : `${j.id}_y`) : null }); }
+    }
+    const sel = Rig.sel && Rig.part(Rig.sel);
+    if (sel && sel.kind === 'joint' && r.ok && o.stage >= 1) { const j = sel.p, q = 0.32;
+      if (o.layers.system) D.boundary([[j.x - q, j.y - q], [j.x + q, j.y - q], [j.x + q, j.y + q], [j.x - q, j.y + q]], 10, { label: `System: joint ${j.id}` });
+      if (o.layers.forces) for (const f of Truss.joint(w, r, j.id).f) if (f.kind === 'member' && f.T) D.force(j.x + f.ux * 0.3, j.y + f.uy * 0.3, f.ux * f.T, f.uy * f.T, { ...base, max: 60, mode: f.T > 0 ? 'tail' : 'head', color: f.T > 0 ? C.tension : C.compress }); }
+    for (const j of w.joints) { D.circle(j.x, j.y, 5.5 / View.s, { fill: C.paper, stroke: hot(j.id) ? C.handle : C.ink, w: hot(j.id) ? 2.6 : 1.8 }); if (o.layers.labels) D.textPx(View.X(j.x) + 10, View.Y(j.y) - 12, j.id, { font: FONT.ui(13, 800), align: 'left' }); }
+  },
+  _describe(S) {
+    const w = S.w, sup = w.joints.filter(j => j.sup).map(j => `${j.sup === 'pin' ? 'a pin' : j.sup === 'roller' ? 'a roller' : 'a roller on a wall'} at ${j.id}`), loads = w.joints.filter(j => j.Fx || j.Fy).map(j => `${[j.Fy ? `${num(Math.abs(j.Fy), 4)} kN ${j.Fy < 0 ? 'down' : 'up'}` : '', j.Fx ? `${num(Math.abs(j.Fx), 4)} kN to the ${j.Fx > 0 ? 'right' : 'left'}` : ''].filter(Boolean).join(' and ')} at ${j.id}`);
+    return `A plane truss has ${w.joints.length} joints: ${w.joints.map(j => `${j.id} (${j.x}, ${j.y}) m`).join(', ')}. Its ${w.members.length} members are ${w.members.map(m => m.a + m.b).join(', ') || 'not placed yet'}. It is held by ${sup.join(' and ') || 'nothing yet'}. ${loads.length ? `It carries ${loads.join('; ')}.` : 'It carries no load yet.'}`;
+  },
+  statement(S) { const t = this._describe(S); return { text: esc(t), plain: t, given: 'The joints, members, supports, and loads you placed', find: 'The support reactions and the force in every member', assume: 'Members are pinned at their ends and weigh nothing; loads act only at joints' }; },
+  work(S, st) {
+    if (st === 0) return prompts(['Drag a joint, or tap one to give it a support or a load. Use Connect to add members.', 'Predict which members are pulled and which are pushed. Then go to Solve.', 'Move one load to another joint. Which member forces change sign?']);
+    const w = S.w, r = S.r, c = r.count, count = `<div class="eqs">${eqRow('m + r = 2 j', c.m + c.r === 2 * c.j ? 'determinate count ✓' : 'count ✗', `${c.m} + ${c.r} = ${c.m + c.r}, and 2 × ${c.j} = ${2 * c.j}`, c.m + c.r === 2 * c.j)}</div>`;
+    if (!r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${count}`;
+    const sel = Rig.sel && Rig.part(Rig.sel), j = sel && sel.kind === 'joint' ? sel.p : null, tol = 1e-8 * r.res.scale, o = w.joints[0];
+    if (st === 1) {
+      if (!j) return `<p>System: the whole truss. These forces cross its boundary:</p><ul>${w.joints.filter(q => q.Fx || q.Fy).map(q => `<li>the load at ${q.id}</li>`).join('')}${w.joints.filter(q => q.sup).map(q => `<li>${q.sup === 'pin' ? `${m(q.id + '_x')} and ${m(q.id + '_y')}, the pin at ${q.id}` : q.sup === 'roller' ? `${m(q.id + '_y')}, the roller at ${q.id}` : `${m(q.id + '_x')}, the wall roller at ${q.id}`}</li>`).join('')}</ul><p>Tap a joint to make it the system instead.</p>`;
+      const q = Truss.joint(w, r, j.id); return `<p>System: joint ${j.id}. These forces cross its boundary:</p><ul>${q.f.map(f => f.kind === 'member' ? `<li>${m('F_{' + j.id + f.other + '}')}, along member ${j.id}${f.other}</li>` : f.kind === 'load' ? '<li>the load on this joint</li>' : '<li>the support force at this joint</li>').join('')}</ul><p class="eq-note">A member can only pull or push along its own line, so each member force has a known direction.</p>`;
+    }
+    const whole = () => { const Fx = w.joints.reduce((s, q) => s + q.Fx, 0), Fy = w.joints.reduce((s, q) => s + q.Fy, 0), Rx = Object.values(r.R).reduce((s, R) => s + R.x, 0), Ry = Object.values(r.R).reduce((s, R) => s + R.y, 0);
+      return eqRow('ΣF_x = 0', st === 3 ? okTag(r.res.fx, tol) : 'whole truss', st === 3 ? `loads ${num(Fx, 4)} + supports ${num(Rx, 4)}` : '', st === 3 ? Math.abs(r.res.fx) <= tol : undefined) + eqRow('ΣF_y = 0', st === 3 ? okTag(r.res.fy, tol) : 'whole truss', st === 3 ? `loads ${num(Fy, 4)} + supports ${num(Ry, 4)}` : '', st === 3 ? Math.abs(r.res.fy) <= tol : undefined) + eqRow(`ΣM_${o.id} = 0`, st === 3 ? okTag(r.res.mz, tol * 10) : 'whole truss', st === 3 ? `moments of every load and support force about ${o.id}` : '', st === 3 ? Math.abs(r.res.mz) <= tol * 10 : undefined); };
+    const joint = () => { const q = Truss.joint(w, r, j.id), term = (f, k) => f.kind === 'member' ? `F_{${j.id}${f.other}} ${k ? 'sin' : 'cos'} θ_{${j.id}${f.other}}` : f.kind === 'load' ? (k ? 'P_y' : 'P_x') : `${j.id}_${k ? 'y' : 'x'}`, line = k => q.f.filter(f => f.kind !== 'member' ? Math.abs(k ? f.y : f.x) > 0 : Math.abs(k ? f.uy : f.ux) > 1e-9).map(f => term(f, k)).join(' + ') || '0', nums = k => q.f.map(f => num(k ? f.y : f.x, 4)).join(' + ');
+      return eqRow(`${line(0)} = 0`, st === 3 ? okTag(q.sx, tol) : `joint ${j.id}, across`, st === 3 ? nums(0) : '', st === 3 ? Math.abs(q.sx) <= tol : undefined) + eqRow(`${line(1)} = 0`, st === 3 ? okTag(q.sy, tol) : `joint ${j.id}, up`, st === 3 ? nums(1) : '', st === 3 ? Math.abs(q.sy) <= tol : undefined); };
+    const note = '<p class="eq-note">Right and up are positive. A member force is positive in tension (T), pulling on its joints, and negative in compression (C). θ is the angle of the member, measured from the joint.</p>';
+    if (st === 2) return `${count}<div class="eqs" style="margin-top:10px">${j ? joint() : whole()}</div>${note}${j ? '' : '<p class="eq-note">Tap a joint to see its two equations.</p>'}`;
+    const rows = []; for (const q of w.joints) { const R = r.R[q.id]; if (!R) continue; if (q.sup !== 'roller') rows.push([`${q.id}_x`, num(R.x, 4), 'kN']); if (q.sup !== 'wall') rows.push([`${q.id}_y`, num(R.y, 4), 'kN']); }
+    const list = j ? w.members.filter(q => q.a === j.id || q.b === j.id) : w.members; for (const q of list) { const T = r.T[q.id]; rows.push([`F_{${q.a}${q.b}}`, num(Math.abs(T), 4), T > 0 ? 'kN tension' : T < 0 ? 'kN compression' : 'kN, a zero-force member']); }
+    return `${resRows(rows)}${r.zero.length ? `<p class="small">Zero-force members: ${r.zero.map(id => { const q = Rig.part(id).p; return q.a + q.b; }).join(', ')}. They carry nothing under this loading, but they keep the truss stable.</p>` : ''}<div class="eqs" style="margin-top:10px">${j ? joint() : whole()}</div>${count}${j ? '' : '<p class="eq-note">Every joint was checked the same way. Tap a joint to see its own check.</p>'}`;
+  },
+  ledger() { return null; },
+  _results(S) { const r = S.r; if (!r.ok) return { cannot_solve_yet: r.bad, count: r.count }; const f = x => +(+x).toFixed(4); return { reactions_kN: Object.fromEntries(Object.entries(r.R).map(([k, R]) => [k, { x: f(R.x), y: f(R.y) }])), member_forces_kN_tension_positive: Object.fromEntries(S.w.members.map(m => [m.a + m.b, f(r.T[m.id])])), zero_force_members: r.zero.map(id => { const q = Rig.part(id).p; return q.a + q.b; }), count: r.count }; },
+  spec(S) { return { truss: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  context(S) { return { family: 'a plane truss the student built from joints, members, supports, and loads', truss: S.w, selected: Rig.sel, sign_convention: 'right and up positive; member forces positive in tension', results: this._results(S) }; },
+  targets(S) { const o = {}; for (const j of S.w.joints) { o[j.id] = j.id; o[`joint ${j.id}`] = j.id; } for (const m of S.w.members) { o[m.a + m.b] = m.id; o[m.b + m.a] = m.id; o[`member ${m.a}${m.b}`] = m.id; } return o; },
+  hints: [
+    ['Imagine each member as a stick or a string. Which ones could be replaced by a string?', 'Follow the load to the supports. Which members lie on that route?'],
+    ['Start with the whole truss as the system. Only loads and support forces cross that boundary.', 'Then isolate one joint. Every member that meets it pulls or pushes along its own line.'],
+    ['Find the support forces first, from ΣF and ΣM on the whole truss.', 'Start at a joint with only two unknown members. Two equations, two unknowns.'],
+    ['At an unloaded joint where two members meet at an angle, both are zero-force members.', 'Check a result with a section cut: the cut part must balance too.'],
+  ],
+  paramsUI(S, box) {
+    const w = S.w, sel = Rig.sel && Rig.part(Rig.sel), opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`, JF = [['x', 'Left to right', 'm', -50, 80], ['y', 'Height', 'm', 0, 60], ['Fx', 'Load to the right (− for left)', 'kN', -1e6, 1e6], ['Fy', 'Load upward (− for down)', 'kN', -1e6, 1e6]];
+    const wrap = document.createElement('div'); wrap.className = 'bench';
+    const fields = () => sel.kind === 'joint' ? `<fieldset><legend>Joint ${sel.p.id}</legend><div class="bf"><label for="t-sup">Support</label><select id="t-sup">${Object.entries(SUP_NAMES).map(([k, v]) => opt(k, v, sel.p.sup === k)).join('')}</select></div>${JF.map(([k, l, u]) => `<div class="bf"><label for="t-${k}">${esc(l)}</label><span><input id="t-${k}" data-f="${k}" type="number" step="any" inputmode="decimal" value="${+(+sel.p[k]).toFixed(6)}"><i>${u}</i></span></div>`).join('')}<button class="btn" type="button" id="t-del">Remove ${sel.p.id}</button></fieldset>`
+      : `<fieldset><legend>Member ${sel.p.a}${sel.p.b}</legend><p class="small">${S.r.len[sel.p.id] !== undefined ? `Length ${num(S.r.len[sel.p.id], 4)} m. ` : ''}${S.r.ok ? (S.r.T[sel.p.id] === 0 ? 'A zero-force member under this loading.' : `Force ${num(Math.abs(S.r.T[sel.p.id]), 4)} kN, in ${S.r.T[sel.p.id] > 0 ? 'tension' : 'compression'}.`) : ''}</p><button class="btn" type="button" id="t-del">Remove ${sel.p.a}${sel.p.b}</button></fieldset>`;
+    wrap.innerHTML = `
+      <div class="b-row"><label for="t-start">Start from</label><select id="t-start">${opt('', 'Choose an example', true)}${Object.entries(TRUSS_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
+        <span class="b-add"><button class="btn" type="button" id="t-add">+ Joint</button></span><button class="btn" type="button" id="t-undo"${Rig.undo.length ? '' : ' disabled'}>Undo</button></div>
+      <div class="b-parts" role="group" aria-label="Joints and members in this truss">${w.joints.map(j => `<button type="button" class="b-chip" data-id="${j.id}" aria-pressed="${j.id === Rig.sel}" aria-label="Joint ${j.id}">● ${j.id}</button>`).join('')}${w.members.map(q => `<button type="button" class="b-chip" data-id="${q.id}" aria-pressed="${q.id === Rig.sel}" aria-label="Member ${q.a}${q.b}">${q.a}${q.b}</button>`).join('')}</div>
+      ${sel ? fields() : '<p class="small">Tap a joint or a member in the scene, or a name above, to edit it.</p>'}
+      <details class="b-link"><summary>Join Two Joints</summary><div class="b-row"><div class="bf"><label for="t-a">From</label><select id="t-a">${w.joints.map(j => opt(j.id, j.id)).join('')}</select></div><div class="bf"><label for="t-b">To</label><select id="t-b">${w.joints.map((j, k) => opt(j.id, j.id, k === 1)).join('')}</select></div><button class="btn" type="button" id="t-go"${w.joints.length > 1 ? '' : ' disabled'}>Add Member</button></div></details>`;
+    box.appendChild(wrap); const q = s => wrap.querySelector(s), on = (s, ev, fn) => { const el = q(s); if (el) el[ev] = fn; };
+    const D0 = q('.b-link'); D0.open = !!Rig.linkOpen; D0.ontoggle = () => { Rig.linkOpen = D0.open; };
+    on('#t-start', 'onchange', e => { const k = e.target.value; if (!k) return; Rig.sel = null; Rig.mark(); Rig.w = TRUSS_STARTS[k][1](); Rig.refresh(); });
+    on('#t-undo', 'onclick', () => { const u = Rig.undo.pop(); if (!u) return; Rig.w = JSON.parse(u); Rig.refresh(); });
+    on('#t-add', 'onclick', () => Rig.addJoint()); on('#t-go', 'onclick', () => Rig.connect(q('#t-a').value, q('#t-b').value));
+    wrap.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const id = b.dataset.id; Rig.sel = Rig.sel === id ? null : id; buildParamsUI(); const n = document.querySelector(`.b-chip[data-id="${id}"]`); if (n) n.focus(); renderWork(); App.dirty = true; }; });
+    if (!sel) return; on('#t-del', 'onclick', () => Rig.remove(sel.p.id)); on('#t-sup', 'onchange', e => Rig.change(() => { sel.p.sup = e.target.value; }));
+    wrap.querySelectorAll('[data-f]').forEach(el => { const [k, l, , lo, hi] = JF.find(z => z[0] === el.dataset.f); el.onchange = () => { const v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}. Nothing was changed.`, 3400); buildParamsUI(); return; } Rig.change(() => { sel.p[k] = v; }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
+  },
+});
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
 const ES = (sec, url) => ({ title: `Engineering Statics: Open & Interactive, ${sec}`, url, by: 'Baker & Haynes' });
 const MM = (sec, url) => ({ title: `Mechanics Map, ${sec}`, url, by: 'Moore et al.' });
@@ -4923,7 +5149,7 @@ function setupSketch() {
 }
 function showParse(res, source, original, isExample, image) {
   const box = $('#intake-result'); box.hidden = false;
-  const def = res && res.template !== 'build' && res.template !== 'path' && App.defs[res.template];
+  const def = res && res.template !== 'build' && res.template !== 'path' && res.template !== 'frame' && App.defs[res.template];
   if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || 'This problem does not fit the eight families in this version.')}</p><p class="small">The lab won't squeeze it into a scene that doesn't fit. If it's blocks, ramps, ropes, pulleys, or springs moving in straight lines, you can build it yourself.</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario('build'); }; return; }
   if (Intake.shot && Intake.shot !== (App.cur.imported && App.cur.imported.image)) URL.revokeObjectURL(Intake.shot);
   Intake.shot = image ? URL.createObjectURL(image) : null;
@@ -5056,6 +5282,7 @@ function initIntake() {
 
 /* ===== Boot ===== */
 const IDLE = {
+  frame: S => !S.ok ? S.r.bad[0] : 'A truss in equilibrium doesn\'t move. Change a load, a support, or a joint to see the forces change.',
   path: S => !S.ok ? S.sys.bad[0] : S.t === 0 && S.f.stuck && 'Nothing moves from here. Give it a starting speed, start it on a slope, or lower the friction.',
   build: S => !S.ok ? S.sys.bad[0] : !S.eng && S.t === 0 && S.st.v.every(v => !v) && S.f.a.every(a => Math.abs(a) < 1e-9) && 'Everything balances, so nothing moves. Change a mass, a force, or the friction.',
   cable: S => !S.cut && 'The knot is in equilibrium, so nothing moves. Cut a cable with Break to see what happens.',
@@ -5111,7 +5338,7 @@ function boot() {
   requestAnimationFrame(frame);
   initTutor();
   window.MOL = {
-    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS,
+    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS,
     App, View, load: (id, o) => loadScenario(id, o || {}), stage: setStage, tool: setTool,
     layers: o => { Object.assign(App.layers, o); syncLayersUI(); App.dirty = true; },
     run(sec) {
