@@ -279,6 +279,8 @@ dialog::backdrop { background: rgba(8, 19, 31, .45); }
 .rv-tick { grid-column: 1 / -1; } .rv-tick input, .rv-all input { width: 20px; height: 20px; }
 @media (max-width: 640px) { .review.has-shot { grid-template-columns: minmax(0, 1fr); } }
 .hist-mode { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .hist-mode label { font-weight: 700; font-size: 12.5px; } .hist-mode select { min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 8px; font: inherit; }
+#hud-banner, #hud-banner .banner { pointer-events: none; } @media (min-width: 901px) { .viewport.tall { min-height: min(560px, 68vh); } } @media (max-width: 900px) { .viewport.tall { aspect-ratio: 1 / 1; } }
+.sp-view { display: grid !important; gap: 8px; } .brand-text h1 .ed { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.62em; font-weight: 700; vertical-align: middle; white-space: nowrap; }
 .bench { grid-column: 1 / -1; display: grid; gap: 10px; }
 .bench .btn, .bench select, .bench input[type=number], .b-chip { min-height: 44px; }
 .bench select, .bench input[type=number] { border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 8px; font: inherit; }
@@ -333,7 +335,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <path d="M17 17 L17 30" stroke="currentColor" stroke-width="2"/><path d="M17 30 l-1.9 -3.4 h3.8 z" fill="currentColor"/>
       </svg>
       <div class="brand-text">
-        <h1>Mechanics Overlay Lab</h1>
+        <h1>Mechanics Overlay Lab <span class="ed">Engines Edition</span></h1>
         <p>Statics and dynamics on a deterministic physics core</p>
       </div>
     </div>
@@ -433,6 +435,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.8</b> (22 Dec 2026): 3D. A shared 3D view you can turn by dragging, with Isometric, Front, Top, and Right Side views and a Three Views layout. Its first scene is Build a Space Truss: joints in x, y, and z, six kinds of support, and every member force from three equations at each joint. Six examples. The Engines edition now says so in its name, and the physics engine menu sits at the top of the Build panel.</li>
             <li><b>1.7</b> (22 Dec 2026): Build a beam. Place supports, point loads, spread loads, and couples on a beam. The Lab solver finds the support forces and draws the shear and bending moment diagrams, with the largest values marked and a cut you can slide along the beam. Eight examples.</li>
             <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
             <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
@@ -1090,6 +1093,7 @@ function loadScenario(id, opts = {}) {
   App.playing = false;
   if (!opts.keepStage) App.stage = def.startStage ?? App.stage;
   App.layers = stageLayers(App.stage, def);
+  document.querySelector('.viewport').classList.toggle('tall', !!def.tall);
   App.tool = 'move';
   def.init(S, opts);
   resetHistory();
@@ -1186,7 +1190,7 @@ function draw() {
   const pad = S.def.pad ? S.def.pad(narrow) : { l: 24, r: 24, t: narrow ? 64 : 86, b: 40 };
   const bnd = App.drag && S._bounds ? S._bounds : (S._bounds = S.def.bounds(S));
   View.fit(bnd, pad);
-  drawGrid();
+  if (!S.def.noGrid) drawGrid();
   S.def.draw(S, D, { stage: App.stage, layers: App.layers, tool: App.tool, hover: App.hover, hl: App.hl, hlParam: App.hlParam, narrow });
   if (App.tool === 'move' && S.def.handles) {
     for (const h of S.def.handles(S)) {
@@ -1228,10 +1232,12 @@ function setupPointer() {
         App.drag = h; canvas.setPointerCapture(e.pointerId); if (h.start) h.start(wx, wy); App.dirty = true; e.preventDefault(); return;
       }
     }
+    if (S.def.spin) { App.spin = { px, py, wx, wy, moved: false }; canvas.setPointerCapture(e.pointerId); e.preventDefault(); return; }
     if (S.def.pick && S.def.pick(S, wx, wy, App.tool, px, py)) { afterChange(); }
   });
   canvas.addEventListener('pointermove', e => {
     const S = App.cur; const { px, py } = localPt(e); const wx = View.wx(px), wy = View.wy(py);
+    if (App.spin) { const q = App.spin, dx = px - q.px, dy = py - q.py; if (q.moved || hyp(dx, dy) > 5) { q.moved = true; q.px = px; q.py = py; S.def.spin(S, dx, dy); App.dirty = true; canvas.style.cursor = 'grabbing'; } return; }
     if (App.drag) { App.drag.drag(wx, wy); afterChange({ reinit: !!App.drag.reinit }); return; }
     let hov = null;
     if (App.tool === 'move') { const h = hitHandle(S, px, py); if (h) hov = { kind: 'handle', id: h.id, param: h.param }; }
@@ -1240,7 +1246,8 @@ function setupPointer() {
     if ((prev && prev.id) !== (hov && hov.id)) { App.hover = hov; App.dirty = true; markParam(hov && hov.param); }
     canvas.style.cursor = hov ? (hov.kind === 'handle' ? 'grab' : 'pointer') : 'default';
   });
-  const end = () => { if (App.drag) { const h = App.drag; App.drag = null; if (h.end) h.end(); App.dirty = true; App.panelDirty = true; } };
+  const end = () => { if (App.spin) { const q = App.spin, S = App.cur; App.spin = null; canvas.style.cursor = 'default'; if (!q.moved && S.def.pick && S.def.pick(S, q.wx, q.wy, App.tool, q.px, q.py)) afterChange(); return; }
+    if (App.drag) { const h = App.drag; App.drag = null; if (h.end) h.end(); App.dirty = true; App.panelDirty = true; } };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('pointerleave', () => { if (!App.drag && App.hover) { App.hover = null; App.dirty = true; markParam(null); } });
 }
@@ -1363,7 +1370,7 @@ function renderProblem() {
   const imp = S.imported;
   const textHTML = imp ? `<p class="statement">${esc(imp.text)}</p><p class="small">Interpreted as <b>${esc(d.title)}</b>${imp.notes ? ' — ' + esc(imp.notes) : ''}. The scene and numbers below come from that interpretation; check the givens.</p>` : `<p class="statement">${st.text}</p>`;
   box.innerHTML = `
-    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' || d.id === 'frame' || d.id === 'girder' ? 'Your build' : 'Built-in example'}</span>`}</div>
+    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' || d.id === 'frame' || d.id === 'girder' || d.id === 'space' ? 'Your build' : 'Built-in example'}</span>`}</div>
     ${textHTML}
     ${imp && (imp.original || imp.image) ? `<details class="your-original" open><summary>Your original</summary>${imp.image ? `<img src="${imp.image}" alt="The problem you gave">` : ''}${imp.original ? `<p>${esc(imp.original)}</p>` : ''}</details>` : ''}
     <dl class="gfa">
@@ -4182,10 +4189,10 @@ defineScenario({
       return `<fieldset><legend>${PART_NAMES[kind]} ${p.id}${kind === 'ropes' ? `: ${p.path.join(' → ')}` : kind === 'springs' ? `: ${p.a} to ${p.b}` : ''}</legend>${more}${nums}<button class="btn" type="button" id="b-del">Remove ${p.id}</button></fieldset>`;
     };
     wrap.innerHTML = `
+      ${Engines.ids().length ? `<div class="b-row b-eng"><label for="b-engine">Physics engine</label><select id="b-engine">${opt('lab', 'Lab solver (exact)', Bench.engine === 'lab')}${Engines.ids().map(k => opt(k, `${EngineAdapters[k].name} ${EngineAdapters[k].version}`, Bench.engine === k)).join('')}</select></div>` : ''}
       <div class="b-row"><label for="b-start">Start from</label><select id="b-start">${opt('', 'Choose an example', true)}${Object.entries(BENCH_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
         <span class="b-add" role="group" aria-label="Add a part">${['blocks', 'tracks', 'pulleys', 'anchors'].map(k => `<button class="btn" type="button" data-add="${k}">+ ${PART_NAMES[k]}</button>`).join('')}</span>
-        <button class="btn" type="button" id="b-undo"${Bench.undo.length ? '' : ' disabled'}>Undo</button>
-        ${Engines.ids().length ? `<span class="b-eng"><label for="b-engine">Physics engine</label><select id="b-engine">${opt('lab', 'Lab solver (exact)', Bench.engine === 'lab')}${Engines.ids().map(k => opt(k, `${EngineAdapters[k].name} ${EngineAdapters[k].version}`, Bench.engine === k)).join('')}</select></span>` : ''}</div>
+        <button class="btn" type="button" id="b-undo"${Bench.undo.length ? '' : ' disabled'}>Undo</button></div>
       <div class="b-parts" role="group" aria-label="Parts in this build">${all.map(([k, p]) => `<button type="button" class="b-chip" data-id="${p.id}" aria-pressed="${p.id === Bench.sel}" aria-label="${PART_NAMES[k]} ${p.id}">${k === 'blocks' ? '■ ' : ''}${p.id}</button>`).join('')}</div>
       ${sel ? fields() : '<p class="small">Tap a part in the scene, or a name above, to edit it.</p>'}
       <details class="b-link"><summary>Connect parts, and bounce</summary>
@@ -4999,6 +5006,284 @@ defineScenario({
         Span.change(() => { tgt[k] = v; if (k === 'L') { for (const s of w.sups) s.x = s.kind === 'fixed' && s.x > 0 ? v : Math.min(s.x, v); for (const p of w.loads) for (const f of ['x', 'x1', 'x2']) if (p[f] !== undefined) p[f] = Math.min(p[f], v); } }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
   },
 });
+/* ===== The 3D view =====
+   One shared way to look at a 3D scene on the flat canvas. z is up. The view is orthographic, so parallel lines stay
+   parallel and the scale bar is true for anything that faces you. A scene asks for its panes, and each pane turns a
+   3D point into flat scene coordinates. One pane turns freely; Three Views adds Top, Front, and Right Side.
+   Nothing here knows about trusses. */
+const VIEW_KEY = 'mol:view';
+const Space = {
+  a: 0.6, e: 0.5, mode: 'one', c: [0, 0, 0], R: 1, warned: false,
+  PRESETS: { iso: ['Isometric', Math.PI / 4, Math.atan(Math.SQRT1_2)], front: ['Front', -Math.PI / 2, 0], top: ['Top', -Math.PI / 2, Math.PI / 2], side: ['Right Side', 0, 0] },
+  load() { try { const d = JSON.parse(localStorage.getItem(VIEW_KEY)); if (d && typeof d.a === 'number' && isFinite(d.a) && typeof d.e === 'number' && isFinite(d.e)) { this.a = ((d.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; this.e = clamp(d.e, -Math.PI / 2, Math.PI / 2); this.mode = d.mode === 'quad' ? 'quad' : 'one'; return; } } catch (e) { /* use the start view */ } this.a = this.PRESETS.iso[1]; this.e = this.PRESETS.iso[2]; },
+  save() { try { localStorage.setItem(VIEW_KEY, JSON.stringify({ a: this.a, e: this.e, mode: this.mode })); } catch (e) { /* the view is not worth a warning */ } },
+  /* right, up, and toward-you unit vectors for a view from azimuth a and elevation e */
+  basis(a, e) { const ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e); return { r: [-sa, ca, 0], u: [-ca * se, -sa * se, ce], n: [ca * ce, sa * ce, se] }; },
+  pane(key, name, a, e, ox, oy) { return { key, name, ox, oy, ...this.basis(a, e) }; },
+  panes() {
+    const R = this.R, P = this.PRESETS;
+    if (this.mode !== 'quad') return [this.pane('spin', '', this.a, this.e, 0, 0)];
+    return [this.pane('top', 'Top', P.top[1], P.top[2], -R, R), this.pane('spin', 'Turn This One', this.a, this.e, R, R), this.pane('front', 'Front', P.front[1], P.front[2], -R, -R), this.pane('side', 'Right Side', P.side[1], P.side[2], R, -R)];
+  },
+  /* fit a set of 3D points: the same scale from every direction, so turning never zooms */
+  frame(pts) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const p of pts.length ? pts : [[0, 0, 0], [4, 4, 3]]) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    this.c = [0, 1, 2].map(k => (lo[k] + hi[k]) / 2); this.R = Math.max(2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2) * 1.12 + 0.45;
+    const k = this.mode === 'quad' ? 2 : 1; return { x0: -k * this.R, x1: k * this.R, y0: -k * this.R, y1: k * this.R };
+  },
+  proj(p, v) { const c = this.c, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2]; return [v.ox + x * v.r[0] + y * v.r[1] + z * v.r[2], v.oy + x * v.u[0] + y * v.u[1] + z * v.u[2]]; },
+  vec(f, v) { return [f[0] * v.r[0] + f[1] * v.r[1] + f[2] * v.r[2], f[0] * v.u[0] + f[1] * v.u[1] + f[2] * v.u[2]]; },
+  depth(p, v) { return p[0] * v.n[0] + p[1] * v.n[1] + p[2] * v.n[2]; },
+  /* the two world axes a drag moves along in this pane: the plane that faces you most (the floor when it is a tie) */
+  plane(v) { const n = v.n.map(Math.abs), k = n[2] >= Math.max(n[0], n[1]) - 1e-6 ? 2 : n[0] >= n[1] ? 0 : 1; return [0, 1, 2].filter(q => q !== k); },
+  /* how far along those two axes a flat move (dx, dy) is */
+  slide(v, dx, dy) { const [i, j] = this.plane(v), a = v.r[i], b = v.r[j], c = v.u[i], d = v.u[j], det = a * d - b * c; if (Math.abs(det) < 1e-6) return null; return { i, j, s: (dx * d - b * dy) / det, t: (a * dy - c * dx) / det }; },
+  paneAt(x, y) { const P = this.panes(); if (P.length === 1) return P[0]; return P.find(v => Math.abs(x - v.ox) <= this.R && Math.abs(y - v.oy) <= this.R) || P[1]; },
+  turn(da, de) { this.a = ((this.a + da + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; this.e = clamp(this.e + de, -Math.PI / 2, Math.PI / 2); this.save(); },
+  preset(k) { const p = this.PRESETS[k]; if (!p) return; this.a = p[1]; this.e = p[2]; this.save(); },
+  isPreset() { return Object.keys(this.PRESETS).find(k => Math.abs(this.PRESETS[k][1] - this.a) < 1e-3 && Math.abs(this.PRESETS[k][2] - this.e) < 1e-3) || ''; },
+  describe() { const k = this.isPreset(); return k ? this.PRESETS[k][0] : `turned ${Math.round(this.a / DEG)}°, tilted ${Math.round(this.e / DEG)}°`; },
+  /* what every pane shares: its frame and name, the floor grid, and the x, y, z marker */
+  backdrop(D, v, o = {}) {
+    const R = this.R, quad = this.mode === 'quad', X0 = View.X(v.ox - R), X1 = View.X(v.ox + R), Y0 = View.Y(v.oy + R), Y1 = View.Y(v.oy - R), c = D.ctx;
+    c.save(); c.beginPath(); c.rect(X0, Y0, X1 - X0, Y1 - Y0); if (quad) c.clip();
+    const g = o.floor || { x0: -1, x1: 5, y0: -1, y1: 5 }, step = (g.x1 - g.x0) > 24 || (g.y1 - g.y0) > 24 ? 5 : 1, x0 = Math.floor(g.x0 / step) * step, x1 = Math.ceil(g.x1 / step) * step, y0 = Math.floor(g.y0 / step) * step, y1 = Math.ceil(g.y1 / step) * step;
+    const L = (a, b, col, w) => { const p = this.proj(a, v), q = this.proj(b, v); D.line(p[0], p[1], q[0], q[1], col, w); };
+    if (Math.abs(v.n[2]) > 0.02) { for (let x = x0; x <= x1 + 1e-9; x += step) L([x, y0, 0], [x, y1, 0], C['grid-major'], 1); for (let y = y0; y <= y1 + 1e-9; y += step) L([x0, y, 0], [x1, y, 0], C['grid-major'], 1); }
+    else L([x0, y0, 0], [x1, y1, 0], C['grid-major'], 1.4), L([x0, y1, 0], [x1, y0, 0], C['grid-major'], 1.4);
+    c.restore();
+    if (quad) { c.save(); c.strokeStyle = alpha(C.ink, 0.28); c.lineWidth = 1; c.strokeRect(Math.round(X0) + 0.5, Math.round(Y0) + 0.5, Math.round(X1 - X0), Math.round(Y1 - Y0)); c.restore(); D.textPx(X0 + 8, Y0 + 13, v.name, { font: FONT.ui(11.5, 800), color: C['ink-2'], align: 'left' }); }
+    const ox = X0 + 34, oy = Y1 - (quad ? 30 : 58), names = ['x', 'y', 'z'], cols = [C.load, C.react, C.mom];
+    for (let k = 0; k < 3; k++) { const ax = [0, 0, 0]; ax[k] = 1; const d = this.vec(ax, v), len = Math.hypot(d[0], d[1]);
+      if (len < 0.2) { D.dotPx(ox, oy, 3.5, cols[k]); D.textPx(ox - 9, oy + 10, names[k], { font: FONT.ui(11, 800), color: cols[k], align: 'center' }); continue; }
+      D.arrowPx(ox, oy, ox + d[0] * 24, oy - d[1] * 24, cols[k], 1.8, 6); D.textPx(ox + d[0] / len * (24 * len + 9), oy - d[1] / len * (24 * len + 9), names[k], { font: FONT.ui(11.5, 800), color: cols[k], align: 'center' }); }
+  },
+  /* the view buttons, the same in every 3D scene */
+  controlsHTML() {
+    const k = this.isPreset(), btn = (id, t, on, lab) => `<button type="button" class="b-chip" data-view="${id}"${on === undefined ? '' : ` aria-pressed="${on}"`}${lab ? ` aria-label="${lab}"` : ''}>${t}</button>`;
+    return `<fieldset class="sp-view"><legend>View</legend><div class="b-parts" role="group" aria-label="Choose a view">${Object.entries(this.PRESETS).map(([id, p]) => btn(id, p[0], k === id)).join('')}${btn('quad', 'Three Views', this.mode === 'quad')}</div>
+      <div class="b-parts" role="group" aria-label="Turn the view">${btn('left', '← Turn', undefined, 'Turn left')}${btn('right', 'Turn →', undefined, 'Turn right')}${btn('up', '↑ Tilt', undefined, 'Tilt up')}${btn('down', '↓ Tilt', undefined, 'Tilt down')}</div>
+      <p class="small" id="sp-say" role="status">Now: ${esc(this.describe())}${this.mode === 'quad' ? ', with Top, Front, and Right Side beside it' : ''}. Drag an empty part of the scene to turn it.</p></fieldset>`;
+  },
+  bind(wrap, after) {
+    const step = 15 * DEG, act = { left: () => this.turn(step, 0), right: () => this.turn(-step, 0), up: () => this.turn(0, step), down: () => this.turn(0, -step), quad: () => { this.mode = this.mode === 'quad' ? 'one' : 'quad'; this.save(); } };
+    wrap.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { const id = b.dataset.view; if (act[id]) act[id](); else this.preset(id); after(); const n = document.querySelector(`[data-view="${id}"]`); if (n) n.focus(); }; });
+  },
+};
+/* ===== Build a space truss: the solver =====
+   The same idea as the plane truss, with one more direction. Each joint gives three equations, ΣFx = ΣFy = ΣFz = 0.
+   With m members and r support forces, the truss is statically determinate when m + r = 3j and the equations are
+   independent. Forces in kN, lengths in m, z up, tension positive. Nothing here draws or touches the page. */
+const Truss3 = {
+  SUP: { ball: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], slotx: [[0, 1, 0], [0, 0, 1]], sloty: [[1, 0, 0], [0, 0, 1]], roller: [[0, 0, 1]], linkx: [[1, 0, 0]], linky: [[0, 1, 0]] },
+  solve(w) {
+    const bad = [], J = w.joints, M = w.members, idx = {}, n = 3 * J.length; J.forEach((j, i) => { idx[j.id] = i; });
+    const out = { bad, ok: false, T: {}, R: {}, len: {}, dir: {}, zero: [], count: { m: M.length, r: 0, j: J.length } };
+    if (J.length < 2) bad.push('Add at least two joints to get started.');
+    for (let a = 0; a < J.length; a++) for (let b = a + 1; b < J.length; b++) if (Math.hypot(J[a].x - J[b].x, J[a].y - J[b].y, J[a].z - J[b].z) < 1e-6) bad.push(`Joints ${J[a].id} and ${J[b].id} are in the same place.`);
+    const seen = new Set(), used = new Set();
+    for (const m of M) {
+      const a = J[idx[m.a]], b = J[idx[m.b]], key = [m.a, m.b].sort().join('-'); if (seen.has(key)) bad.push(`Joints ${m.a} and ${m.b} are joined twice.`); seen.add(key); used.add(m.a); used.add(m.b);
+      const L = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z); out.len[m.id] = L; out.dir[m.id] = L > 1e-9 ? [(b.x - a.x) / L, (b.y - a.y) / L, (b.z - a.z) / L] : [0, 0, 0];
+    }
+    for (const j of J) if (!used.has(j.id) && J.length > 1) bad.push(`Joint ${j.id} isn't joined to anything.`);
+    const cols = []; for (const m of M) cols.push({ m }); for (const j of J) for (const d of this.SUP[j.sup] || []) cols.push({ j, d });
+    out.count.r = cols.length - M.length;
+    if (bad.length) return out;
+    const k = cols.length, { m: nm, r, j: nj } = out.count, say = `It has ${nm} member${nm === 1 ? '' : 's'} and ${r} support force${r === 1 ? '' : 's'}, and ${nj} joints need ${n}.`;
+    if (r < 6) { bad.push(`The supports can't hold it still. A space truss needs at least six support forces, such as a ball and socket, a roller in a slot, and a ball roller. ${say}`); return out; }
+    if (k < n) { bad.push(`This truss can move. ${say} Add a member.`); return out; }
+    const A = Array.from({ length: n }, () => new Array(k).fill(0)), b = new Array(n).fill(0);
+    cols.forEach((c, q) => {
+      if (c.m) { const u = out.dir[c.m.id], ia = idx[c.m.a], ib = idx[c.m.b]; for (let t = 0; t < 3; t++) { A[3 * ia + t][q] += u[t]; A[3 * ib + t][q] -= u[t]; } }
+      else { const i = idx[c.j.id]; for (let t = 0; t < 3; t++) A[3 * i + t][q] += c.d[t]; }
+    });
+    J.forEach((j, i) => { b[3 * i] = -(j.Fx || 0); b[3 * i + 1] = -(j.Fy || 0); b[3 * i + 2] = -(j.Fz || 0); });
+    if (Truss.rank(A) < n) { bad.push(k === n ? 'The count is right, but this truss can still move. Look for a four-sided panel with no diagonal, a joint whose members all lie in one flat plane, or supports that let the whole truss slide or turn.' : `Part of this truss can move, even though another part has more members than it needs. ${say}`); return out; }
+    if (k > n) { bad.push(`This truss is statically indeterminate: equilibrium alone can't find its forces. ${say} Remove ${k - n} member${k - n === 1 ? '' : 's'} or support force${k - n === 1 ? '' : 's'}.`); return out; }
+    const x = Truss.gauss(A, b), scale = Math.max(1, ...J.map(j => Math.hypot(j.Fx || 0, j.Fy || 0, j.Fz || 0)));
+    cols.forEach((c, q) => { const v = Math.abs(x[q]) < 1e-9 * scale ? 0 : x[q]; if (c.m) { out.T[c.m.id] = v; if (v === 0) out.zero.push(c.m.id); } else { const R = out.R[c.j.id] || (out.R[c.j.id] = { x: 0, y: 0, z: 0 }); R.x += c.d[0] * v; R.y += c.d[1] * v; R.z += c.d[2] * v; } });
+    const f = [0, 0, 0], mo = [0, 0, 0], o = J[0];
+    for (const j of J) { const R = out.R[j.id] || { x: 0, y: 0, z: 0 }, X = (j.Fx || 0) + R.x, Y = (j.Fy || 0) + R.y, Z = (j.Fz || 0) + R.z, rx = j.x - o.x, ry = j.y - o.y, rz = j.z - o.z; f[0] += X; f[1] += Y; f[2] += Z; mo[0] += ry * Z - rz * Y; mo[1] += rz * X - rx * Z; mo[2] += rx * Y - ry * X; }
+    out.res = { f, m: mo, scale }; out.ok = true; return out;
+  },
+  /* The forces on one joint, each as a vector, and what they add up to. */
+  joint(w, sol, id) {
+    const j = w.joints.find(q => q.id === id), f = [];
+    for (const m of w.members) if (m.a === id || m.b === id) { const s = m.a === id ? 1 : -1, u = sol.dir[m.id].map(c => s * c), T = sol.T[m.id]; f.push({ kind: 'member', id: m.id, other: m.a === id ? m.b : m.a, T, u, v: u.map(c => c * T) }); }
+    if (j.Fx || j.Fy || j.Fz) f.push({ kind: 'load', v: [j.Fx || 0, j.Fy || 0, j.Fz || 0] });
+    const R = sol.R[id]; if (R) f.push({ kind: 'support', v: [R.x, R.y, R.z] });
+    return { f, sum: [0, 1, 2].map(k => f.reduce((s, q) => s + q.v[k], 0)) };
+  },
+};
+const SPACE_KEY = 'mol:space';
+const truss3 = (joints, pairs) => ({ ver: 1, joints: joints.map(([id, x, y, z, sup, Fx, Fy, Fz]) => ({ id, x, y, z, sup: sup || '', Fx: Fx || 0, Fy: Fy || 0, Fz: Fz || 0 })), members: pairs.map((p, i) => ({ id: 'M' + (i + 1), a: p[0], b: p[1] })) });
+const SPACE_STARTS = {
+  tetra: ['Tetrahedron on three supports', () => truss3([['A', 0, 0, 0, 'ball'], ['B', 4, 0, 0, 'slotx'], ['C', 2, 3, 0, 'roller'], ['D', 2, 1, 3, '', 4, 0, -10]], ['AB', 'BC', 'CA', 'AD', 'BD', 'CD'])],
+  tripod: ['Tripod', () => truss3([['A', 0, 0, 0, 'ball'], ['B', 4, 0, 0, 'ball'], ['C', 2, 3, 0, 'ball'], ['D', 2, 1, 4, '', 0, 0, -12]], ['AD', 'BD', 'CD'])],
+  bracket: ['Wall bracket with a cable', () => truss3([['A', 0, -2, 0, 'ball'], ['B', 0, 2, 0, 'ball'], ['C', 0, 0, 3, 'ball'], ['D', 4, 0, 0, '', 0, 0, -9]], ['AD', 'BD', 'CD'])],
+  tower: ['Tower with a side load', () => truss3([['A', 0, 0, 0, 'ball'], ['B', 4, 0, 0, 'ball'], ['C', 4, 4, 0, 'ball'], ['D', 0, 4, 0, 'ball'], ['E', 0, 0, 5, '', 0, 0, -8], ['F', 4, 0, 5, '', 6, 0, -8], ['G', 4, 4, 5, '', 0, 0, -8], ['H', 0, 4, 5, '', 0, 5, -8]], ['AE', 'BF', 'CG', 'DH', 'EF', 'FG', 'GH', 'HE', 'AF', 'BG', 'CH', 'DE'])],
+  zero: ['Find the zero-force members', () => truss3([['A', 0, 0, 0, 'ball'], ['B', 4, 0, 0, 'slotx'], ['C', 2, 3, 0, 'roller'], ['D', 2, 1, 3, '', 0, 0, -10], ['E', 5, 3, 2]], ['AB', 'BC', 'CA', 'AD', 'BD', 'CD', 'BE', 'CE', 'DE'])],
+  empty: ['Three supports, nothing else', () => truss3([['A', 0, 0, 0, 'ball'], ['B', 4, 0, 0, 'slotx'], ['C', 2, 3, 0, 'roller']], [])],
+};
+/* ===== Build a space truss: the scene ===== */
+const SUP3_NAMES = { '': 'None', ball: 'Ball and socket (holds all three ways)', slotx: 'Roller in a slot along x (holds y and z)', sloty: 'Roller in a slot along y (holds x and z)', roller: 'Ball roller (holds z only)', linkx: 'Short link along x (holds x only)', linky: 'Short link along y (holds y only)' };
+const SUP3_SAY = { ball: 'a ball and socket', slotx: 'a roller in a slot along x', sloty: 'a roller in a slot along y', roller: 'a ball roller', linkx: 'a short link along x', linky: 'a short link along y' };
+const Rig3 = {
+  w: null, sel: null, undo: [], link: null, warned: false,
+  load() { try { const w = this.clean(JSON.parse(localStorage.getItem(SPACE_KEY))); if (w) return w; } catch (e) { /* start fresh */ } return SPACE_STARTS.tetra[1](); },
+  clean(d) { // anything read from storage is rebuilt field by field
+    if (!d || typeof d !== 'object' || d.ver !== 1 || !Array.isArray(d.joints) || !Array.isArray(d.members) || d.joints.length > 16 || d.members.length > 45) return null;
+    const fin = (x, a, b) => typeof x === 'number' && isFinite(x) && x >= a && x <= b, ids = new Set(), w = { ver: 1, joints: [], members: [] };
+    for (const j of d.joints) { if (!j || !/^[A-P]$/.test(j.id) || ids.has(j.id) || !fin(j.x, -40, 40) || !fin(j.y, -40, 40) || !fin(j.z, 0, 40) || ![j.Fx, j.Fy, j.Fz].every(F => fin(F || 0, -1e6, 1e6))) return null; ids.add(j.id); w.joints.push({ id: j.id, x: j.x, y: j.y, z: j.z, sup: Truss3.SUP[j.sup] ? j.sup : '', Fx: j.Fx || 0, Fy: j.Fy || 0, Fz: j.Fz || 0 }); }
+    for (const m of d.members) { if (!m || !ids.has(m.a) || !ids.has(m.b) || m.a === m.b) return null; w.members.push({ id: 'M' + (w.members.length + 1), a: m.a, b: m.b }); }
+    return w;
+  },
+  save() { try { localStorage.setItem(SPACE_KEY, JSON.stringify(this.w)); } catch (e) { if (!this.warned) { this.warned = true; toast('This browser isn\'t keeping your truss. It will be gone when you close the page.', 4500); } } },
+  mark() { this.undo.push(JSON.stringify(this.w)); if (this.undo.length > 60) this.undo.shift(); },
+  change(fn) { this.mark(); fn(this.w); this.refresh(); },
+  refresh() { const w = this.w; w.members.forEach((m, i) => { m.id = 'M' + (i + 1); }); if (this.sel && !this.part(this.sel)) this.sel = null; this.save(); solveCur(); buildParamsUI(); renderAll(); App.panelDirty = true; },
+  part(id) { const j = this.w.joints.find(q => q.id === id); if (j) return { kind: 'joint', p: j }; const m = this.w.members.find(q => q.id === id); return m ? { kind: 'member', p: m } : null; },
+  addJoint() {
+    const w = this.w, id = 'ABCDEFGHIJKLMNOP'.split('').find(c => !w.joints.some(j => j.id === c)); if (!id) { toast('That\'s as many joints as one space truss can hold.'); return; }
+    this.change(() => { const x = Math.min(40, Math.max(0, ...w.joints.map(j => j.x)) + 2), y = 1; let z = 2; while (w.joints.some(j => Math.hypot(j.x - x, j.y - y, j.z - z) < 0.1)) z += 1; w.joints.push({ id, x, y, z, sup: '', Fx: 0, Fy: 0, Fz: 0 }); this.sel = id; });
+  },
+  connect(a, b) {
+    const w = this.w; if (a === b) { toast('Pick two different joints.'); return false; }
+    if (w.members.some(m => (m.a === a && m.b === b) || (m.a === b && m.b === a))) { toast(`${a} and ${b} are already joined.`); return false; }
+    if (w.members.length >= 45) { toast('That\'s as many members as one truss can hold.'); return false; }
+    this.change(() => { w.members.push({ id: 'M' + (w.members.length + 1), a, b }); this.sel = 'M' + w.members.length; }); return true;
+  },
+  remove(id) { this.change(w => { const f = this.part(id); if (!f) return; if (f.kind === 'joint') { w.joints = w.joints.filter(j => j.id !== id); w.members = w.members.filter(m => m.a !== id && m.b !== id); } else w.members = w.members.filter(m => m.id !== id); this.sel = null; }); },
+};
+defineScenario({
+  id: 'space', group: 'Build', topic: 'Space trusses', title: 'Build a space truss', short: 'Space Truss', noGrid: true, tall: true, pad: narrow => ({ l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 58 : 66, b: 34 }),
+  tools: ['move', 'connect'], toolTips: { move: 'Drag a joint to move it. Drag an empty spot to turn the view. Tap a joint or a member to edit it', connect: 'Tap two joints to join them with a member' },
+  params: {}, notes: ['joints', 'zero-force', 'determinacy', 'two-force', 'fbd'],
+  questions: ['Why does a space truss need six support forces?', 'How do I find the direction of a member in 3D?', 'How can I spot a zero-force member in a space truss?'],
+  units: { length: 'm', force: 'kN' },
+  init(S) { if (!Rig3.w) { Rig3.w = Rig3.load(); Space.load(); } S.w = Rig3.w; Rig3.link = null; if (Rig3.sel && !Rig3.part(Rig3.sel)) Rig3.sel = null; },
+  onTool(S, t) { Rig3.link = null; if (t !== 'move') toast(this.toolTips[t], 3200); },
+  solve(S) {
+    S.w = Rig3.w; S.r = Truss3.solve(S.w); S.ok = S.r.ok;
+    S.banner = Rig3.link ? { text: `${Rig3.link} → tap the joint to join it to`, kind: '' } : !S.ok ? { text: S.r.bad[0], kind: 'warn' } : null;
+  },
+  _p(j) { return [j.x, j.y, j.z]; },
+  _floor(S) { const x = S.w.joints.map(j => j.x), y = S.w.joints.map(j => j.y); if (!x.length) return { x0: 0, x1: 4, y0: 0, y1: 4 }; return { x0: Math.min(...x) - 1, x1: Math.max(...x) + 1, y0: Math.min(...y) - 1, y1: Math.max(...y) + 1 }; },
+  bounds(S) { const pts = S.w.joints.map(this._p); for (const j of S.w.joints) pts.push([j.x, j.y, 0]); return Space.frame(pts); },
+  spin(S, dx, dy) { Space.turn(-dx * 0.01, dy * 0.01); const say = document.getElementById('sp-say'); if (say) say.textContent = `Now: ${Space.describe()}.`; document.querySelectorAll('.sp-view [data-view][aria-pressed]').forEach(b => { if (b.dataset.view !== 'quad') b.setAttribute('aria-pressed', String(Space.isPreset() === b.dataset.view)); }); },
+  handles(S) {
+    const grid = x => +(Math.round(x / 0.25) * 0.25).toFixed(4), K = ['x', 'y', 'z'], H = [];
+    for (const v of Space.panes()) for (const j of S.w.joints) { const p = Space.proj(this._p(j), v);
+      H.push({ id: 'j' + j.id + '@' + v.key, x: p[0], y: p[1], quiet: Rig3.sel !== j.id, start: () => { Rig3.mark(); if (Rig3.sel !== j.id) { Rig3.sel = j.id; buildParamsUI(); renderWork(); } },
+        drag: (x, y) => { const q = Space.proj(this._p(j), v), m = Space.slide(v, x - q[0], y - q[1]); if (!m) return; for (const [k, d] of [[m.i, m.s], [m.j, m.t]]) j[K[k]] = clamp(grid(j[K[k]] + d), k === 2 ? 0 : -40, 40); },
+        end: () => { if (Rig3.undo[Rig3.undo.length - 1] === JSON.stringify(Rig3.w)) Rig3.undo.pop(); Rig3.save(); buildParamsUI(); } }); }
+    return H;
+  },
+  _hit(S, wx, wy, jointsOnly) {
+    const v = Space.paneAt(wx, wy), at = id => Space.proj(this._p(Rig3.part(id).p), v); let best = null, bd = 20 / View.s;
+    for (const j of S.w.joints) { const p = at(j.id), d = hyp(wx - p[0], wy - p[1]); if (d < bd) { bd = d; best = j.id; } }
+    if (best || jointsOnly) return best; bd = 10 / View.s;
+    for (const m of S.w.members) { const a = at(m.a), b = at(m.b), d = segDist(wx, wy, a[0], a[1], b[0], b[1]); if (d < bd) { bd = d; best = m.id; } }
+    return best;
+  },
+  hoverPick(S, wx, wy, tool) { return this._hit(S, wx, wy, tool !== 'move'); },
+  pick(S, wx, wy, tool) {
+    const id = this._hit(S, wx, wy, tool !== 'move');
+    if (tool === 'move') { if (id === Rig3.sel) return false; Rig3.sel = id; buildParamsUI(); renderWork(); return true; }
+    if (!id) return false;
+    if (!Rig3.link) { Rig3.link = id; solveCur(); return true; }
+    const a = Rig3.link; Rig3.link = null; if (a !== id) Rig3.connect(a, id); solveCur(); return true;
+  },
+  engine() { return 'Lab solver · joint equilibrium in three directions, one exact linear solve · forces in kN'; },
+  draw(S, D, o) {
+    const w = S.w, r = S.r, at = id => Rig3.part(id).p, hot = id => Rig3.sel === id || o.hl === id || Rig3.link === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), mag = (a, b, c) => Math.hypot(a, b, c || 0);
+    const big = r.ok ? Math.max(1e-9, ...Object.values(r.T).map(Math.abs), ...w.joints.map(j => mag(j.Fx, j.Fy, j.Fz)), ...Object.values(r.R).map(R => mag(R.x, R.y, R.z))) : Math.max(1, ...w.joints.map(j => mag(j.Fx, j.Fy, j.Fz)));
+    const panes = Space.panes(), floor = this._floor(S), sel = Rig3.sel && Rig3.part(Rig3.sel), K = ['x', 'y', 'z'];
+    for (const v of panes) {
+      const P = j => Space.proj(this._p(j), v), words = o.layers.labels && (panes.length === 1 || v.key === 'spin'), small = panes.length > 1, base = { scale: (small ? 44 : 70) / big, lsize: small ? 12 : 13, min: 0, max: small ? 50 : 80, w: small ? 2.1 : 2.6, head: small ? 8 : 11 };
+      /* an arrow for a 3D force: drawn at its true tilt, or as a dot (toward you) or a cross (away) when it points along the line of sight */
+      const arrow = (j, F, opt) => { const p = P(j), f = Space.vec(F, v), m3 = mag(F[0], F[1], F[2]); if (m3 < 1e-9 * big) return;
+        if (hyp(f[0], f[1]) < 0.12 * m3) { const X = View.X(p[0]) + 13, Y = View.Y(p[1]) + 13, c = D.ctx; c.save(); c.strokeStyle = opt.color; c.fillStyle = opt.color; c.lineWidth = 1.8; c.beginPath(); c.arc(X, Y, 6.5, 0, Math.PI * 2); c.stroke(); if (Space.depth(F, v) > 0) { c.beginPath(); c.arc(X, Y, 2.2, 0, Math.PI * 2); c.fill(); } else { c.beginPath(); c.moveTo(X - 4, Y - 4); c.lineTo(X + 4, Y + 4); c.moveTo(X + 4, Y - 4); c.lineTo(X - 4, Y + 4); c.stroke(); } c.restore(); if (opt.label) D.mathLabelPx(X + 11, Y, opt.label, { size: 12, color: opt.color, align: 'left' }); return; }
+        D.force(p[0] + (opt.off ? f[0] / hyp(f[0], f[1]) * opt.off * (opt.mode === 'tail' ? 1 : -1) : 0), p[1] + (opt.off ? f[1] / hyp(f[0], f[1]) * opt.off * (opt.mode === 'tail' ? 1 : -1) : 0), f[0], f[1], { ...base, min: 16, ...opt, max: Math.min(opt.max || 1e9, base.max) }); };
+      Space.backdrop(D, v, { floor });
+      if (v.key === 'spin') for (const j of w.joints) if (j.z > 1e-6) { const p = P(j), q = Space.proj([j.x, j.y, 0], v); D.line(p[0], p[1], q[0], q[1], alpha(C.ink, 0.3), 1, [3, 4]); D.dotPx(View.X(q[0]), View.Y(q[1]), 2.2, alpha(C.ink, 0.4)); }
+      for (const j of w.joints) for (const d of Truss3.SUP[j.sup] || []) { const p = P(j), q = Space.proj([j.x - d[0] * 0.55, j.y - d[1] * 0.55, j.z - d[2] * 0.55], v); D.line(p[0], p[1], q[0], q[1], alpha(C.ink, 0.75), 5); const X = View.X(q[0]), Y = View.Y(q[1]), t = Space.vec(d, v), L = hyp(t[0], t[1]) || 1; D.linePx(X - t[1] / L * 7, Y - t[0] / L * 7, X + t[1] / L * 7, Y + t[0] / L * 7, C.ink, 2.4); }
+      const order = w.members.map(m => { const a = at(m.a), b = at(m.b); return { m, a, b, z: Space.depth([(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], v) }; }).sort((p, q) => p.z - q.z);
+      for (const { m, a, b } of order) {
+        const T = r.ok ? r.T[m.id] : null, col = hot(m.id) ? C.handle : T === null ? C.ink : T > 0 ? C.tension : T < 0 ? C.compress : alpha(C.ink, 0.5), p = P(a), q = P(b);
+        D.line(p[0], p[1], q[0], q[1], col, hot(m.id) ? 5 : 3.4, T === 0 ? [6, 5] : null);
+        if (words && T && o.stage >= 3 && View.s * hyp(q[0] - p[0], q[1] - p[1]) > 46) D.mathLabelPx(View.X((p[0] + q[0]) / 2), View.Y((p[1] + q[1]) / 2) - 9, T === 0 ? '0' : `${num(Math.abs(T), 3)} ${T > 0 ? 'T' : 'C'}`, { size: 12, color: T === 0 ? C['ink-3'] : col, align: 'center', bg: true });
+      }
+      for (const j of w.joints) {
+        if (j.Fx || j.Fy || j.Fz) arrow(j, [j.Fx, j.Fy, j.Fz], { mode: 'head', color: C.load, label: words ? `${num(mag(j.Fx, j.Fy, j.Fz), 3)} kN` : null });
+        const R = r.ok && r.R[j.id]; if (R && o.stage >= 1 && o.layers.forces) K.forEach((k, i) => { if (Math.abs(R[k]) > 1e-9 * big) { const F = [0, 0, 0]; F[i] = R[k]; arrow(j, F, { mode: 'head', color: C.react, label: words ? (o.stage >= 3 ? `${j.id}_${k} = ${num(Math.abs(R[k]), 3)} kN` : `${j.id}_${k}`) : null }); } });
+      }
+      if (sel && sel.kind === 'joint' && r.ok && o.stage >= 1) { const j = sel.p, p = P(j), q = 0.32;
+        if (o.layers.system) D.boundary([[p[0] - q, p[1] - q], [p[0] + q, p[1] - q], [p[0] + q, p[1] + q], [p[0] - q, p[1] + q]], 10, { label: v.key === 'spin' ? `System: joint ${j.id}` : '' });
+        if (o.layers.forces) for (const f of Truss3.joint(w, r, j.id).f) if (f.kind === 'member' && f.T) arrow(j, f.v, { max: 60, off: 0.3, mode: f.T > 0 ? 'tail' : 'head', color: f.T > 0 ? C.tension : C.compress }); }
+      for (const j of w.joints) { const p = P(j); D.circle(p[0], p[1], 5.5 / View.s, { fill: C.paper, stroke: hot(j.id) ? C.handle : C.ink, w: hot(j.id) ? 2.6 : 1.8 }); if (o.layers.labels) D.textPx(View.X(p[0]) + 10, View.Y(p[1]) - 12, j.id, { font: FONT.ui(13, 800), align: 'left' }); }
+    }
+  },
+  _describe(S) {
+    const w = S.w, sup = w.joints.filter(j => j.sup).map(j => `${SUP3_SAY[j.sup]} at ${j.id}`), loads = w.joints.filter(j => j.Fx || j.Fy || j.Fz).map(j => `(${num(j.Fx, 4)}, ${num(j.Fy, 4)}, ${num(j.Fz, 4)}) kN at ${j.id}`), list = a => a.length > 1 ? `${a.slice(0, -1).join(', ')}${a.length > 2 ? ',' : ''} and ${a[a.length - 1]}` : a[0];
+    return `A space truss has ${w.joints.length} joints, given as (x, y, z) with z up: ${w.joints.map(j => `${j.id} (${j.x}, ${j.y}, ${j.z}) m`).join(', ')}. Its ${w.members.length} members are ${w.members.map(m => m.a + m.b).join(', ') || 'not placed yet'}. It is held by ${sup.length ? list(sup) : 'nothing yet'}. ${loads.length ? `It carries loads, given as (x, y, z) parts, of ${loads.join('; ')}.` : 'It carries no load yet.'}`;
+  },
+  statement(S) { const t = this._describe(S); return { text: esc(t), plain: t, given: 'The joints, members, supports, and loads you placed', find: 'The support reactions and the force in every member', assume: 'Members are joined by ball joints at their ends and weigh nothing; loads act only at joints' }; },
+  work(S, st) {
+    if (st === 0) return prompts(['Turn the view until you can see every member. Try Three Views to see it from the top, the front, and the side.', 'Predict which members are pulled and which are pushed. Then go to Solve.', 'Tap a joint to give it a support or a load, or use Connect to add members.']);
+    const w = S.w, r = S.r, c = r.count, K = ['x', 'y', 'z'], count = `<div class="eqs">${eqRow('m + r = 3 j', c.m + c.r === 3 * c.j ? 'determinate count ✓' : 'count ✗', `${c.m} + ${c.r} = ${c.m + c.r}, and 3 × ${c.j} = ${3 * c.j}`, c.m + c.r === 3 * c.j)}</div>`;
+    if (!r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${count}`;
+    const sel = Rig3.sel && Rig3.part(Rig3.sel), j = sel && sel.kind === 'joint' ? sel.p : null, tol = 1e-8 * r.res.scale, o = w.joints[0], held = q => Truss3.SUP[q.sup].map(d => K[d.indexOf(1)]);
+    if (st === 1) {
+      if (!j) return `<p>System: the whole truss. These forces cross its boundary:</p><ul>${w.joints.filter(q => q.Fx || q.Fy || q.Fz).map(q => `<li>the load at ${q.id}</li>`).join('')}${w.joints.filter(q => q.sup).map(q => `<li>${held(q).map(k => m(`${q.id}_${k}`)).join(', ')}: ${SUP3_SAY[q.sup]} at ${q.id}</li>`).join('')}</ul><p>Tap a joint to make it the system instead.</p>`;
+      const q = Truss3.joint(w, r, j.id); return `<p>System: joint ${j.id}. These forces cross its boundary:</p><ul>${q.f.map(f => f.kind === 'member' ? `<li>${m('F_{' + j.id + f.other + '}')}, along member ${j.id}${f.other}</li>` : f.kind === 'load' ? '<li>the load on this joint</li>' : `<li>the support force${held(j).length > 1 ? 's' : ''} ${held(j).map(k => m(`${j.id}_${k}`)).join(', ')}</li>`).join('')}</ul><p>Each member pulls or pushes along its own line, so its direction is known. Only its size is unknown.</p>`;
+    }
+    const whole = () => { const sumF = k => w.joints.reduce((s, q) => s + q['F' + K[k]], 0), sumR = k => Object.values(r.R).reduce((s, R) => s + R[K[k]], 0);
+      return K.map((k, i) => eqRow(`ΣF_${k} = 0`, st === 3 ? okTag(r.res.f[i], tol) : 'whole truss', st === 3 ? `loads ${num(sumF(i), 4)} + supports ${num(sumR(i), 4)}` : '', st === 3 ? Math.abs(r.res.f[i]) <= tol : undefined)).join('') + K.map((k, i) => eqRow(`ΣM_${k} = 0`, st === 3 ? okTag(r.res.m[i], tol * 10) : `about the ${k} axis through ${o.id}`, st === 3 ? `moments about the ${k} axis through ${o.id}` : '', st === 3 ? Math.abs(r.res.m[i]) <= tol * 10 : undefined)).join(''); };
+    const joint = () => { const q = Truss3.joint(w, r, j.id), term = (f, k) => f.kind === 'member' ? `F_{${j.id}${f.other}} λ_${K[k]}` : f.kind === 'load' ? `P_${K[k]}` : `${j.id}_${K[k]}`, line = k => q.f.filter(f => f.kind === 'member' ? Math.abs(f.u[k]) > 1e-9 : Math.abs(f.v[k]) > 0).map(f => term(f, k)).join(' + ') || '0', nums = k => q.f.map(f => num(f.v[k], 4)).join(' + ');
+      return K.map((k, i) => eqRow(`${line(i)} = 0`, st === 3 ? okTag(q.sum[i], tol) : `joint ${j.id}, along ${k}`, st === 3 ? nums(i) : '', st === 3 ? Math.abs(q.sum[i]) <= tol : undefined)).join('') +
+        `<p class="eq-note">Direction of each member from ${j.id}, as (${m('λ_x')}, ${m('λ_y')}, ${m('λ_z')}): ${q.f.filter(f => f.kind === 'member').map(f => `${j.id}${f.other} (${f.u.map(u => num(u, 3)).join(', ')})`).join('; ')}.</p>`; };
+    const note = `<p class="eq-note">A member force is positive in tension (T), pulling on its joints, and negative in compression (C). ${m('λ_x')}, ${m('λ_y')}, and ${m('λ_z')} are the parts of a unit vector along the member, pointing away from the joint: the change in x, y, and z divided by the member's length.</p>`;
+    if (st === 2) return `${count}<div class="eqs" style="margin-top:10px">${j ? joint() : whole()}</div>${note}${j ? '' : '<p class="eq-note">Tap a joint to see its three equations.</p>'}`;
+    const rows = []; for (const q of w.joints) { const R = r.R[q.id]; if (!R) continue; for (const k of held(q)) rows.push([`${q.id}_${k}`, num(R[k], 4), 'kN']); }
+    const list = j ? w.members.filter(q => q.a === j.id || q.b === j.id) : w.members; for (const q of list) { const T = r.T[q.id]; rows.push([`F_{${q.a}${q.b}}`, num(Math.abs(T), 4), T > 0 ? 'kN tension' : T < 0 ? 'kN compression' : 'kN, a zero-force member']); }
+    return `${resRows(rows)}${r.zero.length ? `<p class="small">Zero-force members: ${r.zero.map(id => { const q = Rig3.part(id).p; return q.a + q.b; }).join(', ')}. They carry nothing under this loading, but they keep the truss stable.</p>` : ''}<div class="eqs" style="margin-top:10px">${j ? joint() : whole()}</div>${count}${j ? '' : '<p class="eq-note">Every joint was checked the same way. Tap a joint to see its own check.</p>'}`;
+  },
+  ledger() { return null; },
+  _results(S) { const r = S.r; if (!r.ok) return { cannot_solve_yet: r.bad, count: r.count }; const f = x => +(+x).toFixed(4); return { reactions_kN: Object.fromEntries(Object.entries(r.R).map(([k, R]) => [k, { x: f(R.x), y: f(R.y), z: f(R.z) }])), member_forces_kN_tension_positive: Object.fromEntries(S.w.members.map(m => [m.a + m.b, f(r.T[m.id])])), zero_force_members: r.zero.map(id => { const q = Rig3.part(id).p; return q.a + q.b; }), count: r.count }; },
+  spec(S) { return { space_truss: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  context(S) { return { family: 'a space truss the student built from joints, members, supports, and loads', truss: S.w, selected: Rig3.sel, view: Space.describe(), sign_convention: 'x, y, z with z up; member forces positive in tension', results: this._results(S) }; },
+  targets(S) { const o = {}; for (const j of S.w.joints) { o[j.id] = j.id; o[`joint ${j.id}`] = j.id; } for (const m of S.w.members) { o[m.a + m.b] = m.id; o[m.b + m.a] = m.id; o[`member ${m.a}${m.b}`] = m.id; } return o; },
+  hints: [
+    ['Turn the view. A member that looks short may be pointing toward you.', 'Follow the load to the supports. Which members lie on that route?'],
+    ['Start with the whole truss as the system. Only loads and support forces cross that boundary.', 'Then isolate one joint. Every member that meets it pulls or pushes along its own line.'],
+    ['Write each member force as its size times a unit vector along the member.', 'Start at a joint with only three unknown members. Three equations, three unknowns.'],
+    ['At an unloaded joint, if all members but one lie in one flat plane, that one is a zero-force member.', 'Check the whole truss: three force sums and three moment sums must all be zero.'],
+  ],
+  paramsUI(S, box) {
+    const w = S.w, sel = Rig3.sel && Rig3.part(Rig3.sel), opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`, JF = [['x', 'x', 'm', -40, 40], ['y', 'y', 'm', -40, 40], ['z', 'z (height)', 'm', 0, 40], ['Fx', 'Load along x', 'kN', -1e6, 1e6], ['Fy', 'Load along y', 'kN', -1e6, 1e6], ['Fz', 'Load along z (− for down)', 'kN', -1e6, 1e6]];
+    const wrap = document.createElement('div'); wrap.className = 'bench';
+    const fields = () => sel.kind === 'joint' ? `<fieldset><legend>Joint ${sel.p.id}</legend><div class="bf"><label for="s-sup">Support</label><select id="s-sup">${Object.entries(SUP3_NAMES).map(([k, v]) => opt(k, v, sel.p.sup === k)).join('')}</select></div>${JF.map(([k, l, u]) => `<div class="bf"><label for="s-${k}">${esc(l)}</label><span><input id="s-${k}" data-f="${k}" type="number" step="any" inputmode="decimal" value="${+(+sel.p[k]).toFixed(6)}"><i>${u}</i></span></div>`).join('')}<button class="btn" type="button" id="s-del">Remove ${sel.p.id}</button></fieldset>`
+      : `<fieldset><legend>Member ${sel.p.a}${sel.p.b}</legend><p class="small">${S.r.len[sel.p.id] !== undefined ? `Length ${num(S.r.len[sel.p.id], 4)} m. ` : ''}${S.r.ok ? (S.r.T[sel.p.id] === 0 ? 'A zero-force member under this loading.' : `Force ${num(Math.abs(S.r.T[sel.p.id]), 4)} kN, in ${S.r.T[sel.p.id] > 0 ? 'tension' : 'compression'}.`) : ''}</p><button class="btn" type="button" id="s-del">Remove ${sel.p.a}${sel.p.b}</button></fieldset>`;
+    wrap.innerHTML = `
+      <div class="b-row"><label for="s-start">Start from</label><select id="s-start">${opt('', 'Choose an example', true)}${Object.entries(SPACE_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
+        <span class="b-add"><button class="btn" type="button" id="s-add">+ Joint</button></span><button class="btn" type="button" id="s-undo"${Rig3.undo.length ? '' : ' disabled'}>Undo</button></div>
+      ${Space.controlsHTML()}
+      <div class="b-parts" role="group" aria-label="Joints and members in this truss">${w.joints.map(j => `<button type="button" class="b-chip" data-id="${j.id}" aria-pressed="${j.id === Rig3.sel}" aria-label="Joint ${j.id}">● ${j.id}</button>`).join('')}${w.members.map(q => `<button type="button" class="b-chip" data-id="${q.id}" aria-pressed="${q.id === Rig3.sel}" aria-label="Member ${q.a}${q.b}">${q.a}${q.b}</button>`).join('')}</div>
+      ${sel ? fields() : '<p class="small">Tap a joint or a member in the scene, or a name above, to edit it.</p>'}
+      <details class="b-link"><summary>Join Two Joints</summary><div class="b-row"><div class="bf"><label for="s-a">From</label><select id="s-a">${w.joints.map(j => opt(j.id, j.id)).join('')}</select></div><div class="bf"><label for="s-b">To</label><select id="s-b">${w.joints.map((j, k) => opt(j.id, j.id, k === 1)).join('')}</select></div><button class="btn" type="button" id="s-go"${w.joints.length > 1 ? '' : ' disabled'}>Add Member</button></div></details>`;
+    box.appendChild(wrap); const q = s => wrap.querySelector(s), on = (s, ev, fn) => { const el = q(s); if (el) el[ev] = fn; };
+    const D0 = q('.b-link'); D0.open = !!Rig3.linkOpen; D0.ontoggle = () => { Rig3.linkOpen = D0.open; };
+    Space.bind(wrap, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); });
+    on('#s-start', 'onchange', e => { const k = e.target.value; if (!k) return; Rig3.sel = null; Rig3.mark(); Rig3.w = SPACE_STARTS[k][1](); Rig3.refresh(); });
+    on('#s-undo', 'onclick', () => { const u = Rig3.undo.pop(); if (!u) return; Rig3.w = JSON.parse(u); Rig3.refresh(); });
+    on('#s-add', 'onclick', () => Rig3.addJoint()); on('#s-go', 'onclick', () => Rig3.connect(q('#s-a').value, q('#s-b').value));
+    wrap.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const id = b.dataset.id; Rig3.sel = Rig3.sel === id ? null : id; buildParamsUI(); const n = document.querySelector(`.b-chip[data-id="${id}"]`); if (n) n.focus(); renderWork(); App.dirty = true; }; });
+    if (!sel) return; on('#s-del', 'onclick', () => Rig3.remove(sel.p.id)); on('#s-sup', 'onchange', e => Rig3.change(() => { sel.p.sup = e.target.value; }));
+    wrap.querySelectorAll('[data-f]').forEach(el => { const [k, l, , lo, hi] = JF.find(z => z[0] === el.dataset.f); el.onchange = () => { const v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}. Nothing was changed.`, 3400); buildParamsUI(); return; } Rig3.change(() => { sel.p[k] = v; }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
+  },
+});
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
 const ES = (sec, url) => ({ title: `Engineering Statics: Open & Interactive, ${sec}`, url, by: 'Baker & Haynes' });
 const MM = (sec, url) => ({ title: `Mechanics Map, ${sec}`, url, by: 'Moore et al.' });
@@ -5586,7 +5871,7 @@ function setupSketch() {
 }
 function showParse(res, source, original, isExample, image) {
   const box = $('#intake-result'); box.hidden = false;
-  const def = res && res.template !== 'build' && res.template !== 'path' && res.template !== 'frame' && res.template !== 'girder' && App.defs[res.template];
+  const def = res && res.template !== 'build' && res.template !== 'path' && res.template !== 'frame' && res.template !== 'girder' && res.template !== 'space' && App.defs[res.template];
   if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || 'This problem does not fit the eight families in this version.')}</p><p class="small">The lab won't squeeze it into a scene that doesn't fit. If it's blocks, ramps, ropes, pulleys, or springs moving in straight lines, you can build it yourself.</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario('build'); }; return; }
   if (Intake.shot && Intake.shot !== (App.cur.imported && App.cur.imported.image)) URL.revokeObjectURL(Intake.shot);
   Intake.shot = image ? URL.createObjectURL(image) : null;
@@ -5719,6 +6004,7 @@ function initIntake() {
 
 /* ===== Boot ===== */
 const IDLE = {
+  space: S => !S.ok ? S.r.bad[0] : 'A truss in equilibrium doesn\'t move. Turn the view, or change a load, a support, or a joint to see the forces change.',
   girder: S => !S.ok ? S.r.bad[0] : 'A beam in equilibrium doesn\'t move. Drag a load or the cut to see the diagrams change.',
   frame: S => !S.ok ? S.r.bad[0] : 'A truss in equilibrium doesn\'t move. Change a load, a support, or a joint to see the forces change.',
   path: S => !S.ok ? S.sys.bad[0] : S.t === 0 && S.f.stuck && 'Nothing moves from here. Give it a starting speed, start it on a slope, or lower the friction.',
@@ -5776,7 +6062,7 @@ function boot() {
   requestAnimationFrame(frame);
   initTutor();
   window.MOL = {
-    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS,
+    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS, Space, Truss3, Rig3, SPACE_STARTS,
     App, View, load: (id, o) => loadScenario(id, o || {}), stage: setStage, tool: setTool,
     layers: o => { Object.assign(App.layers, o); syncLayersUI(); App.dirty = true; },
     run(sec) {
