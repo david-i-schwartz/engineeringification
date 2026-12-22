@@ -433,6 +433,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.7</b> (22 Dec 2026): Build a beam. Place supports, point loads, spread loads, and couples on a beam. The Lab solver finds the support forces and draws the shear and bending moment diagrams, with the largest values marked and a cut you can slide along the beam. Eight examples.</li>
             <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
             <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
             <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Engines edition, about 12 MB. The small <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab/">Lab edition</a> has only the Lab solver.</li>
@@ -1362,7 +1363,7 @@ function renderProblem() {
   const imp = S.imported;
   const textHTML = imp ? `<p class="statement">${esc(imp.text)}</p><p class="small">Interpreted as <b>${esc(d.title)}</b>${imp.notes ? ' — ' + esc(imp.notes) : ''}. The scene and numbers below come from that interpretation; check the givens.</p>` : `<p class="statement">${st.text}</p>`;
   box.innerHTML = `
-    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' || d.id === 'frame' ? 'Your build' : 'Built-in example'}</span>`}</div>
+    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' || d.id === 'frame' || d.id === 'girder' ? 'Your build' : 'Built-in example'}</span>`}</div>
     ${textHTML}
     ${imp && (imp.original || imp.image) ? `<details class="your-original" open><summary>Your original</summary>${imp.image ? `<img src="${imp.image}" alt="The problem you gave">` : ''}${imp.original ? `<p>${esc(imp.original)}</p>` : ''}</details>` : ''}
     <dl class="gfa">
@@ -4772,6 +4773,232 @@ defineScenario({
     wrap.querySelectorAll('[data-f]').forEach(el => { const [k, l, , lo, hi] = JF.find(z => z[0] === el.dataset.f); el.onchange = () => { const v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}. Nothing was changed.`, 3400); buildParamsUI(); return; } Rig.change(() => { sel.p[k] = v; }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
   },
 });
+/* ===== Build a beam: the solver =====
+   A straight, level beam from x = 0 to x = L, with supports (pin, roller, or fixed end) and vertical loads: point
+   loads, spread loads that vary in a straight line, and couples. Loads are positive downward and couples positive
+   clockwise, as textbook figures usually draw them. With two support unknowns the beam is statically determinate:
+   ΣF_y = 0 and ΣM = 0 give the reactions. Shear V and bending moment M at a cut come from the forces to its left:
+   V is positive when the left part pushes up on the cut, M is positive when the beam sags (smiles).
+   Forces in kN, lengths in m, moments in kN·m. Nothing here draws or touches the page. */
+const Girder = {
+  solve(w) {
+    const bad = [], S = w.sups, out = { bad, ok: false, R: {}, Mr: {}, unknowns: 0 };
+    if (!(w.L > 0)) bad.push('The beam needs a length above zero.');
+    for (const s of S) if (s.x < -1e-9 || s.x > w.L + 1e-9) bad.push(`Support ${s.id} is off the beam.`);
+    for (const p of w.loads) { const xs = p.kind === 'dist' ? [p.x1, p.x2] : [p.x]; if (xs.some(x => x < -1e-9 || x > w.L + 1e-9)) bad.push(`Load ${p.id} is off the beam.`); if (p.kind === 'dist' && !(p.x2 > p.x1 + 1e-9)) bad.push(`Spread load ${p.id} needs its right end past its left end.`); }
+    for (const s of S) if (s.kind === 'fixed' && s.x > 1e-9 && s.x < w.L - 1e-9) bad.push(`A fixed support holds an end of the beam. Move ${s.id} to an end.`);
+    const fixed = S.filter(s => s.kind === 'fixed'), n = S.length + fixed.length; out.unknowns = n;
+    if (bad.length) return out;
+    if (!S.length) { bad.push('Nothing holds the beam up. Add a support.'); return out; }
+    if (n < 2) { bad.push('One pin or roller can\'t stop the beam from turning. Add a second support, or use a fixed end.'); return out; }
+    if (n > 2) { bad.push(`This beam is statically indeterminate: it has ${n} support unknowns, and equilibrium gives 2 equations. Remove a support.`); return out; }
+    const ld = this.total(w); // ΣF down, and its clockwise moment about x = 0
+    if (fixed.length) { const s = fixed[0]; out.R[s.id] = ld.F; out.Mr[s.id] = -(ld.M - ld.F * s.x); } // clockwise reaction couple
+    else {
+      const [a, b] = S; if (Math.abs(a.x - b.x) < 1e-9) { bad.push('The two supports are in the same place, so the beam can turn. Move one.'); return out; }
+      out.R[b.id] = (ld.M - ld.F * a.x) / (b.x - a.x); out.R[a.id] = ld.F - out.R[b.id];
+    }
+    const scale = Math.max(1, ...w.loads.map(p => p.kind === 'point' ? Math.abs(p.F) : p.kind === 'dist' ? Math.abs(this.piece(p, p.x2).W) : Math.abs(p.M) / Math.max(1, w.L)));
+    for (const k in out.R) if (Math.abs(out.R[k]) < 1e-12 * scale) out.R[k] = 0;
+    let fy = -ld.F, mz = ld.M; for (const s of S) { fy += out.R[s.id]; mz -= out.R[s.id] * s.x; mz += out.Mr[s.id] || 0; }
+    out.res = { fy, mz, scale }; out.load = ld; out.ok = true; out.ext = this.extremes(w, out); return out;
+  },
+  piece(p, x) { // a spread load up to x: its total, and its moment about x = 0
+    const d = p.x2 - p.x1, a = Math.min(d, Math.max(0, x - p.x1)), k = (p.w2 - p.w1) / d, W = p.w1 * a + k * a * a / 2;
+    return { W, M0: p.x1 * W + p.w1 * a * a / 2 + k * a * a * a / 3 };
+  },
+  total(w) { let F = 0, M = 0; for (const p of w.loads) { if (p.kind === 'point') { F += p.F; M += p.F * p.x; } else if (p.kind === 'dist') { const q = this.piece(p, p.x2); F += q.W; M += q.M0; } else M += p.M; } return { F, M }; },
+  /* Shear and moment just left (side −1) or just right (side +1) of x. */
+  cut(w, sol, x, side = 1) {
+    const before = a => side > 0 ? a <= x + 1e-12 : a < x - 1e-12; let V = 0, M = 0;
+    for (const s of w.sups) if (before(s.x)) { V += sol.R[s.id]; M += sol.R[s.id] * (x - s.x) + (sol.Mr[s.id] || 0); }
+    for (const p of w.loads) {
+      if (p.kind === 'point') { if (before(p.x)) { V -= p.F; M -= p.F * (x - p.x); } }
+      else if (p.kind === 'dist') { const q = this.piece(p, x); V -= q.W; M -= x * q.W - q.M0; }
+      else if (before(p.x)) M += p.M;
+    }
+    return { V, M };
+  },
+  breaks(w) { const xs = new Set([0, w.L]); for (const s of w.sups) xs.add(s.x); for (const p of w.loads) { if (p.kind === 'dist') { xs.add(p.x1); xs.add(p.x2); } else xs.add(p.x); } return [...xs].sort((a, b) => a - b); },
+  /* Points for the diagrams: both sides of every jump, and enough between to draw the curves. */
+  curve(w, sol, n = 240) {
+    const B = this.breaks(w), pts = [];
+    for (let i = 0; i + 1 < B.length; i++) { const a = B[i], b = B[i + 1], m = Math.max(2, Math.ceil(n * (b - a) / w.L)); for (let k = 0; k <= m; k++) { const x = a + (b - a) * k / m, c = this.cut(w, sol, x, k === 0 ? 1 : k === m ? -1 : 1); pts.push({ x, V: c.V, M: c.M }); } }
+    return pts;
+  },
+  extremes(w, sol) {
+    const B = this.breaks(w), cand = [];
+    for (let i = 0; i + 1 < B.length; i++) {
+      const a = B[i], b = B[i + 1]; cand.push({ x: a, ...this.cut(w, sol, a, 1) }, { x: b, ...this.cut(w, sol, b, -1) });
+      const N = 40; let px = a, pv = this.cut(w, sol, a, 1).V;
+      for (let k = 1; k <= N; k++) { const x = a + (b - a) * k / N, v = this.cut(w, sol, x, k === N ? -1 : 1).V;
+        if (k < N && Math.abs(v) < 1e-12 * sol.res.scale) cand.push({ x, V: 0, M: this.cut(w, sol, x, 1).M });
+        if (pv * v < 0) { let lo = px, hi = x, vl = pv; for (let it = 0; it < 80; it++) { const mid = (lo + hi) / 2, vm = this.cut(w, sol, mid, 1).V; if (vl * vm <= 0) hi = mid; else { lo = mid; vl = vm; } } const xm = (lo + hi) / 2; cand.push({ x: xm, V: 0, M: this.cut(w, sol, xm, 1).M }); }
+        px = x; pv = v; }
+    }
+    const pick = (f) => cand.reduce((best, c) => (f(c) > f(best) ? c : best), cand[0]), tidy = c => ({ x: c.x, V: Math.abs(c.V) < 1e-10 * sol.res.scale ? 0 : c.V, M: Math.abs(c.M) < 1e-10 * sol.res.scale * Math.max(1, w.L) ? 0 : c.M });
+    return { Mmax: tidy(pick(c => c.M)), Mmin: tidy(pick(c => -c.M)), Vabs: tidy(pick(c => Math.abs(c.V))), Mabs: tidy(pick(c => Math.abs(c.M))) };
+  },
+};
+const BEAM_KEY = 'mol:beam';
+const beam = (L, sups, loads) => { const n = { point: 0, dist: 0, couple: 0 }, pre = { point: 'P', dist: 'W', couple: 'C' }; return { ver: 1, L, cut: +(L / 2).toFixed(3), sups: sups.map(([x, kind], i) => ({ id: 'AB'[i] || 'S' + (i + 1), x, kind })), loads: loads.map(p => ({ id: pre[p.kind] + (++n[p.kind]), ...p })) }; };
+const BEAM_STARTS = {
+  center: ['Simple beam, one load', () => beam(6, [[0, 'pin'], [6, 'roller']], [{ kind: 'point', x: 3, F: 20 }])],
+  uniform: ['Simple beam, uniform load', () => beam(8, [[0, 'pin'], [8, 'roller']], [{ kind: 'dist', x1: 0, x2: 8, w1: 5, w2: 5 }])],
+  cantilever: ['Cantilever with a tip load', () => beam(4, [[0, 'fixed']], [{ kind: 'point', x: 4, F: 10 }])],
+  cantU: ['Cantilever with a uniform load', () => beam(4, [[0, 'fixed']], [{ kind: 'dist', x1: 0, x2: 4, w1: 3, w2: 3 }])],
+  overhang: ['Overhanging beam', () => beam(10, [[0, 'pin'], [7, 'roller']], [{ kind: 'dist', x1: 0, x2: 7, w1: 4, w2: 4 }, { kind: 'point', x: 10, F: 12 }])],
+  triangle: ['Triangular load', () => beam(6, [[0, 'pin'], [6, 'roller']], [{ kind: 'dist', x1: 0, x2: 6, w1: 0, w2: 9 }])],
+  couple: ['Couple on a simple beam', () => beam(6, [[0, 'pin'], [6, 'roller']], [{ kind: 'couple', x: 2, M: 30 }])],
+  mixed: ['Mixed loads', () => beam(10, [[1, 'pin'], [9, 'roller']], [{ kind: 'point', x: 0, F: 6 }, { kind: 'dist', x1: 3, x2: 7, w1: 2, w2: 6 }, { kind: 'couple', x: 8, M: -10 }, { kind: 'point', x: 10, F: 4 }])],
+};
+/* ===== Build a beam: the scene ===== */
+const BEAM_KINDS = { pin: 'Pin', roller: 'Roller', fixed: 'Fixed end (built into a wall)' }, LOAD_NAMES = { point: 'Point load', dist: 'Spread load', couple: 'Couple' };
+const BEAM_FIELDS = { // key, label, unit, lowest, highest
+  top: [['L', 'Beam length', 'm', 1, 100], ['cut', 'Cut at x', 'm', 0, 100]],
+  sup: [['x', 'Position x', 'm', 0, 100]],
+  point: [['x', 'Position x', 'm', 0, 100], ['F', 'Force down (− for up)', 'kN', -1e6, 1e6]],
+  dist: [['x1', 'Left end x', 'm', 0, 100], ['x2', 'Right end x', 'm', 0, 100], ['w1', 'Load at the left end, down', 'kN/m', -1e6, 1e6], ['w2', 'Load at the right end, down', 'kN/m', -1e6, 1e6]],
+  couple: [['x', 'Position x', 'm', 0, 100], ['M', 'Couple, clockwise (− for the other way)', 'kN·m', -1e6, 1e6]],
+};
+const Span = {
+  w: null, sel: null, undo: [], warned: false,
+  load() { try { const w = this.clean(JSON.parse(localStorage.getItem(BEAM_KEY))); if (w) return w; } catch (e) { /* start fresh */ } return BEAM_STARTS.overhang[1](); },
+  clean(d) { // anything read from storage is rebuilt field by field
+    if (!d || typeof d !== 'object' || d.ver !== 1 || !Array.isArray(d.sups) || !Array.isArray(d.loads) || d.sups.length > 3 || d.loads.length > 8) return null;
+    const fin = (x, a, b) => typeof x === 'number' && isFinite(x) && x >= a && x <= b; if (!fin(d.L, 1, 100)) return null;
+    const w = { ver: 1, L: d.L, cut: fin(d.cut, 0, d.L) ? d.cut : d.L / 2, sups: [], loads: [] };
+    for (const s of d.sups) { if (!s || !BEAM_KINDS[s.kind] || !fin(s.x, 0, d.L)) return null; w.sups.push({ id: '', x: s.x, kind: s.kind }); }
+    for (const p of d.loads) { if (!p || !BEAM_FIELDS[p.kind] || p.kind === 'top' || p.kind === 'sup') return null; const o = { id: '', kind: p.kind }; for (const [k, , , lo, hi] of BEAM_FIELDS[p.kind]) { if (!fin(p[k], lo, k[0] === 'x' ? d.L : hi)) return null; o[k] = p[k]; } w.loads.push(o); }
+    this.name(w); return w;
+  },
+  name(w) { const n = { point: 0, dist: 0, couple: 0 }, pre = { point: 'P', dist: 'W', couple: 'C' }; w.sups.forEach((s, i) => { s.id = 'ABC'[i]; }); for (const p of w.loads) p.id = pre[p.kind] + (++n[p.kind]); },
+  save() { try { localStorage.setItem(BEAM_KEY, JSON.stringify(this.w)); } catch (e) { if (!this.warned) { this.warned = true; toast('This browser isn\'t keeping your beam. It will be gone when you close the page.', 4500); } } },
+  mark() { this.undo.push(JSON.stringify(this.w)); if (this.undo.length > 60) this.undo.shift(); },
+  change(fn) { this.mark(); fn(this.w); this.refresh(); },
+  refresh() { const w = this.w, was = this.sel && this.part(this.sel); this.name(w); w.cut = clamp(w.cut, 0, w.L); this.sel = was ? was.p.id : null; this.save(); solveCur(); buildParamsUI(); renderAll(); App.panelDirty = true; },
+  part(id) { const s = this.w.sups.find(q => q.id === id); if (s) return { kind: 'sup', p: s }; const p = this.w.loads.find(q => q.id === id); return p ? { kind: p.kind, p } : null; },
+  add(kind) {
+    const w = this.w; if (kind === 'sup' ? w.sups.length >= 3 : w.loads.length >= 8) { toast(kind === 'sup' ? 'A beam here can have up to three supports.' : 'That\'s as many loads as one beam can hold.'); return; }
+    this.change(() => { const mid = +(w.L / 2).toFixed(2); let p;
+      if (kind === 'sup') { p = { id: '', x: w.sups.some(s => s.x === w.L) ? mid : w.L, kind: w.sups.length ? 'roller' : 'pin' }; w.sups.push(p); }
+      else { p = kind === 'point' ? { id: '', kind, x: mid, F: 10 } : kind === 'dist' ? { id: '', kind, x1: 0, x2: mid, w1: 2, w2: 2 } : { id: '', kind, x: mid, M: 10 }; w.loads.push(p); }
+      this.name(w); this.sel = p.id; });
+  },
+};
+defineScenario({
+  id: 'girder', group: 'Build', topic: 'Beams: shear and bending moment', title: 'Build a beam', short: 'Beam Builder',
+  tools: ['move'], toolTips: { move: 'Drag a support, a load, or the cut along the beam. Tap one to edit it' },
+  params: {}, notes: ['vm', 'section-cut', 'rigid-eq', 'determinacy', 'fbd'], insetHeight: 300,
+  questions: ['Why does the shear jump at a point load?', 'Where is the bending moment largest, and why there?', 'How do I replace a spread load with one force?'],
+  units: { length: 'm', force: 'kN', moment: 'kN·m' },
+  init(S) { if (!Span.w) Span.w = Span.load(); S.w = Span.w; if (Span.sel && !Span.part(Span.sel)) Span.sel = null; },
+  solve(S) { S.w = Span.w; S.r = Girder.solve(S.w); S.ok = S.r.ok; S.c = S.ok ? Girder.cut(S.w, S.r, S.w.cut, 1) : null; S.banner = S.ok ? null : { text: S.r.bad[0], kind: 'warn' }; },
+  bounds(S) { const L = S.w.L, pad = Math.max(0.8, L * 0.1); return { x0: -pad, x1: L + pad, y0: -L * 0.3, y1: L * 0.36 }; },
+  handles(S) {
+    const w = S.w, grid = x => clamp(+(Math.round(x / 0.25) * 0.25).toFixed(4), 0, w.L), up = S._up || 0.5, hs = [];
+    const mk = (id, part, x, y, drag) => hs.push({ id, x, y, quiet: Span.sel !== part && part !== null, start: () => { Span.mark(); if (part && Span.sel !== part) { Span.sel = part; buildParamsUI(); renderWork(); } }, drag: (a) => { drag(grid(a)); solveCur(); }, end: () => Span.refresh() });
+    for (const s of w.sups) mk('s' + s.id, s.id, s.x, -up * 0.5, x => { s.x = s.kind === 'fixed' ? (x > w.L / 2 ? w.L : 0) : x; });
+    for (const p of w.loads) { if (p.kind === 'dist') { mk('a' + p.id, p.id, p.x1, up, x => { p.x1 = Math.min(x, p.x2 - 0.25); }); mk('b' + p.id, p.id, p.x2, up, x => { p.x2 = Math.max(x, p.x1 + 0.25); }); } else mk('p' + p.id, p.id, p.x, up * (p.kind === 'couple' ? 0.2 : 1), x => { p.x = x; }); }
+    mk('cut', null, w.cut, -up * 1.6, x => { w.cut = x; });
+    return hs;
+  },
+  _hit(S, wx, wy) { const w = S.w, lim = 22 / View.s; let best = null, bd = lim; const tryIt = (id, x) => { const d = Math.abs(wx - x); if (d < bd) { bd = d; best = id; } }; if (Math.abs(wy) > (S._up || 0.5) * 2.4) return null;
+    for (const s of w.sups) if (wy < 0.1) tryIt(s.id, s.x); for (const p of w.loads) if (wy > -0.1) { if (p.kind === 'dist') { if (wx > p.x1 - lim && wx < p.x2 + lim) { bd = 0; best = p.id; } } else tryIt(p.id, p.x); } return best; },
+  hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
+  pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Span.sel) return false; Span.sel = id; buildParamsUI(); renderWork(); return true; },
+  engine() { return 'Lab solver · reactions from ΣF and ΣM · V and M exact at every cut · kN and m'; },
+  draw(S, D, o) {
+    const w = S.w, r = S.r, c = D.ctx, L = w.L, th = 7, Y0 = View.Y(0), up = S._up = 70 / View.s, hot = id => Span.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), lab = o.layers.labels;
+    for (const s of w.sups) { const col = hot(s.id) ? C.handle : C.ink; if (s.kind === 'pin') D.pin(s.x, 0, { color: col }); else if (s.kind === 'roller') D.roller(s.x, 0, { color: col }); else { const X = View.X(s.x), dir = s.x > L / 2 ? 1 : -1; D.linePx(X, Y0 - 34, X, Y0 + 34, col, 3); for (let y = -30; y <= 30; y += 10) D.linePx(X, Y0 + y, X + dir * 9, Y0 + y + 8, col, 1.2); }
+      if (lab) D.textPx(View.X(s.x) + (s.kind === 'fixed' ? (s.x > L / 2 ? 16 : -16) : 0), Y0 + (s.kind === 'fixed' ? 52 : 44), s.id, { font: FONT.ui(13, 800), align: 'center' }); }
+    c.save(); c.fillStyle = alpha(C.ink, 0.14); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.rect(View.X(0), Y0 - th, View.X(L) - View.X(0), th * 2); c.fill(); c.stroke(); c.restore();
+    const big = Math.max(1e-9, ...w.loads.map(p => p.kind === 'point' ? Math.abs(p.F) : 0), ...(r.ok ? Object.values(r.R).map(Math.abs) : [0])), wbig = Math.max(1e-9, ...w.loads.map(p => p.kind === 'dist' ? Math.max(Math.abs(p.w1), Math.abs(p.w2)) : 0));
+    const arrow = (X, len, down, col, wd = 2.2) => { const tip = Y0 - th - 1, tail = tip - len; if (down) D.arrowPx(X, tail, X, tip, col, wd, 8); else D.arrowPx(X, tip - 2, X, tail, col, wd, 8); };
+    for (const p of w.loads) { const col = hot(p.id) ? C.handle : C.load;
+      if (p.kind === 'point') { const len = clamp(60 * Math.abs(p.F) / big, 24, 60); arrow(View.X(p.x), len, p.F >= 0, col, 2.6); if (lab) D.mathLabelPx(View.X(p.x), Y0 - th - len - 12, `${num(Math.abs(p.F), 3)} kN`, { size: 12, color: col, align: 'center' }); }
+      else if (p.kind === 'dist') { const X1 = View.X(p.x1), X2 = View.X(p.x2), h = v => (Math.abs(v) < 1e-12 ? 0 : clamp(44 * Math.abs(v) / wbig, 8, 44)), n = Math.max(2, Math.round((X2 - X1) / 22)); c.save(); c.strokeStyle = col; c.fillStyle = alpha(col, 0.1); c.lineWidth = 1.6; c.beginPath(); c.moveTo(X1, Y0 - th - 1); c.lineTo(X1, Y0 - th - 1 - h(p.w1)); c.lineTo(X2, Y0 - th - 1 - h(p.w2)); c.lineTo(X2, Y0 - th - 1); c.closePath(); c.fill(); c.beginPath(); c.moveTo(X1, Y0 - th - 1 - h(p.w1)); c.lineTo(X2, Y0 - th - 1 - h(p.w2)); c.stroke(); c.restore();
+        for (let i = 0; i <= n; i++) { const f = i / n, v = p.w1 + (p.w2 - p.w1) * f; if (h(v) > 10) arrow(X1 + (X2 - X1) * f, h(v), v >= 0, col, 1.4); }
+        if (lab) D.mathLabelPx((X1 + X2) / 2, Y0 - th - Math.max(h(p.w1), h(p.w2)) - 12, p.w1 === p.w2 ? `${num(Math.abs(p.w1), 3)} kN/m` : `${num(Math.abs(p.w1), 3)} to ${num(Math.abs(p.w2), 3)} kN/m`, { size: 12, color: col, align: 'center' }); }
+      else { D.momentPx(View.X(p.x), Y0, 20, p.M < 0, col, lab ? `${num(Math.abs(p.M), 3)} kN·m` : null); }
+    }
+    if (r.ok && o.stage >= 1 && o.layers.forces) for (const s of w.sups) { const R = r.R[s.id], X = View.X(s.x), len = clamp(60 * Math.abs(R) / big, 22, 60), y0 = Y0 + th + (s.kind === 'fixed' ? 6 : 50);
+      if (Math.abs(R) > 0) { if (R > 0) D.arrowPx(X, y0 + len, X, y0, C.react, 2.6, 8); else D.arrowPx(X, y0, X, y0 + len, C.react, 2.6, 8); if (lab) D.mathLabelPx(X + 8, y0 + len - 4, o.stage >= 3 ? `${s.id}_y = ${num(Math.abs(R), 4)} kN` : `${s.id}_y`, { size: 13, color: C.react, align: 'left' }); }
+      const Mr = r.Mr[s.id]; if (Mr) D.momentPx(X + (s.x > L / 2 ? -34 : 34), Y0, 24, Mr < 0, C.react, lab ? (o.stage >= 3 ? `M_${s.id} = ${num(Math.abs(Mr), 4)} kN·m` : `M_${s.id}`) : null); }
+    if (o.layers.system && o.stage >= 1) D.boundary([[0, -th / View.s], [L, -th / View.s], [L, th / View.s], [0, th / View.s]], 12, { label: 'System: the beam' });
+    const Xc = View.X(w.cut); D.linePx(Xc, Y0 - 30, Xc, Y0 + 96, alpha(C.bound || C.handle, 0.9), 1.6, [6, 5]); if (lab) D.mathLabelPx(Xc + 6, Y0 + 100, S.c && o.stage >= 3 ? `cut: V = ${num(S.c.V, 3)} kN, M = ${num(S.c.M, 3)} kN·m` : `cut at x = ${num(w.cut, 3)} m`, { size: 12, color: C['ink-2'], align: Xc > View.X(L * 0.6) ? 'right' : 'left' });
+    if (lab) { D.textPx(View.X(0), Y0 - th - 78, 'x = 0', { font: FONT.mono(10, 600), align: 'center', color: C['ink-3'] }); D.textPx(View.X(L), Y0 - th - 78, `x = ${num(L, 3)} m`, { font: FONT.mono(10, 600), align: 'center', color: C['ink-3'] }); }
+  },
+  inset(S, c, wd, h) { // the shear diagram over the moment diagram
+    if (!S.ok) { c.font = FONT.ui(12, 600); c.fillStyle = C['ink-3']; c.textBaseline = 'top'; c.fillText('The diagrams appear when the beam can be solved.', 0, 6); return; }
+    const w = S.w, pts = Girder.curve(w, S.r), padL = 46, padR = 10, X = x => padL + (x / w.L) * (wd - padL - padR), half = (h - 16) / 2;
+    const plot = (key, top, title, unit, col) => {
+      const vals = pts.map(p => p[key]), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = hi - lo || 1, y0 = top + 18, ph = half - 30, Y = v => y0 + (1 - (v - lo) / span) * ph;
+      c.font = FONT.ui(10.5, 800); c.fillStyle = C['ink-3']; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText(title.toUpperCase(), 0, top);
+      c.fillStyle = alpha(col, 0.16); c.beginPath(); c.moveTo(X(0), Y(0)); for (const p of pts) c.lineTo(X(p.x), Y(p[key])); c.lineTo(X(w.L), Y(0)); c.closePath(); c.fill();
+      c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); pts.forEach((p, i) => { i ? c.lineTo(X(p.x), Y(p[key])) : c.moveTo(X(p.x), Y(p[key])); }); c.stroke();
+      c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(0), Math.round(Y(0)) + 0.5); c.lineTo(X(w.L), Math.round(Y(0)) + 0.5); c.stroke();
+      c.font = FONT.mono(10); c.fillStyle = C['ink-2']; c.textAlign = 'right'; c.textBaseline = 'middle'; if (hi > 1e-9 * span) c.fillText(num(hi, 3), padL - 5, Y(hi)); if (lo < -1e-9 * span) c.fillText(num(lo, 3), padL - 5, Y(lo)); c.fillText('0', padL - 5, Y(0));
+      c.textAlign = 'right'; c.textBaseline = 'top'; c.fillStyle = C['ink-3']; c.fillText(unit, wd - padR, top);
+      const cv = S.c[key], xc = X(w.cut); c.strokeStyle = alpha(C.ink, 0.6); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(xc, y0); c.lineTo(xc, y0 + ph); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.beginPath(); c.arc(xc, Y(cv), 3.2, 0, Math.PI * 2); c.fill();
+    };
+    plot('V', 0, 'Shear V', 'kN', C.react); plot('M', half + 8, 'Bending moment M (sagging positive)', 'kN·m', C.tension);
+  },
+  _describe(S) {
+    const w = S.w, sup = w.sups.map(s => `${s.kind === 'fixed' ? 'a fixed end' : s.kind === 'pin' ? 'a pin' : 'a roller'} ${s.id} at x = ${s.x} m`), ld = w.loads.map(p => p.kind === 'point' ? `a ${num(Math.abs(p.F), 4)} kN point load ${p.F >= 0 ? 'down' : 'up'} at x = ${p.x} m` : p.kind === 'dist' ? `a spread load from x = ${p.x1} m to x = ${p.x2} m, ${p.w1 === p.w2 ? `${num(p.w1, 4)} kN/m` : `going from ${num(p.w1, 4)} to ${num(p.w2, 4)} kN/m`}, ${p.w1 + p.w2 >= 0 ? 'down' : 'up'}` : `a ${num(Math.abs(p.M), 4)} kN·m ${p.M >= 0 ? 'clockwise' : 'counterclockwise'} couple at x = ${p.x} m`);
+    return `A level beam ${w.L} m long is held by ${sup.join(' and ') || 'nothing yet'}. It carries ${ld.join('; ') || 'no load yet'}. The cut is at x = ${w.cut} m.`;
+  },
+  statement(S) { const t = this._describe(S); return { text: esc(t), plain: t, given: 'The supports and loads you placed', find: 'The support reactions, and the shear and bending moment along the beam', assume: 'The beam weighs nothing unless you add its weight as a spread load; all loads are vertical' }; },
+  work(S, st) {
+    if (st === 0) return prompts(['Drag a support or a load along the beam, or tap one to type its values.', 'Predict where the beam bends the most. Then look at the moment diagram under Solve.', 'Slide the dashed cut along the beam and watch V and M change.']);
+    const w = S.w, r = S.r; if (!r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    const o = w.sups[0], tolF = 1e-8 * r.res.scale, tolM = tolF * Math.max(1, w.L), Rsym = w.sups.map(s => `${s.id}_y`).join(' + '), fixed = w.sups.find(s => s.kind === 'fixed');
+    if (st === 1) return `<p>System: the whole beam. These cross its boundary:</p><ul>${w.loads.map(p => `<li>${LOAD_NAMES[p.kind].toLowerCase()} ${p.id}</li>`).join('')}${w.sups.map(s => s.kind === 'fixed' ? `<li>${m(s.id + '_y')} and the couple ${m('M_' + s.id)}, from the fixed end</li>` : `<li>${m(s.id + '_y')}, the ${s.kind} at ${s.id}</li>`).join('')}</ul><p class="eq-note">No load pushes sideways, so the sideways support force is zero. A spread load acts like one force equal to its area, at its centroid.</p>`;
+    const eqs = eqRow(`${Rsym} - ΣF = 0`, st === 3 ? okTag(r.res.fy, tolF) : 'up and down', st === 3 ? `${w.sups.map(s => num(r.R[s.id], 4)).join(' + ')} − ${num(r.load.F, 4)}` : '', st === 3 ? Math.abs(r.res.fy) <= tolF : undefined)
+      + eqRow(`ΣM_{x=0} = 0`, st === 3 ? okTag(r.res.mz, tolM) : 'turning', st === 3 ? `loads ${num(r.load.M, 4)} − supports ${num(w.sups.reduce((s, q) => s + r.R[q.id] * q.x - (r.Mr[q.id] || 0), 0), 4)} kN·m, clockwise` : '', st === 3 ? Math.abs(r.res.mz) <= tolM : undefined);
+    const rel = eqRow('dV/dx = -w', 'slope of the shear diagram') + eqRow('dM/dx = V', 'slope of the moment diagram');
+    const note = '<p class="eq-note">Loads are positive downward, support forces positive upward. V is positive when the left part pushes up on the cut. M is positive when the beam sags.</p>';
+    if (st === 2) return `<div class="eqs">${eqs}${rel}</div>${note}`;
+    const e = r.ext, rows = w.sups.map(s => [`${s.id}_y`, num(r.R[s.id], 4), `kN${r.R[s.id] < 0 ? ' (pulling down)' : ''}`]); if (fixed) rows.push([`M_${fixed.id}`, num(Math.abs(r.Mr[fixed.id]), 4), `kN·m ${r.Mr[fixed.id] > 0 ? 'clockwise' : r.Mr[fixed.id] < 0 ? 'counterclockwise' : ''}`]);
+    rows.push(['V', num(S.c.V, 4), `kN at the cut, x = ${num(w.cut, 4)} m`], ['M', num(S.c.M, 4), 'kN·m at the cut'], ['|V|_max', num(Math.abs(e.Vabs.V), 4), `kN at x = ${num(e.Vabs.x, 4)} m`]);
+    if (e.Mmax.M > 0) rows.push(['M_max', num(e.Mmax.M, 4), `kN·m sagging, at x = ${num(e.Mmax.x, 4)} m`]); if (e.Mmin.M < 0) rows.push(['M_min', num(e.Mmin.M, 4), `kN·m hogging, at x = ${num(e.Mmin.x, 4)} m`]);
+    const end = Girder.cut(w, r, w.L, 1);
+    return `${resRows(rows)}<div class="eqs" style="margin-top:10px">${eqs}${eqRow('V and M return to zero at the far end', okTag(Math.abs(end.V) + Math.abs(end.M) / Math.max(1, w.L), tolF * 10), `V = ${num(Math.abs(end.V) < tolF ? 0 : end.V, 3)} kN, M = ${num(Math.abs(end.M) < tolM ? 0 : end.M, 3)} kN·m at x = ${num(w.L, 4)} m`, true)}</div>${note}`;
+  },
+  ledger() { return null; },
+  _results(S) { const r = S.r, w = S.w; if (!r.ok) return { cannot_solve_yet: r.bad }; const f = x => +(+x).toFixed(4), e = r.ext; return { reactions_up_kN: Object.fromEntries(w.sups.map(s => [s.id, f(r.R[s.id])])), fixed_end_couple_clockwise_kNm: Object.fromEntries(Object.entries(r.Mr).map(([k, v]) => [k, f(v)])), at_the_cut: { x_m: f(w.cut), shear_kN: f(S.c.V), moment_kNm: f(S.c.M) }, largest_shear: { x_m: f(e.Vabs.x), kN: f(e.Vabs.V) }, largest_sagging_moment: { x_m: f(e.Mmax.x), kNm: f(e.Mmax.M) }, largest_hogging_moment: { x_m: f(e.Mmin.x), kNm: f(e.Mmin.M) }, total_load_down_kN: f(r.load.F) }; },
+  spec(S) { return { beam: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  context(S) { return { family: 'a beam the student built with supports, point loads, spread loads, and couples', beam: S.w, selected: Span.sel, sign_convention: 'loads positive down; reactions positive up; shear positive when the left part pushes up on the cut; moment positive sagging; couples positive clockwise', results: this._results(S) }; },
+  targets(S) { const o = {}; for (const s of S.w.sups) { o[s.id] = s.id; o[`support ${s.id}`] = s.id; } for (const p of S.w.loads) { o[p.id] = p.id; o[`load ${p.id}`] = p.id; } return o; },
+  hints: [
+    ['Picture the beam as a ruler held at the supports. Where would it bend most?', 'Which support is closer to the loads? It carries more.'],
+    ['Draw the whole beam alone. Replace each support with the forces it can give.', 'Replace a spread load with one force: its area, placed at its centroid.'],
+    ['Take moments about one support so its force drops out of the equation.', 'Then use ΣF up and down to get the other support force.'],
+    ['The moment is largest where the shear crosses zero, or at a support or a couple.', 'Check the far end: V and M must both come back to zero.'],
+  ],
+  paramsUI(S, box) {
+    const w = S.w, sel = Span.sel && Span.part(Span.sel), opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
+    const nums = (F, p, pre) => F.map(([k, l, u]) => `<div class="bf"><label for="${pre}-${k}">${esc(l)}</label><span><input id="${pre}-${k}" data-g="${pre}" data-f="${k}" type="number" step="any" inputmode="decimal" value="${+(+(p[k] || 0)).toFixed(6)}"><i>${u}</i></span></div>`).join('');
+    const wrap = document.createElement('div'); wrap.className = 'bench';
+    wrap.innerHTML = `
+      <div class="b-row"><label for="g-start">Start from</label><select id="g-start">${opt('', 'Choose an example', true)}${Object.entries(BEAM_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
+        <span class="b-add" role="group" aria-label="Add a part"><button class="btn" type="button" data-add="sup">+ Support</button><button class="btn" type="button" data-add="point">+ Point Load</button><button class="btn" type="button" data-add="dist">+ Spread Load</button><button class="btn" type="button" data-add="couple">+ Couple</button></span>
+        <button class="btn" type="button" id="g-undo"${Span.undo.length ? '' : ' disabled'}>Undo</button></div>
+      <div class="b-parts" role="group" aria-label="Supports and loads on this beam">${w.sups.map(s => `<button type="button" class="b-chip" data-id="${s.id}" aria-pressed="${s.id === Span.sel}" aria-label="Support ${s.id}">▲ ${s.id}</button>`).join('')}${w.loads.map(p => `<button type="button" class="b-chip" data-id="${p.id}" aria-pressed="${p.id === Span.sel}" aria-label="${LOAD_NAMES[p.kind]} ${p.id}">${p.id}</button>`).join('')}</div>
+      ${sel ? `<fieldset><legend>${sel.kind === 'sup' ? 'Support' : LOAD_NAMES[sel.kind]} ${sel.p.id}</legend>${sel.kind === 'sup' ? `<div class="bf"><label for="g-kind">Kind</label><select id="g-kind">${Object.entries(BEAM_KINDS).map(([k, v]) => opt(k, v, sel.p.kind === k)).join('')}</select></div>` : ''}${nums(BEAM_FIELDS[sel.kind], sel.p, 'gp')}<button class="btn" type="button" id="g-del">Remove ${sel.p.id}</button></fieldset>` : '<p class="small">Tap a support or a load in the scene, or a name above, to edit it.</p>'}
+      <fieldset><legend>The Beam and the Cut</legend>${nums(BEAM_FIELDS.top, w, 'gt')}</fieldset>`;
+    box.appendChild(wrap); const q = s => wrap.querySelector(s), on = (s, ev, fn) => { const el = q(s); if (el) el[ev] = fn; };
+    on('#g-start', 'onchange', e => { const k = e.target.value; if (!k) return; Span.sel = null; Span.mark(); Span.w = BEAM_STARTS[k][1](); Span.refresh(); });
+    on('#g-undo', 'onclick', () => { const u = Span.undo.pop(); if (!u) return; Span.w = JSON.parse(u); Span.sel = null; Span.refresh(); });
+    on('#g-del', 'onclick', () => Span.change(x => { x.sups = x.sups.filter(s => s !== sel.p); x.loads = x.loads.filter(p => p !== sel.p); Span.sel = null; }));
+    on('#g-kind', 'onchange', e => Span.change(() => { sel.p.kind = e.target.value; if (sel.p.kind === 'fixed') sel.p.x = sel.p.x > w.L / 2 ? w.L : 0; }));
+    wrap.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => Span.add(b.dataset.add); });
+    wrap.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const id = b.dataset.id; Span.sel = Span.sel === id ? null : id; buildParamsUI(); const n = document.querySelector(`.b-chip[data-id="${id}"]`); if (n) n.focus(); renderWork(); App.dirty = true; }; });
+    wrap.querySelectorAll('[data-f]').forEach(el => { const part = el.dataset.g === 'gp', [k, l, , lo, hi0] = (part ? BEAM_FIELDS[sel.kind] : BEAM_FIELDS.top).find(z => z[0] === el.dataset.f), tgt = part ? sel.p : w;
+      el.onchange = () => { const hi = k[0] === 'x' || k === 'cut' ? w.L : hi0, v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}. Nothing was changed.`, 3400); buildParamsUI(); return; }
+        Span.change(() => { tgt[k] = v; if (k === 'L') { for (const s of w.sups) s.x = s.kind === 'fixed' && s.x > 0 ? v : Math.min(s.x, v); for (const p of w.loads) for (const f of ['x', 'x1', 'x2']) if (p[f] !== undefined) p[f] = Math.min(p[f], v); } }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
+  },
+});
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
 const ES = (sec, url) => ({ title: `Engineering Statics: Open & Interactive, ${sec}`, url, by: 'Baker & Haynes' });
 const MM = (sec, url) => ({ title: `Mechanics Map, ${sec}`, url, by: 'Moore et al.' });
@@ -5359,7 +5586,7 @@ function setupSketch() {
 }
 function showParse(res, source, original, isExample, image) {
   const box = $('#intake-result'); box.hidden = false;
-  const def = res && res.template !== 'build' && res.template !== 'path' && res.template !== 'frame' && App.defs[res.template];
+  const def = res && res.template !== 'build' && res.template !== 'path' && res.template !== 'frame' && res.template !== 'girder' && App.defs[res.template];
   if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || 'This problem does not fit the eight families in this version.')}</p><p class="small">The lab won't squeeze it into a scene that doesn't fit. If it's blocks, ramps, ropes, pulleys, or springs moving in straight lines, you can build it yourself.</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario('build'); }; return; }
   if (Intake.shot && Intake.shot !== (App.cur.imported && App.cur.imported.image)) URL.revokeObjectURL(Intake.shot);
   Intake.shot = image ? URL.createObjectURL(image) : null;
@@ -5492,6 +5719,7 @@ function initIntake() {
 
 /* ===== Boot ===== */
 const IDLE = {
+  girder: S => !S.ok ? S.r.bad[0] : 'A beam in equilibrium doesn\'t move. Drag a load or the cut to see the diagrams change.',
   frame: S => !S.ok ? S.r.bad[0] : 'A truss in equilibrium doesn\'t move. Change a load, a support, or a joint to see the forces change.',
   path: S => !S.ok ? S.sys.bad[0] : S.t === 0 && S.f.stuck && 'Nothing moves from here. Give it a starting speed, start it on a slope, or lower the friction.',
   build: S => !S.ok ? S.sys.bad[0] : !S.eng && S.t === 0 && S.st.v.every(v => !v) && S.f.a.every(a => Math.abs(a) < 1e-9) && 'Everything balances, so nothing moves. Change a mass, a force, or the friction.',
@@ -5548,7 +5776,7 @@ function boot() {
   requestAnimationFrame(frame);
   initTutor();
   window.MOL = {
-    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS,
+    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS,
     App, View, load: (id, o) => loadScenario(id, o || {}), stage: setStage, tool: setTool,
     layers: o => { Object.assign(App.layers, o); syncLayersUI(); App.dirty = true; },
     run(sec) {
