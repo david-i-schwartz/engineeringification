@@ -278,6 +278,7 @@ dialog::backdrop { background: rgba(8, 19, 31, .45); }
 .rv-tick, .rv-all { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; } .rv-tick[hidden] { display: none; }
 .rv-tick { grid-column: 1 / -1; } .rv-tick input, .rv-all input { width: 20px; height: 20px; }
 @media (max-width: 640px) { .review.has-shot { grid-template-columns: minmax(0, 1fr); } }
+.hist-mode { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .hist-mode label { font-weight: 700; font-size: 12.5px; } .hist-mode select { min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 8px; font: inherit; }
 .bench { grid-column: 1 / -1; display: grid; gap: 10px; }
 .bench .btn, .bench select, .bench input[type=number], .b-chip { min-height: 44px; }
 .bench select, .bench input[type=number] { border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0 8px; font: inherit; }
@@ -376,7 +377,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <div class="ledger-wrap">
           <canvas id="ledger" height="120"></canvas>
           <div id="inset-wrap"><canvas id="inset" height="230"></canvas></div>
-          <div id="history-wrap"><canvas id="history" height="130"></canvas><div class="legend" id="history-legend"></div></div>
+          <div id="history-wrap"><div class="hist-mode" id="history-mode-wrap" hidden><label for="history-mode">Graph against time</label><select id="history-mode"></select></div><canvas id="history" height="130"></canvas><div class="legend" id="history-legend"></div></div>
         </div>
       </section>
       <section class="card card-tutor" id="card-tutor">
@@ -432,6 +433,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
             <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Lab edition, with only the Lab solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 12 MB.</li>
             <li><b>1.3</b> (22 Dec 2026): Build your own. Place blocks, tracks, pulleys, ropes, and springs, and one shared solver finds the forces and the motion. It starts with straight-line problems, and ten examples to change.</li>
             <li><b>1.2</b> (22 Dec 2026): checks on the AI. Bring a problem shows your original beside its reading, says where each value came from, and asks you to check anything it assumed or worked out. A value the scene can't show is now a warning; it used to be changed without a word. The tutor's numbers are checked against the solver. Reset now keeps the cable angles of a problem you brought.</li>
@@ -1156,7 +1158,7 @@ function renderProblem() {
   const imp = S.imported;
   const textHTML = imp ? `<p class="statement">${esc(imp.text)}</p><p class="small">Interpreted as <b>${esc(d.title)}</b>${imp.notes ? ' — ' + esc(imp.notes) : ''}. The scene and numbers below come from that interpretation; check the givens.</p>` : `<p class="statement">${st.text}</p>`;
   box.innerHTML = `
-    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' ? 'Your build' : 'Built-in example'}</span>`}</div>
+    <div class="prob-meta"><span class="chip">${esc(d.group)}</span><span class="chip">${esc(d.topic)}</span>${imp ? `<span class="chip imported">Imported · ${esc(imp.source)}</span>` : `<span class="chip">${d.id === 'build' || d.id === 'path' ? 'Your build' : 'Built-in example'}</span>`}</div>
     ${textHTML}
     ${imp && (imp.original || imp.image) ? `<details class="your-original" open><summary>Your original</summary>${imp.image ? `<img src="${imp.image}" alt="The problem you gave">` : ''}${imp.original ? `<p>${esc(imp.original)}</p>` : ''}</details>` : ''}
     <dl class="gfa">
@@ -1230,6 +1232,8 @@ function drawInsetCanvas() {
 function drawHistory() {
   const S = App.cur, cv = $('#history');
   const { c, w, h } = prepCanvas(cv, 130);
+  const gw = $('#history-mode-wrap'), gm = S.def.graphs && S.def.graphs(S); gw.hidden = !gm;
+  if (gm) { const sel = $('#history-mode'), key = Object.keys(gm).join(); if (sel.dataset.k !== key) { sel.dataset.k = key; sel.innerHTML = Object.entries(gm).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); } if (!gm[App.graph]) App.graph = Object.keys(gm)[0]; sel.value = App.graph; sel.onchange = () => { App.graph = sel.value; renderLedger(); }; }
   const ser = S.def.series(S), H = App.history;
   const pad = { l: 40, r: 8, t: 6, b: 18 };
   const t0 = H.length ? H[0].t : 0, t1 = Math.max(t0 + 1e-6, H.length ? H[H.length - 1].t : 1);
@@ -3945,7 +3949,11 @@ defineScenario({
     if (S.sys.K.length) it.push({ label: 'Springs', value: e.SE, color: C.tension }); if (e.heat || S.sys.B.some(b => b.muk)) it.push({ label: 'Friction heat', value: e.heat, color: C.heat }); if (e.lost > 1e-12) it.push({ label: 'Impact loss', value: e.lost, color: C.bad }); if (S.sys.B.some(b => b.F)) it.push({ label: 'Work put in', value: e.work, color: C.load });
     return { title: 'Where the energy is', groups: [{ name: 'Energy, height from the start', unit: 'J', items: it }] };
   },
-  series(S) { const col = BLOCK_COLORS(), v = S.eng && Engines.sim ? EngineRead.along(S.w, Engines.sim.poses()) : S.st ? S.st.v : []; return S.w.blocks.map((b, i) => ({ label: `v of ${b.id}`, value: v[i] || 0, color: col[i], unit: 'm/s' })); },
+  graphs: S => S.eng ? null : { vel: 'Speed', pos: 'Distance moved', acc: 'Acceleration' },
+  series(S) {
+    const col = BLOCK_COLORS(), eng = S.eng && Engines.sim, v = eng ? EngineRead.along(S.w, Engines.sim.poses()) : S.st ? S.st.v : [], g = !eng && (App.graph === 'pos' || App.graph === 'acc') ? App.graph : 'vel', on = k => (g === k ? 1 : 2), live = S.st && S.sys && S.ok;
+    return S.w.blocks.flatMap((b, i) => [{ label: `v of ${b.id}`, value: v[i] || 0, color: col[i], unit: 'm/s', axis: on('vel') }, { label: `Distance moved by ${b.id}`, value: live ? S.st.q[i] - S.sys.q0[i] : 0, color: col[i], unit: 'm', axis: on('pos') }, { label: `a of ${b.id}`, value: live && S.f && !(S.st.end || S.st.rest) ? S.f.a[i] : 0, color: col[i], unit: 'm/s²', axis: on('acc') }]);
+  },
   _results(S) { if (!S.ok) return { cannot_solve_yet: S.sys.bad }; const f = S.f, r = {}; S.sys.B.forEach((b, i) => { r[b.id] = { a_m_s2: +f.a[i].toFixed(5), v_m_s: +S.st.v[i].toFixed(5), weight_N: +b.W.toFixed(4), ...(b.t ? { normal_N: +b.N.toFixed(4), friction_N: +f.fr[i].toFixed(4), max_static_friction_N: +(b.mus * b.N).toFixed(4) } : {}) }; }); return { blocks: r, rope_tensions_and_contact_forces_N: Object.fromEntries(Object.entries(f.T).map(([k, v]) => [k, +v.toFixed(4)])), spring_forces_N_tension_positive: Object.fromEntries(Object.entries(f.Fs).map(([k, v]) => [k, +v.toFixed(4)])), ...(f.open.length ? { not_unique: f.open } : {}) }; },
   spec(S) { return { build: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
   context(S) { const e = S.ok ? Lab.energy(S.sys, S.st) : null; return { family: 'a build made by the student from blocks, tracks, pulleys, ropes, and springs', build: S.w, selected: Bench.sel, ...(S.eng ? { motion_on_screen_comes_from: `${S.eng.ad.name} physics engine; the results below are the exact solution` } : {}), sign_convention: 'positive is toward the right end of a track, or up for a hanging block', results: this._results(S), ...(e ? { energy_J: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, +v.toFixed(4)])) } : {}), labels: S.w.blocks.map(b => 'block ' + b.id) }; },
@@ -4003,6 +4011,338 @@ defineScenario({
   },
 });
 
+/* ===== Curves and flight: one particle on a path of straight and circular pieces, then in the air =====
+   A course is plain data: a start point and heading, and pieces that follow one another smoothly. On the path the
+   state is the distance s along it and the speed v. Along the path: m dv/dt = -m g t_y - friction. Across it:
+   N = m (v²/ρ + g n_y), where n points to the left of travel. A track or a string can only push or pull one way,
+   so the particle leaves when N would change sign; a wire or a rod holds both ways. In the air the motion is the
+   exact parabola. Events (piece ends, leaving, stopping, landing) are located by bisection. Nothing here draws. */
+const G0 = 9.81;
+const Curve = {
+  HOLD: { track: 1, string: 1, wire: 0, rod: 0 }, // 1: one-way support, on the left of travel
+  compile(c) {
+    const bad = [], P = []; let x = c.x, y = c.y, h = c.ang * Math.PI / 180, s0 = 0;
+    for (const p of c.pieces) {
+      const k = p.kind === 'arc' ? Math.sign(p.sweep) / p.r : 0, L = p.kind === 'arc' ? Math.abs(p.sweep) * Math.PI / 180 * p.r : p.len;
+      const o = { id: p.id, kind: p.kind, x, y, h, k, L, s0, mus: p.mus || 0, muk: p.muk || 0, r: p.r };
+      if (k) { o.cx = x - Math.sin(h) / k; o.cy = y + Math.cos(h) / k; }
+      P.push(o); const e = this.at(o, L); x = e.x; y = e.y; h += k * L; s0 += L;
+      if (o.muk > o.mus) bad.push(`On piece ${p.id}, kinetic friction can't be more than static friction.`);
+    }
+    if (!P.length) bad.push('Add a piece of path to get started.');
+    const sys = { P, L: s0, m: c.m, hold: this.HOLD[c.type] ?? 1, type: c.type, bad };
+    sys.closed = P.length === 1 && P[0].kind === 'arc' && Math.abs(Math.abs(c.pieces[0].sweep) - 360) < 1e-9;
+    if ((c.type === 'string' || c.type === 'rod') && !(P.length === 1 && P[0].kind === 'arc')) bad.push('A string or a rod swings on one circular piece. Remove the other pieces, or pick a track or a wire.');
+    if (!(c.m > 0)) bad.push('The mass has to be above zero.');
+    if (P.length) {
+      if (c.s < -1e-9 || c.s > sys.L + 1e-9) bad.push('The starting point is off the end of the path.');
+      let low = Infinity; for (let i = 0; i <= 400; i++) low = Math.min(low, this.point(sys, sys.L * i / 400).y);
+      if (low < -1e-3) bad.push('Part of the path is below the ground. Raise the start or change a piece.');
+    }
+    if (!bad.length && sys.hold) { const f = this.forces(sys, { on: true, s: c.s, v: c.v || 0, i: this.piece(sys, c.s, c.v || 0) }); if (f.N < -1e-9 * c.m * G0) bad.push(c.type === 'string' ? 'The string would be slack at the start. Start lower, or faster.' : 'Nothing holds it on the track at the start. Start it on top of the track, or pick a wire.'); }
+    return sys;
+  },
+  at(o, u) { // a point on one piece, u metres from its start
+    if (!o.k) return { x: o.x + Math.cos(o.h) * u, y: o.y + Math.sin(o.h) * u, h: o.h };
+    const h = o.h + o.k * u; return { x: o.cx + Math.sin(h) / o.k, y: o.cy - Math.cos(h) / o.k, h };
+  },
+  piece(sys, s, v) { // which piece holds s; at a joint, the one it is moving into
+    const P = sys.P; for (let i = 0; i < P.length; i++) { const e = P[i].s0 + P[i].L; if (s < e - 1e-12 || i === P.length - 1) return i; if (Math.abs(s - e) <= 1e-12 && v < 0) return i; }
+    return P.length - 1;
+  },
+  point(sys, s, i = this.piece(sys, s, 0)) { const o = sys.P[i], p = this.at(o, s - o.s0); return { ...p, k: o.k, i }; },
+  /* Everything about the moment: where, how fast, and each force. Lengths in m, forces in N. */
+  forces(sys, st) {
+    const m = sys.m, W = m * G0;
+    if (!st.on) return { x: st.x, y: st.y, vx: st.vx, vy: st.vy, speed: Math.hypot(st.vx, st.vy), at: 0, an: 0, N: 0, f: 0, W, air: true, ax: 0, ay: -G0 };
+    const o = sys.P[st.i], p = this.at(o, st.s - o.s0), tx = Math.cos(p.h), ty = Math.sin(p.h), nx = -ty, ny = tx, v = st.v;
+    const N = m * (v * v * o.k + G0 * ny), drive = -G0 * ty; let f = 0, stuck = false; // f is signed along the path
+    if (Math.abs(v) > 1e-9) f = -Math.sign(v) * o.muk * Math.abs(N);
+    else if (Math.abs(m * drive) <= o.mus * Math.abs(N) + 1e-12) { f = -m * drive; stuck = true; }
+    else f = -Math.sign(drive) * o.muk * Math.abs(N);
+    const at = stuck ? 0 : drive + f / m, an = v * v * o.k;
+    return { x: p.x, y: p.y, h: p.h, tx, ty, nx, ny, vx: v * tx, vy: v * ty, speed: Math.abs(v), k: o.k, rho: o.k ? 1 / Math.abs(o.k) : Infinity, at, an, N, f, W, stuck, piece: o.id, ax: at * tx + an * nx, ay: at * ty + an * ny };
+  },
+  start(sys, c) { const st = { on: true, s: c.s, v: c.v || 0, t: 0, heat: 0, end: null, log: [], top: null }; st.i = this.piece(sys, st.s, st.v); return st; },
+  energy(sys, st) { const f = this.forces(sys, st), KE = 0.5 * sys.m * f.speed ** 2, PE = sys.m * G0 * f.y; return { KE, PE, heat: st.heat, total: KE + PE + st.heat }; },
+  /* One piece, fixed sliding direction: RK4 on (u, v), with u the distance along this piece. */
+  _rk(sys, o, dir, u, v, h) {
+    const a = (u1, v1) => { const hh = o.h + o.k * u1; return -G0 * Math.sin(hh) - dir * o.muk * Math.abs(v1 * v1 * o.k + G0 * Math.cos(hh)); };
+    const a1 = a(u, v), v2 = v + a1 * h / 2, a2 = a(u + v * h / 2, v2), v3 = v + a2 * h / 2, a3 = a(u + v2 * h / 2, v3), v4 = v + a3 * h, a4 = a(u + v3 * h, v4);
+    return { u: u + h / 6 * (v + 2 * v2 + 2 * v3 + v4), v: v + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4) };
+  },
+  _note(st, sys, text, extra = {}) { const f = this.forces(sys, st); st.log.push({ t: st.t, text, x: f.x, y: f.y, speed: f.speed, ...extra }); st.note = text; },
+  _fly(sys, st, why) { // let go of the path, keeping position and velocity
+    const f = this.forces(sys, st); st.on = false; st.x = f.x; st.y = f.y; st.vx = f.vx; st.vy = f.vy; st.x0 = f.x; st.y0 = f.y; st.vx0 = f.vx; st.vy0 = f.vy; st.t0 = st.t; st.side = null; st.left = { x: f.x, y: f.y, speed: f.speed, ang: Math.atan2(f.vy, f.vx) * 180 / Math.PI, t: st.t, why };
+    st.log.push({ t: st.t, text: why, x: f.x, y: f.y, speed: f.speed });
+    st.note = why;
+  },
+  _off(sys, st, which) { // past an end of the path: into the air, unless the end is on the ground
+    const f = this.forces(sys, st);
+    if (f.y < 1e-3 && f.vy <= 1e-9) { st.end = { stop: which, x: f.x, y: f.y, speed: f.speed }; const text = `It reaches the ${which} of the path`; st.log.push({ t: st.t, text, x: f.x, y: f.y, speed: f.speed }); st.note = text; return; }
+    this._fly(sys, st, `It leaves the ${which} of the path`);
+  },
+  /* Signed distance from each piece, and whether the point is beside that piece at all. */
+  _beside(o, x, y) {
+    if (!o.k) { const dx = x - o.x, dy = y - o.y, c = Math.cos(o.h), s = Math.sin(o.h), u = dx * c + dy * s; return { d: -dx * s + dy * c, in: u >= 0 && u <= o.L }; }
+    const dx = x - o.cx, dy = y - o.cy, r = 1 / Math.abs(o.k); let a = (Math.atan2(dy, dx) - (o.h - Math.sign(o.k) * Math.PI / 2)) * Math.sign(o.k); a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    return { d: (r - Math.hypot(dx, dy)) * Math.sign(o.k), in: a * r <= o.L + 1e-9 || a * r >= 2 * Math.PI * r - 1e-9 };
+  },
+  _air(st, t) { const d = t - st.t0; return { x: st.x0 + st.vx0 * d, y: st.y0 + st.vy0 * d - 0.5 * G0 * d * d, vx: st.vx0, vy: st.vy0 - G0 * d }; },
+  step(sys, st, h) {
+    let left = h; st.note = null;
+    for (let it = 0; it < 40 && left > 1e-15 && !st.end && !st.rest; it++) {
+      if (!st.on) { left = this._stepAir(sys, st, left); continue; }
+      const o = sys.P[st.i], f = this.forces(sys, st);
+      if (f.stuck) { st.rest = true; st.v = 0; break; }
+      if (sys.hold && f.N < -1e-9 * f.W) { this._fly(sys, st, sys.type === 'string' ? 'The string goes slack' : 'It leaves the track'); continue; }
+      const dir = Math.abs(st.v) > 1e-9 ? Math.sign(st.v) : Math.sign(f.at), u0 = st.s - o.s0, N0 = f.N;
+      const bad = r => r.u < -1e-12 || r.u > o.L + 1e-12 || (o.muk > 0 && r.v * dir < 0) || (sys.hold && sys.m * (r.v * r.v * o.k + G0 * Math.cos(o.h + o.k * r.u)) < -1e-9 * f.W);
+      let dt = left, r = this._rk(sys, o, dir, u0, st.v, dt);
+      if (bad(r)) { let a = 0, b = left; for (let k = 0; k < 60 && b - a > 1e-15; k++) { const c = (a + b) / 2; if (bad(this._rk(sys, o, dir, u0, st.v, c))) b = c; else a = c; } dt = b; r = this._rk(sys, o, dir, u0, st.v, b); }
+      const Nmid = sys.m * (((st.v + r.v) / 2) ** 2 * o.k + G0 * Math.cos(o.h + o.k * (u0 + r.u) / 2));
+      st.heat += o.muk * (Math.abs(N0) + 4 * Math.abs(Nmid) + Math.abs(sys.m * (r.v * r.v * o.k + G0 * Math.cos(o.h + o.k * r.u)))) / 6 * Math.abs(r.u - u0);
+      st.t += dt; left -= dt;
+      if (o.muk > 0 && r.v * dir <= 0) r.v = 0;
+      if (r.u > o.L - 1e-12 && r.v > 0) { // off the far end of this piece
+        if (sys.closed) { st.s = o.s0; st.v = r.v; st.laps = (st.laps || 0) + 1; }
+        else if (st.i + 1 < sys.P.length) { st.i++; st.s = sys.P[st.i].s0; st.v = r.v; }
+        else { st.s = sys.L; st.v = r.v; this._off(sys, st, 'end'); }
+      } else if (r.u < 1e-12 && r.v < 0) {
+        if (sys.closed) { st.s = o.s0 + o.L; st.v = r.v; st.laps = (st.laps || 0) - 1; }
+        else if (st.i > 0) { st.i--; st.s = o.s0; st.v = r.v; }
+        else { st.s = 0; st.v = r.v; this._off(sys, st, 'start'); }
+      } else { st.s = o.s0 + Math.min(o.L, Math.max(0, r.u)); st.v = r.v; }
+    }
+    if (st.on && !st.end) { const f = this.forces(sys, st); if (f.stuck && st.v === 0) st.rest = true; }
+    return st;
+  },
+  _stepAir(sys, st, left) {
+    const t1 = st.t + left, hitAt = t => { // the first thing the flight meets by time t, if anything
+      const p = this._air(st, t); if (p.y < 0) return { ground: true };
+      if (!st.side) return null;
+      for (let i = 0; i < sys.P.length; i++) { const b = this._beside(sys.P[i], p.x, p.y), was = st.side[i]; if (b.in && was && Math.abs(b.d) > 1e-9 && Math.sign(b.d) !== was) return { piece: i }; }
+      return null;
+    };
+    if (!st.side) st.side = sys.P.map(() => 0);
+    const mark = t => { const p = this._air(st, t); sys.P.forEach((o, i) => { const b = this._beside(o, p.x, p.y); if (Math.abs(b.d) > 1e-6) st.side[i] = b.in ? Math.sign(b.d) : 0; }); };
+    let hit = hitAt(t1), te = t1;
+    if (hit) { let a = st.t, b = t1; for (let k = 0; k < 60 && b - a > 1e-15; k++) { const c = (a + b) / 2; if (hitAt(c)) b = c; else a = c; } te = b; hit = hitAt(b) || hit; }
+    else mark(t1);
+    const p = this._air(st, te); st.x = p.x; st.y = Math.max(0, p.y); st.vx = p.vx; st.vy = p.vy; const used = te - st.t; st.t = te;
+    if (hit) {
+      const sp = Math.hypot(p.vx, p.vy), top = st.vy0 > 0 ? st.y0 + st.vy0 * st.vy0 / (2 * G0) : st.y0;
+      st.end = { ground: !!hit.ground, piece: hit.piece === undefined ? null : sys.P[hit.piece].id, x: st.x, y: st.y, speed: sp, ang: Math.atan2(p.vy, p.vx) * 180 / Math.PI, air: te - st.t0, range: st.x - st.x0, top };
+      const text = hit.ground ? 'It lands on the ground' : sys.type === 'string' ? 'The string snaps tight again' : 'It lands back on the path';
+      st.log.push({ t: st.t, text, x: st.x, y: st.y, speed: sp }); st.note = text;
+    }
+    return hit ? 0 : left - used;
+  },
+};
+/* ===== Curves and flight: build a path from straight and curved pieces, and let one particle run it ===== */
+const COURSE_KEY = 'mol:course', BALL = 0.14;
+const course = o => ({ ver: 1, type: 'track', m: 1, x: 0, y: 0, ang: 0, s: 0, v: 0, pieces: [], ...o });
+const COURSE_TYPES = { track: 'Track it rides on', wire: 'Wire through a bead', string: 'String from the center', rod: 'Light rod from the center' };
+const COURSE_STARTS = {
+  dome: ['Sliding off a dome', () => course({ x: 1, y: 2.5, v: 0.2, pieces: [{ id: 'P1', kind: 'arc', r: 2.5, sweep: -90 }] })],
+  loop: ['Loop the loop', () => course({ y: 2.8052, ang: -40, pieces: [{ id: 'P1', kind: 'line', len: 4 }, { id: 'P2', kind: 'arc', r: 1, sweep: 40 }, { id: 'P3', kind: 'line', len: 1 }, { id: 'P4', kind: 'arc', r: 0.9, sweep: 360 }, { id: 'P5', kind: 'line', len: 3 }] })],
+  pendulum: ['Pendulum on a string', () => course({ type: 'string', m: 0.5, x: 3, y: 0.8, s: +(2.2 * (310 * Math.PI / 180)).toFixed(4), pieces: [{ id: 'P1', kind: 'arc', r: 2.2, sweep: 360 }] })],
+  cliff: ['Projectile from a cliff', () => course({ y: 12, ang: 35, s: 1, v: 14, pieces: [{ id: 'P1', kind: 'line', len: 1 }] })],
+  jump: ['Ramp jump', () => course({ y: 4.5, ang: -30, pieces: [{ id: 'P1', kind: 'line', len: 5 }, { id: 'P2', kind: 'arc', r: 2, sweep: 60 }, { id: 'P3', kind: 'line', len: 0.8 }] })],
+  coaster: ['Hill and valley', () => course({ y: 6, ang: -45, pieces: [{ id: 'P1', kind: 'line', len: 3 }, { id: 'P2', kind: 'arc', r: 4, sweep: 90 }, { id: 'P3', kind: 'arc', r: 6, sweep: -90 }, { id: 'P4', kind: 'line', len: 2 }] })],
+  slide: ['Slide onto a rough floor', () => course({ m: 20, y: 3, ang: -90, pieces: [{ id: 'P1', kind: 'arc', r: 3, sweep: 90 }, { id: 'P2', kind: 'line', len: 14, mus: 0.3, muk: 0.25 }] })],
+  bead: ['Bead on a hoop', () => course({ type: 'wire', m: 0.2, x: 3, y: 0.3, v: 8.2, pieces: [{ id: 'P1', kind: 'arc', r: 1.5, sweep: 360 }] })],
+};
+const COURSE_FIELDS = { // key, label, unit, lowest, highest
+  top: [['m', 'Mass', 'kg', 0.01, 1e5], ['s', 'Start, distance along the path', 'm', 0, 500], ['v', 'Starting speed (+ forward)', 'm/s', -100, 100], ['x', 'Path start, left to right', 'm', -50, 80], ['y', 'Path start, height', 'm', 0, 60], ['ang', 'Path start, heading', '°', -180, 180]],
+  line: [['len', 'Length', 'm', 0.1, 60], ['mus', 'Static friction μs', '', 0, 3], ['muk', 'Kinetic friction μk', '', 0, 3]],
+  arc: [['r', 'Radius', 'm', 0.1, 60], ['sweep', 'Turn (+ left of travel, − right)', '°', -360, 360], ['mus', 'Static friction μs', '', 0, 3], ['muk', 'Kinetic friction μk', '', 0, 3]],
+};
+const GRAPHS = { vel: 'Speed', pos: 'Position', acc: 'Acceleration', force: 'Support force' };
+const Course = {
+  c: null, sel: null, undo: [], warned: false,
+  load() { try { const c = this.clean(JSON.parse(localStorage.getItem(COURSE_KEY))); if (c) return c; } catch (e) { /* start fresh */ } return COURSE_STARTS.loop[1](); },
+  clean(d) { // anything read from storage is rebuilt field by field
+    if (!d || typeof d !== 'object' || d.ver !== 1 || !Array.isArray(d.pieces) || d.pieces.length > 8) return null;
+    const fin = (x, a, b) => typeof x === 'number' && isFinite(x) && x >= a && x <= b, c = course({ type: COURSE_TYPES[d.type] ? d.type : 'track' });
+    for (const [k, , , lo, hi] of COURSE_FIELDS.top) { if (!fin(d[k], lo, hi)) return null; c[k] = d[k]; }
+    d.pieces.forEach((p, i) => { if (!c) return; const kind = p && p.kind === 'arc' ? 'arc' : 'line', o = { id: 'P' + (i + 1), kind };
+      for (const [k, , , lo, hi] of COURSE_FIELDS[kind]) { const val = p[k] === undefined && k[0] === 'm' ? 0 : p[k]; if (!fin(val, lo, hi) || (k === 'sweep' && Math.abs(val) < 1)) { c.bad = true; return; } o[k] = val; }
+      c.pieces.push(o); });
+    if (c.bad) return null; return c;
+  },
+  save() { try { localStorage.setItem(COURSE_KEY, JSON.stringify(this.c)); } catch (e) { if (!this.warned) { this.warned = true; toast('This browser isn\'t keeping your path. It will be gone when you close the page.', 4500); } } },
+  mark() { this.undo.push(JSON.stringify(this.c)); if (this.undo.length > 60) this.undo.shift(); },
+  change(fn) { this.mark(); fn(this.c); this.refresh(); },
+  refresh() { // a changed path always starts again from t = 0
+    const S = App.cur, c = this.c; c.pieces.forEach((p, i) => { p.id = 'P' + (i + 1); }); if (this.sel && !c.pieces.some(p => p.id === this.sel)) this.sel = null;
+    this.save(); App.playing = false; S.t = 0; S.acc = 0; S.steps = 0; S.st = null; resetHistory(); solveCur(); buildParamsUI(); renderAll(); App.panelDirty = true;
+  },
+  add(kind) {
+    if (this.c.pieces.length >= 8) { toast('That\'s as many pieces as one path can hold.'); return; }
+    this.change(c => { c.pieces.push(kind === 'arc' ? { id: '', kind, r: 1.5, sweep: 45, mus: 0, muk: 0 } : { id: '', kind, len: 2, mus: 0, muk: 0 }); this.sel = 'P' + c.pieces.length; });
+  },
+};
+const pathSeries = (S, mode) => {
+  const f = S.f, st = S.st, on = k => (mode === k ? 1 : 2), z = { x: 0, y: 0, speed: 0, vx: 0, vy: 0, at: 0, an: 0, N: 0, f: 0 }, g = f || z; let at = g.at, an = g.an;
+  if (f && f.air) { const sp = f.speed || 1; at = -G0 * f.vy / sp; an = G0 * Math.abs(f.vx) / sp; }
+  void st;
+  return [
+    { label: 'Speed', value: g.speed, color: C.ke, unit: 'm/s', axis: on('vel') }, { label: 'v_x', value: g.vx, color: C.react, unit: 'm/s', axis: on('vel') }, { label: 'v_y', value: g.vy, color: C.pe, unit: 'm/s', axis: on('vel') },
+    { label: 'x', value: g.x, color: C.react, unit: 'm', axis: on('pos') }, { label: 'y', value: g.y, color: C.pe, unit: 'm', axis: on('pos') },
+    { label: 'Along the path', value: at, color: C.ke, unit: 'm/s²', axis: on('acc') }, { label: 'Toward the center', value: an, color: C.tension, unit: 'm/s²', axis: on('acc') },
+    { label: S.sys && (S.sys.type === 'string' || S.sys.type === 'rod') ? 'Tension' : 'Normal force', value: g.N, color: C.react, unit: 'N', axis: on('force') }, { label: 'Friction', value: g.f, color: C.heat, unit: 'N', axis: on('force') },
+  ];
+};
+defineScenario({
+  id: 'path', group: 'Build', topic: 'Curved paths and projectile motion', title: 'Curves and flight', short: 'Curves',
+  tools: ['move'], toolTips: { move: 'Drag the ball along the path. Tap a piece to edit it' },
+  params: {}, notes: ['fbd', 'friction', 'work-energy'],
+  questions: ['Why does the normal force change around a curve?', 'What decides where it leaves the track?', 'How do I find the range once it is in the air?'],
+  h: 1 / 1000, graphs: () => GRAPHS,
+  init(S) { if (!Course.c) Course.c = Course.load(); S.c = Course.c; S.st = null; if (Course.sel && !S.c.pieces.some(p => p.id === Course.sel)) Course.sel = null; },
+  solve(S) {
+    const c = S.c = Course.c;
+    if (!S.st || S.t === 0) { S.sys = Curve.compile(c); S.ok = !S.sys.bad.length; S.st = S.ok ? Curve.start(S.sys, c) : null; S.E0 = S.ok ? Curve.energy(S.sys, S.st).total : 0; S.over = false; S.trail = []; S.note = null; }
+    S.f = S.ok ? Curve.forces(S.sys, S.st) : null;
+    const st = S.st, e = st && st.end;
+    if (!S.ok) S.banner = { text: S.sys.bad[0], kind: 'warn' };
+    else if (e && e.stop) S.banner = { text: `It reaches the ${e.stop} of the path at ${num(e.speed, 4)} m/s`, kind: 'ok' };
+    else if (e) S.banner = { text: `${e.ground ? 'It lands on the ground' : S.sys.type === 'string' ? 'The string snaps tight again' : 'It lands back on the path'} at ${num(e.speed, 4)} m/s, after ${num(e.air, 4)} s in the air`, kind: 'ok' };
+    else if (st.rest && S.t > 0) S.banner = { text: 'It has come to rest', kind: 'ok' };
+    else S.banner = S.note && st.t - S.noteT < 1.5 ? { text: S.note, kind: 'ok' } : null;
+  },
+  step(S, h) {
+    if (!S.ok) { S.stop = true; return; }
+    const st = S.st; Curve.step(S.sys, st, h); if (st.note) { S.note = st.note; S.noteT = st.t; }
+    if (S.steps % 12 === 0 || st.end) { const f = Curve.forces(S.sys, st); S.trail.push([f.x, f.y]); if (S.trail.length > 1500) S.trail = S.trail.filter((_, i) => i % 2 === 0); }
+    if (st.end || st.rest || S.t > 300) { S.over = true; S.stop = true; }
+    if (S.stop || S.steps % 8 === 0 || st.note) this.solve(S);
+  },
+  _pts(S, o, step = 0.05) { const n = Math.max(1, Math.ceil(o.L / step)), out = []; for (let i = 0; i <= n; i++) { const p = Curve.at(o, o.L * i / n); out.push([p.x, p.y]); } return out; },
+  bounds(S) {
+    const x = [], y = [0, 3], add = (a, b) => { x.push(a); y.push(b); };
+    if (S.sys) for (const o of S.sys.P) for (const p of this._pts(S, o, 0.2)) add(p[0], p[1]);
+    if (S.sys && (S.sys.type === 'string' || S.sys.type === 'rod') && S.sys.P[0] && S.sys.P[0].k) add(S.sys.P[0].cx, S.sys.P[0].cy);
+    if (S.f) add(S.f.x, S.f.y); for (const p of S.trail || []) add(p[0], p[1]);
+    if (S.ok && S.t === 0) { const r = this._preview(S); if (r) add(r.x, 0); }
+    if (!x.length) x.push(0, 5); const x0 = Math.min(...x) - 0.9, x1 = Math.max(...x) + 0.9;
+    return { x0, x1: Math.max(x1, x0 + 5), y0: -0.35, y1: Math.max(...y) + 0.7 };
+  },
+  _preview(S) { // where a run from here ends, so the view has room for it
+    const key = JSON.stringify(S.c); if (S._pk === key) return S._pv;
+    const st = Curve.start(S.sys, S.c); let far = null; for (let i = 0; i < 40000 && !st.end && !st.rest; i++) { Curve.step(S.sys, st, 0.005); if (!st.on) far = far === null ? st.x : Math.abs(st.x) > Math.abs(far) ? st.x : far; }
+    S._pk = key; S._pv = far === null ? null : { x: st.end ? st.end.x : far }; return S._pv;
+  },
+  handles(S) {
+    if (App.playing || S.t > 0 || !S.ok) return [];
+    const c = S.c, f = S.f, grid = (x, g = 0.05) => +(Math.round(x / g) * g).toFixed(4), start = () => Course.mark(), end = () => Course.refresh();
+    return [
+      { id: 'ball', x: f.x, y: f.y, start, end, drag: (x, y) => { let best = 0, bd = Infinity; const n = Math.ceil(S.sys.L / 0.02); for (let i = 0; i <= n; i++) { const s = S.sys.L * i / n, p = Curve.point(S.sys, s), d = hyp(p.x - x, p.y - y); if (d < bd) { bd = d; best = s; } } c.s = +best.toFixed(3); } },
+      { id: 'origin', x: S.sys.P[0].x, y: S.sys.P[0].y, quiet: true, start, end, drag: (x, y) => { c.x = grid(x); c.y = Math.max(0, grid(y)); } },
+    ];
+  },
+  _hit(S, wx, wy) { if (!S.sys) return null; let best = null, bd = 14 / View.s; for (const o of S.sys.P) for (const p of this._pts(S, o, 0.1)) { const d = hyp(p[0] - wx, p[1] - wy); if (d < bd) { bd = d; best = o.id; } } return best; },
+  hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
+  pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Course.sel) return false; Course.sel = id; buildParamsUI(); renderWork(); return true; },
+  engine() { return 'Lab solver · forces solved exactly · RK4 on the path, exact parabola in the air · h = 1 ms'; },
+  draw(S, D, o) {
+    const c = D.ctx, vb = S._bounds; D.ground(vb.x0, 0, vb.x1); if (!S.sys) return;
+    const sys = S.sys, swing = sys.type === 'string' || sys.type === 'rod', hot = id => Course.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id);
+    for (const p of sys.P) {
+      const pts = this._pts(S, p), K = hot(p.id) ? C.handle : C.ink;
+      c.save(); c.strokeStyle = swing ? alpha(C.ink, 0.35) : K; c.lineWidth = swing ? 1.2 : hot(p.id) ? 4 : sys.type === 'wire' ? 2 : 3; if (swing) c.setLineDash([4, 5]); c.lineJoin = 'round'; c.beginPath();
+      pts.forEach((q, i) => { const X = View.X(q[0]), Y = View.Y(q[1]); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke(); c.restore();
+      if (p.mus > 0 && !swing) for (let u = 0.1; u < p.L; u += 0.2) { const a = Curve.at(p, u), side = sys.hold ? -1 : 1; D.line(a.x, a.y, a.x - Math.cos(a.h) * 0.07 + side * -Math.sin(a.h) * 0.1, a.y - Math.sin(a.h) * 0.07 + side * Math.cos(a.h) * 0.1, alpha(C.ink, 0.45), 1); }
+      if (o.layers.labels && !swing) { const a = Curve.at(p, p.L / 2); D.mathLabelPx(View.X(a.x + Math.sin(a.h) * 0.3), View.Y(a.y - Math.cos(a.h) * 0.3) + 4, `${p.id}${p.kind === 'arc' ? `  R ${+p.r.toFixed(3)} m` : ''}${p.mus > 0 ? `  μk ${p.muk}` : ''}`, { size: 12, color: C['ink-3'], align: 'center' }); }
+    }
+    const f = S.f; if (!f) return;
+    if (S.trail && S.trail.length > 1) { c.save(); c.strokeStyle = alpha(C.ke, 0.8); c.lineWidth = 1.6; c.setLineDash([3, 4]); c.beginPath(); S.trail.forEach((q, i) => { const X = View.X(q[0]), Y = View.Y(q[1]); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke(); c.restore(); }
+    if (!f.air) S._off = sys.type === 'track' ? [f.nx * BALL, f.ny * BALL] : [0, 0];
+    const off = S._off || [0, 0], bx = f.x + off[0], by = f.y + off[1], X = View.X(bx), Y = View.Y(by);
+    if (swing) { const P = sys.P[0], slack = f.air; D.line(P.cx, P.cy, slack ? (P.cx + bx) / 2 + 0.12 : bx, slack ? (P.cy + by) / 2 - 0.12 : by, sys.type === 'rod' ? C.ink : C.tension, sys.type === 'rod' ? 3 : 1.8, slack ? [5, 4] : null); if (slack) D.line((P.cx + bx) / 2 + 0.12, (P.cy + by) / 2 - 0.12, bx, by, C.tension, 1.8, [5, 4]); D.circle(P.cx, P.cy, 0.06, { fill: C.ink }); }
+    if (o.layers.system && o.stage >= 1) D.boundary([[bx - BALL, by - BALL], [bx + BALL, by - BALL], [bx + BALL, by + BALL], [bx - BALL, by + BALL]], 8, { label: 'System: the ball' });
+    D.circle(bx, by, BALL, { fill: C.paper }); D.circle(bx, by, BALL, { fill: alpha(C.ke, 0.4), stroke: C.ink, w: 1.6 });
+    if (f.speed > 1e-6 && !(o.stage >= 1 && o.layers.forces)) { const L = clamp(f.speed * 9, 16, 80); D.arrowPx(X, Y, X + f.vx / f.speed * L, Y - f.vy / f.speed * L, C.ke, 2.2, 9); if (o.layers.labels) D.mathLabelPx(X + f.vx / f.speed * L + 8, Y - f.vy / f.speed * L - 8, `v = ${num(f.speed, 3)} m/s`, { size: 12, color: C.ke, align: 'left' }); }
+    if (o.stage >= 1 && o.layers.forces) {
+      const val = o.stage >= 3, lab = (s, v) => o.layers.labels ? (val ? `${s} = ${num(Math.abs(v), 4)} N` : s) : null, top = Math.max(f.W, Math.abs(f.N), Math.abs(f.f)), base = { scale: 80 / top, lsize: 13, min: 18, max: 95 }, Nn = swing ? 'T' : 'N';
+      D.force(bx, by, 0, -f.W, { ...base, color: C.load, label: lab('W', f.W) });
+      if (!f.air && Math.abs(f.N) > 1e-9 * f.W) D.force(bx, by, f.nx * f.N, f.ny * f.N, { ...base, color: swing ? C.tension : C.react, label: lab(Nn, f.N), side: -1 });
+      if (!f.air && Math.abs(f.f) > 1e-9 * f.W) D.force(bx, by, f.tx * f.f, f.ty * f.f, { ...base, color: C.heat, label: lab('f', f.f) });
+    }
+    if (S.st.end && S.st.end.ground && o.layers.labels && S.st.left) { const L = S.st.left, e = S.st.end; D.line(L.x, 0, e.x, 0, C.ke, 2); D.mathLabelPx(View.X((L.x + e.x) / 2), View.Y(0) + 16, `range ${num(Math.abs(e.range), 4)} m`, { size: 12, color: C.ke, align: 'center' }); }
+  },
+  _describe(S) {
+    const c = S.c, kind = { track: 'slides on a track', wire: 'is a bead on a wire', string: 'swings on a string', rod: 'swings on a light rod' }[c.type];
+    const parts = c.pieces.map(p => p.kind === 'arc' ? `${p.id}, a curve of radius ${p.r} m turning ${Math.abs(p.sweep)}° to the ${p.sweep > 0 ? 'left' : 'right'}${p.mus > 0 ? ` (μs ${p.mus}, μk ${p.muk})` : ''}` : `${p.id}, a straight ${p.len} m${p.mus > 0 ? ` (μs ${p.mus}, μk ${p.muk})` : ''}`);
+    return `A ${c.m} kg ball ${kind}. The path starts at x = ${c.x} m, y = ${c.y} m, heading ${c.ang}° from level, and is made of ${parts.join('; ')}. The ball starts ${c.s} m along the path${c.v ? ` at ${Math.abs(c.v)} m/s ${c.v > 0 ? 'forward' : 'backward'}` : ' from rest'}. Pieces with no friction listed are smooth.`;
+  },
+  statement(S) { const t = this._describe(S); return { text: esc(t), plain: t, given: 'The values you set for the ball and each piece', find: 'The speed and the forces at each point, where it leaves the path, and where it lands', assume: 'The ball is a particle; there is no air drag; g = 9.81 m/s²' }; },
+  work(S, st) {
+    if (st === 0) return prompts(['Drag the ball along the path to pick where it starts. Tap a piece to change it under the scene.', 'Predict where the support force is largest, and where it drops to zero. Then press Play.', 'Change the starting height or speed a little. Does it still stay on the path?']);
+    if (!S.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${S.sys.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    const f = S.f, sys = S.sys, swing = sys.type === 'string' || sys.type === 'rod', Nn = swing ? 'T' : 'N', mass = sys.m, e = Curve.energy(sys, S.st), tol = 1e-6 * Math.max(1, Math.abs(S.E0), e.KE);
+    if (st === 1) return f.air ? `<p>System: the ball, in the air. One force crosses its boundary:</p><ul><li>${m('W')}, its weight</li></ul>` : `<p>System: the ball. These forces cross its boundary:</p><ul><li>${m('W')}, its weight</li><li>${m(Nn)}, ${swing ? `the pull of the ${sys.type}, along it` : sys.hold ? 'the track\'s push, straight out of the surface' : 'the wire\'s force, straight across the wire'}</li>${Math.abs(f.f) > 1e-12 || sys.P[S.st.i].mus > 0 ? `<li>${m('f')}, friction, along the path</li>` : ''}</ul>`;
+    const sign = '<p class="eq-note">Along the path, forward is positive. Across it, the left of travel is positive, and θ is the slope of the path at the ball.</p>';
+    if (f.air) {
+      const L = S.st.left, d = S.st.t - L.t, vx = L.speed * Math.cos(L.ang * DEG), vy = L.speed * Math.sin(L.ang * DEG);
+      const eqs = eqRow('a_x = 0', st === 3 ? okTag(f.vx - vx, 1e-9) : 'across', st === 3 ? `v_x = ${num(vx, 4)} m/s, all the way` : '') + eqRow('a_y = -g', st === 3 ? okTag(f.vy - (vy - G0 * d), 1e-9) : 'up and down', st === 3 ? `v_y = ${num(vy, 4)} − 9.81 × ${num(d, 4)} = ${num(f.vy, 4)} m/s` : '') + eqRow('x = x_0 + v_x t', 'position') + eqRow('y = y_0 + v_y t - ½ g t^2', 'position');
+      if (st === 2) return `<div class="eqs">${eqs}</div><p class="eq-note">Time t counts from the moment it left the path, at x₀ = ${num(L.x, 4)} m, y₀ = ${num(L.y, 4)} m.</p>`;
+      return `<div class="eqs">${eqs}</div>${this._table(S)}<div class="eqs" style="margin-top:10px">${eqRow('KE + PE + heat = start', okTag(e.total - S.E0, tol), `${num(e.KE, 4)} + ${num(e.PE, 4)} + ${num(e.heat, 4)} = ${num(e.total, 5)} J`)}</div>`;
+    }
+    const along = `${Math.abs(f.ty) > 1e-12 ? '-W sin θ' : ''}${Math.abs(f.f) > 1e-12 ? ' + f' : ''}`.trim().replace(/^\+ /, '') || '0', resT = -f.W * f.ty + f.f - mass * f.at;
+    const across = f.k ? `${Nn} - W cos θ = m v^2/ρ` : `${Nn} - W cos θ = 0`, resN = f.N - f.W * f.ny - mass * f.speed ** 2 * f.k;
+    const eqs = eqRow(`${along} = m a_t`, st === 3 ? okTag(resT, 1e-6 * f.W) : 'along the path', st === 3 ? `${num(-f.W * f.ty, 4)} + ${num(f.f, 4)} = ${num(mass, 4)} × ${num(f.at, 4)}` : '')
+      + eqRow(across, st === 3 ? okTag(resN, 1e-6 * f.W) : 'across the path', st === 3 ? `${num(f.N, 4)} − ${num(f.W * f.ny, 4)} = ${num(mass * f.speed ** 2 * f.k, 4)}` : '')
+      + eqRow('½ m v^2 + m g y + heat = start', st === 3 ? okTag(e.total - S.E0, tol) : 'energy', st === 3 ? `${num(e.KE, 4)} + ${num(e.PE, 4)} + ${num(e.heat, 4)} = ${num(e.total, 5)} J` : '');
+    if (st === 2) return `<div class="eqs">${eqs}</div>${sign}${sys.hold ? `<p class="eq-note">A ${swing ? 'string can only pull' : 'track can only push'}. If ${m(Nn)} would have to change sign, the ball ${swing ? 'goes slack and flies' : 'leaves the track and flies'}.</p>` : ''}`;
+    return `${this._table(S)}<div class="eqs" style="margin-top:10px">${eqs}</div>${sign}`;
+  },
+  _table(S) {
+    const f = S.f, st = S.st, swing = S.sys.type === 'string' || S.sys.type === 'rod', rows = [['v', num(f.speed, 4), 'm/s'], ['x', num(f.x, 4), 'm'], ['y', num(f.y, 4), 'm']];
+    if (!f.air) { rows.push(['a_t', num(Math.abs(f.at) < 1e-10 ? 0 : f.at, 4), 'm/s² along the path'], ['a_n', num(Math.abs(f.an) < 1e-10 ? 0 : f.an, 4), 'm/s² toward the center'], [swing ? 'T' : 'N', num(Math.abs(f.N) < 1e-10 ? 0 : f.N, 4), `N${f.N < -1e-9 ? ' (holding it in)' : ''}`]); if (Math.abs(f.f) > 1e-12) rows.push(['f', num(Math.abs(f.f), 4), `N${f.stuck ? ' (holding, static)' : ''}`]); if (f.k) rows.push(['ρ', num(f.rho, 4), 'm']); }
+    const e = st.end, ev = st.log.map(l => `<li>t = ${num(l.t, 4)} s: ${esc(l.text)} at x = ${num(l.x, 4)} m, y = ${num(l.y, 4)} m, moving at ${num(l.speed, 4)} m/s</li>`).join('');
+    const flight = e && !e.stop ? resRows([['Time in the air', num(e.air, 4), 's'], ['Range', num(Math.abs(e.range), 4), 'm, measured level'], ['Highest point', num(e.top, 4), 'm'], ['Landing speed', num(e.speed, 4), 'm/s'], ['Landing angle', num(Math.abs(e.ang), 4), `° ${e.ang < 0 ? 'below' : 'above'} level`]]) : '';
+    return `${resRows(rows)}${ev ? `<h5 class="vs-h" style="margin-top:10px">What Has Happened</h5><ul class="small">${ev}</ul>` : ''}${flight}`;
+  },
+  ledger(S) { if (!S.ok) return null; const e = Curve.energy(S.sys, S.st), it = [{ label: 'Kinetic', value: e.KE, color: C.ke }, { label: 'Height', value: e.PE, color: C.pe }]; if (e.heat || S.sys.P.some(p => p.muk)) it.push({ label: 'Friction heat', value: e.heat, color: C.heat }); return { title: 'Where the energy is', groups: [{ name: 'Energy, height from the ground', unit: 'J', items: it }] }; },
+  series(S) { return pathSeries(S, App.graph && GRAPHS[App.graph] ? App.graph : 'vel'); },
+  _results(S) {
+    if (!S.ok) return { cannot_solve_yet: S.sys.bad }; const f = S.f, st = S.st, r = (x, d = 5) => +(+x).toFixed(d), e = Curve.energy(S.sys, st);
+    return { time_s: r(st.t), in_the_air: !!f.air, x_m: r(f.x), y_m: r(f.y), speed_m_s: r(f.speed), ...(f.air ? {} : { piece: f.piece, accel_along_path_m_s2: r(f.at), accel_toward_center_m_s2: r(f.an), [S.sys.type === 'string' || S.sys.type === 'rod' ? 'tension_N' : 'normal_force_N']: r(f.N, 4), friction_N: r(f.f, 4), radius_of_curve_m: f.k ? r(f.rho) : 'straight' }), weight_N: r(f.W, 4), energy_J: { kinetic: r(e.KE, 4), height: r(e.PE, 4), friction_heat: r(e.heat, 4) },
+      events: st.log.map(l => ({ t_s: r(l.t), what: l.text, x_m: r(l.x), y_m: r(l.y), speed_m_s: r(l.speed) })), ...(st.end && !st.end.stop ? { flight: { time_in_air_s: r(st.end.air), range_m: r(st.end.range), highest_point_m: r(st.end.top), landing_speed_m_s: r(st.end.speed), landing_angle_deg: r(st.end.ang, 3) } } : {}) };
+  },
+  spec(S) { return { course: S.c, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  context(S) { return { family: 'one ball on a path the student built from straight and curved pieces, which can leave the path and fly', course: S.c, sign_convention: 'forward along the path is positive; across the path, the left of travel is positive', results: this._results(S) }; },
+  targets(S) { const o = {}; for (const p of S.c.pieces) { o[p.id] = p.id; o[`piece ${p.id}`] = p.id; } return o; },
+  hints: [
+    ['Before you press Play, decide where the ball will be fastest.', 'Does the ball need the track at the top of a curve, or does the track need the ball?'],
+    ['List what touches the ball. Weight always acts. The track or string acts only while it is in contact or taut.', 'The support force is across the path. Friction is along it.'],
+    ['Write ΣF = m a twice: once along the path, once across it.', 'Across a curve, the acceleration is v²/ρ toward the center, even at constant speed.'],
+    ['Use energy to get the speed at a point, then the across equation to get the support force there.', 'It leaves a track where the normal force reaches zero. After that, only weight acts.'],
+  ],
+  paramsUI(S, box) {
+    const c = S.c, sel = Course.sel && c.pieces.find(p => p.id === Course.sel), opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
+    const nums = (F, p, pre) => F.map(([k, l, u]) => `<div class="bf"><label for="${pre}-${k}">${esc(l)}</label><span><input id="${pre}-${k}" data-g="${pre}" data-f="${k}" type="number" step="any" inputmode="decimal" value="${+(+(p[k] || 0)).toFixed(6)}"><i>${u}</i></span></div>`).join('');
+    const wrap = document.createElement('div'); wrap.className = 'bench';
+    wrap.innerHTML = `
+      <div class="b-row"><label for="c-start">Start from</label><select id="c-start">${opt('', 'Choose an example', true)}${Object.entries(COURSE_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
+        <span class="b-add" role="group" aria-label="Add a piece"><button class="btn" type="button" data-add="line">+ Straight</button><button class="btn" type="button" data-add="arc">+ Curve</button></span>
+        <button class="btn" type="button" id="c-undo"${Course.undo.length ? '' : ' disabled'}>Undo</button></div>
+      <div class="b-parts" role="group" aria-label="Pieces of this path, in order">${c.pieces.map(p => `<button type="button" class="b-chip" data-id="${p.id}" aria-pressed="${p.id === Course.sel}" aria-label="Piece ${p.id}, ${p.kind === 'arc' ? 'curve' : 'straight'}">${p.kind === 'arc' ? '◠ ' : '— '}${p.id}</button>`).join('')}</div>
+      ${sel ? `<fieldset><legend>Piece ${sel.id}, ${sel.kind === 'arc' ? 'Curve' : 'Straight'}</legend>${nums(COURSE_FIELDS[sel.kind], sel, 'cp')}<button class="btn" type="button" id="c-del">Remove ${sel.id}</button></fieldset>` : '<p class="small">Tap a piece in the scene, or a name above, to edit it. Pieces join end to end, each one starting where the last one points.</p>'}
+      <fieldset><legend>The Ball and the Start</legend><div class="bf"><label for="c-type">What holds it</label><select id="c-type">${Object.entries(COURSE_TYPES).map(([k, v]) => opt(k, v, c.type === k)).join('')}</select></div>${nums(COURSE_FIELDS.top, c, 'ct')}</fieldset>`;
+    box.appendChild(wrap); const q = s => wrap.querySelector(s), on = (s, ev, fn) => { const el = q(s); if (el) el[ev] = fn; };
+    on('#c-start', 'onchange', e => { const k = e.target.value; if (!k) return; Course.sel = null; Course.mark(); Course.c = COURSE_STARTS[k][1](); Course.refresh(); });
+    on('#c-undo', 'onclick', () => { const u = Course.undo.pop(); if (!u) return; Course.c = JSON.parse(u); Course.refresh(); });
+    on('#c-type', 'onchange', e => Course.change(x => { x.type = e.target.value; }));
+    on('#c-del', 'onclick', () => Course.change(x => { x.pieces = x.pieces.filter(p => p !== sel); Course.sel = null; }));
+    wrap.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => Course.add(b.dataset.add); });
+    wrap.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const id = b.dataset.id; Course.sel = Course.sel === id ? null : id; buildParamsUI(); const n = document.querySelector(`.b-chip[data-id="${id}"]`); if (n) n.focus(); renderWork(); App.dirty = true; }; });
+    wrap.querySelectorAll('[data-f]').forEach(el => { const piece = el.dataset.g === 'cp', [k, l, , lo, hi] = (piece ? COURSE_FIELDS[sel.kind] : COURSE_FIELDS.top).find(z => z[0] === el.dataset.f), tgt = piece ? sel : c;
+      el.onchange = () => { const v = el.value.trim() === '' ? NaN : +el.value; if (!isFinite(v) || v < lo || v > hi || (k === 'sweep' && Math.abs(v) < 1)) { toast(`${l.split(' (')[0]} can be ${lo} to ${hi}${k === 'sweep' ? ', and at least 1° either way' : ''}. Nothing was changed.`, 3400); buildParamsUI(); return; } Course.change(() => { tgt[k] = v; }); const again = document.getElementById(el.id); if (again) again.focus(); }; });
+  },
+});
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
 const ES = (sec, url) => ({ title: `Engineering Statics: Open & Interactive, ${sec}`, url, by: 'Baker & Haynes' });
 const MM = (sec, url) => ({ title: `Mechanics Map, ${sec}`, url, by: 'Moore et al.' });
@@ -4590,7 +4930,7 @@ function setupSketch() {
 }
 function showParse(res, source, original, isExample, image) {
   const box = $('#intake-result'); box.hidden = false;
-  const def = res && res.template !== 'build' && App.defs[res.template];
+  const def = res && res.template !== 'build' && res.template !== 'path' && App.defs[res.template];
   if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || 'This problem does not fit the eight families in this version.')}</p><p class="small">The lab won't squeeze it into a scene that doesn't fit. If it's blocks, ramps, ropes, pulleys, or springs moving in straight lines, you can build it yourself.</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario('build'); }; return; }
   if (Intake.shot && Intake.shot !== (App.cur.imported && App.cur.imported.image)) URL.revokeObjectURL(Intake.shot);
   Intake.shot = image ? URL.createObjectURL(image) : null;
@@ -4723,13 +5063,14 @@ function initIntake() {
 
 /* ===== Boot ===== */
 const IDLE = {
+  path: S => !S.ok ? S.sys.bad[0] : S.t === 0 && S.f.stuck && 'Nothing moves from here. Give it a starting speed, start it on a slope, or lower the friction.',
   build: S => !S.ok ? S.sys.bad[0] : !S.eng && S.t === 0 && S.st.v.every(v => !v) && S.f.a.every(a => Math.abs(a) < 1e-9) && 'Everything balances, so nothing moves. Change a mass, a force, or the friction.',
   cable: S => !S.cut && 'The knot is in equilibrium, so nothing moves. Cut a cable with Break to see what happens.',
   truss: S => !S.col && 'The truss is in equilibrium. Break a member or a support to see it fail.',
   beam: S => !S.fall && 'The beam is in equilibrium. Remove a support with Break to see it fail.',
   incline: S => !S.r.slips && !S.sliding && 'Friction holds the crate. Tilt the ramp past the slip angle first.',
 };
-function ended(S) { return (S.id === 'build' && !!S.over) || (S.id === 'collision' && S.ended) || (S.id === 'ballistic' && S.phase === 'done') || ((S.id === 'incline' || S.id === 'springs') && S.done); }
+function ended(S) { return ((S.id === 'build' || S.id === 'path') && !!S.over) || (S.id === 'collision' && S.ended) || (S.id === 'ballistic' && S.phase === 'done') || ((S.id === 'incline' || S.id === 'springs') && S.done); }
 function togglePlay() {
   const S = App.cur;
   if (!App.playing) {
@@ -4777,7 +5118,7 @@ function boot() {
   requestAnimationFrame(frame);
   initTutor();
   window.MOL = {
-    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead,
+    Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS,
     App, View, load: (id, o) => loadScenario(id, o || {}), stage: setStage, tool: setTool,
     layers: o => { Object.assign(App.layers, o); syncLayersUI(); App.dirty = true; },
     run(sec) {
