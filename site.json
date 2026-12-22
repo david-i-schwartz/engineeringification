@@ -5,11 +5,15 @@
     "name": "Engineeringification",
     "short": "ENG",
     "blurb": "every tool behind one icon",
-    "version": "0.1",
-    "date": "4 Dec 2026",
-    "changes": "First version. The front page becomes a launcher: add it to your Home Screen once and every tool opens from it. New: Show Me How pictures for iPhone and iPad, Start Straight In, Back Up My Saves and Restore, and an Install button on Android."
+    "version": "0.2",
+    "date": "22 Dec 2026",
+    "changes": "A ‹ DIS link at the top goes back to Dave’s Interesting Stuff, the site this one belongs to."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
+  "parent": {
+    "short": "DIS",
+    "url": "https://david-i-schwartz.github.io/web-mobile-apps/"
+  },
   "accent": "#B4532A",
   "foot": "Each tool is one HTML file that runs in your browser. Nothing is uploaded unless you turn on an optional AI helper and choose where it sends questions. Code licensed under GPL-3.0.",
   "readme": [
