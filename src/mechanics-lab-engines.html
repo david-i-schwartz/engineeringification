@@ -428,6 +428,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.8.1</b> (22 Dec 2026): Found by random testing. The Beam Builder now marks the largest shear correctly when a spread load changes from pushing down to pushing up partway along. A truss that is a hair away from being able to move now says so, in place of showing enormous forces.</li>
             <li><b>1.8</b> (22 Dec 2026): 3D. A shared 3D view you can turn by dragging, with Isometric, Front, Top, and Right Side views and a Three Views layout. Its first scene is Build a Space Truss: joints in x, y, and z, six kinds of support, and every member force from three equations at each joint. Six examples. The Engines edition now says so in its name, and the physics engine menu sits at the top of the Build panel.</li>
             <li><b>1.7</b> (22 Dec 2026): Build a beam. Place supports, point loads, spread loads, and couples on a beam. The Lab solver finds the support forces and draws the shear and bending moment diagrams, with the largest values marked and a cut you can slide along the beam. Eight examples.</li>
             <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
@@ -4585,6 +4586,7 @@ const Truss = {
     if (rank < n) { bad.push(k === n ? 'The count is right, but this truss can still move. Look for a four-sided panel with no diagonal, or supports that all push the same way.' : `Part of this truss can move, even though another part has more members than it needs. ${say}`); return out; }
     if (k > n) { bad.push(`This truss is statically indeterminate: equilibrium alone can't find its forces. ${say} Remove ${k - n} member${k - n === 1 ? '' : 's'} or support force${k - n === 1 ? '' : 's'}.`); return out; }
     const x = this.gauss(A, b), scale = Math.max(1, ...J.map(j => Math.hypot(j.Fx || 0, j.Fy || 0)));
+    if (x.some(v => !isFinite(v) || Math.abs(v) > 1e7 * scale)) { bad.push('This truss is on the edge of moving, so its forces come out enormous. Move a joint a little, so that no joint sits almost in line with the joints it is tied to.'); return out; }
     cols.forEach((c, q) => { const v = Math.abs(x[q]) < 1e-9 * scale ? 0 : x[q]; if (c.m) { out.T[c.m.id] = v; if (v === 0) out.zero.push(c.m.id); } else { const R = out.R[c.j.id] || (out.R[c.j.id] = { x: 0, y: 0 }); R.x += c.d[0] * v; R.y += c.d[1] * v; } });
     let fx = 0, fy = 0, mz = 0; const o = J[0];
     for (const j of J) { const R = out.R[j.id] || { x: 0, y: 0 }, X = (j.Fx || 0) + R.x, Y = (j.Fy || 0) + R.y; fx += X; fy += Y; mz += (j.x - o.x) * Y - (j.y - o.y) * X; }
@@ -4830,6 +4832,9 @@ const Girder = {
     const B = this.breaks(w), cand = [];
     for (let i = 0; i + 1 < B.length; i++) {
       const a = B[i], b = B[i + 1]; cand.push({ x: a, ...this.cut(w, sol, a, 1) }, { x: b, ...this.cut(w, sol, b, -1) });
+      /* the shear peaks inside a piece where the spread load passes through zero (dV/dx = −w) */
+      const wAt = x => w.loads.reduce((t, p) => t + (p.kind === 'dist' && x > p.x1 && x < p.x2 ? p.w1 + (p.w2 - p.w1) * (x - p.x1) / (p.x2 - p.x1) : 0), 0), e = (b - a) * 1e-9, wa = wAt(a + e), wb = wAt(b - e);
+      if (wa * wb < 0) { const xz = a + (b - a) * wa / (wa - wb); cand.push({ x: xz, ...this.cut(w, sol, xz, 1) }); }
       const N = 40; let px = a, pv = this.cut(w, sol, a, 1).V;
       for (let k = 1; k <= N; k++) { const x = a + (b - a) * k / N, v = this.cut(w, sol, x, k === N ? -1 : 1).V;
         if (k < N && Math.abs(v) < 1e-12 * sol.res.scale) cand.push({ x, V: 0, M: this.cut(w, sol, x, 1).M });
@@ -5095,6 +5100,7 @@ const Truss3 = {
     if (Truss.rank(A) < n) { bad.push(k === n ? 'The count is right, but this truss can still move. Look for a four-sided panel with no diagonal, a joint whose members all lie in one flat plane, or supports that let the whole truss slide or turn.' : `Part of this truss can move, even though another part has more members than it needs. ${say}`); return out; }
     if (k > n) { bad.push(`This truss is statically indeterminate: equilibrium alone can't find its forces. ${say} Remove ${k - n} member${k - n === 1 ? '' : 's'} or support force${k - n === 1 ? '' : 's'}.`); return out; }
     const x = Truss.gauss(A, b), scale = Math.max(1, ...J.map(j => Math.hypot(j.Fx || 0, j.Fy || 0, j.Fz || 0)));
+    if (x.some(v => !isFinite(v) || Math.abs(v) > 1e7 * scale)) { bad.push('This truss is on the edge of moving, so its forces come out enormous. Move a joint a little, so that no joint sits almost in one flat plane with the joints it is tied to.'); return out; }
     cols.forEach((c, q) => { const v = Math.abs(x[q]) < 1e-9 * scale ? 0 : x[q]; if (c.m) { out.T[c.m.id] = v; if (v === 0) out.zero.push(c.m.id); } else { const R = out.R[c.j.id] || (out.R[c.j.id] = { x: 0, y: 0, z: 0 }); R.x += c.d[0] * v; R.y += c.d[1] * v; R.z += c.d[2] * v; } });
     const f = [0, 0, 0], mo = [0, 0, 0], o = J[0];
     for (const j of J) { const R = out.R[j.id] || { x: 0, y: 0, z: 0 }, X = (j.Fx || 0) + R.x, Y = (j.Fy || 0) + R.y, Z = (j.Fz || 0) + R.z, rx = j.x - o.x, ry = j.y - o.y, rz = j.z - o.z; f[0] += X; f[1] += Y; f[2] += Z; mo[0] += ry * Z - rz * Y; mo[1] += rz * X - rx * Z; mo[2] += rx * Y - ry * X; }
