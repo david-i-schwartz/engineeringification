@@ -216,6 +216,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .results { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 10px; font-size: 13px; margin-top: 8px; align-items: baseline; }
 .results .k { font-family: var(--font-text); font-style: italic; font-size: 15px; }
 .results .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.results.wide { grid-template-columns: auto auto 1fr; }
+.results.wide .v { white-space: nowrap; }
 .results .u { font-family: var(--font-mono); color: var(--ink-3); font-size: 12px; }
 table.cand { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
 table.cand th, table.cand td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -488,6 +490,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.15</b> (23 Dec 2026): Math Tools. Five new scenes you change by dragging points or typing values. Points and Turned Axes: polar coordinates, moved and turned axes, and a force split along a slope. Cylindrical and Spherical Coordinates: one point in 3D, named three ways. Lines, Rays, and Closest Points: the nearest point on a line, where two lines cross, and whether a ray hits a circle. Planes and Distances: a plane's normal, the distance to a point, and where a line goes through. Four Centers of a Triangle: the centroid, incenter, circumcenter, and orthocenter. The glossary has six new entries to go with them.</li>
             <li><b>1.14</b> (23 Dec 2026): Metric and US units. Two buttons beside Play switch every scene between them: the problem, the picture, the sliders and boxes, the graphs, and the worked equations. US units use feet, pounds-force or kips, and slugs, and a problem gives its masses in pounds-mass too. Nothing you saved changes. Long equation lines now wrap on a narrow phone, buttons under the scene are taller on touch screens, the names and force labels in Fluid Pressure and the 3D scenes no longer cover each other or sit on dark boxes, and Curves and Flight shows its numbers for the exact moment you pause. A link to Open Formula Tables is in the glossary and under Learn the Ideas.</li>
             <li><b>1.13</b> (23 Dec 2026): Glossary. A new button beside Find a Scene opens plain-word definitions, from units and significant figures to momentum and time steps. Search it, sort it from A to Z, or show only the terms for the scene you are in, and tap a scene to see the idea at work. It covers metric and US units, including pounds-mass, pounds-force, and slugs, with a table of conversions from NIST Special Publication 811.</li>
             <li><b>1.12</b> (23 Dec 2026): Find a Scene. One button now opens every scene, sorted by big idea: Math Tools, Motion, Forces at Rest, Forces in Motion, and Conservation Laws. Search by any word, show only 2D or 3D, or only ready-made examples or scenes you build, or sort by a Statics or Dynamics course in textbook order. Every scene, and all your saved work, is the same as before.</li>
@@ -1365,6 +1368,8 @@ function resizeCanvas() {
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
   App.dirty = true;
 }
+/* noScale and noGrid can be yes or no, or a function of the scene */
+const orAsk = (f, S) => (typeof f === 'function' ? f(S) : f);
 function drawGrid() {
   const c = ctx, s = View.s;
   const steps = Units.us ? [1 / 60, 1 / 30, 1 / 12, 1 / 6, 0.5, 1, 2, 5, 10, 20, 50].map(x => x * Units.US.ft) : [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10];
@@ -1382,7 +1387,7 @@ function drawGrid() {
   return major;
 }
 function drawScaleBar() {
-  if (App.cur && App.cur.def.noScale) return;
+  if (App.cur && orAsk(App.cur.def.noScale, App.cur)) return;
   const ft = Units.US.ft, nice = Units.us ? [1 / 24, 1 / 12, 1 / 6, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100].map(x => x * ft) : [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20];
   const L = nice.find(v => v * View.s >= 60) || nice[nice.length - 1];
   const px = L * View.s, X = 16, Y = View.h - 16;
@@ -1399,7 +1404,7 @@ function draw() {
   const pad = S.def.pad ? S.def.pad(narrow) : { l: 24, r: 24, t: narrow ? 64 : 86, b: 40 };
   const bnd = App.drag && S._bounds ? S._bounds : (S._bounds = S.def.bounds(S));
   View.fit(bnd, pad);
-  if (!S.def.noGrid) drawGrid();
+  if (!orAsk(S.def.noGrid, S)) drawGrid();
   S.def.draw(S, D, { stage: App.stage, layers: App.layers, tool: App.tool, hover: App.hover, hl: App.hl, hlParam: App.hlParam, narrow });
   if (App.tool === 'move' && S.def.handles) {
     for (const h of S.def.handles(S)) {
@@ -1708,8 +1713,8 @@ function eqRow(lhsMarkup, tag, numLine, ok) {
   const nl = numLine ? String(numLine).replace(/(^|\s)-(?=[\s(\d\uE000])/g, '$1−') : '';
   return `<div class="eq ${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><span class="lhs">${m(lhsMarkup)}</span><span class="tag">${tag || ''}</span>${nl ? `<span class="num">${nl}</span>` : ''}</div>`;
 }
-function resRows(rows) {
-  return `<div class="results">${rows.map(([k, v, u]) => `<span class="k">${m(k)}</span><span class="v">${v}</span><span class="u">${u || ''}</span>`).join('')}</div>`;
+function resRows(rows, wide) { // wide: values such as (x, y, z) stay on one line, and the words after them wrap
+  return `<div class="results${wide ? ' wide' : ''}">${rows.map(([k, v, u]) => `<span class="k">${m(k)}</span><span class="v">${v}</span><span class="u">${u || ''}</span>`).join('')}</div>`;
 }
 function prompts(list) { return `<ol class="prompts">${list.map(s => `<li>${s}</li>`).join('')}</ol>`; }
 function given(p, text) { return `<span class="given" data-p="${p}">${text}</span>`; }
@@ -4498,6 +4503,11 @@ defineScenario({
 
 /* ===== Find a Scene: one catalog, sorted by big idea or by course ===== */
 const SCENES = { // scene id -> [label, other words to find it by]. Every scene has one home in IDEAS; words and filters find it from anywhere else.
+  coords: ['Points and Turned Axes', 'math geometry coordinate system polar rectangular cartesian rotate rotation frame transform components vector'],
+  coords3: ['Cylindrical and Spherical Coordinates', 'math geometry coordinate system polar rectangular cartesian angle latitude azimuth elevation'],
+  rays: ['Lines, Rays, and Closest Points', 'math geometry parametric line segment intersection crossing circle distance dot product raycast collision detection game physics'],
+  centers: ['Four Centers of a Triangle', 'math geometry centroid incenter circumcenter orthocenter centre euler line circle'],
+  planes: ['Planes and Distances', 'math geometry normal cross product dot product line ray intersection triangle raycast game physics'],
   area: ['Centroids and Mohr\'s Circle', 'math geometry center centre shape second moment of area principal axes stress parallel axis'],
   mass: ['Mass Moments of Inertia', 'math rotation rotational spin center centre of mass radius of gyration parallel axis'],
   line: ['Speed Up, Brake, and Catch Up', 'kinematics velocity acceleration position stopping distance graph'],
@@ -4534,9 +4544,9 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   hit: ['Bounces and Glancing Hits', 'impulse conservation linear momentum restitution impact collision ball disc contact'],
   orbit: ['Strings, Spins, and Orbits', 'conservation angular momentum gravity satellite kepler impulse skater'],
 };
-const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3']);
+const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
-  ['Math Tools', 'What do I need to describe it?', [['Centers, Areas, and Mass', ['area', 'mass']]]],
+  ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'mass']]]],
   ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel']]]],
   ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Fluids at Rest', ['fluid']]]],
   ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn']], ['Turning and Rolling', ['spin', 'roll']], ['Springs and Vibrations', ['vibe']]]],
@@ -4545,6 +4555,7 @@ const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A gr
 ];
 const COURSES = { // textbook order
   statics: [
+    ['Math Tools', ['coords', 'coords3', 'rays', 'planes', 'centers']],
     ['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
     ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'mass', 'fluid']]],
   dynamics: [
@@ -4648,21 +4659,27 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Square Root", "√x", "The number that, times itself, gives x. An exponent of one half means the same thing. Many motion problems end in one, and only one sign makes physical sense.", [], "radical exponent"],
     ["Prefix", "k, M, m, µ", "A letter that scales a metric unit: kilo is 1,000, mega is a million, milli is a thousandth, and micro is a millionth. Case matters: MN and mN differ by a billion.", [], "metric kilo mega milli micro"],
     ["Rearranging an Equation", "", "Doing the same thing to both sides until the unknown stands alone. From F = m a, dividing both sides by m gives a = F/m. Solve with letters first, and put numbers in last.", [], "algebra solve isolate"],
-    ["Simultaneous Equations", "", "Several equations that must all be true at once. You need as many independent equations as unknowns, which is why a flat rigid body can have only three unknown forces.", ["cables3", "machine"], "algebra system linear matrix"],
-    ["Quadratic Equation", "ax² + bx + c = 0", "An equation with a squared unknown. It can have two answers, such as the two times a ball passes the same height.", ["path", "line"], "algebra roots"],
-    ["Sine, Cosine, and Tangent", "", "Ratios of the sides of a right triangle: opposite over hypotenuse, adjacent over hypotenuse, and opposite over adjacent. They split a slanted force into its level and upright parts.", ["cable", "incline"], "trigonometry trig sin cos tan angle"],
+    ["Simultaneous Equations", "", "Several equations that must all be true at once. You need as many independent equations as unknowns, which is why a flat rigid body can have only three unknown forces.", ["cables3", "machine", "rays"], "algebra system linear matrix"],
+    ["Quadratic Equation", "ax² + bx + c = 0", "An equation with a squared unknown. It can have two answers, such as the two times a ball passes the same height.", ["path", "line", "rays"], "algebra roots"],
+    ["Sine, Cosine, and Tangent", "", "Ratios of the sides of a right triangle: opposite over hypotenuse, adjacent over hypotenuse, and opposite over adjacent. They split a slanted force into its level and upright parts.", ["cable", "incline", "coords"], "trigonometry trig sin cos tan angle"],
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", ["result", "cable"], "arrow magnitude direction"],
-    ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", ["cable", "result"], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["cables3", "space"], "direction cosine"],
-    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["power"], "scalar product angle"],
-    ["Cross Product", "A × B", "Multiplies two vectors into a third, at right angles to both. It gives the moment of a force in 3D: M = r × F.", ["moment3"], "vector product right hand"],
-    ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", ["incline", "motion3"], "axes origin frame cartesian"],
-    ["Polar Coordinates", "r, θ", "Describing a point by its distance and its angle, in place of x and y. They suit anything that turns about a center.", ["orbit"], "cylindrical angle"],
-    ["Parametric Line", "P = A + t d", "A line written as a starting point plus some amount t of a direction. Game code uses it for rays, paths, and collision tests.", [], "ray geometry primitive"],
-    ["Plane", "", "A flat surface that goes on forever, set by one point and a direction at right angles to it. That direction is called its normal.", [], "normal geometry primitive"],
+    ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", ["cable", "result", "coords"], "resolve axis"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["cables3", "space", "planes"], "direction cosine"],
+    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["power", "rays"], "scalar product angle"],
+    ["Cross Product", "A × B", "Multiplies two vectors into a third, at right angles to both. It gives the moment of a force in 3D: M = r × F.", ["moment3", "planes"], "vector product right hand"],
+    ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", ["incline", "motion3", "coords"], "axes origin frame cartesian"],
+    ["Polar Coordinates", "r, θ", "Describing a point by its distance and its angle, in place of x and y. They suit anything that turns about a center.", ["orbit", "coords"], "cylindrical angle"],
+    ["Cylindrical Coordinates", "r, θ, z", "Polar coordinates on the floor, plus a height. They suit anything that turns about one axis, such as a crane or a screw.", ["coords3", "motion3"], "3d pole axis"],
+    ["Spherical Coordinates", "ρ, θ, φ", "A point in space from one distance and two angles, as on a globe. Books disagree on which angle gets which letter, so check the picture first.", ["coords3"], "3d azimuth elevation latitude radar"],
+    ["Turned Axes", "x′, y′", "Axes turned to suit the problem, such as one along a ramp and one straight out of it. The numbers for a point or a force change, but the point and the force don’t.", ["coords", "incline"], "rotated rotate tilted frame transform"],
+    ["Parametric Line", "P = A + t d", "A line written as a starting point plus some amount t of a direction. Game code uses it for rays, paths, and collision tests.", ["rays", "planes"], "ray geometry primitive"],
+    ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", ["rays"], "raycast raycasting distance"],
+    ["Plane", "", "A flat surface that goes on forever, set by one point and a direction at right angles to it. That direction is called its normal.", ["planes"], "normal geometry primitive"],
+    ["Normal of a Plane", "n", "The direction at right angles to a flat surface. The cross product of two edges gives it, and it says which way a wall, a floor, or a triangle faces.", ["planes"], "normal vector perpendicular face"],
     ["Matrix", "", "A grid of numbers. It can hold a whole set of equations, or turn, stretch, and move every point of a shape at once.", ["cables3", "space"], "matrices transform linear algebra"],
-    ["Centroid", "x̄, ȳ", "The balance point of a shape. A cutout with that outline would balance on a pin there.", ["area"], "center centre area average"],
+    ["Centroid", "x̄, ȳ", "The balance point of a shape. A cutout with that outline would balance on a pin there.", ["area", "centers"], "center centre area average"],
+    ["Incenter, Circumcenter, and Orthocenter", "I, O, H", "Three more centers of a triangle. The incenter is the same distance from every side, the circumcenter is the same distance from every corner, and the orthocenter is where the altitudes cross.", ["centers"], "euler line triangle altitude bisector inscribed circle"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["mass"], "centre gravity balance"],
     ["Center of Gravity", "", "The point where the whole weight seems to act. Near the ground it is the same point as the center of mass.", ["body3", "grip"], "centre weight"],
     ["Second Moment of Area", "I", "How far a shape’s area is spread from an axis, in units of length to the fourth power. It tells how well a beam’s cross-section resists bending. Also called the area moment of inertia.", ["area"], "inertia beam stiffness"],
@@ -5676,6 +5693,7 @@ const Space = {
   a: 0.6, e: 0.5, mode: 'one', c: [0, 0, 0], R: 1, warned: false,
   PRESETS: { iso: ['Isometric', Math.PI / 4, Math.atan(Math.SQRT1_2)], front: ['Front', -Math.PI / 2, 0], top: ['Top', -Math.PI / 2, Math.PI / 2], side: ['Right Side', 0, 0] },
   load() { try { const d = JSON.parse(localStorage.getItem(VIEW_KEY)); if (d && typeof d.a === 'number' && isFinite(d.a) && typeof d.e === 'number' && isFinite(d.e)) { this.a = ((d.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; this.e = clamp(d.e, -Math.PI / 2, Math.PI / 2); this.mode = d.mode === 'quad' ? 'quad' : 'one'; return; } } catch (e) { /* use the start view */ } this.a = this.PRESETS.iso[1]; this.e = this.PRESETS.iso[2]; },
+  loadOnce() { if (!this.ready) { this.ready = true; this.load(); } },
   save() { try { localStorage.setItem(VIEW_KEY, JSON.stringify({ a: this.a, e: this.e, mode: this.mode })); } catch (e) { /* the view is not worth a warning */ } },
   /* right, up, and toward-you unit vectors for a view from azimuth a and elevation e */
   basis(a, e) { const ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e); return { r: [-sa, ca, 0], u: [-ca * se, -sa * se, ce], n: [ca * ce, sa * ce, se] }; },
@@ -9106,6 +9124,560 @@ defineScenario({
     ['Check: with no friction the answer should drop to the frictionless value.', 'Check units: moments in N·m, so turn mm into m.'],
   ],
   paramsUI(S, box) { kindPanel(Lathe, box, 'k', MACH_STARTS, MACH_FIELDS, MACH_KINDS); },
+});
+/* ===== Math Tools: what these scenes share =====
+   Each one is a picture you change by dragging points or typing values. Nothing moves by itself.
+   mathScene fills in the parts that are the same: the store, the banner, the fix-first message, and what the tutor and the spec are told. */
+function mathScene(o) {
+  const St = o.store;
+  defineScenario({
+    group: 'Build', params: {}, notes: [], tools: ['move'], toolTips: { move: 'Drag a pink ring to move a point' }, tall: !!o.space, noGrid: !!o.space,
+    idle: S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
+    pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
+    init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
+    solve(S) { const w = S.w = St.w, r = S.r = o.solver.solve(w); S.ok = r.ok; S.banner = r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' }; },
+    ledger() { return null; }, targets() { return {}; },
+    spec(S) { return { [o.specName]: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+    context(S) { return { family: o.family, scene: S.w, ...(o.space ? { view: Space.describe() } : {}), sign_convention: o.signs, results: this._results(S) }; },
+    _results(S) { return S.r.ok ? this._answers(S.r, S.w) : { cannot_solve_yet: S.r.bad }; },
+    statement(S) { const t = this._describe(S), q = this._ask(S.w.kind); return { text: esc(t), plain: t, ...q }; },
+    work(S, st) { const k = S.w.kind; if (st === 0) return prompts(o.look[k]); if (!S.r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${S.r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+      if (st === 1) return `<p>${o.idea[k]}</p>`; const e = this._eqs(S, st); return st === 2 ? `<div class="eqs">${e.eqs}</div>` : `${resRows(e.rows, true)}<div class="eqs">${e.check}</div><div class="eqs" style="margin-top:10px">${e.eqs}</div>`; },
+    paramsUI(S, box) {
+      if (o.space) { const v = document.createElement('div'); v.className = 'bench'; v.innerHTML = Space.controlsHTML(); box.appendChild(v); Space.bind(v, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); }); }
+      kindPanel(St, box, o.pre, o.starts, o.fields, o.kinds);
+    },
+    ...(o.space ? { spin: spinView } : {}),
+    ...o,
+  });
+}
+function spinView(S, dx, dy) {
+  Space.turn(-dx * 0.01, dy * 0.01); const say = document.getElementById('sp-say'); if (say) say.textContent = `Now: ${Space.describe()}.`;
+  document.querySelectorAll('.sp-view [data-view][aria-pressed]').forEach(b => { if (b.dataset.view !== 'quad') b.setAttribute('aria-pressed', String(Space.isPreset() === b.dataset.view)); });
+}
+const checkRow = (what, res, tol, how) => eqRow(what, okTag(res, tol), how, Math.abs(res) <= tol);
+/* a flat picture's frame: every point, with some room around them */
+function flatFrame(pts, least = 1) {
+  const x = pts.map(p => p[0]), y = pts.map(p => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), hw = Math.max(least, x1 - x0) * 0.6, hh = Math.max(least, y1 - y0) * 0.6;
+  return { x0: (x0 + x1) / 2 - hw, x1: (x0 + x1) / 2 + hw, y0: (y0 + y1) / 2 - hh, y1: (y0 + y1) / 2 + hh };
+}
+const gridStep = span => (span > 60 ? 5 : span > 24 ? 1 : span > 6 ? 0.5 : span > 1.5 ? 0.1 : 0.01);
+/* a point you can drag: its two fields in the store */
+function pointHandle(St, S, fx, fy) {
+  const v = St.w.v, b = S._bounds || S.def.bounds(S), g = gridStep(Math.max(b.x1 - b.x0, b.y1 - b.y0));
+  return { id: fx, x: v[fx], y: v[fy], start: () => St.mark(), drag: (x, y) => { St.nudge(fx, Units.snap(x, g)); St.nudge(fy, Units.snap(y, g)); }, end: () => St.endDrag() };
+}
+/* the same in 3D: it moves in the plane that faces you most */
+function pointHandles3(St, f) {
+  const v = St.w.v, g = gridStep(Space.R * 2);
+  return Space.panes().map(P => { const p = Space.proj(f.map(k => v[k]), P);
+    return { id: f[0] + '@' + P.key, x: p[0], y: p[1], start: () => St.mark(), end: () => St.endDrag(),
+      drag: (x, y) => { const q = Space.proj(f.map(k => v[k]), P), m = Space.slide(P, x - q[0], y - q[1]); if (!m) return; for (const [k, d] of [[m.i, m.s], [m.j, m.t]]) St.nudge(f[k], Units.snap(v[f[k]] + d, g)); } }; });
+}
+/* the x and y axes, across the whole canvas */
+function axes2(D, lab) {
+  const x0 = View.wx(0), x1 = View.wx(View.w), y0 = View.wy(View.h), y1 = View.wy(0), col = alpha(C.ink, 0.55); D.line(x0, 0, x1, 0, col, 1.3); D.line(0, y0, 0, y1, col, 1.3);
+  if (!lab) return; const X = View.X(0), Y = View.Y(0); if (Y > 60 && Y < View.h - 20) D.textPx(View.w - 14, Y - 11, 'x', { font: FONT.math(15), align: 'center' }); if (X > 10 && X < View.w - 10) D.textPx(X + 12, 88, 'y', { font: FONT.math(15), align: 'center' });
+}
+/* a dot with its name, and its coordinates once there are numbers to show. A phone shows only the key ones, to keep the names apart */
+function dot2(D, p, name, o = {}) {
+  const X = View.X(p[0]), Y = View.Y(p[1]); D.dotPx(X, Y, o.r || 4.5, o.color || C.ink); if (o.lab === false) return;
+  const left = o.left ?? X > View.w - 150; D.textPx(X + (left ? -13 : 13), Y + (o.dy ?? -13), o.at && (o.key || View.w > 560) ? `${name} (${num(p[0], 3, 'm')}, ${num(p[1], 3, 'm')})` : name, { font: FONT.ui(12, 700), align: left ? 'right' : 'left', color: o.color || C.ink, bg: alpha(C.paper, 0.8) });
+}
+/* ===== Points and turned axes: the solver =====
+   One point or one arrow, described in two ways. Units: m, N, degrees. Angles are counterclockwise from the +x axis. Nothing here draws. */
+const FRAM_D = Math.PI / 180;
+const Frames = {
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u);
+    if (w.kind === 'polar') {
+      q.r = Math.hypot(v.x, v.y); if (q.r < 1e-9) { bad.push('The point sits on the origin, so it has no direction. Move it away.'); return q; }
+      q.th = Math.atan2(v.y, v.x) / FRAM_D; q.th360 = q.th < 0 ? q.th + 360 : q.th; q.calc = v.x === 0 ? null : Math.atan(v.y / v.x) / FRAM_D; q.off = q.calc === null ? null : Math.abs(q.th - q.calc) > 1e-9;
+      q.quad = v.x === 0 || v.y === 0 ? 0 : v.x > 0 ? (v.y > 0 ? 1 : 4) : v.y > 0 ? 2 : 3;
+      q.say = `P is ${n4(q.r)} m from the origin, at ${n4(q.th)}° from the +x axis. ${q.calc === null ? 'Here y / x would divide by zero, but the direction is still plain to see.' : q.off ? `A calculator's tan⁻¹(y / x) says ${n4(q.calc)}°, which points the opposite way. Add or subtract 180° because x is negative.` : 'Because x is positive, a calculator\'s tan⁻¹(y / x) gets it right.'}`;
+    } else if (w.kind === 'axes') {
+      const c = Math.cos(v.ph * FRAM_D), s = Math.sin(v.ph * FRAM_D), dx = v.x - v.a, dy = v.y - v.b; q.dx = dx; q.dy = dy; q.u = c * dx + s * dy; q.w = -s * dx + c * dy; q.back = [v.a + c * q.u - s * q.w, v.b + s * q.u + c * q.w]; q.dist = Math.hypot(dx, dy);
+      q.say = `The same point has two addresses: (${n4(v.x)}, ${n4(v.y)}) m on the old axes, and (${n4(q.u)}, ${n4(q.w)}) m on the new ones.`;
+    } else {
+      const f = v.al * FRAM_D, g = (v.al - v.ph) * FRAM_D; q.Fx = v.F * Math.cos(f); q.Fy = v.F * Math.sin(f); q.Ft = v.F * Math.cos(g); q.Fn = v.F * Math.sin(g); q.be = v.al - v.ph;
+      const z = x => Math.abs(x) < 1e-9 * v.F; if (z(q.Ft)) q.Ft = 0; if (z(q.Fn)) q.Fn = 0; if (z(q.Fx)) q.Fx = 0; if (z(q.Fy)) q.Fy = 0;
+      q.say = `The force has ${q.Ft ? `${n4(Math.abs(q.Ft))} N ${q.Ft < 0 ? 'down' : 'up'} the slope` : 'nothing along the slope'}, and ${q.Fn ? `${n4(Math.abs(q.Fn))} N ${q.Fn < 0 ? 'into it' : 'away from it'}` : 'nothing across it'}. It is still one force, so use these two parts or the x and y parts, never all four.`;
+    }
+    q.ok = true; return q;
+  },
+};
+const FRAM_KEY = 'mol:coords';
+const FRAM_KINDS = { polar: 'One point, two ways to say where', axes: 'Moved and turned axes', parts: 'A force along tilted axes' };
+const FRAM_FIELDS = {
+  polar: [['x', 'x of P', -1000, 1000, 'm'], ['y', 'y of P', -1000, 1000, 'm']],
+  axes: [['x', 'x of P', -1000, 1000, 'm'], ['y', 'y of P', -1000, 1000, 'm'], ['a', 'New origin, x', -1000, 1000, 'm'], ['b', 'New origin, y', -1000, 1000, 'm'], ['ph', 'New axes turned by φ', -360, 360, '°']],
+  parts: [['F', 'Size of the force', 0.001, 1000000, 'N'], ['al', 'Direction of the force, α, from +x', -360, 360, '°'], ['ph', 'Slope of the surface, φ, from +x', -90, 90, '°']],
+};
+const FRAM_STARTS = {
+  first: ['A point at 3, 4', () => kindState('polar', { x: 3, y: 4 })],
+  second: ['A point where the calculator is wrong', () => kindState('polar', { x: -3, y: 3 })],
+  third: ['A point below and to the left', () => kindState('polar', { x: -4, y: -3 })],
+  turned: ['Axes turned about the same origin', () => kindState('axes', { x: 4, y: 2, a: 0, b: 0, ph: 30 })],
+  moved: ['Axes moved and turned', () => kindState('axes', { x: 5, y: 4, a: 2, b: 1, ph: 45 })],
+  robot: ['A wall seen by a robot', () => kindState('axes', { x: 1, y: 6, a: 4, b: 2, ph: 120 })],
+  weight: ['Weight on a 30° ramp', () => kindState('parts', { F: 100, al: -90, ph: 30 })],
+  pull: ['A pull on a crate on a ramp', () => kindState('parts', { F: 200, al: 50, ph: 20 })],
+};
+/* ===== Points and turned axes: the scene ===== */
+const Compass = kindStore(FRAM_KEY, FRAM_STARTS, FRAM_FIELDS, 'first', 'point');
+mathScene({
+  noScale: S => S.w.kind === 'parts', noGrid: S => S.w.kind === 'parts', // the arrows there are drawn to a force scale
+  id: 'coords', topic: 'Coordinate Systems', title: 'One point, many addresses', short: 'Points and Axes', specName: 'coordinates_2d',
+  store: Compass, solver: Frames, pre: 'c2', starts: FRAM_STARTS, fields: FRAM_FIELDS, kinds: FRAM_KINDS,
+  family: 'one point or force described in rectangular, polar, moved, or turned axes (math tools)', signs: 'x right, y up, angles counterclockwise from +x',
+  questions: ['Why can a calculator give the wrong angle for a point?', 'Does turning the axes move the point?', 'Why do we tilt the axes for a block on a ramp?'],
+  look: {
+    polar: ['Drag P all the way around the origin. Where does the angle change sign?', 'Which stays the same when P goes around a circle: x, y, r, or θ?', 'Put P where x is negative. Can y / x tell it apart from the point straight across the origin?'],
+    axes: ['Turn the new axes. Does the point move?', 'Which numbers change, and which distance never does?', 'Can you turn the axes until one of the new coordinates is zero?'],
+    parts: ['Is the arrow longer along the slope or across it?', 'Change the slope until one part disappears. What is special about that angle?', 'Do the parts along the slope add up to a different force?'],
+  },
+  idea: {
+    polar: 'A point can be named by how far right and how far up it is (x and y), or by how far away it is and in what direction (r and θ). Draw the right triangle under the point: r is its long side, and x and y are its legs.',
+    axes: 'Two sets of axes measure the same point. First ask how far the point is from the new origin, along the old directions. Then ask how much of that step lies along each new axis.',
+    parts: 'One arrow can be split along any two directions at right angles. On a slope, choose one along the surface and one straight out of it. A block that slides then moves along only one of them.',
+  },
+  bounds(S) { const v = S.w.v, k = S.w.kind; if (k === 'polar') { const R = Math.max(0.5, Math.hypot(v.x, v.y)); return { x0: -1.15 * R, x1: 1.15 * R, y0: -1.15 * R, y1: 1.15 * R }; } if (k === 'axes') { const L = Math.max(1, Math.hypot(v.x - v.a, v.y - v.b)); return flatFrame([[0, 0], [v.x, v.y], [v.a - 0.6 * L, v.b - 0.6 * L], [v.a + 0.6 * L, v.b + 0.6 * L]]); } return { x0: -1.25, x1: 1.25, y0: -1.25, y1: 1.25 }; },
+  handles(S) { const k = S.w.kind; return k === 'polar' ? [pointHandle(Compass, S, 'x', 'y')] : k === 'axes' ? [pointHandle(Compass, S, 'x', 'y'), pointHandle(Compass, S, 'a', 'b')] : []; },
+  engine() { return 'Lab solver · sines and cosines, no steps · exact'; },
+  draw(S, D, o) {
+    const v = S.w.v, r = S.r, k = S.w.kind, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 3, u);
+    if (k === 'parts') { this._parts(S, D, o); return; } axes2(D, lab); if (!r.ok) { dot2(D, [v.x, v.y], 'P', { lab }); return; }
+    const X0 = View.X(0), Y0 = View.Y(0);
+    if (k === 'polar') {
+      D.circle(0, 0, r.r, { stroke: alpha(C.mom, 0.45), w: 1.2, dash: [5, 5] }); D.line(0, 0, v.x, 0, C.react, 3); D.line(v.x, 0, v.x, v.y, C.tension, 3); D.line(0, 0, v.x, v.y, C.load, 3);
+      const R = Math.min(46, 0.4 * r.r * View.s); D.anglePx(X0, Y0, R, 0, -r.th * DEG, C.mom); if (st >= 3 && r.off) D.line(0, 0, -v.x, -v.y, alpha(C.compress, 0.8), 1.6, [4, 4]);
+      if (lab) { const a = r.th * DEG / 2; D.textPx(X0 + (R + 16) * Math.cos(a), Y0 - (R + 16) * Math.sin(a), 'θ', { font: FONT.math(15), align: 'center', color: C.mom }); D.mathLabelPx((X0 + View.X(v.x)) / 2, Y0 + (v.y >= 0 ? 15 : -15), st >= 3 ? `x = ${n(v.x, 'm')} m` : 'x', { align: 'center', color: C.react });
+        D.mathLabelPx(View.X(v.x) + (v.x >= 0 ? 9 : -9), (Y0 + View.Y(v.y)) / 2, st >= 3 ? `y = ${n(v.y, 'm')} m` : 'y', { align: v.x >= 0 ? 'left' : 'right', color: C.tension }); D.mathLabelPx((X0 + View.X(v.x)) / 2 + (v.x * v.y >= 0 ? -10 : 10), (Y0 + View.Y(v.y)) / 2 - 12, 'r', { align: v.x * v.y >= 0 ? 'right' : 'left', color: C.load }); if (st >= 3 && r.off) D.textPx(View.X(-v.x), View.Y(-v.y) + (v.y > 0 ? 14 : -14), 'where tan⁻¹(y / x) points', { font: FONT.ui(11, 700), align: 'center', color: C.compress, bg: alpha(C.paper, 0.85) }); }
+      dot2(D, [v.x, v.y], 'P', { lab, dy: v.y >= 0 ? -16 : 16 });
+    } else {
+      const c = Math.cos(v.ph * DEG), s = Math.sin(v.ph * DEG), far = 2 * (View.w + View.h) / View.s, col = C.mom, foot = [v.a + c * r.u, v.b + s * r.u], len = 58 / View.s;
+      D.line(v.a - c * far, v.b - s * far, v.a + c * far, v.b + s * far, alpha(col, 0.55), 1.3, [7, 4]); D.line(v.a + s * far, v.b - c * far, v.a - s * far, v.b + c * far, alpha(col, 0.55), 1.3, [7, 4]);
+      D.line(v.a, v.b, foot[0], foot[1], C.react, 3); D.line(foot[0], foot[1], v.x, v.y, C.tension, 3); D.line(v.x, 0, v.x, v.y, alpha(C.ink, 0.35), 1.2, [3, 4]); D.line(0, v.y, v.x, v.y, alpha(C.ink, 0.35), 1.2, [3, 4]);
+      D.arrowPx(View.X(v.a), View.Y(v.b), View.X(v.a + c * len), View.Y(v.b + s * len), col, 2.2, 9); D.arrowPx(View.X(v.a), View.Y(v.b), View.X(v.a - s * len), View.Y(v.b + c * len), col, 2.2, 9);
+      if (lab) { const e = 72 / View.s, up = (r.w > 0 ? -13 : 13) / View.s, by = 13 / View.s; D.textPx(View.X(v.a + c * e - s * up), View.Y(v.b + s * e + c * up), 'x′', { font: FONT.math(15), align: 'center', color: col }); D.textPx(View.X(v.a - s * e + c * by), View.Y(v.b + c * e + s * by), 'y′', { font: FONT.math(15), align: 'center', color: col });
+        if (st >= 3) { const side = r.w >= 0 ? 1 : -1, off = 16 / View.s; D.textPx(View.X((v.a + foot[0]) / 2 + s * off * side), View.Y((v.b + foot[1]) / 2 - c * off * side), `x′ = ${n(r.u, 'm')} m`, { font: FONT.ui(11.5, 700), align: 'center', color: C.react, bg: alpha(C.paper, 0.85) }); const q = r.u >= 0 ? 1 : -1; D.textPx(View.X((v.x + foot[0]) / 2 + c * off * q), View.Y((v.y + foot[1]) / 2 + s * off * q), `y′ = ${n(r.w, 'm')} m`, { font: FONT.ui(11.5, 700), align: c * q >= 0 ? 'left' : 'right', color: C.tension, bg: alpha(C.paper, 0.85) }); } }
+      dot2(D, [v.a, v.b], 'O′', { lab, dy: 17, color: col }); dot2(D, [v.x, v.y], 'P', { lab, at: st >= 3 });
+    }
+  },
+  _parts(S, D, o) {
+    const v = S.w.v, r = S.r, lab = o.layers.labels, st = o.stage, c = Math.cos(v.ph * DEG), s = Math.sin(v.ph * DEG), a = v.al * DEG, n = (x, u) => num(x, 4, u), tip = [Math.cos(a), Math.sin(a)], t = r.Ft / v.F, q = r.Fn / v.F, A = (p, z, col, w) => D.arrowPx(View.X(p[0]), View.Y(p[1]), View.X(z[0]), View.Y(z[1]), col, w, 11);
+    D.poly([[-3 * c, -3 * s], [3 * c, 3 * s], [3 * c + 0.9 * s, 3 * s - 0.9 * c], [-3 * c + 0.9 * s, -3 * s - 0.9 * c]], { fill: alpha(C.ink, 0.07) }); D.line(-3 * c, -3 * s, 3 * c, 3 * s, C.ink, 2); D.line(0, 0, 1.2, 0, alpha(C.ink, 0.5), 1.2, [4, 4]); D.line(-1.15 * s, 1.15 * c, 1.15 * s, -1.15 * c, alpha(C.mom, 0.5), 1.2, [7, 4]);
+    if (Math.abs(v.ph) > 0.5) { D.anglePx(View.X(0), View.Y(0), 0.62 * View.s, 0, -v.ph * DEG, C.mom); if (lab) D.textPx(View.X(0.74 * Math.cos(v.ph * DEG / 2)), View.Y(0.74 * Math.sin(v.ph * DEG / 2)), 'φ', { font: FONT.math(15), align: 'center', color: C.mom }); }
+    if (st >= 1) { D.line(tip[0], tip[1], t * c, t * s, alpha(C.ink, 0.5), 1.2, [3, 4]); D.line(tip[0], tip[1], -q * s, q * c, alpha(C.ink, 0.5), 1.2, [3, 4]); if (r.Ft) A([0, 0], [t * c, t * s], C.react, 2.8); if (r.Fn) A([0, 0], [-q * s, q * c], C.tension, 2.8); }
+    A([0, 0], tip, C.load, 3.2); D.dotPx(View.X(0), View.Y(0), 4.5, C.ink); if (!lab) return;
+    const L = (p, t2, col, e = 1.1) => D.mathLabelPx(View.X(p[0] * e), View.Y(p[1] * e) + (p[1] >= 0 ? -10 : 12), t2, { align: p[0] < -0.15 ? 'right' : p[0] > 0.15 ? 'left' : 'center', color: col });
+    L(tip, st >= 3 ? `F = ${n(v.F, 'N')} N` : 'F', C.load); if (st >= 1) { if (r.Ft) L([t * c, t * s], st >= 3 ? `F_t = ${n(r.Ft, 'N')} N` : 'F_t', C.react); if (r.Fn) L([-q * s, q * c], st >= 3 ? `F_n = ${n(r.Fn, 'N')} N` : 'F_n', C.tension); }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind; return k === 'polar' ? `Point P is at x = ${n(v.x)} m, y = ${n(v.y)} m.` : k === 'axes' ? `Point P is at (${n(v.x)}, ${n(v.y)}) m. A second set of axes has its origin at (${n(v.a)}, ${n(v.b)}) m and is turned ${n(v.ph)}° counterclockwise.` : `A ${n(v.F)} N force points at ${n(v.al)}° from the +x axis. It acts on a surface that slopes at ${n(v.ph)}° from the +x axis.`; },
+  _ask: k => ({ given: { polar: 'x and y', axes: 'P on the old axes, and where the new axes are', parts: 'The size and direction of the force, and the slope' }[k], find: { polar: 'The distance r and the angle θ', axes: 'The coordinates of P on the new axes', parts: 'The part of the force along the surface, and the part straight out of it' }[k], assume: 'Everything is flat, and angles are counterclockwise from +x' }),
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, n = (x, u) => num(x, 4, u), k = S.w.kind, go = st >= 3;
+    if (k === 'polar') return { rows: [['r', n(r.r), 'm'], ['θ', n(r.th), '° (from −180° to 180°)'], ['θ', n(r.th360), '° (from 0° to 360°)'], ['tan⁻¹(y/x)', r.calc === null ? 'none' : n(r.calc), r.calc === null ? 'y / x divides by zero' : r.off ? '°, the wrong way round' : '°, right this time']],
+      eqs: eqRow('r = √(x² + y²)', go ? `= ${n(r.r)} m` : 'distance', go ? `√((${n(v.x, 'm')})² + (${n(v.y, 'm')})²)` : 'the long side of the triangle') + eqRow('tan θ = y / x', go ? `θ = ${n(r.th)}°` : 'direction', r.quad ? `quadrant ${r.quad}: ${r.quad === 2 ? 'add 180° to the calculator\'s answer' : r.quad === 3 ? 'subtract 180° from the calculator\'s answer' : 'the calculator is right'}` : 'on an axis, so read it from the picture') + eqRow('x = r cos θ', go ? `= ${n(r.r * Math.cos(r.th * DEG))} m` : 'going back', '') + eqRow('y = r sin θ', go ? `= ${n(r.r * Math.sin(r.th * DEG))} m` : 'going back', ''),
+      check: checkRow('r cos θ − x', r.r * Math.cos(r.th * DEG) - v.x, 1e-9 * r.r, 'going back gives the same point') };
+    if (k === 'axes') return { rows: [['x′', n(r.u), 'm'], ['y′', n(r.w), 'm'], ['O′P', n(r.dist), 'm, the same on both sets of axes']],
+      eqs: eqRow('Δx = x − x_{O′}', go ? `= ${n(r.dx)} m` : 'step across', 'from the new origin to P') + eqRow('Δy = y − y_{O′}', go ? `= ${n(r.dy)} m` : 'step up', '') + eqRow('x′ = Δx cos φ + Δy sin φ', go ? `= ${n(r.u)} m` : 'along the new x axis', go ? `(${n(r.dx, 'm')})(${n(Math.cos(v.ph * DEG))}) + (${n(r.dy, 'm')})(${n(Math.sin(v.ph * DEG))})` : '') + eqRow('y′ = −Δx sin φ + Δy cos φ', go ? `= ${n(r.w)} m` : 'along the new y axis', go ? `−(${n(r.dx, 'm')})(${n(Math.sin(v.ph * DEG))}) + (${n(r.dy, 'm')})(${n(Math.cos(v.ph * DEG))})` : ''),
+      check: checkRow('√(x′² + y′²) − √(Δx² + Δy²)', Math.hypot(r.u, r.w) - r.dist, 1e-9 * Math.max(1, r.dist), 'turning the axes never changes a distance') };
+    return { rows: [['F_t', n(r.Ft), 'N along the surface (+ is up the slope direction)'], ['F_n', n(r.Fn), 'N straight out of it (− is into it)'], ['F_x', n(r.Fx), 'N'], ['F_y', n(r.Fy), 'N']],
+      eqs: eqRow('β = α − φ', go ? `= ${n(r.be)}°` : 'angle from the surface', go ? `${n(v.al)} − (${n(v.ph)})` : '') + eqRow('F_t = F cos β', go ? `= ${n(r.Ft)} N` : 'along', '') + eqRow('F_n = F sin β', go ? `= ${n(r.Fn)} N` : 'across', ''),
+      check: checkRow('(F_t² + F_n²) − (F_x² + F_y²)', (r.Ft ** 2 + r.Fn ** 2 - r.Fx ** 2 - r.Fy ** 2) / v.F ** 2, 1e-9, 'both pairs of parts make the same force (shown as a share of F²)') };
+  },
+  _answers(r) { const f = x => (x === null ? null : +(+x).toPrecision(7)); return r.kind === 'polar' ? { r_m: f(r.r), angle_deg: f(r.th), angle_0_to_360_deg: f(r.th360), calculator_arctan_deg: f(r.calc), calculator_points_the_wrong_way: r.off } : r.kind === 'axes' ? { new_x_m: f(r.u), new_y_m: f(r.w), distance_from_new_origin_m: f(r.dist) } : { along_surface_N: f(r.Ft), out_of_surface_N: f(r.Fn), x_part_N: f(r.Fx), y_part_N: f(r.Fy) }; },
+  hints: [
+    ['Drag the point, and watch which numbers change together.', 'Look for the right triangle in the picture.'],
+    ['Name the two directions you are measuring along. They must be at right angles.', 'A length doesn\'t depend on the axes. Its parts do.'],
+    ['Cosine goes with the side next to the angle, and sine with the side across from it.', 'Subtract the new origin first, and turn second.'],
+    ['Go back the other way and see whether you get the point you started with.', 'Sketch it: the sign of each part should match the picture.'],
+  ],
+});
+/* ===== Cylindrical and spherical coordinates: the solver =====
+   One point in space, named three ways. z is up. θ is measured from +x toward +y, and φ is measured down from +z.
+   Units: m, degrees. Nothing here draws. */
+const GLOB_D = Math.PI / 180;
+const Globe = {
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u); let p;
+    if (w.kind === 'box') p = [v.x, v.y, v.z]; else if (w.kind === 'cyl') p = [v.r * Math.cos(v.th * GLOB_D), v.r * Math.sin(v.th * GLOB_D), v.z]; else p = [v.R * Math.sin(v.ph * GLOB_D) * Math.cos(v.th * GLOB_D), v.R * Math.sin(v.ph * GLOB_D) * Math.sin(v.th * GLOB_D), v.R * Math.cos(v.ph * GLOB_D)];
+    q.R = Math.hypot(...p); if (q.R < 1e-9) { bad.push('The point sits on the origin, so it has no direction. Move it away.'); return q; }
+    for (let k = 0; k < 3; k++) if (Math.abs(p[k]) < 1e-12 * q.R) p[k] = 0;
+    q.p = p; q.r = Math.hypot(p[0], p[1]); q.up = q.r < 1e-9 * q.R; if (q.up) q.r = 0; q.th = q.up ? null : Math.atan2(p[1], p[0]) / GLOB_D; q.ph = Math.atan2(q.r, p[2]) / GLOB_D; q.el = 90 - q.ph;
+    q.say = q.up ? `P is on the z axis, ${n4(Math.abs(p[2]))} m ${p[2] > 0 ? 'above' : 'below'} the origin. The angle θ has no meaning there: every θ names the same point.`
+      : `P is at (${n4(p[0])}, ${n4(p[1])}, ${n4(p[2])}) m. It is ${n4(q.r)} m from the z axis, and ${n4(q.R)} m from the origin.`;
+    q.ok = true; return q;
+  },
+};
+const GLOB_KEY = 'mol:coords3';
+const GLOB_KINDS = { box: 'Start from x, y, and z', cyl: 'Start from cylindrical coordinates', sph: 'Start from spherical coordinates' };
+const GLOB_FIELDS = {
+  box: [['x', 'x', -1000, 1000, 'm'], ['y', 'y', -1000, 1000, 'm'], ['z', 'z, up', -1000, 1000, 'm']],
+  cyl: [['r', 'r, distance from the z axis', 0, 1000, 'm'], ['th', 'θ, angle around from +x', -360, 360, '°'], ['z', 'z, up', -1000, 1000, 'm']],
+  sph: [['R', 'ρ, distance from the origin', 0.001, 1000, 'm'], ['th', 'θ, angle around from +x', -360, 360, '°'], ['ph', 'φ, angle down from +z', 0, 180, '°']],
+};
+const GLOB_STARTS = {
+  corner: ['The far corner of a 2, 3, 6 box', () => kindState('box', { x: 2, y: 3, z: 6 })],
+  under: ['A point below the floor', () => kindState('box', { x: -2, y: 2, z: -1 })],
+  stair: ['A spot on a spiral staircase', () => kindState('cyl', { r: 1.5, th: 120, z: 2 })],
+  crane: ['The hook of a tower crane', () => kindState('cyl', { r: 30, th: 40, z: 25 })],
+  dish: ['A drone tracked by a radar dish', () => kindState('sph', { R: 80, th: 60, ph: 50 })],
+  cam: ['A game camera orbiting the player', () => kindState('sph', { R: 5, th: -75, ph: 60 })],
+  pole: ['Straight up, where θ has no meaning', () => kindState('sph', { R: 4, th: 30, ph: 0 })],
+};
+/* ===== Cylindrical and spherical coordinates: the scene ===== */
+const Atlas3 = kindStore(GLOB_KEY, GLOB_STARTS, GLOB_FIELDS, 'corner', 'point');
+mathScene({
+  id: 'coords3', topic: 'Coordinate Systems', title: 'Three ways to name a point in space', short: 'Coordinates in 3D', specName: 'coordinates_3d', space: true,
+  store: Atlas3, solver: Globe, pre: 'c3', starts: GLOB_STARTS, fields: GLOB_FIELDS, kinds: GLOB_KINDS, toolTips: { move: 'Drag an empty spot to turn the view. With x, y, and z, drag the pink ring to move P' },
+  family: 'one point in rectangular, cylindrical, and spherical coordinates (math tools)', signs: 'z up; θ from +x toward +y; φ down from +z (some books swap the names θ and φ)',
+  questions: ['When are cylindrical coordinates easier than x, y, and z?', 'Why does θ stop working on the z axis?', 'My math book swaps θ and φ. Which is right?'],
+  look: {
+    box: ['Turn the view until you look straight down. Which coordinate can you no longer see?', 'What is the straight-line distance from the origin to P?', 'Which way is the shadow of P from the origin?'],
+    cyl: ['Change θ only. What path does P follow?', 'Change r only, and then z only. What paths are those?', 'Which real machines move like this?'],
+    sph: ['Change θ only, and then φ only. What circles does P follow?', 'Where on the globe is φ = 90°?', 'What happens to θ when φ is 0?'],
+  },
+  idea: {
+    box: 'Walk along x, then along y, then straight up z. The floor triangle gives r and θ. A second triangle, standing on the floor, gives ρ and φ.',
+    cyl: 'Cylindrical coordinates are polar coordinates on the floor, plus a height. Keep r fixed, and P stays on a cylinder. They suit cranes, screws, and anything that turns about one axis.',
+    sph: 'Spherical coordinates give one distance and two angles. Keep ρ fixed, and P stays on a ball. They suit radar, cameras, planets, and robot joints. Some books swap the names θ and φ, so always check which is which.',
+  },
+  bounds(S) { if (!S.ok) return Space.frame([[-1, -1, 0], [1, 1, 1]]); const [x, y, z] = S.r.p, R = S.r.R, r = S.r.r, ring = S.w.kind === 'box' ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map(i => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4), z]); return Space.frame([...ring, [0, 0, 0], [x, y, z], [x, y, 0], [0, 0, z], [0.35 * R, 0, 0], [0, 0.35 * R, 0], [0, 0, 0.35 * R]], 0.02, 0.05 * R); },
+  handles(S) { return S.ok && S.w.kind === 'box' ? pointHandles3(Atlas3, ['x', 'y', 'z']) : []; },
+  engine() { return 'Lab solver · two right triangles · exact'; },
+  draw(S, D, o) {
+    const r = S.r, k = S.w.kind, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u);
+    if (!S.ok) { for (const v of Space.panes()) Space.backdrop(D, v, {}); return; }
+    const [x, y, z] = r.p, m = 0.15 * r.R, a = r.up ? 0 : r.th * DEG, b = r.ph * DEG, floor = { x0: Math.min(0, x) - m, x1: Math.max(0.35 * r.R, x) + m, y0: Math.min(0, y) - m, y1: Math.max(0.35 * r.R, y) + m };
+    const arc = (f, to, N = 40) => Array.from({ length: N + 1 }, (_, i) => f(to * i / N));
+    for (const v of Space.panes()) {
+      const words = lab && v.key === 'spin', P = p => Space.proj(p, v), L = (p, q, col, w, dash) => { const i = P(p), j = P(q); D.line(i[0], i[1], j[0], j[1], col, w, dash); }, curve = (pts, col, w, dash) => D.poly(pts.map(P), { close: false, stroke: col, w, dash });
+      const say = (p, t, col, dx = 0, dy = -12, al = 'center') => { const q = P(p); D.mathLabelPx(View.X(q[0]) + dx, View.Y(q[1]) + dy, t, { color: col, align: al, size: 14 }); };
+      Space.backdrop(D, v, { floor }); const ax = 0.5 * r.R; for (const [q, name] of [[[ax, 0, 0], 'x'], [[0, ax, 0], 'y'], [[0, 0, ax], 'z']]) { L([0, 0, 0], q, alpha(C.ink, 0.6), 1.3); if (words) say(q, name, C['ink-2'], 0, -9); }
+      if (st >= 1 && k !== 'box' && !r.up) { // the surface P stays on when one number is held
+        if (k === 'cyl') { curve(arc(t => [r.r * Math.cos(t), r.r * Math.sin(t), z], 2 * Math.PI, 60), alpha(C.mom, 0.5), 1.2, [5, 4]); curve(arc(t => [r.r * Math.cos(t), r.r * Math.sin(t), 0], 2 * Math.PI, 60), alpha(C.mom, 0.3), 1.2, [5, 4]); }
+        else { curve(arc(t => [r.r * Math.cos(t), r.r * Math.sin(t), z], 2 * Math.PI, 60), alpha(C.mom, 0.5), 1.2, [5, 4]); curve(arc(t => [r.R * Math.sin(t) * Math.cos(a), r.R * Math.sin(t) * Math.sin(a), r.R * Math.cos(t)], Math.PI, 60), alpha(C.mom, 0.5), 1.2, [5, 4]); }
+      }
+      if (!r.up) { L([0, 0, 0], [x, y, 0], C.react, 2.6); L([x, y, 0], [x, y, z], C.ke, 2.6); L([0, 0, z], [x, y, z], alpha(C.react, 0.5), 1.3, [4, 4]); if (k === 'box') { L([x, 0, 0], [x, y, 0], alpha(C.ink, 0.45), 1.3, [3, 4]); L([0, y, 0], [x, y, 0], alpha(C.ink, 0.45), 1.3, [3, 4]); L([0, 0, 0], [x, 0, 0], alpha(C.ink, 0.6), 1.8); } }
+      L([0, 0, 0], [x, y, z], C.load, 3); const e = 0.24 * r.R, g = 0.3 * r.R;
+      if (!r.up) curve(arc(t => [Math.min(e, r.r) * Math.cos(t), Math.min(e, r.r) * Math.sin(t), 0], a), C.mom, 2); curve(arc(t => [g * Math.sin(t) * Math.cos(a), g * Math.sin(t) * Math.sin(a), g * Math.cos(t)], b), C.pe, 2);
+      if (words) {
+        const out = P(r.p)[0] < P([0, 0, 0])[0] - 1e-9 ? -1 : 1; // the names go on the open side of each line
+        if (!r.up) { say([1.25 * Math.min(e, r.r) * Math.cos(a / 2), 1.25 * Math.min(e, r.r) * Math.sin(a / 2), 0], 'θ', C.mom, 0, 4); say([0.62 * x, 0.62 * y, 0], st >= 3 ? `r = ${n(r.r, 'm')} m` : 'r', C.react, 0, 15); if (z) say([x, y, z / 2], st >= 3 ? `z = ${n(z, 'm')} m` : 'z', C.ke, out * 9, z < 0 ? -12 : 0, out > 0 ? 'left' : 'right'); }
+        if (r.ph > 1e-6) say([1.2 * g * Math.sin(b / 2) * Math.cos(a), 1.2 * g * Math.sin(b / 2) * Math.sin(a), 1.2 * g * Math.cos(b / 2)], 'φ', C.pe, 0, 0); say([0.6 * x, 0.6 * y, 0.6 * z], st >= 3 ? `ρ = ${n(r.R, 'm')} m` : 'ρ', C.load, -out * 8, z < 0 ? 14 : -10, out > 0 ? 'right' : 'left');
+      }
+      const q = P(r.p); D.dotPx(View.X(q[0]), View.Y(q[1]), 5, C.ink); if (words) D.textPx(View.X(q[0]) + 12, View.Y(q[1]) - 13, 'P', { font: FONT.ui(12.5, 800), align: 'left', bg: alpha(C.paper, 0.8) });
+    }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind; return k === 'box' ? `Point P is at (${n(v.x)}, ${n(v.y)}, ${n(v.z)}) m, with z up.` : k === 'cyl' ? `Point P is ${n(v.r)} m from the z axis, ${n(v.th)}° around from the +x axis, and at a height of ${n(v.z)} m.` : `Point P is ${n(v.R)} m from the origin, ${n(v.th)}° around from the +x axis, and tilted ${n(v.ph)}° down from the +z axis.`; },
+  _ask: k => ({ given: { box: 'x, y, and z', cyl: 'r, θ, and z', sph: 'ρ, θ, and φ' }[k], find: 'The same point in the other two systems', assume: 'z is up; θ goes from +x toward +y; φ is measured down from +z' }),
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), [x, y, z] = r.p, th = r.up ? null : r.th;
+    const toBox = k === 'cyl' ? eqRow('x = r cos θ', go ? `= ${n(x)} m` : '', '') + eqRow('y = r sin θ', go ? `= ${n(y)} m` : '', '') + eqRow('z = z', go ? `= ${n(z)} m` : 'the same height', '') : k === 'sph' ? eqRow('r = ρ sin φ', go ? `= ${n(r.r)} m` : 'the shadow on the floor', '') + eqRow('x = r cos θ', go ? `= ${n(x)} m` : '', '') + eqRow('y = r sin θ', go ? `= ${n(y)} m` : '', '') + eqRow('z = ρ cos φ', go ? `= ${n(z)} m` : 'the height', '') : '';
+    const fromBox = k === 'box' ? eqRow('r = √(x² + y²)', go ? `= ${n(r.r)} m` : 'the floor triangle', go ? `√((${n(x, 'm')})² + (${n(y, 'm')})²)` : '') + eqRow('tan θ = y / x', go ? (th === null ? 'no θ' : `θ = ${n(th)}°`) : 'with the right quadrant', '') : '', toSph = k !== 'sph' ? eqRow('ρ = √(r² + z²)', go ? `= ${n(r.R)} m` : 'the standing triangle', go ? `√((${n(r.r, 'm')})² + (${n(z, 'm')})²)` : '') + eqRow('tan φ = r / z', go ? `φ = ${n(r.ph)}°` : 'from +z, 0° to 180°', '') : '';
+    /* the check goes the other way round, with the dot product for φ */
+    const res = k === 'sph' ? Math.hypot(x, y, z) - v.R : k === 'cyl' ? Math.hypot(r.R * Math.sin(r.ph * DEG), 0) - v.r : r.R * r.R - (x * x + y * y + z * z);
+    return { rows: [['x', n(x), 'm'], ['y', n(y), 'm'], ['z', n(z), 'm, in both rectangular and cylindrical'], ['r', n(r.r), 'm from the z axis'], ['θ', th === null ? 'any' : n(th), th === null ? 'angle: P is on the axis' : '° around from +x'], ['ρ', n(r.R), 'm from the origin'], ['φ', n(r.ph), '° down from +z'], ['90° − φ', n(r.el), '° above the floor']],
+      eqs: toBox + fromBox + toSph, check: k === 'sph' ? checkRow('√(x² + y² + z²) − ρ', res, 1e-9 * r.R, 'the three parts give back the distance') : k === 'cyl' ? checkRow('ρ sin φ − r', res, 1e-9 * r.R, 'going back gives the same distance from the axis') : checkRow('ρ² − (x² + y² + z²)', res, 1e-9 * r.R * r.R, 'the diagonal of the box, straight from x, y, and z') };
+  },
+  _answers(r) { const f = x => (x === null ? null : +(+x).toPrecision(7)); return { rectangular_m: r.p.map(f), cylindrical: { r_m: f(r.r), theta_deg: f(r.th), z_m: f(r.p[2]) }, spherical: { rho_m: f(r.R), theta_deg: f(r.th), phi_from_z_axis_deg: f(r.ph) } }; },
+  hints: [
+    ['Turn the view and find the shadow of P on the floor.', 'Look from the top: you should see plain polar coordinates.'],
+    ['There are two right triangles: one flat on the floor, and one standing up.', 'Both triangles share the side r.'],
+    ['Solve the floor triangle for r and θ first.', 'Then use r and z for ρ and φ.'],
+    ['Check that ρ is at least as long as r and as z.', 'Check the signs of x and y against the quadrant of θ.'],
+  ],
+});
+/* ===== Lines, rays, and closest points: the solver =====
+   A line is written P = A + t (B − A): t = 0 at A, and t = 1 at B. Units: m, degrees. Nothing here draws. */
+const Rays = {
+  /* where Q's nearest point on the line through A and B is */
+  foot(A, B, Q) { const d = [B[0] - A[0], B[1] - A[1]], L2 = d[0] * d[0] + d[1] * d[1], t = ((Q[0] - A[0]) * d[0] + (Q[1] - A[1]) * d[1]) / L2; return { t, L2, p: [A[0] + t * d[0], A[1] + t * d[1]], side: (d[0] * (Q[1] - A[1]) - d[1] * (Q[0] - A[0])) / Math.sqrt(L2) }; },
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u), A = [v.ax, v.ay], B = [v.bx, v.by], d = [B[0] - A[0], B[1] - A[1]], L = Math.hypot(d[0], d[1]), at = t => [A[0] + t * d[0], A[1] + t * d[1]], xy = p => `(${n4(p[0])}, ${n4(p[1])}) m`;
+    if (L < 1e-6) { bad.push('A and B are the same point, so they don\'t make a line. Move one of them.'); return q; } q.d = d; q.L = L;
+    if (w.kind === 'near') {
+      const Q = [v.qx, v.qy], f = Rays.foot(A, B, Q); q.t = f.t; q.p = f.p; q.side = f.side; q.dist = Math.abs(f.side); q.ts = Math.min(1, Math.max(0, f.t)); q.ps = at(q.ts); q.ds = Math.hypot(Q[0] - q.ps[0], Q[1] - q.ps[1]); q.on = q.dist < 1e-9 * Math.max(1, L); q.off = f.t < 0 || f.t > 1;
+      q.say = `${q.on ? 'Q is on the line.' : `Q is ${n4(q.dist)} m from the line, measured straight across.`} The nearest point is at t = ${n4(q.t, '1')}, ${q.off ? `past the end of the segment. The nearest point of the segment is ${q.t < 0 ? 'A' : 'B'}, ${n4(q.ds)} m from Q.` : 'between A and B.'}`;
+    } else if (w.kind === 'cross') {
+      const P = [v.cx, v.cy], e = [v.dx - v.cx, v.dy - v.cy], M = Math.hypot(e[0], e[1]); if (M < 1e-6) { bad.push('C and D are the same point, so they don\'t make a line. Move one of them.'); return q; }
+      q.e = e; q.M = M; q.det = d[0] * e[1] - d[1] * e[0]; const g = [P[0] - A[0], P[1] - A[1]]; q.g = g; q.par = Math.abs(q.det) < 1e-9 * L * M; q.ang = Math.atan2(Math.abs(q.det), Math.abs(d[0] * e[0] + d[1] * e[1])) * 180 / Math.PI;
+      if (q.par) { q.gap = Math.abs(Rays.foot(A, B, P).side); q.same = q.gap < 1e-9 * Math.max(1, L, M); q.say = q.same ? 'The two lines lie on top of each other, so they meet everywhere.' : `The lines are parallel, ${n4(q.gap)} m apart. They never meet, and the equations would divide by zero.`; }
+      else { q.t = (g[0] * e[1] - g[1] * e[0]) / q.det; q.s = (g[0] * d[1] - g[1] * d[0]) / q.det; q.p = at(q.t); const i = x => x >= -1e-12 && x <= 1 + 1e-12; q.i1 = i(q.t); q.i2 = i(q.s); q.hit = q.i1 && q.i2;
+        q.say = `The lines cross at ${xy(q.p)}. ${q.hit ? 'That is inside both segments, so the segments really do cross.' : `That is beyond the end of ${q.i1 ? 'segment CD' : q.i2 ? 'segment AB' : 'both segments'}, so the segments never touch.`}`; }
+    } else {
+      const O = [v.cx, v.cy], g = [A[0] - O[0], A[1] - O[1]], f = Rays.foot(A, B, O); q.a = L * L; q.b = 2 * (d[0] * g[0] + d[1] * g[1]); q.c = g[0] * g[0] + g[1] * g[1] - v.R * v.R; q.near = Math.abs(f.side); q.tn = f.t; q.pn = f.p;
+      /* the half chord from the nearest point stays accurate for a far-away start, where b² − 4 a c loses digits */
+      const h2 = (v.R - q.near) * (v.R + q.near); q.disc = 4 * L * L * h2; q.touch = Math.abs(v.R - q.near) < 1e-9 * Math.max(v.R, q.near); q.miss = !q.touch && h2 < 0; q.inside = Math.hypot(g[0], g[1]) < v.R * (1 - 1e-12);
+      if (!q.miss) { const h = q.touch ? 0 : Math.sqrt(h2) / L; q.t1 = f.t - h; q.t2 = f.t + h; q.p1 = at(q.t1); q.p2 = at(q.t2); const z = -1e-12 * Math.max(1, Math.abs(f.t)); q.first = q.t1 >= z ? q.t1 : q.t2 >= z ? q.t2 : null; q.pf = q.first === null ? null : at(q.first); }
+      q.say = q.miss ? `The ray misses. It passes ${n4(q.near - v.R)} m outside the circle at its closest, so the square root has a negative number under it.` : q.first === null ? 'The circle is behind the ray. The line through A and B hits it, but only at negative t.' : q.inside ? `The ray starts inside the circle and leaves it at ${xy(q.pf)}, ${n4(q.first * L)} m from A.` : q.touch ? `The ray just touches the circle, at ${xy(q.pf)}.` : `The ray first hits the circle at ${xy(q.pf)}, ${n4(q.first * L)} m from A. It comes out the far side at ${xy(q.p2)}.`;
+    }
+    q.ok = true; return q;
+  },
+};
+const RAYS_KEY = 'mol:rays';
+const RAYS_KINDS = { near: 'The closest point on a line', cross: 'Where two lines cross', circle: 'A ray and a circle' };
+const RAYS_XY = (k, name) => [[k + 'x', name + ', x', -1000, 1000, 'm'], [k + 'y', name + ', y', -1000, 1000, 'm']];
+const RAYS_FIELDS = {
+  near: [...RAYS_XY('a', 'A'), ...RAYS_XY('b', 'B'), ...RAYS_XY('q', 'Q')],
+  cross: [...RAYS_XY('a', 'A'), ...RAYS_XY('b', 'B'), ...RAYS_XY('c', 'C'), ...RAYS_XY('d', 'D')],
+  circle: [...RAYS_XY('a', 'A, where the ray starts'), ...RAYS_XY('b', 'B, a point it goes through'), ...RAYS_XY('c', 'Center'), ['R', 'Radius', 0.001, 1000, 'm']],
+};
+const RAYS_STARTS = {
+  near: ['A point beside a line', () => kindState('near', { ax: 0, ay: 0, bx: 8, by: 6, qx: 2, qy: 8 })],
+  past: ['A point past the end of a wall', () => kindState('near', { ax: 0, ay: 0, bx: 5, by: 0, qx: 8, qy: 4 })],
+  arm: ['The moment arm of a force', () => kindState('near', { ax: 3, ay: 0, bx: 0, by: 4, qx: 0, qy: 0 })],
+  cross: ['Two segments that cross', () => kindState('cross', { ax: 0, ay: 0, bx: 6, by: 4, cx: 0, cy: 4, dx: 6, dy: 0 })],
+  short: ['Lines cross, but segments don\'t', () => kindState('cross', { ax: 0, ay: 0, bx: 2, by: 2, cx: 0, cy: 8, dx: 8, dy: 0 })],
+  par: ['Parallel lines', () => kindState('cross', { ax: 0, ay: 0, bx: 4, by: 3, cx: 0, cy: 5, dx: 4, dy: 8 })],
+  hit: ['A ray that hits a ball', () => kindState('circle', { ax: 0, ay: 0, bx: 2, by: 1, cx: 8, cy: 5, R: 2 })],
+  miss: ['A ray that misses', () => kindState('circle', { ax: 0, ay: 0, bx: 2, by: 0, cx: 8, cy: 4, R: 2 })],
+  tangent: ['A ray that just touches', () => kindState('circle', { ax: 0, ay: 2, bx: 1, by: 2, cx: 6, cy: 4, R: 2 })],
+};
+/* ===== Lines, rays, and closest points: the scene ===== */
+const Beamer = kindStore(RAYS_KEY, RAYS_STARTS, RAYS_FIELDS, 'near', 'lines');
+mathScene({
+  id: 'rays', topic: 'Lines and Rays', title: 'Lines, rays, and closest points', short: 'Lines and Rays', specName: 'lines_and_rays',
+  store: Beamer, solver: Rays, pre: 'ry', starts: RAYS_STARTS, fields: RAYS_FIELDS, kinds: RAYS_KINDS,
+  family: 'parametric lines in a plane: closest point, crossing, and ray against circle (math tools)', signs: 'P = A + t (B − A), with t = 0 at A and t = 1 at B; x right, y up',
+  questions: ['What does t mean in P = A + t d?', 'How can two lines cross when their segments don\'t?', 'How does a game know whether a laser hits a ball?'],
+  look: {
+    near: ['Drag Q around. When is the nearest point past the end of the segment?', 'What angle does the shortest path from Q make with the line?', 'Where is t less than 0? Where is it more than 1?'],
+    cross: ['Drag one end until the lines are parallel. Where does the crossing point go?', 'Can the lines cross while the segments don\'t?', 'What must be true of t and s for the segments to touch?'],
+    circle: ['Drag B to aim the ray. How many times can it cross the circle?', 'What changes when A is inside the circle?', 'Aim the ray the other way. Does the line still hit?'],
+  },
+  idea: {
+    near: 'Start at A and walk toward B. The number t says how far you have gone, counting A to B as 1. The nearest point to Q is where the line from Q meets your path at a right angle, and a dot product finds it.',
+    cross: 'Each line has its own number: t for AB, and s for CD. Where they cross, both give the same x and the same y. That is two equations with two unknowns.',
+    circle: 'Points on the circle are all one radius from its center. Put the ray\'s point into that rule, and it turns into a quadratic equation in t: two answers, one, or none.',
+  },
+  bounds(S) { const v = S.w.v, k = S.w.kind, p = [[v.ax, v.ay], [v.bx, v.by]]; if (k === 'near') p.push([v.qx, v.qy]); else if (k === 'cross') p.push([v.cx, v.cy], [v.dx, v.dy]); else p.push([v.cx - v.R, v.cy - v.R], [v.cx + v.R, v.cy + v.R]);
+    const b = flatFrame(p), size = Math.max(b.x1 - b.x0, b.y1 - b.y0), q = S.r && S.r.ok && !S.r.par && k !== 'circle' ? S.r.p : null; return q && Math.hypot(q[0] - (b.x0 + b.x1) / 2, q[1] - (b.y0 + b.y1) / 2) < 1.5 * size ? flatFrame([...p, q]) : b; },
+  handles(S) { const k = S.w.kind, H = [pointHandle(Beamer, S, 'ax', 'ay'), pointHandle(Beamer, S, 'bx', 'by')]; if (k === 'near') H.push(pointHandle(Beamer, S, 'qx', 'qy')); else H.push(pointHandle(Beamer, S, 'cx', 'cy')); if (k === 'cross') H.push(pointHandle(Beamer, S, 'dx', 'dy')); return H; },
+  engine() { return 'Lab solver · P = A + t (B − A) · exact'; },
+  draw(S, D, o) {
+    const v = S.w.v, r = S.r, k = S.w.kind, lab = o.layers.labels, st = o.stage, A = [v.ax, v.ay], B = [v.bx, v.by], far = 3 * (View.w + View.h) / View.s, at3 = st >= 3; axes2(D, lab);
+    const full = (p, q, col, back = true) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1e-6) return; const u = [(q[0] - p[0]) / L * far, (q[1] - p[1]) / L * far]; D.line(back ? p[0] - u[0] : p[0], back ? p[1] - u[1] : p[1], p[0] + u[0], p[1] + u[1], alpha(col, 0.5), 1.4, [7, 5]); };
+    const dot = (p, name, col, dy) => dot2(D, p, name, { lab, at: at3, color: col, dy, key: col === C.load }), square = (p, a, b) => { const s = 9 / View.s, L = Math.hypot(...a), M = Math.hypot(...b); if (L < 1e-9 || M < 14 / View.s) return; const i = a.map(c => c / L * s), j = b.map(c => c / M * s); D.poly([[p[0] + i[0], p[1] + i[1]], [p[0] + i[0] + j[0], p[1] + i[1] + j[1]], [p[0] + j[0], p[1] + j[1]]], { close: false, stroke: C.ink, w: 1.3 }); };
+    if (k === 'near') {
+      const Q = [v.qx, v.qy]; full(A, B, C.react); D.line(A[0], A[1], B[0], B[1], C.react, 3.4);
+      if (r.ok && st >= 1) { D.line(Q[0], Q[1], r.p[0], r.p[1], C.load, 2.4); square(r.p, r.d, [Q[0] - r.p[0], Q[1] - r.p[1]]); if (r.off) D.line(Q[0], Q[1], r.ps[0], r.ps[1], C.ke, 2, [5, 4]); dot(r.p, 'nearest', C.load, 16); if (lab && at3 && !r.on) D.textPx(View.X((Q[0] + r.p[0]) / 2), View.Y((Q[1] + r.p[1]) / 2), `${num(r.dist, 3, 'm')} m`, { font: FONT.ui(11.5, 700), align: 'center', color: C.load, bg: alpha(C.paper, 0.88) }); }
+      dot(Q, 'Q', C.ink);
+    } else if (k === 'cross') {
+      const P = [v.cx, v.cy], E = [v.dx, v.dy]; full(A, B, C.react); full(P, E, C.ke); D.line(A[0], A[1], B[0], B[1], C.react, 3.4); D.line(P[0], P[1], E[0], E[1], C.ke, 3.4); dot(P, 'C', C.ke); dot(E, 'D', C.ke);
+      if (r.ok && !r.par && st >= 1) { const X = View.X(r.p[0]), Y = View.Y(r.p[1]); D.circle(r.p[0], r.p[1], 9 / View.s, { stroke: C.load, w: 2 }); if (X > 0 && X < View.w && Y > 0 && Y < View.h) dot(r.p, 'crossing', C.load, 18); }
+    } else {
+      D.circle(v.cx, v.cy, v.R, { fill: alpha(C.ke, 0.12), stroke: C.ke, w: 2.2 }); full(A, B, C.react, false); D.line(A[0], A[1], B[0], B[1], C.react, 3.4);
+      if (r.ok && st >= 1) { D.line(v.cx, v.cy, r.pn[0], r.pn[1], alpha(C.ink, 0.5), 1.3, [3, 4]); if (!r.miss) { for (const [t, p] of [[r.t1, r.p1], [r.t2, r.p2]]) if (t >= 0 && t !== r.first) D.circle(p[0], p[1], 6 / View.s, { stroke: C.load, w: 2 }); if (r.pf) dot(r.pf, r.inside ? 'way out' : 'first hit', C.load, 18); } }
+      dot([v.cx, v.cy], 'center', C.ke);
+    }
+    dot(A, 'A', C.react); dot(B, 'B', C.react);
+  },
+  _describe(S) { const v = S.w.v, n = x => num(x, 4), p = (a, b) => `(${n(a)}, ${n(b)}) m`, k = S.w.kind; return k === 'near' ? `A line goes through A at ${p(v.ax, v.ay)} and B at ${p(v.bx, v.by)}. Point Q is at ${p(v.qx, v.qy)}.` : k === 'cross' ? `One line goes through A at ${p(v.ax, v.ay)} and B at ${p(v.bx, v.by)}. Another goes through C at ${p(v.cx, v.cy)} and D at ${p(v.dx, v.dy)}.` : `A ray starts at A, at ${p(v.ax, v.ay)}, and goes through B, at ${p(v.bx, v.by)}. A circle with a radius of ${n(v.R)} m is centered at ${p(v.cx, v.cy)}.`; },
+  _ask: k => ({ given: 'The points listed', find: { near: 'The point on the line nearest to Q, and how far away it is', cross: 'Where the lines cross, and whether the segments do', circle: 'Where the ray first hits the circle, if it does' }[k], assume: 'Everything is in one flat plane' }),
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), xy = p => `(${n(p[0])}, ${n(p[1])}) m`, A2 = 'm²', head = eqRow('P = A + t d', 'every point on the line', `d = B − A${go ? ` = ${xy(r.d)}` : ''}`);
+    if (k === 'near') { const g = [v.qx - v.ax, v.qy - v.ay], dot = g[0] * r.d[0] + g[1] * r.d[1], res = ((v.qx - r.p[0]) * r.d[0] + (v.qy - r.p[1]) * r.d[1]) / r.L;
+      return { rows: [['t', n(r.t, '1'), '(0 at A, 1 at B)'], ['nearest', `(${n(r.p[0], 'm')}, ${n(r.p[1], 'm')})`, 'm'], ['distance', n(r.dist), 'm from the line'], ...(r.off ? [['to segment', n(r.ds), `m, from end ${r.t < 0 ? 'A' : 'B'}`]] : [])],
+        eqs: head + eqRow('t = (Q − A) · d / (d · d)', go ? `= ${n(r.t, '1')}` : 'the shadow of Q on the line', go ? `${n(dot, A2)} / ${n(r.L * r.L, A2)}` : 'dot products') + eqRow('distance = |Q − P|', go ? `= ${n(r.dist)} m` : 'at a right angle', '') + eqRow('for a segment, keep t from 0 to 1', go ? (r.off ? `t = ${r.ts}` : 'already is') : '', ''), check: checkRow('(Q − P) · d / |d|', res, 1e-9 * Math.max(1, r.L, r.dist), 'zero means they meet at a right angle') }; }
+    if (k === 'cross') { const f = r.par ? 0 : Math.hypot(r.p[0] - (v.cx + r.s * r.e[0]), r.p[1] - (v.cy + r.s * r.e[1]));
+      return { rows: r.par ? [['apart', n(r.gap), 'm'], ['angle', n(r.ang), '° between the lines']] : [['crossing', `(${n(r.p[0], 'm')}, ${n(r.p[1], 'm')})`, 'm'], ['t', n(r.t, '1'), `along AB: ${r.i1 ? 'inside' : 'outside'} the segment`], ['s', n(r.s, '1'), `along CD: ${r.i2 ? 'inside' : 'outside'} the segment`], ['angle', n(r.ang), '° between the lines']],
+        eqs: eqRow('A + t d = C + s e', 'the same point', go ? `d = ${xy(r.d)}; e = ${xy(r.e)}` : 'd = B − A, and e = D − C') + eqRow('D = d_x e_y − d_y e_x', go ? `= ${n(r.det)} m²` : 'zero when parallel', 'the 2D cross product of d and e') + (r.par ? '' : eqRow('t = ((C − A) × e) / D', go ? `= ${n(r.t, '1')}` : 'along AB', '') + eqRow('s = ((C − A) × d) / D', go ? `= ${n(r.s, '1')}` : 'along CD', '')),
+        check: r.par ? checkRow('d × e / (|d| |e|)', r.det / (r.L * r.M), 1e-9, 'zero means the lines point the same way') : checkRow('|(A + t d) − (C + s e)|', f, 1e-7 * Math.max(1, r.L, r.M, Math.hypot(...r.p)), 'both lines give the same point') }; }
+    const res = r.miss ? 0 : Math.hypot(r.p1[0] - v.cx, r.p1[1] - v.cy) - v.R;
+    return { rows: [['closest', n(r.near), 'm from the center to the line'], ...(r.miss ? [] : [['t_1', n(r.t1, '1'), r.t1 < 0 ? '(behind the start)' : '(enters)'], ['t_2', n(r.t2, '1'), r.t2 < 0 ? '(behind the start)' : '(leaves)']]), ...(r.pf ? [['first hit', `(${n(r.pf[0], 'm')}, ${n(r.pf[1], 'm')})`, 'm'], ['from A', n(r.first * r.L), 'm along the ray']] : [])],
+      eqs: head + eqRow('|P − C|² = R²', 'on the circle', 'C is the center') + eqRow('a t² + b t + c = 0', 'a quadratic', go ? `a = ${n(r.a)} m², b = ${n(r.b)} m², c = ${n(r.c)} m²` : 'a = d · d, b = 2 d · (A − C), c = |A − C|² − R²') + eqRow('b² − 4 a c', go ? (r.touch ? '= 0: touches once' : r.miss ? 'negative: misses' : 'positive: two hits') : 'tells hit from miss', '') + eqRow('t = (−b ± √(b² − 4 a c)) / 2a', go ? (r.miss ? 'no answer' : `${n(r.t1, '1')} and ${n(r.t2, '1')}`) : 'keep the smallest t that is not negative', ''),
+      check: r.miss ? eqRow('closest − R', `= ${n(r.near - v.R)} m`, 'more than zero, so it does miss', true) : checkRow('|P₁ − C| − R', res, 1e-7 * Math.max(v.R, r.near, 1e-3 * Math.hypot(v.ax - v.cx, v.ay - v.cy)), 'the hit is one radius from the center') };
+  },
+  _answers(r) { const f = x => (x === null || x === undefined ? null : +(+x).toPrecision(7)), p = a => (a ? a.map(f) : null); return r.kind === 'near' ? { t: f(r.t), nearest_point_m: p(r.p), distance_to_line_m: f(r.dist), nearest_point_of_segment_m: p(r.ps), distance_to_segment_m: f(r.ds) } : r.kind === 'cross' ? (r.par ? { parallel: true, distance_apart_m: f(r.gap) } : { parallel: false, crossing_point_m: p(r.p), t: f(r.t), s: f(r.s), segments_cross: r.hit, angle_deg: f(r.ang) }) : { hits: r.first !== null && r.first !== undefined, t_enter: f(r.t1), t_leave: f(r.t2), first_hit_m: p(r.pf), distance_along_ray_m: r.pf ? f(r.first * r.L) : null, closest_to_center_m: f(r.near), starts_inside: r.inside }; },
+  hints: [
+    ['Drag one point at a time, and watch which numbers change.', 'Think of t as a slider that runs along the line.'],
+    ['Write the direction first: d = B − A.', 'A line goes on forever, a ray has one end, and a segment has two. The equation is the same: only the allowed t is different.'],
+    ['A dot product of zero means a right angle.', 'Two unknowns need two equations: one for x, and one for y.'],
+    ['Put t back into P = A + t d, and see whether the point does what it should.', 'If you divide by something close to zero, the lines are almost parallel.'],
+  ],
+});
+/* ===== Four centers of a triangle: the solver =====
+   Each center comes from its own definition, so the Euler line is a real check and not built in. Units: m, degrees. Nothing here draws. */
+const Hubs = {
+  /* where two lines n · p = c cross */
+  meet(n1, c1, n2, c2) { const d = n1[0] * n2[1] - n1[1] * n2[0]; return [(c1 * n2[1] - c2 * n1[1]) / d, (n1[0] * c2 - n2[0] * c1) / d]; },
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u), A = [v.ax, v.ay], B = [v.bx, v.by], K = [v.cx, v.cy], sub = (p, r) => [p[0] - r[0], p[1] - r[1]], dot = (p, r) => p[0] * r[0] + p[1] * r[1], dist = (p, r) => Math.hypot(p[0] - r[0], p[1] - r[1]);
+    const a = dist(B, K), b = dist(K, A), c = dist(A, B), big = Math.max(a, b, c), cross = (B[0] - A[0]) * (K[1] - A[1]) - (B[1] - A[1]) * (K[0] - A[0]);
+    if (Math.min(a, b, c) < 1e-6 || Math.abs(cross) < 1e-4 * big * big) { bad.push('The three corners are almost in one line, so they don\'t make a triangle. Move one of them.'); return q; }
+    const ang = (P, Q, R) => { const u = sub(Q, P), t = sub(R, P); return Math.atan2(Math.abs(u[0] * t[1] - u[1] * t[0]), dot(u, t)) * 180 / Math.PI; };
+    Object.assign(q, { P: [A, B, K], a, b, c, area: Math.abs(cross) / 2, per: a + b + c, angs: [ang(A, B, K), ang(B, K, A), ang(K, A, B)] });
+    q.G = [(A[0] + B[0] + K[0]) / 3, (A[1] + B[1] + K[1]) / 3]; q.I = [(a * A[0] + b * B[0] + c * K[0]) / q.per, (a * A[1] + b * B[1] + c * K[1]) / q.per]; q.r = 2 * q.area / q.per;
+    /* the same distance from two corners, twice; and two altitudes. Measured from A, which keeps far-away triangles accurate */
+    const u = sub(B, A), t = sub(K, A), o = Hubs.meet(u, dot(u, u) / 2, t, dot(t, t) / 2), e = sub(K, B), h = Hubs.meet(e, 0, t, dot(t, u)); q.O = [o[0] + A[0], o[1] + A[1]]; q.H = [h[0] + A[0], h[1] + A[1]]; q.R = Math.hypot(o[0], o[1]);
+    q.euler = Math.hypot(q.G[0] - (2 * q.O[0] + q.H[0]) / 3, q.G[1] - (2 * q.O[1] + q.H[1]) / 3); q.OH = dist(q.O, q.H);
+    const m = Math.max(...q.angs), i = q.angs.indexOf(m), s = [a, b, c].sort((x, y) => x - y), flat = (x, y) => Math.abs(x - y) < 1e-3 * big; q.equi = flat(s[0], s[2]); q.iso = !q.equi && (flat(s[0], s[1]) || flat(s[1], s[2])); q.right = Math.abs(m - 90) < 0.02; q.obtuse = !q.right && m > 90;
+    q.say = q.equi ? 'All three sides match, so the four centers all land on one point.' : q.right ? `A right triangle. The circumcenter is the middle of the longest side, and the orthocenter is the corner with the right angle, ${'ABC'[i]}.` : q.obtuse ? `The angle at ${'ABC'[i]} is ${n4(m)}°, more than 90°. The circumcenter and the orthocenter both fall outside the triangle.` : `Every angle is under 90°, so all four centers are inside the triangle.${q.iso ? ' Two sides match, so the centers all lie on one line, even the incenter.' : ''}`;
+    q.ok = true; return q;
+  },
+};
+const HUBS_KEY = 'mol:centers';
+const HUBS_KINDS = { tri: 'A triangle' };
+const HUBS_FIELDS = { tri: [['ax', 'A, x', -1000, 1000, 'm'], ['ay', 'A, y', -1000, 1000, 'm'], ['bx', 'B, x', -1000, 1000, 'm'], ['by', 'B, y', -1000, 1000, 'm'], ['cx', 'C, x', -1000, 1000, 'm'], ['cy', 'C, y', -1000, 1000, 'm']] };
+const HUBS_STARTS = {
+  acute: ['All angles under 90°', () => kindState('tri', { ax: 0, ay: 0, bx: 7, by: 1, cx: 3, cy: 6 })],
+  right: ['A 3-4-5 right triangle', () => kindState('tri', { ax: 0, ay: 0, bx: 4, by: 0, cx: 0, cy: 3 })],
+  obtuse: ['One angle over 90°', () => kindState('tri', { ax: 0, ay: 0, bx: 6, by: 0, cx: -2, cy: 3 })],
+  iso: ['Two sides the same', () => kindState('tri', { ax: 0, ay: 0, bx: 6, by: 0, cx: 3, cy: 5 })],
+  equi: ['All sides the same', () => kindState('tri', { ax: 0, ay: 0, bx: 4, by: 0, cx: 2, cy: 3.4641 })],
+  thin: ['A long, thin sliver', () => kindState('tri', { ax: 0, ay: 0, bx: 10, by: 0, cx: 7, cy: 1.5 })],
+};
+/* ===== Four centers of a triangle: the scene ===== */
+const Surveyor = kindStore(HUBS_KEY, HUBS_STARTS, HUBS_FIELDS, 'acute', 'triangle');
+mathScene({
+  id: 'centers', topic: 'Centers of a Triangle', title: 'Four different centers of one triangle', short: 'Triangle Centers', specName: 'triangle_centers',
+  store: Surveyor, solver: Hubs, pre: 'tc', starts: HUBS_STARTS, fields: HUBS_FIELDS, kinds: HUBS_KINDS,
+  family: 'centroid, incenter, circumcenter, and orthocenter of a triangle (math tools)', signs: 'x right, y up; side a is across from corner A',
+  questions: ['Which center would a cardboard triangle balance on?', 'Why can a center be outside the triangle?', 'Where do games and meshes use the circumcenter?'],
+  look: { tri: ['Drag a corner. Which centers can leave the triangle, and which never do?', 'Three of the four always stay on one line. Which three?', 'Can you make all four land on one point?'] },
+  idea: { tri: 'The centroid is the balance point: average the three corners. The incenter is the same distance from every side, so it holds the largest circle that fits inside. The circumcenter is the same distance from every corner, so it holds the circle through all three. The orthocenter is where the three altitudes cross.' },
+  pad: narrow => ({ l: 34, r: narrow ? 128 : 150, t: narrow ? 96 : 100, b: narrow ? 112 : 92 }), // room on the right for the names
+  bounds(S) { const v = S.w.v, p = [[v.ax, v.ay], [v.bx, v.by], [v.cx, v.cy]], b = flatFrame(p, 0.05), size = Math.max(b.x1 - b.x0, b.y1 - b.y0), q = S.r; if (!q || !q.ok) return b; for (const c of [q.O, q.H]) if (Math.hypot(c[0] - q.G[0], c[1] - q.G[1]) < size) p.push(c); return flatFrame(p, 0.05); },
+  handles(S) { return ['a', 'b', 'c'].map(k => pointHandle(Surveyor, S, k + 'x', k + 'y')); },
+  engine() { return 'Lab solver · each center from its own definition · exact'; },
+  draw(S, D, o) {
+    const v = S.w.v, r = S.r, lab = o.layers.labels, st = o.stage, P = [[v.ax, v.ay], [v.bx, v.by], [v.cx, v.cy]], mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; axes2(D, lab);
+    D.poly(P, { fill: alpha(C.ink, 0.07), stroke: C.ink, w: 2.4 });
+    if (r.ok) {
+      if (st >= 1) {
+        const far = 1.5 * Math.max(r.a, r.b, r.c);
+        for (let i = 0; i < 3; i++) { const p = P[i], q = P[(i + 1) % 3], s = P[(i + 2) % 3], m = mid(q, s), L = Math.hypot(s[0] - q[0], s[1] - q[1]), e = [(s[0] - q[0]) / L, (s[1] - q[1]) / L], t = (p[0] - q[0]) * e[0] + (p[1] - q[1]) * e[1], f = [q[0] + t * e[0], q[1] + t * e[1]];
+          D.line(p[0], p[1], m[0], m[1], alpha(C.load, 0.5), 1.2, [5, 4]); D.line(p[0], p[1], f[0], f[1], alpha(C.pe, 0.55), 1.2, [2, 4]); if (t < 0 || t > L) D.line(f[0], f[1], ...(t < 0 ? q : s), alpha(C.pe, 0.4), 1.1, [2, 4]); D.line(p[0], p[1], r.I[0], r.I[1], alpha(C.react, 0.5), 1.2, [7, 4]); }
+        D.circle(r.I[0], r.I[1], r.r, { stroke: C.react, w: 1.8 }); D.circle(r.O[0], r.O[1], r.R, { stroke: C.ke, w: 1.8 });
+        if (r.OH > 1e-6 * r.R) { const u = [(r.H[0] - r.O[0]) / r.OH * far, (r.H[1] - r.O[1]) / r.OH * far]; D.line(r.G[0] - u[0], r.G[1] - u[1], r.G[0] + u[0], r.G[1] + u[1], alpha(C.mom, 0.75), 1.6, [9, 5]); }
+      }
+      const all = [['centroid', r.G, C.load], ['incenter', r.I, C.react], ['circumcenter', r.O, C.ke], ['orthocenter', r.H, C.pe]].filter(([, p]) => { const X = View.X(p[0]), Y = View.Y(p[1]); return X > 4 && X < View.w - 4 && Y > 4 && Y < View.h - 4; });
+      for (const [, p, col] of all) D.dotPx(View.X(p[0]), View.Y(p[1]), 5.5, col);
+      if (lab) this._names(D, all, P);
+    }
+    for (let i = 0; i < 3; i++) { const g = r.ok ? r.G : [0, 0], dx = P[i][0] - g[0], dy = P[i][1] - g[1], L = Math.hypot(dx, dy) || 1; D.dotPx(View.X(P[i][0]), View.Y(P[i][1]), 4, C.ink); if (lab) D.textPx(View.X(P[i][0]) + 20 * dx / L, View.Y(P[i][1]) - 20 * dy / L, 'ABC'[i], { font: FONT.ui(13.5, 800), align: 'center', bg: alpha(C.paper, 0.8) }); }
+  },
+  /* the names go in a column beside the picture, so they never pile up when the centers are close */
+  _names(D, all, P) {
+    const X = all.map(a => View.X(a[1][0])), right = Math.max(...P.map(p => View.X(p[0])), ...X), x = Math.min(View.w - 92, right + 34), rows = all.map(([t, p, c]) => ({ t, p, c, y: View.Y(p[1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < rows.length; i++) rows[i].y = Math.max(rows[i].y, rows[i - 1].y + 21);
+    const over = rows.length ? Math.max(0, rows[rows.length - 1].y - (View.h - 96)) : 0;
+    for (const n of rows) { n.y -= over; D.line(n.p[0], n.p[1], View.wx(x - 5), View.wy(n.y), alpha(n.c, 0.55), 1); D.textPx(x, n.y, n.t, { font: FONT.ui(12, 750), align: 'left', color: n.c, bg: alpha(C.paper, 0.88) }); }
+  },
+  _describe(S) { const v = S.w.v, p = (a, b) => `(${num(a, 4)}, ${num(b, 4)}) m`; return `A triangle has corners A at ${p(v.ax, v.ay)}, B at ${p(v.bx, v.by)}, and C at ${p(v.cx, v.cy)}.`; },
+  _ask: () => ({ given: 'The three corners', find: 'The centroid, incenter, circumcenter, and orthocenter, and the two circles', assume: 'A flat triangle; for the balance point, the same thickness everywhere' }),
+  _eqs(S, st) {
+    const r = S.r, go = st >= 3, n = (x, u) => num(x, 4, u), xy = p => `(${n(p[0])}, ${n(p[1])}) m`, u = p => `(${n(p[0], 'm')}, ${n(p[1], 'm')})`;
+    return { rows: [['centroid', u(r.G), 'm'], ['incenter', u(r.I), 'm'], ['circumcenter', u(r.O), 'm'], ['orthocenter', u(r.H), 'm'], ['r', n(r.r), 'm, inside'], ['R', n(r.R), 'm, around'], ['area', n(r.area), 'm²'], ['a, b, c', [r.a, r.b, r.c].map(x => n(x, 'm')).join(', '), 'm'], ['A, B, C', r.angs.map(x => n(x)).join(', '), '°']],
+      eqs: eqRow('G = (A + B + C) / 3', go ? `= ${xy(r.G)}` : 'the centroid', 'average the corners') + eqRow('I = (a A + b B + c C) / (a + b + c)', go ? `= ${xy(r.I)}` : 'the incenter', 'an average that weighs each corner by the side across from it') + eqRow('r = 2 · area / (a + b + c)', go ? `= ${n(r.r)} m` : '', '') + eqRow('|O − A| = |O − B| = |O − C| = R', go ? `= ${n(r.R)} m` : 'the circumcenter', go ? `O = ${xy(r.O)}` : 'two linear equations') + eqRow('(H − A) · (C − B) = 0', go ? `H = ${xy(r.H)}` : 'the orthocenter', 'and the same for B: two altitudes are enough'),
+      check: checkRow('|G − (2 O + H) / 3|', r.euler, 1e-8 * Math.max(r.R, r.OH, 1), 'the Euler line: G is always one third of the way from O to H') };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7), p = a => a.map(f); return { centroid_m: p(r.G), incenter_m: p(r.I), circumcenter_m: p(r.O), orthocenter_m: p(r.H), inradius_m: f(r.r), circumradius_m: f(r.R), area_m2: f(r.area), sides_abc_m: [r.a, r.b, r.c].map(f), angles_ABC_deg: p(r.angs) }; },
+  hints: [
+    ['Drag a corner far to one side. Which centers stay inside?', 'Imagine balancing the triangle on a fingertip.'],
+    ['Start with the centroid: it only needs an average.', 'The word "same distance" tells you which center you need: same distance from the sides, or from the corners.'],
+    ['Same distance from A and B gives one line. Same distance from A and C gives another.', 'An altitude meets its side at a right angle, so the dot product is zero.'],
+    ['Check that G is one third of the way from O to H.', 'R is always at least twice r.'],
+  ],
+});
+/* ===== Planes and distances in 3D: the solver =====
+   A plane is n · (P − P₀) = 0. A line is P = A + t d. Units: m, degrees. Nothing here draws. */
+const Slabs = {
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u), get = k => [v[k + 'x'], v[k + 'y'], v[k + 'z']], sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(...a), xyz = p => `(${p.map(x => n4(x)).join(', ')}) m`;
+    if (w.kind === 'near') {
+      const A = get('a'), B = get('b'), K = get('c'), Q = get('q'), u = sub(B, A), t = sub(K, A), N = cr(u, t), L = len(N), big = Math.max(len(u), len(t), len(sub(K, B)));
+      if (big < 1e-6 || L < 1e-4 * big * big) { bad.push('A, B, and C are almost in one line, so many planes go through them. Move one of them.'); return q; }
+      const e = N.map(x => x / L), g = sub(Q, A), h = dot(e, g), F = Q.map((x, i) => x - h * e[i]), f = sub(F, A), k2 = dot(cr(f, t), e) / L, k3 = dot(cr(u, f), e) / L;
+      Object.assign(q, { P: [A, B, K], N, L, e, Q, h, F, area: L / 2, k: [1 - k2 - k3, k2, k3], c0: dot(e, A) }); q.in = q.k.every(x => x >= -1e-12); q.on = Math.abs(h) < 1e-9 * Math.max(1, big);
+      q.say = `${q.on ? 'Q is on the plane.' : `Q is ${n4(Math.abs(h))} m from the plane, measured straight across, on the side the normal points ${h > 0 ? 'to' : 'away from'}.`} The nearest point is ${q.in ? 'inside' : 'outside'} the triangle ABC.`;
+    } else {
+      const P0 = get('p'), N = get('n'), A = get('a'), d = get('d'), L = len(N), M = len(d); if (L < 1e-9) bad.push('The normal has no length, so it can\'t say which way the plane faces. Change one of its parts.'); if (M < 1e-9) bad.push('The line has no direction. Change one of its parts.'); if (bad.length) return q;
+      const e = N.map(x => x / L), rate = dot(e, d), h = dot(e, sub(A, P0)); Object.assign(q, { P0, N, L, e, A, d, M, rate, h, c0: dot(e, P0) }); q.ang = Math.atan2(Math.abs(rate), len(cr(e, d))) * 180 / Math.PI; q.par = Math.abs(rate) < 1e-9 * M;
+      if (q.par) { q.lies = Math.abs(h) < 1e-9 * Math.max(1, len(A), len(P0)); q.say = q.lies ? 'The whole line lies in the plane, so every t works.' : `The line runs alongside the plane, ${n4(Math.abs(h))} m away, and never meets it. The formula would divide by zero.`; }
+      else { q.t = -h / rate; q.X = A.map((x, i) => x + q.t * d[i]); q.say = `The line meets the plane at ${xyz(q.X)}, at an angle of ${n4(q.ang)}°. ${q.t < 0 ? 'The number t is negative, so a ray from A points away and never hits.' : `That is ${n4(q.t * M)} m from A.`}`; }
+    }
+    q.ok = true; return q;
+  },
+};
+const SLAB_KEY = 'mol:planes';
+const SLAB_KINDS = { near: 'A point and a plane', hit: 'A line and a plane' };
+const SLAB_XYZ = (k, name) => ['x', 'y', 'z'].map(c => [k + c, `${name}, ${c}`, -1000, 1000, 'm']);
+const SLAB_FIELDS = { near: [...SLAB_XYZ('a', 'A'), ...SLAB_XYZ('b', 'B'), ...SLAB_XYZ('c', 'C'), ...SLAB_XYZ('q', 'Q')], hit: [...SLAB_XYZ('p', 'Point on the plane'), ...['x', 'y', 'z'].map(c => ['n' + c, `Normal, ${c}`, -1000, 1000, '']), ...SLAB_XYZ('a', 'A, where the line starts'), ...SLAB_XYZ('d', 'Direction')] };
+const slabNear = (a, b, c, q) => () => kindState('near', Object.fromEntries([['a', a], ['b', b], ['c', c], ['q', q]].flatMap(([k, p]) => p.map((x, i) => [k + 'xyz'[i], x]))));
+const slabHit = (p, n, a, d) => () => kindState('hit', Object.fromEntries([['p', p], ['n', n], ['a', a], ['d', d]].flatMap(([k, s]) => s.map((x, i) => [k + 'xyz'[i], x]))));
+const SLAB_STARTS = {
+  tilt: ['A point above a tilted plane', slabNear([0, 0, 1], [5, 0, 0], [4, 4, 2], [3.5, 0.5, 5])],
+  floor: ['A lamp over the floor', slabNear([0, 0, 0], [4, 0, 0], [0, 3, 0], [1, 1, 2.5])],
+  out: ['Nearest point outside the triangle', slabNear([0, 0, 0], [4, 0, 1], [0, 2, 1], [5, 2, 5])],
+  laser: ['A laser aimed at a roof', slabHit([0, 0, 3], [0, -1, 2], [1, 6, 0], [0, -1, 1.5])],
+  shadow: ['The shadow of a pole\'s tip', slabHit([0, 0, 0], [0, 0, 1], [0, 0, 5], [2, 1, -2.5])],
+  par: ['A line that never meets the plane', slabHit([0, 0, 0], [0, 0, 1], [0, 0, 2], [3, 2, 0])],
+  back: ['A ray that points away', slabHit([0, 0, 0], [0, 0, 1], [1, 1, 2], [1, 0, 1])],
+};
+/* ===== Planes and distances in 3D: the scene ===== */
+const Drafter = kindStore(SLAB_KEY, SLAB_STARTS, SLAB_FIELDS, 'tilt', 'plane');
+mathScene({
+  id: 'planes', topic: 'Planes', title: 'Planes, normals, and distances', short: 'Planes and Distances', specName: 'planes_3d', space: true,
+  store: Drafter, solver: Slabs, pre: 'pl', starts: SLAB_STARTS, fields: SLAB_FIELDS, kinds: SLAB_KINDS, toolTips: { move: 'Drag an empty spot to turn the view, or drag the pink ring to move the point' },
+  family: 'planes in 3D: normal, distance to a point, and where a line crosses (math tools)', signs: 'z up; the normal of ABC follows the right-hand rule from A to B to C',
+  questions: ['What does a normal tell me about a plane?', 'Why does the distance formula use a dot product?', 'How does a game know a ray hit a wall?'],
+  look: {
+    near: ['Turn the view until the plane looks like a line. What angle does the short path make with it?', 'Drag Q through the plane. What changes sign?', 'Is the nearest point always inside the triangle?'],
+    hit: ['Where does the line go through the plane?', 'Change the direction until it never meets the plane. What is special then?', 'What does a negative t mean?'],
+  },
+  idea: {
+    near: 'Two edges of the triangle, crossed, give the normal: the one direction square to the whole plane. The distance is how much of the path from A to Q points along that normal, and a dot product measures it.',
+    hit: 'At the start, the line is some distance from the plane. Each step of t changes that distance by the same amount. Divide one by the other to find the t where the distance is zero.',
+  },
+  _patch(S) { // a flat square of the plane to draw, big enough to hold what matters
+    const r = S.r, e = r.e, c = S.w.kind === 'near' ? [0, 1, 2].map(i => (r.P[0][i] + r.P[1][i] + r.P[2][i]) / 3) : r.P0, k = Math.abs(e[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], x = [k[1] * e[2] - k[2] * e[1], k[2] * e[0] - k[0] * e[2], k[0] * e[1] - k[1] * e[0]], L = Math.hypot(...x), a = x.map(t => t / L), b = [e[1] * a[2] - e[2] * a[1], e[2] * a[0] - e[0] * a[2], e[0] * a[1] - e[1] * a[0]];
+    const pts = S.w.kind === 'near' ? [...r.P, r.F] : [r.P0, ...(r.par ? [r.A.map((t, i) => t + r.d[i] - r.h * e[i])] : this._far(S) ? [] : [r.X]), r.A.map((t, i) => t - r.h * e[i])], at = p => [p.reduce((s, t, i) => s + (t - c[i]) * a[i], 0), p.reduce((s, t, i) => s + (t - c[i]) * b[i], 0)], q = pts.map(at), m = 0.25 * Math.max(...q.flat().map(Math.abs), S.w.kind === 'near' ? 0.01 : 0.5 * r.M), u0 = Math.min(...q.map(p => p[0])) - m, u1 = Math.max(...q.map(p => p[0])) + m, v0 = Math.min(...q.map(p => p[1])) - m, v1 = Math.max(...q.map(p => p[1])) + m;
+    return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([s, t]) => c.map((g, i) => g + s * a[i] + t * b[i]));
+  },
+  _far(S) { const r = S.r; return !r.par && Math.abs(r.t) * r.M > 12 * Math.max(r.M, Math.abs(r.h), 0.2 * Math.hypot(...r.A.map((x, i) => x - r.P0[i]))); },
+  bounds(S) { if (!S.ok) return Space.frame([[-1, -1, 0], [1, 1, 1]]); const r = S.r, near = S.w.kind === 'near'; return Space.frame([...this._patch(S), ...(near ? [r.Q] : [r.A, r.A.map((x, i) => x + r.d[i]), ...(r.par || this._far(S) ? [] : [r.X])])], 0.02, 0); },
+  handles(S) { return S.ok ? pointHandles3(Drafter, S.w.kind === 'near' ? ['qx', 'qy', 'qz'] : ['ax', 'ay', 'az']) : []; },
+  engine() { return 'Lab solver · cross and dot products · exact'; },
+  draw(S, D, o) {
+    const r = S.r, near = S.w.kind === 'near', st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u); if (!S.ok) { for (const v of Space.panes()) Space.backdrop(D, v, {}); return; }
+    const patch = this._patch(S), size = Math.hypot(...patch[2].map((x, i) => x - patch[0][i]));
+    for (const v of Space.panes()) {
+      const words = lab && v.key === 'spin', P = p => Space.proj(p, v), L = (p, q, col, w, dash) => { const i = P(p), j = P(q); D.line(i[0], i[1], j[0], j[1], col, w, dash); }, say = (p, t, col, dx = 12, dy = -12) => { const q = P(p); if (dx > 0 && View.X(q[0]) > View.w - 130) dx = -dx; D.textPx(View.X(q[0]) + dx, View.Y(q[1]) + dy, t, { font: FONT.ui(12.5, 750), align: dx < 0 ? 'right' : dx ? 'left' : 'center', color: col, bg: alpha(C.paper, 0.8) }); }, dot = (p, col, t) => { const q = P(p); D.dotPx(View.X(q[0]), View.Y(q[1]), 5, col); if (words && t) say(p, t, col); };
+      Space.backdrop(D, v, {}); D.poly(patch.map(P), { fill: alpha(C.react, 0.13), stroke: alpha(C.react, 0.7), w: 1.4 });
+      const c = near ? r.P[0].map((_, i) => (r.P[0][i] + r.P[1][i] + r.P[2][i]) / 3) : r.P0, tip = c.map((x, i) => x + r.e[i] * 0.22 * size); if (st >= 1) { const a = P(c), b = P(tip); D.arrowPx(View.X(a[0]), View.Y(a[1]), View.X(b[0]), View.Y(b[1]), C.mom, 2.4); if (words) say(tip, View.w < 560 ? 'n' : 'normal', C.mom, near && P(tip)[0] < P(r.Q)[0] ? -10 : 10, -6); }
+      if (near) {
+        D.poly(r.P.map(P), { fill: alpha(C.react, 0.22), stroke: C.react, w: 2.2 }); r.P.forEach((p, i) => dot(p, C.react, 'ABC'[i]));
+        if (st >= 1) { L(r.Q, r.F, C.load, 2.6); dot(r.F, C.load, r.on ? '' : 'nearest'); if (words && st >= 3 && !r.on) say(r.Q.map((x, i) => (x + r.F[i]) / 2), `${n(Math.abs(r.h), 'm')} m`, C.load, P(tip)[0] < P(r.Q.map((x, i) => (x + r.F[i]) / 2))[0] ? 10 : -10, 0); } dot(r.Q, C.ink, 'Q');
+      } else {
+        const e = r.A.map((x, i) => x + r.d[i]), far = this._far(S), end = r.par || far ? r.A.map((x, i) => x + 1.6 * r.d[i]) : r.t > 1 ? r.X : e; L(r.A, end, C.ke, 2, [6, 4]); if (!r.par && !far && r.t < 0) L(r.A, r.X, alpha(C.ke, 0.5), 1.4, [3, 5]);
+        { const a = P(r.A), b = P(e); D.arrowPx(View.X(a[0]), View.Y(a[1]), View.X(b[0]), View.Y(b[1]), C.ke, 3); } dot(r.P0, C.react, 'P₀'); dot(r.A, C.ink, 'A');
+        if (!r.par && !far && st >= 1) dot(r.X, C.load, st >= 3 ? `meets at t = ${n(r.t, '1')}` : 'meets here');
+      }
+    }
+  },
+  _describe(S) { const v = S.w.v, p = (k, u = ' m') => `(${['x', 'y', 'z'].map(c => num(v[k + c], 4)).join(', ')})${u}`; return S.w.kind === 'near' ? `A plane goes through A at ${p('a')}, B at ${p('b')}, and C at ${p('c')}. Point Q is at ${p('q')}.` : `A plane goes through P₀ at ${p('p')}, and its normal points along (${['x', 'y', 'z'].map(c => num(v['n' + c], 4, '1')).join(', ')}). A line starts at A, at ${p('a')}, and each step of t moves it by ${p('d')}.`; },
+  _ask: k => (k === 'near' ? { given: 'Three points on the plane, and one point off it', find: 'The normal, the distance from Q to the plane, and the nearest point', assume: 'The plane goes on forever; the triangle is one piece of it' } : { given: 'A point on the plane, its normal, and the line', find: 'Where the line meets the plane, and at what angle', assume: 'The plane and the line both go on forever' }),
+  _eqs(S, st) {
+    const r = S.r, go = st >= 3, n = (x, u) => num(x, 4, u), xyz = p => `(${p.map(x => n(x)).join(', ')}) m`, un = p => `(${p.map(x => n(x, '1')).join(', ')})`, dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0), form = `${n(r.e[0], '1')} x + ${n(r.e[1], '1')} y + ${n(r.e[2], '1')} z = ${n(r.c0)} m`.replace(/\+ [−-]/g, '− ');
+    if (S.w.kind === 'near') { const res = Math.hypot(...r.Q.map((x, i) => x - r.F[i])) - Math.abs(r.h), on = dot(r.e, r.F) - r.c0;
+      return { rows: [['distance', n(Math.abs(r.h)), 'm'], ['nearest', `(${r.F.map(x => n(x, 'm')).join(', ')})`, 'm'], ['normal', un(r.e), '1 long'], ['nearest is', r.in ? 'inside' : 'outside', 'ABC'], ['area', n(r.area), 'm²']],
+        eqs: eqRow('N = (B − A) × (C − A)', go ? `= (${r.N.map(x => n(x)).join(', ')}) m²` : 'square to both edges', 'twice as long as the triangle\'s area') + eqRow('n = N / |N|', go ? `= ${un(r.e)}` : 'a length of 1', '') + eqRow('h = n · (Q − A)', go ? `= ${n(r.h)} m` : 'plus on the normal\'s side', '') + eqRow('nearest = Q − h n', go ? `= ${xyz(r.F)}` : 'straight back to the plane', '') + eqRow('n · P = n · A', go ? form : 'the plane\'s equation', go ? 'the three numbers are the normal\'s parts' : ''),
+        check: checkRow('n · nearest − n · A', on, 1e-9 * Math.max(1, Math.abs(r.c0), Math.abs(r.h)), 'the nearest point is on the plane') + checkRow('|Q − nearest| − |h|', res, 1e-9 * Math.max(1, Math.abs(r.h)), 'and it is that far from Q') }; }
+    return { rows: r.par ? [['apart', n(Math.abs(r.h)), 'm'], ['angle', n(r.ang), '° to the plane']] : [['meets at', `(${r.X.map(x => n(x, 'm')).join(', ')})`, 'm'], ['t', n(r.t, '1'), r.t < 0 ? '(behind A)' : 'from A'], ['from A', n(Math.abs(r.t) * r.M), 'm'], ['angle', n(r.ang), '° to the plane']],
+      eqs: eqRow('n · (P − P₀) = 0', go ? form : 'every point on the plane', go ? 'with n made 1 long' : 'n is the normal') + eqRow('P = A + t d', 'every point on the line', '') + eqRow('n · (P₀ − A) = t (n · d)', go ? `${n(-r.h)} m = t (${n(r.rate)} m)` : 'put one into the other', '') + (r.par ? eqRow('n · d = 0', 'no single answer', 'the line runs along the plane') : eqRow('t = n · (P₀ − A) / (n · d)', go ? `= ${n(r.t, '1')}` : '', '')) + eqRow('sin(angle) = |n · d| / |d|', go ? `= ${n(Math.abs(r.rate) / r.M, '1')}` : 'to the plane, not to its normal', ''),
+      check: r.par ? checkRow('n · d / |d|', r.rate / r.M, 1e-9, 'zero means the line runs along the plane') : checkRow('n · (meeting point − P₀)', dot(r.e, r.X.map((x, i) => x - r.P0[i])), 1e-9 * Math.max(1, Math.hypot(...r.X), Math.hypot(...r.P0)), 'the meeting point is on the plane') };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7), p = a => a.map(f); return r.kind === 'near' ? { unit_normal: p(r.e), distance_m: f(Math.abs(r.h)), side: r.on ? 'on the plane' : r.h > 0 ? 'normal side' : 'far side', nearest_point_m: p(r.F), nearest_is_inside_triangle: r.in, triangle_area_m2: f(r.area) } : r.par ? { parallel: true, lies_in_plane: r.lies, distance_apart_m: f(Math.abs(r.h)) } : { parallel: false, t: f(r.t), meeting_point_m: p(r.X), angle_to_plane_deg: f(r.ang) }; },
+  hints: [
+    ['Turn the view until you look along the plane\'s edge.', 'The normal is like a flagpole standing on the plane.'],
+    ['One direction describes a whole plane: its normal.', 'A cross product of two edges is square to both.'],
+    ['The dot product with a normal of length 1 is a distance.', 'If the line and the normal are square to each other, the line never gets any closer.'],
+    ['Put your point back into the plane\'s equation.', 'Turn the view to see whether the short path looks square to the plane.'],
+  ],
 });
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
 const ES = (sec, url) => ({ title: `Engineering Statics: Open & Interactive, ${sec}`, url, by: 'Baker & Haynes' });
