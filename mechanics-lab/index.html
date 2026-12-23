@@ -107,6 +107,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .eng-pick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14.5px; cursor: pointer; } .eng-pick input { width: 20px; height: 20px; flex: none; margin: 0; } .eng-v { color: var(--ink-2); font-size: 12px; font-weight: 600; }
 .eng-kind { color: var(--ink-2); margin: 0 0 6px !important; } .eng-h { font-weight: 800; margin: 6px 0 2px !important; } .eng-card ul { list-style: disc; padding-left: 18px; } .eng-card li { margin: 2px 0; }
 #b-engine-help { min-height: 44px; }
+.f-top { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: end; margin-bottom: 10px; }
+.f-search { display: grid; gap: 3px; flex: 1 1 220px; } .f-search label, .f-set > span { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+#f-q, #g-q { min-height: 44px; width: 100%; border: 1px solid var(--ink-3); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; padding: 0 12px; }
+.f-set { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .f-set > span { flex-basis: 100%; }
+.f-pill, .g-pill { min-height: 44px; min-width: 44px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; padding: 0 12px; cursor: pointer; }
+.f-pill[aria-pressed="true"], .g-pill[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.f-group { border-top: 1px solid var(--rule); }
+.f-group > summary { display: flex; align-items: center; gap: 4px 12px; min-height: 48px; cursor: pointer; list-style: none; padding: 4px 6px; } .f-group > summary::-webkit-details-marker { display: none; }
+.f-group > summary::before { content: ""; flex: none; border: 5px solid transparent; border-left-color: currentColor; border-right-width: 0; } .f-group[open] > summary::before { transform: rotate(90deg); }
+.f-name { font-size: 15.5px; font-weight: 800; } .f-ask { color: var(--ink-2); font-size: 13px; } .f-n { margin-left: auto; color: var(--ink-2); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.f-group .menu-cols { padding: 0 0 10px 12px; } .f-tags { display: flex; gap: 4px; flex: none; }
+.g-terms { margin: 0 0 10px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 4px 24px; }
+.g-item { border-top: 1px solid var(--rule); padding: 8px 0; } .g-item dt { font-weight: 800; font-size: 14.5px; } .g-item dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; } .g-item dd p { margin: 0 0 4px; max-width: 62ch; }
+.g-sym { margin-left: 6px; font-weight: 600; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; } .g-item sub, .g-sym sub { font-size: .75em; line-height: 0; }
+.g-see { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12.5px; color: var(--ink-2); }
+.g-go { min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 6px; }
+.g-units { border-collapse: collapse; margin: 4px 0 14px 12px; font-size: 14px; font-variant-numeric: tabular-nums; } .g-units th, .g-units td { text-align: left; padding: 5px 16px 5px 0; border-bottom: 1px solid var(--rule); }
+.f-none { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (max-width: 520px) { .f-group > summary { flex-wrap: wrap; } .f-ask { order: 3; flex-basis: 100%; padding-left: 17px; } .f-pill, .g-pill { padding: 0 10px; } .g-terms, .g-units { margin-left: 0; margin-right: 0; } .f-group .menu-cols { padding-left: 0; } }
 .scn-group { display: flex; align-items: center; gap: 6px; flex: none; }
 .scn-label { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .scn-btns { display: flex; gap: 4px; }
@@ -371,8 +391,8 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
       </div>
     </div>
     <nav class="scn-nav" aria-label="Problems">
-      <div class="menu"><button type="button" class="menu-btn" id="menu-statics-btn" aria-expanded="false" aria-controls="menu-statics">Statics</button><div class="menu-panel" id="menu-statics" hidden></div></div>
-      <div class="menu"><button type="button" class="menu-btn" id="menu-dynamics-btn" aria-expanded="false" aria-controls="menu-dynamics">Dynamics</button><div class="menu-panel" id="menu-dynamics" hidden></div></div>
+      <div class="menu"><button type="button" class="menu-btn on" id="menu-find-btn" aria-expanded="false" aria-controls="menu-find">Find a Scene</button><div class="menu-panel" id="menu-find" hidden></div></div>
+      <div class="menu"><button type="button" class="menu-btn" id="menu-gloss-btn" aria-expanded="false" aria-controls="menu-gloss">Glossary</button><div class="menu-panel" id="menu-gloss" hidden></div></div>
       <div class="menu"><button type="button" class="menu-btn menu-eng" id="menu-engine-btn" aria-expanded="false" aria-controls="menu-engine">Engine: <span id="eng-now">Lab Solver</span></button><div class="menu-panel" id="menu-engine" hidden></div></div>
       <p class="scn-now" id="scn-now"></p>
     </nav>
@@ -467,6 +487,8 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.13</b> (23 Dec 2026): Glossary. A new button beside Find a Scene opens plain-word definitions, from units and significant figures to momentum and time steps. Search it, sort it from A to Z, or show only the terms for the scene you are in, and tap a scene to see the idea at work. It covers metric and US units, including pounds-mass, pounds-force, and slugs, with a table of conversions from NIST Special Publication 811.</li>
+            <li><b>1.12</b> (23 Dec 2026): Find a Scene. One button now opens every scene, sorted by big idea: Math Tools, Motion, Forces at Rest, Forces in Motion, and Conservation Laws. Search by any word, show only 2D or 3D, or only ready-made examples or scenes you build, or sort by a Statics or Dynamics course in textbook order. Every scene, and all your saved work, is the same as before.</li>
             <li><b>1.11</b> (22 Dec 2026): The first of the new dynamics scenes. Vibrations: a mass on a spring, free, with a damper, or pushed back and forth, with the exact motion, the damping ratio, resonance, and graphs of position, speed, acceleration, and force. Nine examples. Circular Motion: a car on a flat or banked curve, over a hilltop, and through a dip, and a ball on a string in an upright circle, with the range of safe speeds and where a string goes slack. Nine examples. Rolling: a ball, a cylinder, a hoop, a hollow ball, or any wheel let go on a ramp, rolling cleanly or slipping as it rolls, with the energy split between moving and spinning. Seven examples. Turning About a Fixed Axle: a block unwinding a drum, two blocks over a pulley that has mass, and a bar pinned off center and let go, with the pin force as it swings. Seven examples. Impact: a ball off a smooth surface at an angle, two smooth discs in a glancing hit, and a dropped ball that keeps bouncing, each with a coefficient of restitution. Seven examples. Motion Along a Line: steady acceleration, stopping distance, a trip that speeds up, cruises, and brakes, and one vehicle catching another, drawn with a graph of speed against time whose shaded area is the distance. Nine examples. Linked Bodies: two bodies on one rope, with one on a table or ramp or hanging, and the other on the rope end or on a moving pulley held by up to six strands. The app works out which way things move, or says that friction holds them. Eight examples. Relative Motion: a boat crossing a current, a plane in a wind, and one vehicle seen from another, each drawn as a triangle of velocities. Eight examples. Power and Efficiency: a hoist, the power to drive up a slope or speed up, and the top speed an engine can reach, with a bar that splits the power into useful and lost. Seven examples. Angular Momentum: a puck on a string pulled through a hole, a spinning body that changes shape, and a satellite around the Earth, with round orbits, ellipses, paths that come down, and escape. Nine examples.</li>
             <li><b>1.10</b> (22 Dec 2026): Five more statics scenes. Fluid Pressure: a flat gate, a gravity dam that may slide or tip, and a quarter-circle gate, with the pressure drawn on the wetted face. Nine examples. Cables: a cable with hanging loads, a bridge cable, and a cable under its own weight, with the tension all along. Seven examples. Mass Moments of Inertia: build a body from rods, disks, rings, plates, balls, and point masses, and see how hard it is to spin about any pivot. Six examples. Resultants in a Plane: replace any set of forces and couples with one force on the right line of action. Six examples. Friction in Machines: a screw, a collar bearing, a pulley on a dry axle, and rolling resistance. Eight examples. Also new: tap a member in the Truss Builder to see the method of sections, with a cut solved from one side alone and checked against the joints. Centroids now draws Mohr&#39;s circle and can turn the axes. Fixed: on a computer, a part could jump when you began to drag it. The top ribbon is now two menus, Statics and Dynamics, with ready-made examples and Build scenes together under each topic. An Engine button on every scene compares the physics engines: what each is good at, and its limits. The Engines edition adds a third engine, Box2D, a game physics engine that runs ropes over fixed pulleys.</li>
             <li><b>1.9</b> (22 Dec 2026): Cables in 3D. Hang a load from three cables, or hold it with a strut and two cables, and see each force from unit vectors and three equations. The app says when a cable would have to push and so goes slack. Six examples. Moments in 3D. Place forces and couples on a body and see r × F for each, the total moment about a point, the moment about an axis, and the one force and one couple that do the same job. Six examples. Rigid Bodies in 3D. Hold a plate or a frame still with ball joints, hinges, rollers, a fixed support, cables, and links, and see the six equations and every support force. Seven examples. Motion in 3D. Follow a ball through a flight with a steady push, or a particle around an axis, with velocity and acceleration arrows, the parts along and across the path, and a conical pendulum. Seven examples. Frames and Machines. Build a frame from members with three or more points, pin them together, and take it apart to see the force every pin puts on every member. Two-force members are spotted for you. Six examples. Friction. Will it slip? A crate that slides or tips, a ladder, a rope wrapped on a post, and a wedge, each with the friction it needs set beside the friction it can get. Eight examples. Centroids. Build a cross-section from rectangles, triangles, circles, and holes, and see its centroid and second moments of area worked out in a table with the parallel-axis theorem. Seven examples. Also easier to read and reach: Small grey labels are darker in light and dark mode, the page says it is in English for screen readers, the problem spec box can be reached and scrolled from the keyboard, and source links are easier to tap.</li>
@@ -4098,56 +4120,122 @@ defineScenario({
   },
 });
 
-/* ===== Menus: problems grouped by subject, and the physics engine ===== */
-const NAV = { // menu -> [topic, [[scene id, label]]]
-  statics: [
-    ['Forces on a Particle', [['cable', 'Two-Cable Support'], ['result', 'Resultants in a Plane'], ['cables3', 'Cables in 3D']]],
-    ['Moments and Rigid Bodies', [['moment3', 'Moments in 3D'], ['body3', 'Rigid Bodies in 3D']]],
-    ['Trusses, Frames, and Machines', [['truss', 'Truss Bridge Under a Truck'], ['frame', 'Truss Builder'], ['space', 'Space Truss'], ['machine', 'Frames and Machines']]],
-    ['Beams and Cables', [['beam', 'Beam With an Overhang'], ['girder', 'Beam Builder'], ['hang', 'Hanging Cables']]],
-    ['Friction', [['incline', 'Crate on a Ramp'], ['grip', 'Will It Slip?'], ['screw', 'Screws, Bearings, and Wheels']]],
-    ['Centroids, Inertia, and Fluids', [['area', 'Centroids and Mohr\'s Circle'], ['mass', 'Mass Moments of Inertia'], ['fluid', 'Fluid Pressure']]],
-  ],
-  dynamics: [
-    ['Motion of a Particle', [['line', 'Speed Up, Brake, and Catch Up'], ['path', 'Curves and Flight'], ['motion3', 'Motion in 3D'], ['rel', 'Boats, Planes, and Passing Cars'], ['turn', 'Curves, Hills, and Loops']]],
-    ['Force, Work, and Energy', [['build', 'Blocks, Ropes, and Springs'], ['link', 'Ropes, Pulleys, and Two Bodies'], ['power', 'Hoists, Hills, and Top Speed'], ['springs', 'Slider Into Springs']]],
-    ['Impulse and Momentum', [['collision', 'Two-Cart Collision'], ['cradle', 'Newton\'s Cradle'], ['ballistic', 'Ballistic Pendulum'], ['hit', 'Bounces and Glancing Hits'], ['orbit', 'Strings, Spins, and Orbits']]],
-    ['Rigid Bodies in Motion', [['spin', 'Drums, Pulleys, and Swinging Bars'], ['roll', 'Roll Down a Ramp']]],
-    ['Vibrations', [['vibe', 'Mass, Spring, and Damper']]],
-  ],
+/* ===== Find a Scene: one catalog, sorted by big idea or by course, and the physics engine ===== */
+const SCENES = { // scene id -> [label, other words to find it by]. Every scene has one home in IDEAS; words and filters find it from anywhere else.
+  area: ['Centroids and Mohr\'s Circle', 'math geometry center centre shape second moment of area principal axes stress parallel axis'],
+  mass: ['Mass Moments of Inertia', 'math rotation rotational spin center centre of mass radius of gyration parallel axis'],
+  line: ['Speed Up, Brake, and Catch Up', 'kinematics velocity acceleration position stopping distance graph'],
+  path: ['Curves and Flight', 'kinematics projectile gravity loop pendulum normal force curve energy'],
+  motion3: ['Motion in 3D', 'kinematics projectile gravity vector helix cylindrical coordinates conical pendulum'],
+  rel: ['Boats, Planes, and Passing Cars', 'kinematics relative velocity vector triangle moving frame wind current'],
+  cable: ['Two-Cable Support', 'equilibrium tension particle vector'],
+  result: ['Resultants in a Plane', 'vector sum moment couple equivalent force system'],
+  cables3: ['Cables in 3D', 'equilibrium tension unit vector particle matrix'],
+  moment3: ['Moments in 3D', 'torque cross product vector couple wrench axis'],
+  body3: ['Rigid Bodies in 3D', 'equilibrium support reactions hinge ball joint moment matrix'],
+  truss: ['Truss Bridge Under a Truck', 'bridge member force tension compression joints equilibrium'],
+  frame: ['Truss Builder', 'bridge member force tension compression joints sections equilibrium'],
+  space: ['Space Truss', 'member force tension compression joints equilibrium matrix'],
+  machine: ['Frames and Machines', 'pin member pliers equilibrium two-force'],
+  beam: ['Beam With an Overhang', 'support reactions shear bending moment diagram'],
+  girder: ['Beam Builder', 'support reactions shear bending moment diagram distributed load'],
+  hang: ['Hanging Cables', 'catenary parabola sag tension suspension bridge'],
+  incline: ['Crate on a Ramp', 'friction slope inclined plane slide block'],
+  grip: ['Will It Slip?', 'friction tip ladder wedge rope belt capstan crate'],
+  screw: ['Screws, Bearings, and Wheels', 'friction thread axle rolling resistance machine'],
+  fluid: ['Fluid Pressure', 'hydrostatic water dam gate liquid'],
+  build: ['Blocks, Ropes, and Springs', 'newton second law pulley ramp friction engine mujoco rapier box2d game physics impulse contact'],
+  link: ['Ropes, Pulleys, and Two Bodies', 'newton second law tension atwood connected'],
+  turn: ['Curves, Hills, and Loops', 'newton circular centripetal banked curve string'],
+  spin: ['Drums, Pulleys, and Swinging Bars', 'rotation rigid body torque moment angular acceleration inertia newton'],
+  roll: ['Roll Down a Ramp', 'rotation rigid body friction wheel ball slip inertia energy'],
+  vibe: ['Mass, Spring, and Damper', 'vibration oscillation resonance frequency harmonic springs'],
+  power: ['Hoists, Hills, and Top Speed', 'work energy power efficiency conservation resistance'],
+  springs: ['Slider Into Springs', 'work energy conservation potential spring friction'],
+  collision: ['Two-Cart Collision', 'impulse conservation linear momentum energy restitution impact game physics engine contact'],
+  cradle: ['Newton\'s Cradle', 'impulse conservation linear momentum energy contact impact collision game physics engine'],
+  ballistic: ['Ballistic Pendulum', 'impulse conservation linear momentum energy impact collision bullet'],
+  hit: ['Bounces and Glancing Hits', 'impulse conservation linear momentum restitution impact collision ball disc contact'],
+  orbit: ['Strings, Spins, and Orbits', 'conservation angular momentum gravity satellite kepler impulse skater'],
 };
-const NAV_NAMES = { statics: 'Statics', dynamics: 'Dynamics' };
+const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3']);
+const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
+  ['Math Tools', 'What do I need to describe it?', [['Centers, Areas, and Mass', ['area', 'mass']]]],
+  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel']]]],
+  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Fluids at Rest', ['fluid']]]],
+  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn']], ['Turning and Rolling', ['spin', 'roll']], ['Springs and Vibrations', ['vibe']]]],
+  ['Conservation Laws', 'What stays the same?', [['Mass', []], ['Energy, Work, and Power', ['power', 'springs']], ['Linear Momentum', ['collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit']]]],
+  ['Game Physics', 'How does an engine fake it?', []],
+];
+const COURSES = { // textbook order
+  statics: [
+    ['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
+    ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'mass', 'fluid']]],
+  dynamics: [
+    ['Motion of a Particle', ['line', 'path', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'power', 'springs']], ['Impulse and Momentum', ['collision', 'cradle', 'ballistic', 'hit', 'orbit']],
+    ['Rigid Bodies in Motion', ['spin', 'roll']], ['Vibrations', ['vibe']]],
+};
+const FIND_VIEWS = { ideas: 'Big Ideas', statics: 'Statics Course', dynamics: 'Dynamics Course' }, FIND_KEY = 'mol:find';
 const LAB_ENGINE = { name: 'Lab Solver', kind: 'This app\'s own solver. It is the reference the others are checked against.',
   good: ['Exact: it solves the textbook equations, so its numbers are the answers.', 'Both friction values, μs for holding and μk for sliding.', 'Every part Build has, and every scene in the app.'],
   limits: ['Only the ideal textbook models: blocks don\'t tip, and ropes don\'t stretch.'] };
 const Nav = {
-  open: null, built: false,
-  where(id) { for (const m in NAV) for (const [topic, items] of NAV[m]) { const it = items.find(x => x[0] === id); if (it) return { menu: m, topic, label: it[1] }; } const d = App.defs[id]; return { menu: d.group === 'Dynamics' ? 'dynamics' : 'statics', topic: 'More', label: d.title }; },
+  open: null, built: false, view: 'ideas', q: '', dim: '', kind: '',
+  name(id) { return SCENES[id] ? SCENES[id][0] : App.defs[id].title; },
+  where(id) { for (const [group, , topics] of IDEAS) for (const [topic, ids] of topics) if (ids.includes(id)) return { group, topic, label: this.name(id) }; return { group: 'More', topic: '', label: this.name(id) }; },
+  isBuild(id) { return App.defs[id].group === 'Build'; },
+  match(id) {
+    if (this.dim && (this.dim === '3d') !== IN_3D.has(id)) return false;
+    if (this.kind && (this.kind === 'build') !== this.isBuild(id)) return false;
+    const words = this.q.toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(Boolean); if (!words.length) return true;
+    const w = this.where(id), d = App.defs[id];
+    const hay = [w.group, w.topic, w.label, d.title, d.topic || '', SCENES[id] ? SCENES[id][1] : '', IN_3D.has(id) ? '3d' : '2d', ...['statics', 'dynamics'].filter(c => COURSES[c].some(t => t[1].includes(id)))].join(' ').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/);
+    return words.every(x => { const y = x.length > 3 ? x.replace(/s$/, '') : x; return hay.some(h => h.startsWith(y)); });
+  },
   build() {
     this.built = true;
-    const listed = new Set(); for (const m in NAV) for (const t of NAV[m]) for (const it of t[1]) listed.add(it[0]);
-    for (const m in NAV) {
-      const groups = NAV[m].map(([topic, items]) => [topic, items.filter(it => App.defs[it[0]])]).filter(g => g[1].length);
-      const more = App.order.filter(id => !listed.has(id) && this.where(id).menu === m).map(id => [id, App.defs[id].title]); if (more.length) groups.push(['More', more]);
-      const box = $('#menu-' + m);
-      box.innerHTML = `<p class="menu-key"><span class="ntag ntag-ex">Example</span> A ready-made problem with sliders. <span class="ntag ntag-b">Build</span> You place the parts.</p><div class="menu-cols">${groups.map(([topic, items]) => `<section><h2>${esc(topic)}</h2><ul>${items.map(([id, label]) => { const b = App.defs[id].group === 'Build';
-        return `<li><button type="button" class="scn-btn" data-id="${id}"><span class="scn-name">${esc(label)}</span><span class="ntag ${b ? 'ntag-b' : 'ntag-ex'}">${b ? 'Build' : 'Example'}</span></button></li>`; }).join('')}</ul></section>`).join('')}</div>`;
-      box.querySelectorAll('.scn-btn').forEach(b => { b.onclick = () => { this.close(); loadScenario(b.dataset.id); $('#menu-' + m + '-btn').focus(); }; });
-    }
-    for (const m of ['statics', 'dynamics', 'engine']) $('#menu-' + m + '-btn').onclick = () => this.toggle(m);
+    try { const v = localStorage.getItem(FIND_KEY); if (FIND_VIEWS[v]) this.view = v; } catch (e) { /* storage unavailable */ }
+    const pill = (set, v, label) => `<button type="button" class="f-pill" data-set="${set}" data-v="${v}" aria-pressed="false">${label}</button>`;
+    $('#menu-find').innerHTML = `<div class="f-top"><div class="f-search"><label for="f-q">Search scenes</label><input id="f-q" type="search" autocomplete="off" spellcheck="false" placeholder="Try spring or 3D"></div>
+      <div class="f-set" role="group" aria-label="Sort by"><span aria-hidden="true">Sort by</span>${Object.entries(FIND_VIEWS).map(([v, l]) => pill('view', v, l)).join('')}</div>
+      <div class="f-set" role="group" aria-label="Show only"><span aria-hidden="true">Show only</span>${pill('dim', '2d', '2D')}${pill('dim', '3d', '3D')}${pill('kind', 'example', 'Example')}${pill('kind', 'build', 'Build')}</div></div>
+      <p class="menu-key"><span id="f-count" role="status"></span> <span class="ntag ntag-ex">Example</span> has sliders. <span class="ntag ntag-b">Build</span> lets you place the parts.</p><div id="f-list"></div>`;
+    $('#f-q').oninput = e => { this.q = e.target.value; this.list(); };
+    $$('.f-pill').forEach(b => { b.onclick = () => { const { set, v } = b.dataset; if (set === 'view') { this.view = v; try { localStorage.setItem(FIND_KEY, v); } catch (e) { /* storage unavailable */ } } else this[set] = this[set] === v ? '' : v; this.list(); }; });
+    for (const m of ['find', 'gloss', 'engine']) if ($('#menu-' + m + '-btn')) $('#menu-' + m + '-btn').onclick = () => this.toggle(m);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) { const m = this.open; this.close(); $('#menu-' + m + '-btn').focus(); } });
     document.addEventListener('pointerdown', e => { if (this.open && !e.target.closest('.menu-panel, .menu-btn, #b-engine-help')) this.close(); });
+    this.list();
   },
+  groups() { // what to list: [heading, question, [[topic, ids]]]
+    if (this.view !== 'ideas') return COURSES[this.view].map(([t, ids], i) => [`${i + 1}. ${t}`, '', [['', ids]]]);
+    const homed = new Set(IDEAS.flatMap(g => g[2].flatMap(t => t[1]))), more = App.order.filter(id => !homed.has(id));
+    return more.length ? [...IDEAS, ['More', '', [['', more]]]] : IDEAS;
+  },
+  list() {
+    const narrowed = !!(this.q.trim() || this.dim || this.kind), cur = App.cur && App.cur.id; let n = 0;
+    const html = this.groups().map(([name, ask, topics]) => {
+      const show = topics.map(([t, ids]) => [t, ids.filter(id => App.defs[id] && this.match(id))]).filter(t => t[1].length), k = show.reduce((a, t) => a + t[1].length, 0); if (!k) return ''; n += k;
+      const open = narrowed || this.view !== 'ideas' || show.some(t => t[1].includes(cur));
+      return `<details class="f-group"${open ? ' open' : ''}><summary><span class="f-name">${esc(name)}</span>${ask ? `<span class="f-ask">${esc(ask)}</span>` : ''}<span class="f-n">${k}<span class="sr-only"> scene${k === 1 ? '' : 's'}</span></span></summary><div class="menu-cols">${show.map(([t, ids]) => `<section>${t ? `<h2>${esc(t)}</h2>` : ''}<ul>${ids.map(id => { const b = this.isBuild(id);
+        return `<li><button type="button" class="scn-btn" data-id="${id}" aria-current="${id === cur}"><span class="scn-name">${esc(this.name(id))}</span><span class="f-tags">${IN_3D.has(id) ? '<span class="ntag ntag-3d">3D</span>' : ''}<span class="ntag ${b ? 'ntag-b' : 'ntag-ex'}">${b ? 'Build' : 'Example'}</span></span></button></li>`; }).join('')}</ul></section>`).join('')}</div></details>`;
+    }).join('');
+    $('#f-list').innerHTML = html || '<p class="f-none">No scene matches. <button type="button" class="btn" id="f-clear">Clear Search and Filters</button></p>';
+    const c = $('#f-clear'); if (c) c.onclick = () => { this.clear(); $('#f-q').focus(); };
+    $('#f-count').textContent = `${n} scene${n === 1 ? '' : 's'}.`;
+    $$('.f-pill').forEach(b => b.setAttribute('aria-pressed', String(this[b.dataset.set] === b.dataset.v)));
+    $$('#f-list .scn-btn').forEach(b => { b.onclick = () => { this.close(); loadScenario(b.dataset.id); $('#menu-find-btn').focus(); }; });
+  },
+  clear() { this.q = this.dim = this.kind = ''; $('#f-q').value = ''; this.list(); },
   toggle(m) { if (this.open === m) this.close(); else this.show(m); },
-  show(m) { this.close(); this.open = m; if (m === 'engine') this.engine(); $('#menu-' + m).hidden = false; $('#menu-' + m + '-btn').setAttribute('aria-expanded', 'true'); const cur = $('#menu-' + m + ' [aria-current="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' }); },
+  show(m) { this.close(); this.open = m; if (m === 'engine') this.engine(); if (m === 'gloss') Gloss.show(); $('#menu-' + m).hidden = false; $('#menu-' + m + '-btn').setAttribute('aria-expanded', 'true'); if (m === 'find') { this.list(); $('#menu-find').scrollTop = 0; } const cur = m !== 'engine' ? null : $('#menu-' + m + ' [aria-current="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' }); },
   close() { if (!this.open) return; $('#menu-' + this.open).hidden = true; $('#menu-' + this.open + '-btn').setAttribute('aria-expanded', 'false'); this.open = null; },
   running() { const S = App.cur; return S && S.id === 'build' && S.eng ? S.eng.id : 'lab'; },
   update() {
     if (!this.built) this.build();
     const at = this.where(App.cur.id);
     $$('.scn-btn').forEach(b => b.setAttribute('aria-current', String(b.dataset.id === App.cur.id)));
-    for (const m in NAV) $('#menu-' + m + '-btn').classList.toggle('on', at.menu === m);
-    $('#scn-now').innerHTML = `${NAV_NAMES[at.menu]} <span aria-hidden="true">›</span> ${esc(at.topic)} <span aria-hidden="true">›</span> <b>${esc(at.label)}</b>`;
+    $('#scn-now').innerHTML = `${esc(at.group)} <span aria-hidden="true">›</span> ${at.topic ? `${esc(at.topic)} <span aria-hidden="true">›</span> ` : ''}<b>${esc(at.label)}</b>`;
     this.label();
   },
   label() { const el = $('#eng-now'); if (!el) return; const t = this.running() === 'lab' ? 'Lab Solver' : EngineAdapters[this.running()].name; if (el.textContent !== t) el.textContent = t; },
@@ -4159,13 +4247,209 @@ const Nav = {
     const box = $('#menu-engine'), ids = Engines.ids(), S = App.cur, inBuild = S.id === 'build', run = this.running(), want = Bench.engine;
     let note;
     if (!ids.length) note = `This is the Lab edition, which has only the Lab Solver. The <a href="${ENGINES_URL}" rel="noopener">Engines Edition</a> adds MuJoCo, Rapier, and Box2D, and is about 13 MB.`;
-    else if (!inBuild) note = `Outside engines run one scene so far: <b>Blocks, Ropes, and Springs</b>, under Dynamics. This scene, ${esc(this.where(S.id).label)}, uses the Lab Solver.${want !== 'lab' ? ` Your choice, ${esc(EngineAdapters[want].name)}, is kept for that scene.` : ''}`;
+    else if (!inBuild) note = `Outside engines run one scene so far: <b>Blocks, Ropes, and Springs</b>, under Forces in Motion. This scene, ${esc(this.where(S.id).label)}, uses the Lab Solver.${want !== 'lab' ? ` Your choice, ${esc(EngineAdapters[want].name)}, is kept for that scene.` : ''}`;
     else if (want !== 'lab' && run === 'lab') note = `${esc(S.engNo || EngineAdapters[want].name + ' is still starting.')} Showing the Lab Solver.`;
     else note = run === 'lab' ? 'The Lab Solver is running this scene.' : `${esc(EngineAdapters[run].name)} is moving the parts. The exact answer from the Lab Solver is shown beside it.`;
     box.innerHTML = `<h2 class="eng-title">Physics Engine</h2><p class="eng-note" id="eng-note">${note}</p>${ids.length && !inBuild ? '<p><button type="button" class="btn" id="eng-go">Open Blocks, Ropes, and Springs</button></p>' : ''}<div class="eng-cards" role="radiogroup" aria-label="Physics engine">${this.card('lab', LAB_ENGINE, want === 'lab', true)}${ids.map(k => this.card(k, EngineAdapters[k], want === k, true)).join('')}</div>`;
     box.querySelectorAll('input[name=eng-pick]').forEach(i => { i.onchange = () => { Engines.pick(i.value); if (!inBuild && i.value !== 'lab') toast(`${EngineAdapters[i.value].name} will run in Blocks, Ropes, and Springs.`, 3500); setTimeout(() => { if (this.open === 'engine') this.engine(); }, 60); }; });
     const go = $('#eng-go'); if (go) go.onclick = () => { this.close(); loadScenario('build'); };
   },
+};
+/* ===== Glossary: plain-word definitions, sorted like Find a Scene ===== */
+/* Each entry: [term, symbol or short form, definition, [scenes that show it], other words to find it by]. The wording is our own; conversions are from NIST SP 811. */
+const GLOSS = [
+  ['Units', 'What do the numbers mean?', [
+    ['Unit', '', 'The size of one step on a measuring scale, such as a meter or a pound. A number without its unit is not an answer.', [], 'measure'],
+    ['Metric Units (SI)', 'm, kg, s, N', 'The system built on the meter, the kilogram, and the second. Force follows from them: one newton gives one kilogram an acceleration of 1 m/s². Every scene in this app uses metric units.', [], 'international system international si metric newton'],
+    ['US Customary Units', 'ft, lbf, s', 'The feet-and-pounds system, often called English units. It has one trap: “pound” can mean a mass or a force, so write lbm or lbf.', [], 'english imperial american pound foot feet slug lbm lbf'],
+    ['Pound-Mass', 'lbm', 'An amount of matter: exactly 0.45359237 kg. Going to the Moon doesn’t change it. Before you use it in F = m a with pounds-force and feet, divide by 32.174 to get slugs.', [], 'lb pounds mass english imperial avoirdupois gc slug'],
+    ['Pound-Force', 'lbf', 'A push or a pull: the pull of standard gravity on one pound-mass, about 4.448 N. One pound-force gives one slug an acceleration of 1 ft/s².', [], 'lb pounds force weight english imperial slug'],
+    ['Slug', '', 'The US unit of mass that makes F = m a work with no extra number: about 32.174 lbm, or 14.594 kg. Slugs times ft/s² gives pounds-force.', [], 'mass english imperial slugs'],
+    ['The 32.174 Factor', 'g_c', 'The number that ties the two pounds together: 1 lbf = 32.174 lbm·ft/s². Example: pushing a 10 lbm book at 5 ft/s² takes 10 × 5 ÷ 32.174 = 1.55 lbf. Some books write the factor as g with a small c.', [], 'gc conversion english imperial pound slug lbm lbf'],
+    ['Newton', 'N', 'The metric unit of force: 1 N = 1 kg·m/s². A small apple weighs about 1 N. A kilonewton (kN) is 1,000 N.', ['cable', 'build'], 'force kilonewton kn'],
+    ['Kip', 'kip', 'A thousand pounds-force, about 4.448 kN. Bridge and building problems use it.', [], 'pound force english imperial'],
+    ['Mass and Weight', 'm and W', 'Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.', ['incline', 'build'], 'gravity pound kilogram'],
+    ['Consistent Units', '', 'A set of units that fit together with no extra factors. Kilograms, meters, seconds, and newtons are one set. Slugs, feet, seconds, and pounds-force are another. Convert into one set before you start.', [], 'system convert slug pound'],
+    ['Unit Conversion', '', 'Multiplying by a fraction equal to one, such as 0.3048 m over 1 ft, so the old unit cancels and the new one stays.', [], 'convert change factor'],
+    ['Dimension', '', 'The kind of thing being measured, such as length, mass, or time, whatever the unit. Feet and meters are different units of the same dimension.', [], 'dimensional analysis'],
+    ['Checking the Units', '', 'Both sides of an equation must have the same dimensions, and only like can be added to like. If the units don’t match, the formula is wrong.', [], 'dimensional analysis homogeneous check'],
+    ['Radian', 'rad', 'The angle whose arc is as long as its radius, about 57.3°. A full turn is 2π radians. Formulas such as v = ω r only work in radians.', ['spin', 'roll'], 'angle degree degrees'],
+  ]],
+  ['Math Tools', 'What do I need to describe it?', [
+    ['Significant Figures', '', 'The digits in a number that carry real information. 0.0520 has three: the 5, the 2, and the last 0. When you multiply or divide, keep as many as the least precise input has.', [], 'digits sig figs rounding precision number theory'],
+    ['Precision and Accuracy', '', 'Precision is how closely repeated measurements agree. Accuracy is how close they are to the truth. A wrong scale can be precise and still not accurate.', [], 'error measurement'],
+    ['Rounding', '', 'Shortening a number to the digits you can trust. Round once, at the end: rounding along the way lets small errors grow.', [], 'significant figures'],
+    ['Scientific Notation', '6.0 × 10³', 'A number from 1 up to 10, times a power of ten. It keeps very large and small numbers readable and shows how many figures count.', [], 'exponent power ten'],
+    ['Exponent', 'xⁿ', 'How many times a number multiplies itself: 2³ = 2 × 2 × 2 = 8. When you multiply powers of the same number, add the exponents. A negative exponent means one over: 10⁻² = 1/100.', [], 'power square cube number theory'],
+    ['Square Root', '√x', 'The number that, times itself, gives x. An exponent of one half means the same thing. Many motion problems end in one, and only one sign makes physical sense.', [], 'radical exponent'],
+    ['Prefix', 'k, M, m, µ', 'A letter that scales a metric unit: kilo is 1,000, mega is a million, milli is a thousandth, and micro is a millionth. Case matters: MN and mN differ by a billion.', [], 'metric kilo mega milli micro'],
+    ['Rearranging an Equation', '', 'Doing the same thing to both sides until the unknown stands alone. From F = m a, dividing both sides by m gives a = F/m. Solve with letters first, and put numbers in last.', [], 'algebra solve isolate'],
+    ['Simultaneous Equations', '', 'Several equations that must all be true at once. You need as many independent equations as unknowns, which is why a flat rigid body can have only three unknown forces.', ['cables3', 'machine'], 'algebra system linear matrix'],
+    ['Quadratic Equation', 'ax² + bx + c = 0', 'An equation with a squared unknown. It can have two answers, such as the two times a ball passes the same height.', ['path', 'line'], 'algebra roots'],
+    ['Sine, Cosine, and Tangent', '', 'Ratios of the sides of a right triangle: opposite over hypotenuse, adjacent over hypotenuse, and opposite over adjacent. They split a slanted force into its level and upright parts.', ['cable', 'incline'], 'trigonometry trig sin cos tan angle'],
+    ['Scalar', '', 'A quantity with a size and no direction, such as mass, time, or energy.', [], 'number'],
+    ['Vector', '', 'A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.', ['result', 'cable'], 'arrow magnitude direction'],
+    ['Component', 'Fx, Fy', 'The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.', ['cable', 'result'], 'resolve axis'],
+    ['Unit Vector', 'i, j, k', 'An arrow of length one that shows only direction. A force is its size times a unit vector.', ['cables3', 'space'], 'direction cosine'],
+    ['Dot Product', 'A · B', 'Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.', ['power'], 'scalar product angle'],
+    ['Cross Product', 'A × B', 'Multiplies two vectors into a third, at right angles to both. It gives the moment of a force in 3D: M = r × F.', ['moment3'], 'vector product right hand'],
+    ['Coordinate System', 'x, y, z', 'An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.', ['incline', 'motion3'], 'axes origin frame cartesian'],
+    ['Polar Coordinates', 'r, θ', 'Describing a point by its distance and its angle, in place of x and y. They suit anything that turns about a center.', ['orbit'], 'cylindrical angle'],
+    ['Parametric Line', 'P = A + t d', 'A line written as a starting point plus some amount t of a direction. Game code uses it for rays, paths, and collision tests.', [], 'ray geometry primitive'],
+    ['Plane', '', 'A flat surface that goes on forever, set by one point and a direction at right angles to it. That direction is called its normal.', [], 'normal geometry primitive'],
+    ['Matrix', '', 'A grid of numbers. It can hold a whole set of equations, or turn, stretch, and move every point of a shape at once.', ['cables3', 'space'], 'matrices transform linear algebra'],
+    ['Centroid', 'x̄, ȳ', 'The balance point of a shape. A cutout with that outline would balance on a pin there.', ['area'], 'center centre area average'],
+    ['Center of Mass', 'G', 'The average position of all the mass in a body. Forces move this point as if all the mass were there.', ['mass'], 'centre gravity balance'],
+    ['Center of Gravity', '', 'The point where the whole weight seems to act. Near the ground it is the same point as the center of mass.', ['body3', 'grip'], 'centre weight'],
+    ['Second Moment of Area', 'I', 'How far a shape’s area is spread from an axis, in units of length to the fourth power. It tells how well a beam’s cross-section resists bending. Also called the area moment of inertia.', ['area'], 'inertia beam stiffness'],
+    ['Mass Moment of Inertia', 'I', 'How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.', ['mass', 'spin'], 'rotational rotation'],
+    ['Radius of Gyration', 'k', 'The distance from the axis where all the mass could sit and be just as hard to spin: I = m k².', ['mass', 'roll'], 'inertia'],
+    ['Parallel Axis Theorem', 'I = I_G + m d²', 'How to move a moment of inertia from an axis through the center of mass to one beside it. The one through G is always the smallest.', ['mass', 'area'], 'inertia shift'],
+    ['Principal Axes', '', 'The pair of directions where a shape’s second moment of area is largest and smallest.', ['area'], 'mohr rotate'],
+    ['Mohr’s Circle', '', 'A drawing that shows how a quantity changes as you turn the axes. In this app it shows second moments of area. Engineers use the same circle for stress.', ['area'], 'mohr principal axes rotate'],
+  ]],
+  ['Motion', 'Where will it go?', [
+    ['Kinematics', '', 'Describing motion, with no question of what causes it: where, how fast, and how the speed changes.', ['line', 'path'], 'describe'],
+    ['Particle', '', 'A body whose size and turning we can ignore. A truck can be a particle on a long trip, but not when it tips over.', ['line', 'cable'], 'point'],
+    ['Displacement', 'Δx', 'The change in position, with its direction. Walk around the block and your distance is one lap, but your displacement is zero.', ['line'], 'distance position'],
+    ['Velocity', 'v', 'How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.', ['line', 'rel'], 'speed'],
+    ['Acceleration', 'a', 'How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.', ['line', 'turn'], 'speed up slow down deceleration'],
+    ['Free Fall', '', 'Motion with gravity as the only force. Without air, every body falls with the same acceleration.', ['path', 'hit'], 'gravity drop'],
+    ['Acceleration of Gravity', 'g', 'How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².', ['path', 'motion3'], 'free fall constant weight'],
+    ['Projectile Motion', '', 'Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.', ['path', 'motion3'], 'throw launch trajectory parabola'],
+    ['Relative Velocity', 'v_B/A', 'How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.', ['rel'], 'frame observer boat'],
+    ['Frame of Reference', '', 'The place you measure motion from, such as the ground or a moving train. Newton’s second law works as written in any frame that isn’t speeding up or turning.', ['rel'], 'observer inertial'],
+    ['Normal and Tangential Parts', 'a_n, a_t', 'The two jobs of acceleration on a curve. The tangential part changes the speed, and the normal part, v²/ρ toward the center, changes the direction.', ['turn', 'path'], 'curve centripetal components'],
+    ['Radius of Curvature', 'ρ', 'The radius of the circle that best fits a curve at one point. A tight bend has a small one.', ['turn', 'path'], 'curve bend'],
+    ['Angular Velocity', 'ω', 'How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.', ['spin', 'roll'], 'rotation spin rpm omega'],
+    ['Angular Acceleration', 'α', 'How fast the turning speeds up or slows down, in radians per second squared.', ['spin', 'roll'], 'rotation spin alpha'],
+    ['Instant Center', '', 'The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.', ['roll'], 'instantaneous center rotation'],
+    ['Dependent Motion', '', 'Motion linked by a rope or a rod of fixed length. If one end of a rope over a fixed pulley goes down 1 m, the other end comes up 1 m.', ['link', 'build'], 'constraint pulley rope'],
+    ['Degree of Freedom', '', 'One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.', [], 'dof constraint'],
+    ['Coriolis Effect', '', 'A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round.', [], 'rotating frame'],
+  ]],
+  ['Forces at Rest', 'Will it hold?', [
+    ['Force', 'F', 'A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.', ['result', 'cable'], 'newton pound vector'],
+    ['Statics', '', 'The study of bodies whose forces balance, so they stay at rest or keep a steady velocity.', ['cable', 'truss'], 'equilibrium'],
+    ['Equilibrium', 'ΣF = 0, ΣM = 0', 'All the forces add up to zero, and so do all the moments. Nothing speeds up, slows down, or starts to turn.', ['cable', 'body3'], 'balance sum'],
+    ['Free-Body Diagram', 'FBD', 'A sketch of one body cut free from everything around it, with every outside force drawn as an arrow. Draw it first: most wrong answers start with a missing force.', ['cable', 'incline'], 'isolate boundary'],
+    ['Resultant', 'R', 'The single force that does the same job as a whole set of forces.', ['result'], 'sum equivalent'],
+    ['Moment', 'M', 'The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.', ['moment3', 'result'], 'torque turn lever arm'],
+    ['Couple', '', 'Two equal and opposite forces a distance apart. They push the body nowhere, but they turn it, and the turning effect is the same about every point.', ['result', 'moment3'], 'moment torque'],
+    ['Varignon’s Theorem', '', 'The moment of a force equals the sum of the moments of its components. It lets you use easy distances in place of slanted ones.', ['moment3'], 'varignon moment components'],
+    ['Reaction', '', 'The force or moment a support gives back to hold a body. A support pushes in every direction it stops the body from moving.', ['beam', 'body3'], 'support'],
+    ['Pin, Roller, and Fixed Supports', '', 'A pin stops movement but allows turning, so it gives two forces. A roller gives one force, at right angles to its track. A fixed support also stops turning, so it adds a moment.', ['beam', 'machine'], 'hinge reaction support'],
+    ['Two-Force Member', '', 'A weightless body with forces at only two points. The forces must be equal and opposite, along the line that joins the points.', ['truss', 'machine'], 'member'],
+    ['Tension and Compression', 'T and C', 'Tension pulls a member longer, and compression squeezes it shorter. Cables can only pull.', ['truss', 'frame'], 'pull push member'],
+    ['Truss', '', 'A frame of straight members joined at their ends and loaded only at the joints, so each member is a two-force member.', ['truss', 'frame', 'space'], 'bridge joints'],
+    ['Zero-Force Member', '', 'A truss member that carries nothing under the present load. It may still keep another member from buckling, or carry a load that moves.', ['frame'], 'truss'],
+    ['Method of Joints', '', 'Solving a truss one joint at a time, with the forces at each joint adding up to zero.', ['truss', 'frame'], 'truss'],
+    ['Method of Sections', '', 'Cutting a truss in two and balancing one side, to find a member’s force without solving every joint.', ['frame'], 'truss cut'],
+    ['Statically Determinate', '', 'Having just enough supports and members that balance alone gives every force. With more, the answer depends on how the parts stretch and bend. With fewer, it can move.', ['frame', 'girder'], 'indeterminate unstable'],
+    ['Distributed Load', 'w', 'A load spread along a length, in N/m or lbf/ft. It acts like one force, equal to the area of the load diagram, through that area’s centroid.', ['girder', 'hang'], 'beam uniform'],
+    ['Shear Force', 'V', 'The force inside a beam that keeps one side of a cut from sliding past the other.', ['beam', 'girder'], 'beam diagram'],
+    ['Bending Moment', 'M', 'The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.', ['beam', 'girder'], 'beam diagram'],
+    ['Catenary', '', 'The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.', ['hang'], 'cable parabola sag'],
+    ['Normal Force', 'N', 'The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.', ['incline', 'turn'], 'contact'],
+    ['Friction', 'f', 'The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.', ['incline', 'grip'], 'static kinetic slip'],
+    ['Coefficient of Friction', 'μs, μk', 'A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.', ['incline', 'grip'], 'mu static kinetic'],
+    ['Belt Friction', 'T₂ = T₁ e^(μβ)', 'Why a rope wrapped around a post holds so much: the tension it can hold grows with every bit of wrap, whatever the size of the post. The angle β is in radians.', ['grip'], 'capstan rope wrap'],
+    ['Pressure', 'p', 'Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.', ['fluid'], 'fluid pascal psi hydrostatic'],
+    ['Density', 'ρ', 'Mass per volume. Fresh water is about 1,000 kg/m³, 62.4 lbm/ft³, or 1.94 slug/ft³.', ['fluid'], 'mass volume rho'],
+    ['Specific Weight', 'γ', 'Weight per volume: ρ g. Fresh water is about 9.81 kN/m³, or 62.4 lbf/ft³.', ['fluid'], 'gamma density'],
+    ['Center of Pressure', '', 'The point where the whole push of a fluid on a surface seems to act. On an upright gate it is below the centroid, because deeper water pushes harder.', ['fluid'], 'centre hydrostatic gate'],
+    ['Buoyancy', '', 'The upward push of a fluid on a body in it, equal to the weight of the fluid pushed aside.', [], 'float archimedes'],
+    ['Virtual Work', '', 'A test for balance: imagine a tiny movement, and add up the work of every force. If the total is zero for every movement the parts allow, the body is in equilibrium.', [], 'energy method'],
+    ['Stable Equilibrium', '', 'Balance that comes back after a nudge, like a ball in a bowl. A ball on a hilltop is in balance too, but it is unstable.', [], 'stability potential energy'],
+  ]],
+  ['Forces in Motion', 'What makes it speed up or turn?', [
+    ['Dynamics', '', 'The study of bodies in motion and the forces that change it. Kinetics is the part about forces.', ['build', 'spin'], 'kinetics'],
+    ['Inertia', '', 'A body’s tendency to keep the motion it has. More mass means more inertia.', ['build'], 'mass'],
+    ['Newton’s First Law', '', 'A body’s motion changes only because of the forces on it. With no net force, it stays at rest or keeps a steady velocity in a straight line.', ['build'], 'inertia law'],
+    ['Newton’s Second Law', 'ΣF = m a', 'The forces on a body add up to its mass times its acceleration. In US units, use slugs for the mass to get pounds-force.', ['build', 'link'], 'law force mass acceleration'],
+    ['Newton’s Third Law', '', 'If A pushes on B, B pushes back on A just as hard, the opposite way. The two forces act on different bodies, so they never cancel on one free-body diagram.', ['collision', 'build'], 'action reaction law pair'],
+    ['Net Force', 'ΣF', 'What is left after all the forces on a body are added as vectors. It sets the acceleration.', ['build', 'incline'], 'sum resultant unbalanced'],
+    ['Centripetal Force', 'm v²/r', 'Not a new force, but the name for whatever real forces point toward the center and bend the path: tension, friction, gravity, or a push from a wall.', ['turn'], 'circular curve centrifugal'],
+    ['Torque and Spin', 'ΣM = I α', 'Newton’s second law for turning: the moments about a fixed axis, or about the center of mass, add up to the moment of inertia times the angular acceleration.', ['spin', 'roll'], 'moment rotation'],
+    ['Rigid Body', '', 'A body whose size matters and whose shape doesn’t change. It can move and turn at once.', ['spin', 'roll'], 'rotation'],
+    ['Rolling Without Slipping', 'v = ω r', 'Rolling where the touching point doesn’t slide. The friction there can be anything up to μs N, and it does no work.', ['roll'], 'wheel friction'],
+    ['Spring Stiffness', 'k', 'Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.', ['vibe', 'springs'], 'hooke constant spring'],
+    ['Damping', 'c', 'A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.', ['vibe'], 'damper dashpot ratio critical'],
+    ['Natural Frequency', 'ω_n', 'How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.', ['vibe'], 'vibration oscillation period'],
+    ['Frequency and Period', 'f and T', 'Frequency is the number of swings in a second (Hz), and period is the time for one swing. Each is one over the other, and ω = 2π f.', ['vibe'], 'hertz cycle'],
+    ['Resonance', '', 'Large swings that build up when a push comes at close to the natural frequency. Damping keeps them down.', ['vibe'], 'vibration forced'],
+    ['Terminal Speed', '', 'The steady speed of a falling body once air drag has grown as large as its weight.', [], 'drag velocity air'],
+  ]],
+  ['Conservation Laws', 'What stays the same?', [
+    ['Conservation Law', '', 'A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.', ['collision', 'orbit'], 'conserved'],
+    ['System and Boundary', '', 'The part of the world you choose to study, and the line around it. Forces between things inside cancel in pairs. Only what crosses the line can change the totals.', ['collision', 'cable'], 'control volume free body'],
+    ['Conservation of Mass', '', 'Mass in, minus mass out, is the change in mass inside. In a full pipe, narrowing the pipe to half the area doubles the speed.', [], 'continuity flow pipe rocket'],
+    ['Flow Rate', 'Q = A v', 'The volume that passes each second: the area times the average speed. Multiply by the density to get mass per second.', [], 'pipe continuity hydraulics'],
+    ['Work', 'U', 'Force times the distance moved along it. Units: J (N·m) or ft·lbf. A force at right angles to the motion does no work.', ['power', 'springs'], 'energy joule'],
+    ['Energy', 'E', 'The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.', ['springs', 'power'], 'joule'],
+    ['Kinetic Energy', '½ m v²', 'The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².', ['springs', 'roll'], 'speed'],
+    ['Potential Energy', 'm g h, ½ k x²', 'Stored energy that a position gives back, such as a raised weight or a squeezed spring.', ['springs', 'path'], 'gravity spring stored elastic'],
+    ['Work-Energy Principle', '', 'The total work done on a particle equals its change in kinetic energy. Use it when a problem gives distances and asks for speeds.', ['springs', 'power'], 'theorem'],
+    ['Conservative Force', '', 'A force whose work depends only on where you start and end, such as gravity or a spring. Friction isn’t one: the longer the path, the more it takes.', ['springs', 'path'], 'energy friction'],
+    ['Power', 'P = F v', 'How fast work is done, in watts (J/s) or horsepower. One horsepower is 550 ft·lbf/s, or about 746 W.', ['power'], 'watt horsepower hp'],
+    ['Efficiency', 'η', 'Useful power out, divided by power in. In a real machine it is always less than 1.', ['power', 'screw'], 'loss'],
+    ['Linear Momentum', 'p = m v', 'Mass times velocity, a vector. With no outside push, the total stays the same through any collision.', ['collision', 'ballistic', 'hit'], 'conservation'],
+    ['Impulse', 'J = F Δt', 'A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.', ['collision', 'hit'], 'momentum'],
+    ['Elastic and Inelastic Collisions', '', 'In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.', ['collision', 'cradle'], 'impact bounce'],
+    ['Coefficient of Restitution', 'e', 'How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.', ['hit', 'collision'], 'bounce impact elastic'],
+    ['Angular Momentum', 'H = I ω', 'The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.', ['orbit'], 'conservation spin skater'],
+    ['Central Force', '', 'A force that always points at one center, such as gravity on a satellite. It has no moment about that center, so angular momentum stays the same.', ['orbit'], 'orbit gravity'],
+    ['Escape Speed', '', 'The speed needed to coast away from a planet for good. From the Earth’s surface, ignoring air, it is about 11.2 km/s.', ['orbit'], 'velocity orbit satellite'],
+  ]],
+  ['Game Physics', 'How does an engine fake it?', [
+    ['Physics Engine', '', 'Software that moves bodies in small steps and picks answers that are fast and look right. This app’s own Lab Solver finds the exact textbook answer instead.', ['build'], 'mujoco rapier box2d simulation'],
+    ['Time Step', 'Δt', 'The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.', ['build'], 'integrator frame'],
+    ['Integrator', '', 'The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.', [], 'euler verlet'],
+    ['Infinite Mass', '', 'How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.', ['hit'], 'inverse static wall'],
+    ['Collision Detection', '', 'Finding out whether two shapes touch, and where. It comes before deciding what the touch does.', [], 'contact overlap'],
+    ['Contact Resolution', '', 'Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.', ['collision', 'cradle'], 'impulse solver'],
+    ['Tunneling', '', 'A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.', [], 'collision continuous'],
+  ]],
+];
+const GLOSS_UNITS = [ // [quantity, one US unit, the same in metric], from NIST SP 811, rounded unless it says exact
+  ['Length', '1 ft', '0.3048 m (exact)'], ['', '1 in', '25.4 mm (exact)'], ['Mass', '1 lbm', '0.4536 kg'], ['', '1 slug', '14.59 kg'], ['Force', '1 lbf', '4.448 N'], ['', '1 kip', '4.448 kN'], ['Moment', '1 lbf·ft', '1.356 N·m'], ['Pressure', '1 psi', '6.895 kPa'],
+  ['Stiffness', '1 lbf/in', '175.1 N/m'], ['Energy', '1 ft·lbf', '1.356 J'], ['Power', '1 hp', '745.7 W'], ['Speed', '1 mph', '1.609 km/h'], ['Gravity', '32.2 ft/s²', '9.81 m/s²']];
+const Gloss = {
+  built: false, q: '', view: 'ideas', here: false,
+  key: s => s.toLowerCase().replace(/[’']/g, '').normalize('NFKD').split(/[^a-z0-9µμωαρ]+/).filter(Boolean),
+  all() { return GLOSS.flatMap(([g, , items]) => items.map(e => ({ g, term: e[0], sym: e[1], text: e[2], scenes: e[3], words: e[4] }))); },
+  match(e) {
+    if (this.here && !e.scenes.includes(App.cur.id)) return false;
+    const hay = this.key([e.g, e.term, e.sym, e.words, e.scenes.map(id => Nav.name(id)).join(' ')].join(' '));
+    return this.key(this.q).every(x => { const y = x.length > 3 ? x.replace(/s$/, '') : x; return hay.some(h => h.startsWith(y)); });
+  },
+  build() {
+    this.built = true;
+    const pill = (k, v, label) => `<button type="button" class="g-pill" data-k="${k}" data-v="${v}" aria-pressed="false">${label}</button>`;
+    $('#menu-gloss').innerHTML = `<div class="f-top"><div class="f-search"><label for="g-q">Search the glossary</label><input id="g-q" type="search" autocomplete="off" spellcheck="false" placeholder="Try slug or moment"></div>
+      <div class="f-set" role="group" aria-label="Sort terms by"><span aria-hidden="true">Sort by</span>${pill('view', 'ideas', 'Big Ideas')}${pill('view', 'az', 'A to Z')}</div>
+      <div class="f-set" role="group" aria-label="Show only"><span aria-hidden="true">Show only</span>${pill('here', '1', 'This Scene')}</div></div>
+      <p class="menu-key"><span id="g-count" role="status"></span></p><div id="g-list"></div>`;
+    $('#g-q').oninput = e => { this.q = e.target.value; this.list(); };
+    $$('.g-pill').forEach(b => { b.onclick = () => { if (b.dataset.k === 'view') this.view = b.dataset.v; else this.here = !this.here; this.list(); }; });
+  },
+  item(e) {
+    return `<div class="g-item"><dt>${esc(e.term)}${e.sym ? ` <span class="g-sym">${this.sub(esc(e.sym))}</span>` : ''}</dt><dd><p>${this.sub(esc(e.text))}</p>${e.scenes.length ? `<p class="g-see"><span>See it in</span>${e.scenes.map(id => `<button type="button" class="g-go" data-id="${id}">${esc(Nav.name(id))}</button>`).join('')}</p>` : ''}</dd></div>`;
+  },
+  sub: s => s.replace(/([A-Za-zωΩ])_([A-Za-z](?:\/[A-Z])?)(?![A-Za-z])/g, '$1<sub>$2</sub>'),
+  table: () => `<h2>US Units in Metric</h2><table class="g-units"><thead><tr><th scope="col">Quantity</th><th scope="col">US</th><th scope="col">Metric</th></tr></thead><tbody>${GLOSS_UNITS.map((r, i) => `<tr><td>${esc(r[0] || GLOSS_UNITS[i - 1][0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`,
+  list() {
+    const found = this.all().filter(e => this.match(e)), narrowed = !!(this.q.trim() || this.here), az = this.view === 'az';
+    const by = (a, b) => a.term.localeCompare(b.term, 'en', { ignorePunctuation: true });
+    const groups = az ? [...new Set(found.map(e => e.term.replace(/^The /, '')[0]))].sort().map(c => [c, '', found.filter(e => e.term.replace(/^The /, '')[0] === c).sort(by)]) : GLOSS.map(([g, ask]) => [g, ask, found.filter(e => e.g === g)]);
+    $('#g-list').innerHTML = groups.filter(g => g[2].length).map(([name, ask, items]) => `<details class="f-group"${narrowed || az ? ' open' : ''}><summary><span class="f-name">${esc(name)}</span>${ask ? `<span class="f-ask">${esc(ask)}</span>` : ''}<span class="f-n">${items.length}<span class="sr-only"> term${items.length === 1 ? '' : 's'}</span></span></summary><dl class="g-terms">${items.map(e => this.item(e)).join('')}</dl>${name === 'Units' && !narrowed ? this.table() : ''}</details>`).join('')
+      || `<p class="f-none">${this.here && !this.q.trim() ? 'No terms are linked to this scene yet.' : 'No term matches.'} <button type="button" class="btn" id="g-clear">Show All Terms</button></p>`;
+    $('#g-count').textContent = `${found.length} term${found.length === 1 ? '' : 's'}${this.here ? ' for ' + Nav.name(App.cur.id) : ''}.`;
+    $$('.g-pill').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === 'view' ? this.view === b.dataset.v : this.here)));
+    const c = $('#g-clear'); if (c) c.onclick = () => { this.q = ''; this.here = false; $('#g-q').value = ''; this.list(); $('#g-q').focus(); };
+    $$('#g-list .g-go').forEach(b => { b.onclick = () => { Nav.close(); loadScenario(b.dataset.id); $('#menu-gloss-btn').focus(); }; });
+  },
+  show() { if (!this.built) this.build(); this.list(); $('#menu-gloss').scrollTop = 0; },
 };
 /* ===== Curves and flight: one particle on a path of straight and circular pieces, then in the air =====
    A course is plain data: a start point and heading, and pieces that follow one another smoothly. On the path the
