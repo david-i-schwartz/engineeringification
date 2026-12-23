@@ -1,7 +1,7 @@
 {
   "name": "OFT: Open Formula Tables",
   "short_name": "OFT",
-  "description": "Formulas for shapes, solids, coordinates, vectors, and matrices that you can change and watch. The tables are free for any use (CC0).",
+  "description": "Formulas for shapes, solids, coordinates, vectors, matrices, units, and algebra that you can change and watch. The tables are free for any use (CC0).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
