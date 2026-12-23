@@ -373,6 +373,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
   .layers { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.eq .tag sub, .eq .num sub { line-height: 0; }
 /* only this app uses these */
 #b-engine-help { min-height: 44px; }
 .mohr { display: block; width: 100%; max-width: 340px; height: auto; margin: 4px 0 6px; } .mohr text { font-family: inherit; } .mohr-h { margin: 14px 0 2px; font-size: 13px; }
@@ -497,6 +498,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.16</b> (23 Dec 2026): Three new scenes. Slide, Skid, or Tip Over: a block on a ramp, a crate on a truck, a car on a curve, a bicycle or a car stopping hard, and a forklift, with which comes first and the limit for each. Eleven examples. Gears, Trains, and Planets: two gears, an idler, a two-step reducer, planetary gears with any part held, and a motor speeding up a geared load, all turning with their teeth in mesh. Eight examples. Cranks, Rockers, and Sliders: a slider and crank, a four-bar linkage, and a crank in a slotted arm, with positions, speeds, and accelerations as they turn, and where a linkage locks. Nine examples. The glossary has three new entries to go with them.</li>
             <li><b>1.15</b> (23 Dec 2026): Math Tools. Five new scenes you change by dragging points or typing values. Points and Turned Axes: polar coordinates, moved and turned axes, and a force split along a slope. Cylindrical and Spherical Coordinates: one point in 3D, named three ways. Lines, Rays, and Closest Points: the nearest point on a line, where two lines cross, and whether a ray hits a circle. Planes and Distances: a plane's normal, the distance to a point, and where a line goes through. Four Centers of a Triangle: the centroid, incenter, circumcenter, and orthocenter. The glossary has six new entries to go with them.</li>
             <li><b>1.14</b> (23 Dec 2026): Metric and US units. Two buttons beside Play switch every scene between them: the problem, the picture, the sliders and boxes, the graphs, and the worked equations. US units use feet, pounds-force or kips, and slugs, and a problem gives its masses in pounds-mass too. Nothing you saved changes. Long equation lines now wrap on a narrow phone, buttons under the scene are taller on touch screens, the names and force labels in Fluid Pressure and the 3D scenes no longer cover each other or sit on dark boxes, and Curves and Flight shows its numbers for the exact moment you pause. A link to Open Formula Tables is in the glossary and under Learn the Ideas.</li>
             <li><b>1.13</b> (23 Dec 2026): Glossary. A new button beside Find a Scene opens plain-word definitions, from units and significant figures to momentum and time steps. Search it, sort it from A to Z, or show only the terms for the scene you are in, and tap a scene to see the idea at work. It covers metric and US units, including pounds-mass, pounds-force, and slugs, with a table of conversions from NIST Special Publication 811.</li>
@@ -1514,8 +1516,8 @@ const isHL = (S, id) => App.hl === id;
 
 /* Shared helpers for scenario panels */
 function eqRow(lhsMarkup, tag, numLine, ok) {
-  const nl = numLine ? String(numLine).replace(/(^|\s)-(?=[\s(\d\uE000])/g, '$1−') : '';
-  return `<div class="eq ${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><span class="lhs">${m(lhsMarkup)}</span><span class="tag">${tag || ''}</span>${nl ? `<span class="num">${nl}</span>` : ''}</div>`;
+  const nl = numLine ? String(numLine).replace(/(^|\s)-(?=[\s(\d\uE000])/g, '$1−') : '', low = x => x.replace(/([A-Za-zα-ωΑ-Ω])_(?:\{([^{}]+)\}|([A-Za-z\d]))(?![A-Za-z\d])/g, (q, a, b, c) => `${a}<sub>${b || c}</sub>`);
+  return `<div class="eq ${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><span class="lhs">${m(lhsMarkup)}</span><span class="tag">${low(String(tag || ''))}</span>${nl ? `<span class="num">${low(nl)}</span>` : ''}</div>`;
 }
 function resRows(rows, wide) { // wide: values such as (x, y, z) stay on one line, and the words after them wrap
   return `<div class="results${wide ? ' wide' : ''}">${rows.map(([k, v, u]) => `<span class="k">${m(k)}</span><span class="v">${v}</span><span class="u">${u || ''}</span>`).join('')}</div>`;
@@ -4333,12 +4335,15 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   incline: ['Crate on a Ramp', 'friction slope inclined plane slide block'],
   grip: ['Will It Slip?', 'friction tip ladder wedge rope belt capstan crate'],
   screw: ['Screws, Bearings, and Wheels', 'friction thread axle rolling resistance machine'],
+  tip: ['Slide, Skid, or Tip Over', 'tipping rollover overturn stability friction truck car forklift crane brake center of gravity equilibrium'],
   fluid: ['Fluid Pressure', 'hydrostatic water dam gate liquid'],
   build: ['Blocks, Ropes, and Springs', 'newton second law pulley ramp friction engine mujoco rapier box2d game physics impulse contact'],
   link: ['Ropes, Pulleys, and Two Bodies', 'newton second law tension atwood connected'],
   turn: ['Curves, Hills, and Loops', 'newton circular centripetal banked curve string'],
   spin: ['Drums, Pulleys, and Swinging Bars', 'rotation rigid body torque moment angular acceleration inertia newton'],
   roll: ['Roll Down a Ramp', 'rotation rigid body friction wheel ball slip inertia energy'],
+  gears: ['Gears, Trains, and Planets', 'gear ratio torque teeth planetary epicyclic idler compound machine transmission inertia power'],
+  linkage: ['Cranks, Rockers, and Sliders', 'linkage mechanism four-bar slider-crank piston engine instant center coriolis relative velocity rigid body kinematics grashof'],
   vibe: ['Mass, Spring, and Damper', 'vibration oscillation resonance frequency harmonic springs'],
   power: ['Hoists, Hills, and Top Speed', 'work energy power efficiency conservation resistance'],
   springs: ['Slider Into Springs', 'work energy conservation potential spring friction'],
@@ -4351,8 +4356,8 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
 const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
   ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'mass']]]],
-  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel']]]],
-  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Fluids at Rest', ['fluid']]]],
+  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel']], ['Machines That Turn', ['linkage', 'gears']]]],
+  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Fluids at Rest', ['fluid']]]],
   ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn']], ['Turning and Rolling', ['spin', 'roll']], ['Springs and Vibrations', ['vibe']]]],
   ['Conservation Laws', 'What stays the same?', [['Mass', []], ['Energy, Work, and Power', ['power', 'springs']], ['Linear Momentum', ['collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit']]]],
   ['Game Physics', 'How does an engine fake it?', []],
@@ -4361,10 +4366,10 @@ const COURSES = { // textbook order
   statics: [
     ['Math Tools', ['coords', 'coords3', 'rays', 'planes', 'centers']],
     ['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
-    ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction', ['incline', 'grip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'mass', 'fluid']]],
+    ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'mass', 'fluid']]],
   dynamics: [
     ['Motion of a Particle', ['line', 'path', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'power', 'springs']], ['Impulse and Momentum', ['collision', 'cradle', 'ballistic', 'hit', 'orbit']],
-    ['Rigid Bodies in Motion', ['spin', 'roll']], ['Vibrations', ['vibe']]],
+    ['Rigid Bodies in Motion', ['linkage', 'gears', 'spin', 'roll']], ['Vibrations', ['vibe']]],
 };
 const FIND_VIEWS = { ideas: 'Big Ideas', statics: 'Statics Course', dynamics: 'Dynamics Course' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
@@ -4485,7 +4490,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Centroid", "x̄, ȳ", "The balance point of a shape. A cutout with that outline would balance on a pin there.", ["area", "centers"], "center centre area average"],
     ["Incenter, Circumcenter, and Orthocenter", "I, O, H", "Three more centers of a triangle. The incenter is the same distance from every side, the circumcenter is the same distance from every corner, and the orthocenter is where the altitudes cross.", ["centers"], "euler line triangle altitude bisector inscribed circle"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["mass"], "centre gravity balance"],
-    ["Center of Gravity", "", "The point where the whole weight seems to act. Near the ground it is the same point as the center of mass.", ["body3", "grip"], "centre weight"],
+    ["Center of Gravity", "", "The point where the whole weight seems to act. Near the ground it is the same point as the center of mass.", ["body3", "tip"], "centre weight"],
     ["Second Moment of Area", "I", "How far a shape’s area is spread from an axis, in units of length to the fourth power. It tells how well a beam’s cross-section resists bending. Also called the area moment of inertia.", ["area"], "inertia beam stiffness"],
     ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["mass", "spin"], "rotational rotation"],
     ["Radius of Gyration", "k", "The distance from the axis where all the mass could sit and be just as hard to spin: I = m k².", ["mass", "roll"], "inertia"],
@@ -4506,12 +4511,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Frame of Reference", "", "The place you measure motion from, such as the ground or a moving train. Newton’s second law works as written in any frame that isn’t speeding up or turning.", ["rel"], "observer inertial"],
     ["Normal and Tangential Parts", "a_n, a_t", "The two jobs of acceleration on a curve. The tangential part changes the speed, and the normal part, v²/ρ toward the center, changes the direction.", ["turn", "path"], "curve centripetal components"],
     ["Radius of Curvature", "ρ", "The radius of the circle that best fits a curve at one point. A tight bend has a small one.", ["turn", "path"], "curve bend"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "roll"], "rotation spin rpm omega"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "roll", "gears"], "rotation spin rpm omega"],
     ["Angular Acceleration", "α", "How fast the turning speeds up or slows down, in radians per second squared.", ["spin", "roll"], "rotation spin alpha"],
-    ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll"], "instantaneous center rotation"],
+    ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll", "linkage"], "instantaneous center rotation"],
     ["Dependent Motion", "", "Motion linked by a rope or a rod of fixed length. If one end of a rope over a fixed pulley goes down 1 m, the other end comes up 1 m.", ["link", "build"], "constraint pulley rope"],
     ["Degree of Freedom", "", "One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.", [], "dof constraint"],
-    ["Coriolis Effect", "", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round.", [], "rotating frame"],
+    ["Coriolis Effect", "2 u ω", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round. Its size is twice the sliding speed times the turning rate.", ["linkage"], "rotating frame acceleration slot"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", ["result", "cable"], "newton pound vector"],
@@ -4536,9 +4541,10 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Bending Moment", "M", "The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.", ["beam", "girder"], "beam diagram"],
     ["Catenary", "", "The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.", ["hang"], "cable parabola sag"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["incline", "turn"], "contact"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip"], "static kinetic slip"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "tip"], "static kinetic slip"],
     ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["incline", "grip"], "mu static kinetic"],
     ["Belt Friction", "T₂ = T₁ e^(μβ)", "Why a rope wrapped around a post holds so much: the tension it can hold grows with every bit of wrap, whatever the size of the post. The angle β is in radians.", ["grip"], "capstan rope wrap"],
+    ["Tipping", "tan θ = b / h", "A body tips when its support would have to push from outside the base. A block on a ramp tips when its weight points past the lower corner. It slides first if that takes less.", ["tip", "grip"], "rollover overturn stability topple base"],
     ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["fluid"], "fluid pascal psi hydrostatic"],
     ["Density", "ρ", "Mass per volume. Fresh water is about 1,000 kg/m³, 62.4 lbm/ft³, or 1.94 slug/ft³.", ["fluid"], "mass volume rho"],
     ["Specific Weight", "γ", "Weight per volume: ρ g. Fresh water is about 9.81 kN/m³, or 62.4 lbf/ft³.", ["fluid"], "gamma density"],
@@ -4558,6 +4564,8 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Torque and Spin", "ΣM = I α", "Newton’s second law for turning: the moments about a fixed axis, or about the center of mass, add up to the moment of inertia times the angular acceleration.", ["spin", "roll"], "moment rotation"],
     ["Rigid Body", "", "A body whose size matters and whose shape doesn’t change. It can move and turn at once.", ["spin", "roll"], "rotation"],
     ["Rolling Without Slipping", "v = ω r", "Rolling where the touching point doesn’t slide. The friction there can be anything up to μs N, and it does no work.", ["roll"], "wheel friction"],
+    ["Gear Ratio", "N₂ / N₁", "The teeth on the driven gear over the teeth on the driving gear. A ratio of 3 turns the driven gear three times slower and gives it three times the torque.", ["gears"], "teeth transmission torque reducer"],
+    ["Linkage", "", "Stiff bars joined by pins or sliders that turn one motion into another, such as a crank that pushes a piston.", ["linkage"], "mechanism four-bar crank rocker slider piston"],
     ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["vibe", "springs"], "hooke constant spring"],
     ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["vibe"], "damper dashpot ratio critical"],
     ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["vibe"], "vibration oscillation period"],
@@ -8929,24 +8937,30 @@ defineScenario({
   ],
   paramsUI(S, box) { kindPanel(Lathe, box, 'k', MACH_STARTS, MACH_FIELDS, MACH_KINDS); },
 });
-/* ===== Math Tools: what these scenes share =====
-   Each one is a picture you change by dragging points or typing values. Nothing moves by itself.
-   mathScene fills in the parts that are the same: the store, the banner, the fix-first message, and what the tutor and the spec are told. */
-function mathScene(o) {
-  const St = o.store;
+/* ===== What the scenes that come in kinds share =====
+   Each one is a picture you change by dragging points or typing values. It moves only if its solver has at(q, t), which says where
+   everything is at time t; q.T is when the run ends.
+   kindScene fills in the parts that are the same: the store, the banner, the fix-first message, and what the tutor and the spec are told. */
+function kindScene(o) {
+  const St = o.store, moves = !!o.solver.at;
   defineScenario({
     group: 'Build', params: {}, notes: [], tools: ['move'], toolTips: { move: 'Drag a pink ring to move a point' }, tall: !!o.space, noGrid: !!o.space,
-    idle: S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
+    idle: moves ? undefined : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
-    solve(S) { const w = S.w = St.w, r = S.r = o.solver.solve(w); S.ok = r.ok; S.banner = r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' }; },
+    solve(S) {
+      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
+      const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; }
+       S.banner = r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
+    },
+    ...(moves ? { h: 1 / 240, step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; } } : {}),
     ledger() { return null; }, targets() { return {}; },
     spec(S) { return { [o.specName]: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
     context(S) { return { family: o.family, scene: S.w, ...(o.space ? { view: Space.describe() } : {}), sign_convention: o.signs, results: this._results(S) }; },
     _results(S) { return S.r.ok ? this._answers(S.r, S.w) : { cannot_solve_yet: S.r.bad }; },
     statement(S) { const t = this._describe(S), q = this._ask(S.w.kind); return { text: esc(t), plain: t, ...q }; },
     work(S, st) { const k = S.w.kind; if (st === 0) return prompts(o.look[k]); if (!S.r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${S.r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-      if (st === 1) return `<p>${o.idea[k]}</p>`; const e = this._eqs(S, st); return st === 2 ? `<div class="eqs">${e.eqs}</div>` : `${resRows(e.rows, true)}<div class="eqs">${e.check}</div><div class="eqs" style="margin-top:10px">${e.eqs}</div>`; },
+      if (st === 1) return `<p>${o.idea[k]}</p>`; const e = this._eqs(S, st); return st === 2 ? `<div class="eqs">${e.eqs}</div>` : `${resRows(e.rows, true)}${moves ? `<p class="small">Right now, at t = ${num(S.now.t, 4)} s: ${this._now(S)} Press Play or Step and these follow the motion.</p>` : ''}<div class="eqs">${e.check}</div><div class="eqs" style="margin-top:10px">${e.eqs}</div>`; },
     paramsUI(S, box) {
       if (o.space) { const v = document.createElement('div'); v.className = 'bench'; v.innerHTML = Space.controlsHTML(); box.appendChild(v); Space.bind(v, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); }); }
       kindPanel(St, box, o.pre, o.starts, o.fields, o.kinds);
@@ -9029,7 +9043,7 @@ const FRAM_STARTS = {
 };
 /* ===== Points and turned axes: the scene ===== */
 const Compass = kindStore(FRAM_KEY, FRAM_STARTS, FRAM_FIELDS, 'first', 'point');
-mathScene({
+kindScene({
   noScale: S => S.w.kind === 'parts', noGrid: S => S.w.kind === 'parts', // the arrows there are drawn to a force scale
   id: 'coords', topic: 'Coordinate Systems', title: 'One point, many addresses', short: 'Points and Axes', specName: 'coordinates_2d',
   store: Compass, solver: Frames, pre: 'c2', starts: FRAM_STARTS, fields: FRAM_FIELDS, kinds: FRAM_KINDS,
@@ -9133,7 +9147,7 @@ const GLOB_STARTS = {
 };
 /* ===== Cylindrical and spherical coordinates: the scene ===== */
 const Atlas3 = kindStore(GLOB_KEY, GLOB_STARTS, GLOB_FIELDS, 'corner', 'point');
-mathScene({
+kindScene({
   id: 'coords3', topic: 'Coordinate Systems', title: 'Three ways to name a point in space', short: 'Coordinates in 3D', specName: 'coordinates_3d', space: true,
   store: Atlas3, solver: Globe, pre: 'c3', starts: GLOB_STARTS, fields: GLOB_FIELDS, kinds: GLOB_KINDS, toolTips: { move: 'Drag an empty spot to turn the view. With x, y, and z, drag the pink ring to move P' },
   family: 'one point in rectangular, cylindrical, and spherical coordinates (math tools)', signs: 'z up; θ from +x toward +y; φ down from +z (some books swap the names θ and φ)',
@@ -9242,7 +9256,7 @@ const RAYS_STARTS = {
 };
 /* ===== Lines, rays, and closest points: the scene ===== */
 const Beamer = kindStore(RAYS_KEY, RAYS_STARTS, RAYS_FIELDS, 'near', 'lines');
-mathScene({
+kindScene({
   id: 'rays', topic: 'Lines and Rays', title: 'Lines, rays, and closest points', short: 'Lines and Rays', specName: 'lines_and_rays',
   store: Beamer, solver: Rays, pre: 'ry', starts: RAYS_STARTS, fields: RAYS_FIELDS, kinds: RAYS_KINDS,
   family: 'parametric lines in a plane: closest point, crossing, and ray against circle (math tools)', signs: 'P = A + t (B − A), with t = 0 at A and t = 1 at B; x right, y up',
@@ -9336,7 +9350,7 @@ const HUBS_STARTS = {
 };
 /* ===== Four centers of a triangle: the scene ===== */
 const Surveyor = kindStore(HUBS_KEY, HUBS_STARTS, HUBS_FIELDS, 'acute', 'triangle');
-mathScene({
+kindScene({
   id: 'centers', topic: 'Centers of a Triangle', title: 'Four different centers of one triangle', short: 'Triangle Centers', specName: 'triangle_centers',
   store: Surveyor, solver: Hubs, pre: 'tc', starts: HUBS_STARTS, fields: HUBS_FIELDS, kinds: HUBS_KINDS,
   family: 'centroid, incenter, circumcenter, and orthocenter of a triangle (math tools)', signs: 'x right, y up; side a is across from corner A',
@@ -9424,7 +9438,7 @@ const SLAB_STARTS = {
 };
 /* ===== Planes and distances in 3D: the scene ===== */
 const Drafter = kindStore(SLAB_KEY, SLAB_STARTS, SLAB_FIELDS, 'tilt', 'plane');
-mathScene({
+kindScene({
   id: 'planes', topic: 'Planes', title: 'Planes, normals, and distances', short: 'Planes and Distances', specName: 'planes_3d', space: true,
   store: Drafter, solver: Slabs, pre: 'pl', starts: SLAB_STARTS, fields: SLAB_FIELDS, kinds: SLAB_KINDS, toolTips: { move: 'Drag an empty spot to turn the view, or drag the pink ring to move the point' },
   family: 'planes in 3D: normal, distance to a point, and where a line crosses (math tools)', signs: 'z up; the normal of ABC follows the right-hand rule from A to B to C',
@@ -9481,6 +9495,442 @@ mathScene({
     ['One direction describes a whole plane: its normal.', 'A cross product of two edges is square to both.'],
     ['The dot product with a normal of length 1 is a distance.', 'If the line and the normal are square to each other, the line never gets any closer.'],
     ['Put your point back into the plane\'s equation.', 'Turn the view to see whether the short path looks square to the plane.'],
+  ],
+});
+/* ===== Slide, skid, or tip over: the solver =====
+   Five cases of one idea: the floor can only push up inside the base. When the push would have to sit past the edge, the body tips.
+   Units: m, kg, N, m/s, m/s², degrees. Nothing here draws. */
+const TIP_G = 9.81, TIP_D = Math.PI / 180;
+const Topple = {
+  solve(w) {
+    const v = w.v, g = TIP_G, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u);
+    /* what each limit is, and which one comes first */
+    const judge = (load, tip, slip) => { q.load = load; q.tip = tip; q.slip = slip; q.tips = load > tip * (1 + 1e-12); q.slips = load > slip * (1 + 1e-12); q.tipFirst = tip < slip; q.holds = !q.tips && !q.slips; q.warn = !q.holds; };
+    if (w.kind === 'ramp') {
+      const t = v.th * TIP_D; judge(v.th, Math.atan(v.b / v.h) / TIP_D, Math.atan(v.mu) / TIP_D);
+      q.W = v.m * g; q.N = q.W * Math.cos(t); q.f = q.W * Math.sin(t); q.x = v.h / 2 * Math.tan(t);
+      q.say = q.holds ? `The block stays put. Tilt the ramp slowly and it ${q.tipFirst ? 'tips over' : 'slides'} first, at ${n4(Math.min(q.tip, q.slip))}°.`
+        : `The ramp is too steep. Tilted up slowly, the block ${q.tipFirst ? `would have tipped over at ${n4(q.tip)}°, before it could slide` : `would have started to slide at ${n4(q.slip)}°, before it could tip`}.`;
+    } else if (w.kind === 'truck') {
+      judge(v.a, g * v.b / v.h, v.mu * g); q.W = v.m * g; q.N = q.W; q.f = v.m * v.a; q.x = v.a / g * v.h / 2;
+      q.say = q.holds ? `The crate rides along. As the truck speeds up harder, the crate ${q.tipFirst ? 'tips over backward' : 'starts to slide'} first, past ${n4(Math.min(q.tip, q.slip))} m/s².`
+        : `The truck speeds up too hard. The crate ${q.tipFirst ? `tips over backward: it can take only ${n4(q.tip)} m/s²` : `slides back: friction can give it only ${n4(q.slip)} m/s²`}.`;
+    } else if (w.kind === 'curve') {
+      judge(v.v, Math.sqrt(g * v.R * v.b / (2 * v.h)), Math.sqrt(v.mu * g * v.R)); q.W = v.m * g; q.f = v.m * v.v * v.v / v.R; q.an = v.v * v.v / v.R; q.Nout = q.W / 2 + q.f * v.h / v.b; q.Nin = q.W / 2 - q.f * v.h / v.b; q.ratio = v.b / (2 * v.h);
+      q.say = q.holds ? `The car makes the turn. Any faster than ${n4(Math.min(q.tip, q.slip))} m/s and it ${q.tipFirst ? 'rolls over' : 'skids'} first.`
+        : q.tipFirst ? `Too fast: the inside wheels lift at ${n4(q.tip)} m/s, before the tires would skid, and the car rolls over.` : `Too fast: the tires skid at ${n4(q.slip)} m/s, before the car could roll over.`;
+    } else if (w.kind === 'brake') {
+      if (v.c >= v.L) { bad.push('The center of gravity must be between the wheels. Make its distance smaller than the distance between the wheels.'); return q; }
+      judge(v.a, g * v.c / v.h, v.mu * g); q.W = v.m * g; q.f = v.m * v.a; q.Nr = v.m * (g * v.c - v.a * v.h) / v.L; q.Nf = q.W - q.Nr; q.Nr0 = q.W * v.c / v.L; q.Nf0 = q.W - q.Nr0; q.shift = v.m * v.a * v.h / v.L;
+      q.say = q.holds ? `Braking moves ${n4(q.shift)} N from the back wheel to the front. The hardest stop is ${n4(Math.min(q.tip, q.slip))} m/s²: then the ${q.tipFirst ? 'back wheel lifts' : 'tires skid'}.`
+        : q.tipFirst ? `Too hard: past ${n4(q.tip)} m/s² the back wheel lifts, and the rider goes over the front.` : `Too hard: the tires can give only ${n4(q.slip)} m/s² before they skid.`;
+    } else {
+      if (v.c >= v.L) { bad.push('The forklift\'s own weight must act between its wheels. Make its distance smaller than the distance between the wheels.'); return q; }
+      const W = v.m * g, P = v.mp * g; q.W = W; q.P = P; q.Pmax = W * v.c / v.d; q.mmax = v.m * v.c / v.d; q.Mr = W * v.c; q.Mt = P * v.d; q.sf = q.Mr / q.Mt; q.Nr = (q.Mr - q.Mt) / v.L; q.Nf = W + P - q.Nr; q.tips = q.Mt > q.Mr * (1 + 1e-12); q.holds = !q.tips; q.warn = q.tips;
+      q.say = q.holds ? `It stands. The weight that keeps it down has ${n4(q.sf)} times the moment of the load that tips it. The most it can lift there is ${n4(q.mmax)} kg.` : `It tips forward. At that distance, the most it can lift is ${n4(q.mmax)} kg.`;
+    }
+    q.ok = true; return q;
+  },
+};
+const TIP_KEY = 'mol:tip';
+const TIP_KINDS = { ramp: 'A block on a ramp', truck: 'A crate on a truck that speeds up', curve: 'A car on a flat curve', brake: 'Braking on two wheels', lift: 'A forklift and its load' };
+const TIP_MU = ['mu', 'Static friction, μ', 0, 3, ''], TIP_M = l => ['m', l, 0.01, 1000000, 'kg'];
+const TIP_FIELDS = {
+  ramp: [TIP_M('Mass of the block'), ['b', 'Width along the ramp, b', 0.01, 100, 'm'], ['h', 'Height, h', 0.01, 100, 'm'], ['th', 'Angle of the ramp, θ', 0, 80, '°'], TIP_MU],
+  truck: [TIP_M('Mass of the crate'), ['b', 'Width, b', 0.01, 100, 'm'], ['h', 'Height, h', 0.01, 100, 'm'], ['a', 'Truck speeds up at a', 0, 100, 'm/s²'], TIP_MU],
+  curve: [TIP_M('Mass of the car'), ['b', 'Distance between left and right wheels, b', 0.1, 20, 'm'], ['h', 'Height of the center of gravity, h', 0.05, 20, 'm'], ['R', 'Radius of the curve, R', 1, 10000, 'm'], ['v', 'Speed, v', 0, 200, 'm/s'], TIP_MU],
+  brake: [TIP_M('Mass of bike and rider'), ['L', 'Distance between the wheels, L', 0.1, 20, 'm'], ['c', 'Center of gravity behind the front wheel, c', 0.01, 20, 'm'], ['h', 'Height of the center of gravity, h', 0.05, 20, 'm'], ['a', 'Slows down at a', 0, 100, 'm/s²'], TIP_MU],
+  lift: [TIP_M('Mass of the forklift'), ['L', 'Distance between the wheels, L', 0.1, 20, 'm'], ['c', 'Its weight, behind the front wheel, c', 0.01, 20, 'm'], ['mp', 'Mass of the load', 0.01, 1000000, 'kg'], ['d', 'The load, ahead of the front wheel, d', 0.01, 20, 'm']],
+};
+const TIP_STARTS = {
+  ramp: ['A tall box on a ramp', () => kindState('ramp', { m: 20, b: 0.4, h: 1, th: 15, mu: 0.6 })],
+  flat: ['A low box on a ramp', () => kindState('ramp', { m: 20, b: 0.8, h: 0.5, th: 25, mu: 0.4 })],
+  steep: ['A tall box on a ramp that is too steep', () => kindState('ramp', { m: 20, b: 0.4, h: 1, th: 28, mu: 0.6 })],
+  truck: ['A refrigerator on a truck', () => kindState('truck', { m: 100, b: 0.7, h: 1.8, a: 2, mu: 0.5 })],
+  slide: ['A low crate on a slick truck bed', () => kindState('truck', { m: 200, b: 1.2, h: 0.8, a: 3, mu: 0.2 })],
+  car: ['A family car on a curve', () => kindState('curve', { m: 1500, b: 1.5, h: 0.55, R: 60, v: 18, mu: 0.8 })],
+  van: ['A tall van, going too fast', () => kindState('curve', { m: 2500, b: 1.6, h: 1.2, R: 40, v: 17, mu: 0.8 })],
+  bike: ['A bicycle stopping', () => kindState('brake', { m: 90, L: 1, c: 0.55, h: 1.1, a: 3, mu: 0.8 })],
+  coupe: ['A car stopping hard', () => kindState('brake', { m: 1400, L: 2.6, c: 1.2, h: 0.55, a: 7, mu: 0.9 })],
+  lift: ['A forklift with a pallet', () => kindState('lift', { m: 3000, L: 1.5, c: 1, mp: 1500, d: 1.2 })],
+  over: ['A forklift that lifts too much', () => kindState('lift', { m: 3000, L: 1.5, c: 1, mp: 2800, d: 1.2 })],
+};
+/* ===== Slide, skid, or tip over: the scene ===== */
+const Balance = kindStore(TIP_KEY, TIP_STARTS, TIP_FIELDS, 'ramp', 'setup');
+kindScene({
+  id: 'tip', topic: 'Tipping', title: 'Slide, skid, or tip over', short: 'Tipping', specName: 'tipping', noScale: true, noGrid: true,
+  store: Balance, solver: Topple, pre: 'tp', starts: TIP_STARTS, fields: TIP_FIELDS, kinds: TIP_KINDS, toolTips: { move: 'Change a value below' },
+  idle: S => S.ok ? 'This scene shows one moment, so nothing plays. Change a value below.' : S.r.bad[0],
+  family: 'tipping against sliding: a block on a ramp, a crate on an accelerating truck, a car on a curve, braking, and a forklift', signs: 'moments counterclockwise positive; g = 9.81 m/s²',
+  questions: ['Does a heavier block tip more easily?', 'Why does a tall van roll over when a low car skids?', 'Where does the floor push when a body is about to tip?'],
+  look: {
+    ramp: ['Which happens first as the ramp tilts: does the block slide or tip?', 'Straight down from the center G, does the line land inside the base?', 'What would a wider block do?'],
+    truck: ['Which way does the crate want to tip when the truck speeds up?', 'Does the mass of the crate matter?', 'What pushes the crate forward?'],
+    curve: ['Which wheels carry more on a curve, the inside or the outside ones?', 'What pushes the car toward the center of the curve?', 'Why are racing cars so low and wide?'],
+    brake: ['Which wheel carries more while you brake?', 'Why do front brakes stop a bike better than back brakes?', 'What does moving your weight back do?'],
+    lift: ['Which point does the forklift tip about?', 'Is it safer to hold the load close or far out?', 'What keeps the back wheels on the floor?'],
+  },
+  idea: {
+    ramp: 'Three forces act: the weight at G, friction along the ramp, and the ramp\'s push N. N moves downhill to stay under the line of the weight. When it reaches the corner it can go no farther, and the block tips. Friction has its own limit, μ N.',
+    truck: 'Friction at the bottom is the only thing that pushes the crate forward. It acts below G, so it also turns the crate backward. The floor\'s push N moves toward the back edge to balance that, until it runs out of base.',
+    curve: 'Friction pulls the tires toward the center of the curve, down at the road, while G is up high. That pair tries to roll the car outward, so the outside wheels push harder and the inside wheels push less. When the inside push reaches zero, the car rolls.',
+    brake: 'Friction pulls back at the road, below G. That tips the bike forward, so weight moves to the front wheel. When nothing is left on the back wheel, it lifts.',
+    lift: 'The front wheel is the pivot. The load tries to turn the forklift forward over it, and the forklift\'s own weight holds it back. Compare the two moments.',
+  },
+  pad: narrow => ({ l: 30, r: 30, t: narrow ? 92 : 100, b: narrow ? 128 : 92 }),
+  bounds(S) { return S.w.kind === 'ramp' ? { x0: -2, x1: 2, y0: -0.35, y1: 3.1 } : { x0: -2.3, x1: 2.3, y0: -0.6, y1: 2.5 }; },
+  engine() { return 'Lab solver · ΣF and ΣM · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, show = o.layers.forces || st >= 1, n = x => num(x, 3); if (!r.ok) return;
+    const big = Math.max(r.W, r.Nf || 0, r.Nout || 0, r.P || 0), F = (x, y, fx, fy, col, name, val, mode = 'tail', more = {}) => { if (show && Math.hypot(fx, fy) > 1e-6 * big) D.force(x, y, fx, fy, { scale: 84 / big, min: 18, max: 92, lsize: 13, mode, color: col, label: lab ? (st >= 3 ? `${name} = ${n(val)} N` : name) : null, ...more }); };
+    const G = p => { D.dotPx(View.X(p[0]), View.Y(p[1]), 4.5, C.ink); if (lab) D.textPx(View.X(p[0]) + 9, View.Y(p[1]) - 9, 'G', { font: FONT.ui(12.5, 800), align: 'left' }); }, wheel = (x, R) => { D.circle(x, R, R, { fill: alpha(C.ink, 0.2), stroke: C.ink, w: 2 }); D.dotPx(View.X(x), View.Y(R), 3, C.ink); };
+    const arrow = (x0, y, x1, text) => { D.arrowPx(View.X(x0), View.Y(y), View.X(x1), View.Y(y), C.mom, 3); if (lab) D.textPx((View.X(x0) + View.X(x1)) / 2, View.Y(y) - 13, text, { font: FONT.ui(12.5, 750), align: 'center', color: C.mom, bg: alpha(C.paper, 0.85) }); };
+    /* a body turned a little about the corner it tips on, as a dashed outline */
+    const ghost = (P, about, a) => D.poly(P.map(([x, y]) => { const X = x - about[0], Y = y - about[1]; return [about[0] + X * Math.cos(a) - Y * Math.sin(a), about[1] + X * Math.sin(a) + Y * Math.cos(a)]; }), { stroke: C.load, w: 1.8, dash: [6, 5] });
+    if (k === 'ramp' || k === 'truck') {
+      const s = 1.35 / Math.max(v.b, v.h), b = v.b * s, h = v.h * s, t = k === 'ramp' ? v.th * TIP_D : 0, u = [Math.cos(t), Math.sin(t)], m = [-u[1], u[0]], O = k === 'ramp' ? [-1.7 + 1.9 * u[0], 1.9 * u[1]] : [0, 0.7], at = (p, q) => [O[0] + p * u[0] + q * m[0], O[1] + p * u[1] + q * m[1]];
+      const box = [at(-b / 2, 0), at(b / 2, 0), at(b / 2, h), at(-b / 2, h)], x = Math.min(r.x * s, b / 2), g = at(0, h / 2), foot = at(-x, 0);
+      if (k === 'ramp') { D.poly([[-1.7, 0], [-1.7 + 3.4 * u[0], 0], [-1.7 + 3.4 * u[0], 3.4 * u[1]]], { fill: alpha(C.ink, 0.08), stroke: C['ink-2'], w: 1.6 }); D.ground(-1.95, 0, 1.95); if (v.th > 0) D.anglePx(View.X(-1.7), View.Y(0), 46, 0, -t, C.ink, lab ? (st >= 3 ? `${num(v.th, 3)}°` : 'θ') : ''); }
+      else { D.poly([[-1.6, 0.55], [1.05, 0.55], [1.05, 0.7], [-1.6, 0.7]], { fill: alpha(C.ink, 0.2), stroke: C.ink, w: 1.6 }); D.poly([[1.12, 0.35], [1.95, 0.35], [1.95, 0.95], [1.65, 1.5], [1.12, 1.5]], { fill: alpha(C.react, 0.18), stroke: C.ink, w: 1.6 }); for (const X of [-1.15, -0.5, 1.5]) wheel(X, 0.26); D.ground(-2.2, 0, 2.2); arrow(1.15, 1.8, 1.95, st >= 3 ? `a = ${n(v.a)} m/s²` : 'a'); }
+      D.poly(box, { fill: alpha(C.ke, 0.3), stroke: C.ink, w: 2 }); if (r.tips && r.tipFirst) ghost(box, box[0], 0.16); if (r.slips && !r.tipFirst) { const d = -0.3; D.poly([at(-b / 2 + d, 0), at(b / 2 + d, 0), at(b / 2 + d, h), at(-b / 2 + d, h)], { stroke: C.load, w: 1.8, dash: [6, 5] }); }
+      G(g); if (st >= 1) D.line(g[0], g[1], g[0], g[1] - 5, alpha(C.load, 0.45), 1.2, [3, 4]);
+      F(g[0], g[1], 0, -r.W, C.load, 'W', r.W); F(foot[0], foot[1], m[0] * r.N, m[1] * r.N, C.react, 'N', r.N, 'tail', { align: 'right' }); F(foot[0], foot[1], u[0] * r.f, u[1] * r.f, C.tension, r.slips ? 'f_{needed}' : 'f', r.f, 'tail', { side: 1, loff: 26 });
+    } else if (k === 'curve') { // seen from behind, turning left
+      const s = 2.3 / Math.max(v.b, 1.4 * v.h), b = v.b * s, h = v.h * s, wd = 0.13, top = Math.min(2.3, Math.max(1.9 * h, h + 0.25)); D.ground(-2.2, 0, 2.2);
+      const body = [[-b / 2 - 0.02, 0.24], [b / 2 + 0.02, 0.24], [b / 2 + 0.02, top * 0.62], [b * 0.36, top], [-b * 0.36, top], [-b / 2 - 0.02, top * 0.62]]; D.poly(body, { fill: alpha(C.ke, 0.28), stroke: C.ink, w: 2 }); for (const x of [-b / 2, b / 2]) D.poly([[x - wd, 0], [x + wd, 0], [x + wd, 0.45], [x - wd, 0.45]], { fill: alpha(C.ink, 0.45), stroke: C.ink, w: 1.6 });
+      if (r.tips && r.tipFirst) ghost(body, [b / 2, 0], -0.14); if (r.slips && !r.tipFirst) D.poly(body.map(([x, y]) => [x + 0.28, y]), { stroke: C.load, w: 1.8, dash: [6, 5] });
+      arrow(-1.35, Math.min(2.38, top + 0.2), -2.15, 'to the center'); G([0, h]); F(0, h, 0, -r.W, C.load, 'W', r.W); const Ni = Math.max(0, r.Nin), No = Math.min(r.W, r.Nout), sum = Math.max(1e-9, Ni + No);
+      F(-b / 2, 0, 0, Ni, C.react, 'N_{in}', Ni, 'tail', { align: 'right' }); F(b / 2, 0, 0, No, C.react, 'N_{out}', No, 'tail', { align: 'left' }); if (st >= 1) { F(-b / 2, 0.02, -r.f * Ni / sum, 0, C.tension, '', 0, 'tail', { label: null }); F(b / 2, 0.02, -r.f * No / sum, 0, C.tension, 'f', r.f, 'tail', { label: null }); if (show && lab && r.f > 1e-9) D.textPx(View.X(0), View.Y(0) + 20, st >= 3 ? `friction${r.slips ? ' needed' : ''}, both sides: ${n(r.f)} N` : 'friction', { font: FONT.ui(12, 700), align: 'center', color: C.tension }); }
+    } else {
+      const lift = k === 'lift', s = lift ? 3.3 / (v.L + v.d + 0.5) : Math.min(2.7 / v.L, 1.8 / v.h), L = v.L * s, x0 = lift ? 2 - v.d * s - 0.3 : L / 2, R = lift ? 0.2 : Math.min(0.42, 0.3 * L), h = lift ? 0.75 : v.h * s, g = [x0 - v.c * s, h]; D.ground(-2.25, 0, 2.25); // the front wheel is at x0, and the back one L behind it
+      if (lift) { const body = [[x0 - L - 0.15, 0.2], [x0 + 0.08, 0.2], [x0 + 0.08, 0.95], [x0 - L * 0.35, 1], [x0 - L * 0.4, 1.7], [x0 - L * 0.8, 1.7], [x0 - L - 0.15, 1.05]], xl = x0 + v.d * s, half = Math.min(0.3, v.d * s - 0.14), z = 0.55; D.poly(body, { fill: alpha(C.ke, 0.3), stroke: C.ink, w: 2 }); D.line(x0 + 0.13, 0.12, x0 + 0.13, 2.05, C.ink, 4); D.line(x0 + 0.13, z, xl + Math.max(half, 0.05), z, C.ink, 4); if (half > 0.03) D.poly([[xl - half, z + 0.03], [xl + half, z + 0.03], [xl + half, z + 0.63], [xl - half, z + 0.63]], { fill: alpha(C.load, 0.22), stroke: C.ink, w: 1.8 });
+        if (r.tips) ghost(body, [x0, 0], -0.12); D.dotPx(View.X(xl), View.Y(z + 0.33), 4, C.ink); F(xl, z + 0.33, 0, -r.P, C.load, 'P', r.P, 'tail', { align: 'left' }); }
+      else { const hub = [x0, R], back = [x0 - L, R]; D.line(hub[0], hub[1], g[0], g[1], C.ink, 5); D.line(back[0], back[1], g[0], g[1], C.ink, 5); D.line(hub[0], hub[1], back[0], back[1], alpha(C.ink, 0.5), 4); D.circle(g[0], g[1], 0.17, { fill: alpha(C.ke, 0.5), stroke: C.ink, w: 1.8 }); if (r.tips && r.tipFirst) ghost([hub, g, back], [x0, 0], -0.16); arrow(-1.4, 2.35, -2.2, st >= 3 ? `slows at ${n(v.a)} m/s²` : 'slows down'); }
+      wheel(x0, R); wheel(x0 - L, R); G(g); F(g[0], g[1], 0, -r.W, C.load, 'W', r.W); const Nr = Math.max(0, r.Nr), Nf = lift ? (r.tips ? r.W + r.P : r.Nf) : Math.min(r.W, r.Nf); F(x0, 0, 0, Nf, C.react, 'N_f', Nf, 'tail', { align: 'left' }); F(x0 - L, 0, 0, Nr, C.react, 'N_r', Nr, 'tail', { align: 'right' });
+      if (!lift && show && r.f > 1e-9) { const sum = Nr + Nf; F(x0, 0.02, -r.f * Nf / sum, 0, C.tension, '', 0, 'tail', { label: null }); F(x0 - L, 0.02, -r.f * Nr / sum, 0, C.tension, '', 0, 'tail', { label: null }); if (lab) D.textPx(View.X(x0 - L / 2), View.Y(0) + 20, st >= 3 ? `friction${r.slips ? ' needed' : ''}, both wheels: ${n(r.f)} N` : 'friction', { font: FONT.ui(12, 700), align: 'center', color: C.tension }); }
+    }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind;
+    return k === 'ramp' ? `A ${n(v.m)} kg block, ${n(v.b)} m wide and ${n(v.h)} m tall, stands on a ramp at ${n(v.th)}°. The coefficient of static friction is ${n(v.mu)}.`
+      : k === 'truck' ? `A ${n(v.m)} kg crate, ${n(v.b)} m wide and ${n(v.h)} m tall, stands on a truck that speeds up at ${n(v.a)} m/s². The coefficient of static friction is ${n(v.mu)}.`
+      : k === 'curve' ? `A ${n(v.m)} kg car takes a flat curve with a radius of ${n(v.R)} m at ${n(v.v)} m/s. Its left and right wheels are ${n(v.b)} m apart, and its center of gravity is ${n(v.h)} m up. The coefficient of static friction is ${n(v.mu)}.`
+      : k === 'brake' ? `A vehicle and rider with a mass of ${n(v.m)} kg slow down at ${n(v.a)} m/s². The wheels are ${n(v.L)} m apart. The center of gravity is ${n(v.c)} m behind the front wheel and ${n(v.h)} m up. The coefficient of static friction is ${n(v.mu)}.`
+      : `A ${n(v.m)} kg forklift holds a ${n(v.mp)} kg load, ${n(v.d)} m ahead of its front wheels. Its own weight acts ${n(v.c)} m behind them, and its wheels are ${n(v.L)} m apart.`; },
+  _ask: k => ({ given: { ramp: 'The block, the angle, and the friction', truck: 'The crate, the acceleration, and the friction', curve: 'The car, the curve, the speed, and the friction', brake: 'The vehicle, how hard it stops, and the friction', lift: 'The two masses and where they act' }[k], find: { ramp: 'Whether it slides, tips, or stays, and which comes first', truck: 'Whether it slides, tips, or rides along, and which comes first', curve: 'Whether it skids, rolls over, or makes the turn', brake: 'The load on each wheel, and the hardest possible stop', lift: 'Whether it tips, and the most it can lift' }[k], assume: { ramp: 'The block is even inside, so G is at its middle', truck: 'The crate is even inside, so G is at its middle; the truck\'s bed is level', curve: 'No springs: the car leans very little; both sides have the same friction', brake: 'Both wheels brake as hard as they can use; no springs', lift: 'It stands still on a level floor' }[k] }),
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), yes = (lim, load) => (load > lim * (1 + 1e-12) ? 'passed' : 'not reached');
+    if (k === 'ramp' || k === 'truck') { const ramp = k === 'ramp', u = ramp ? '°' : 'm/s²', edge = r.x > v.b / 2, res = r.N * r.x - r.f * v.h / 2;
+      return { rows: [['tips past', n(r.tip), `${u}: ${yes(r.tip, r.load)}`], ['slides past', n(r.slip), `${u}: ${yes(r.slip, r.load)}`], ['N', n(r.N), 'N'], ['f', n(r.f), `N needed, of ${n(v.mu * r.N)} N there is`], ['x', n(r.x), `m needed, of ${n(v.b / 2)} m there is`]],
+        eqs: (ramp ? eqRow('N = m g cos θ', go ? `= ${n(r.N)} N` : 'straight out of the ramp', '') + eqRow('f = m g sin θ', go ? `= ${n(r.f)} N` : 'along the ramp', 'what it takes to hold still') : eqRow('N = m g', go ? `= ${n(r.N)} N` : 'up and down', '') + eqRow('f = m a', go ? `= ${n(r.f)} N` : 'sideways', 'what it takes to keep up with the truck')) + eqRow('ΣM_G = 0:  N x = f h / 2', go ? `x = ${n(r.x)} m` : 'about the center', 'x: how far N sits from the middle of the base') + eqRow('Tips when x = b / 2', go ? (edge ? 'past the edge' : 'inside the base') : 'N is at the corner', ramp ? 'so tan θ = b / h' : 'so a = g b / h') + eqRow('Slides when f = μ N', go ? (r.f > v.mu * r.N * (1 + 1e-12) ? 'too much' : 'enough grip') : 'all the friction there is', ramp ? 'so tan θ = μ' : 'so a = μ g'),
+        check: checkRow('N x − f h / 2', res, 1e-9 * Math.max(1, r.N * v.h), 'moments about the center G') + (ramp ? checkRow('m g sin θ (h / 2) − m g cos θ x', r.W * (Math.sin(v.th * TIP_D) * v.h / 2 - Math.cos(v.th * TIP_D) * r.x), 1e-9 * Math.max(1, r.W * v.h), 'the weight\'s moment about the point where N acts') : '') }; }
+    if (k === 'curve') { const res = (r.Nout - r.Nin) * v.b / 2 - r.f * v.h;
+      return { rows: [['rolls past', n(r.tip), `m/s: ${yes(r.tip, v.v)}`], ['skids past', n(r.slip), `m/s: ${yes(r.slip, v.v)}`], ['f', n(r.f), 'N toward the center'], ['N_{in}', n(r.Nin), r.Nin < 0 ? 'N: less than zero, so it lifts' : 'N on the inside wheels'], ['N_{out}', n(r.Nout), 'N on the outside wheels'], ['b / 2h', n(r.ratio), 'rolls before it skids if this is below μ']],
+        eqs: eqRow('f = m v² / R', go ? `= ${n(r.f)} N` : 'toward the center', '') + eqRow('N_{in} + N_{out} = m g', go ? `= ${n(r.W)} N` : 'up and down', '') + eqRow('ΣM_G = 0:  (N_{out} − N_{in}) b / 2 = f h', go ? `N_{out} − N_{in} = ${n(r.Nout - r.Nin)} N` : 'about the center', '') + eqRow('Rolls when N_{in} = 0', go ? `v = ${n(r.tip)} m/s` : 'the inside wheels lift', 'v = √(g R b / 2h)') + eqRow('Skids when f = μ m g', go ? `v = ${n(r.slip)} m/s` : 'all the friction there is', 'v = √(μ g R)'), check: checkRow('(N_{out} − N_{in}) b / 2 − f h', res, 1e-9 * Math.max(1, r.f * v.h), 'moments about the center G') }; }
+    if (k === 'brake') { const res = r.Nf * v.c - r.Nr * (v.L - v.c) - r.f * v.h;
+      return { rows: [['lifts past', n(r.tip), `m/s²: ${yes(r.tip, v.a)}`], ['skids past', n(r.slip), `m/s²: ${yes(r.slip, v.a)}`], ['N_f', n(r.Nf), `N in front (${n(r.Nf0)} N standing still)`], ['N_r', n(r.Nr), r.Nr < 0 ? 'N: less than zero, so it lifts' : `N in back (${n(r.Nr0)} N standing still)`], ['f', n(r.f), 'N of friction to stop it']],
+        eqs: eqRow('f = m a', go ? `= ${n(r.f)} N` : 'backward, at the road', '') + eqRow('N_f + N_r = m g', go ? `= ${n(r.W)} N` : 'up and down', '') + eqRow('N_r L = m g c − m a h', go ? `N_r = ${n(r.Nr)} N` : 'about the front wheel', 'counting m a at G') + eqRow('Lifts when N_r = 0', go ? `a = ${n(r.tip)} m/s²` : 'nothing left on the back wheel', 'a = g c / h') + eqRow('Skids when f = μ m g', go ? `a = ${n(r.slip)} m/s²` : 'both wheels at their limit', 'a = μ g'), check: checkRow('N_f c − N_r (L − c) − f h', res, 1e-9 * Math.max(1, r.W * v.L, r.f * v.h), 'moments about the center G') }; }
+    const res = r.Nr * v.L + r.P * v.d - r.W * v.c, back = r.Nr * (v.L - v.c) - r.Nf * v.c + r.P * (v.c + v.d);
+    return { rows: [['holds down', n(r.Mr), 'N·m from its own weight'], ['tips it', n(r.Mt), 'N·m from the load'], ['safety', n(r.sf, '1'), 'times: it tips below 1'], ['most', n(r.mmax), 'kg at this distance'], ['N_f', n(r.tips ? r.W + r.P : r.Nf), 'N on the front wheels'], ['N_r', n(r.tips ? 0 : r.Nr), r.tips ? 'N: they lift' : 'N on the back wheels']],
+      eqs: eqRow('Holds it down:  M_1 = m g c', go ? `= ${n(r.Mr)} N·m` : 'about the front wheel', '') + eqRow('Tips it:  M_2 = m_P g d', go ? `= ${n(r.Mt)} N·m` : 'about the front wheel', '') + eqRow('N_r L = M_1 − M_2', go ? `N_r = ${n(r.Nr)} N` : 'what is left for the back wheels', r.tips && go ? 'less than zero: the floor would have to pull, so it tips' : '') + eqRow('N_f = m g + m_P g − N_r', go ? (r.tips ? 'all of it, as it starts to tip' : `= ${n(r.Nf)} N`) : 'up and down', '') + eqRow('Tips when M_2 = M_1', go ? `load = ${n(r.mmax)} kg` : 'the back wheels lift', 'm_P = m c / d'), check: checkRow('N_r L + m_P g d − m g c', res, 1e-9 * Math.max(1, r.Mr, r.Mt), 'moments about the front wheel') + checkRow('N_r (L − c) − N_f c + m_P g (c + d)', back, 1e-9 * Math.max(1, r.Mr, r.Mt), 'and about its own center of gravity') };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7), out = r.kind === 'lift' ? {} : { stays: r.holds, happens_first: r.tipFirst ? 'tips' : 'slides' };
+    return r.kind === 'ramp' ? { ...out, tipping_angle_deg: f(r.tip), sliding_angle_deg: f(r.slip), normal_force_N: f(r.N), friction_needed_N: f(r.f), normal_offset_m: f(r.x) } : r.kind === 'truck' ? { ...out, tipping_acceleration_m_s2: f(r.tip), sliding_acceleration_m_s2: f(r.slip), normal_force_N: f(r.N), friction_needed_N: f(r.f), normal_offset_m: f(r.x) } : r.kind === 'curve' ? { ...out, rollover_speed_m_s: f(r.tip), skid_speed_m_s: f(r.slip), friction_needed_N: f(r.f), inside_normal_N: f(r.Nin), outside_normal_N: f(r.Nout) } : r.kind === 'brake' ? { ...out, lift_deceleration_m_s2: f(r.tip), skid_deceleration_m_s2: f(r.slip), front_normal_N: f(r.Nf), back_normal_N: f(r.Nr), load_shift_N: f(r.shift) } : { tips: r.tips, largest_load_kg: f(r.mmax), safety_factor: f(r.sf), front_normal_N: r.tips ? null : f(r.Nf), back_normal_N: r.tips ? null : f(r.Nr) }; },
+  hints: [
+    ['Find the edge it would tip about.', 'A tall, narrow body tips easily. A low, wide one slides first.'],
+    ['Draw the floor\'s push N where it acts, and not at the middle of the base.', 'Friction acts at the floor, but the weight acts at G. That distance is what makes a moment.'],
+    ['Work out the limit for tipping and the limit for sliding on their own, then see which comes first.', 'If the body speeds up, take moments about G. Then the acceleration makes no moment.'],
+    ['The mass cancels when you compare tipping with sliding. If your answer needs it, look again.', 'At the edge of tipping, N sits right at the corner.'],
+  ],
+});
+/* ===== Gears: the solver =====
+   Teeth that mesh move at the same speed where they touch, and push on each other equally. Everything else follows from the tooth counts.
+   Units: teeth, mm for the module, rpm, N·m, kg·m², s. Counterclockwise is positive. Nothing here draws. */
+const GEAR_W = Math.PI / 30; // rpm to rad/s
+const Mesh = {
+  solve(w) {
+    const v = w.v, bad = [], q = { bad, ok: false, kind: w.kind }, n4 = (x, u) => num(x, 4, u), rad = N => v.md * N / 2000, turn = x => (Math.abs(x) < 1e-12 ? 'stands still' : `turns ${x > 0 ? 'counterclockwise' : 'clockwise'}`);
+    for (const f of ['N1', 'N2', 'N3', 'N4', 'Ns', 'Nr']) if (f in v && v[f] !== Math.round(v[f])) { bad.push('A gear has a whole number of teeth. Type a whole number.'); return q; }
+    if (w.kind === 'planet') {
+      const Np = (v.Nr - v.Ns) / 2; if (Np < 6) { bad.push('The planets don\'t fit. The ring needs at least 12 more teeth than the sun.'); return q; }
+      if (Np !== Math.round(Np)) { bad.push('The planets would need half a tooth. Make the sun and the ring both even, or both odd.'); return q; }
+      const sum = v.Ns + v.Nr; q.Np = Np; q.nc = (v.Ns * v.ns + v.Nr * v.nr) / sum; q.np = q.nc - (v.ns - q.nc) * v.Ns / Np; q.Tr = v.T * v.Nr / v.Ns; q.Tc = -(v.T + q.Tr); q.rs = rad(v.Ns); q.rp = rad(Np); q.rr = rad(v.Nr); q.rc = q.rs + q.rp; q.Ps = v.T * v.ns * GEAR_W; q.Pr = q.Tr * v.nr * GEAR_W; q.Pc = q.Tc * q.nc * GEAR_W;
+      /* how many planets can be set evenly around the sun and still mesh, without touching each other */
+      q.k = [3, 4, 5, 6, 2].find(k => sum % k === 0 && Math.sin(Math.PI / k) * (v.Ns + Np) > Np + 2) || 1; q.held = v.nr === 0 ? 'ring' : v.ns === 0 ? 'sun' : Math.abs(q.nc) < 1e-9 ? 'carrier' : null; q.v = Math.abs((v.ns - q.nc) * GEAR_W * q.rs);
+      q.say = q.held === 'ring' ? `With the ring held, the carrier turns the same way as the sun, ${n4(v.ns / q.nc, '1')} times slower.` : q.held === 'carrier' ? 'The carrier stands still, so this is a plain gear train: the ring turns backward.' : q.held === 'sun' ? `With the sun held, the carrier turns the same way as the ring, at ${n4(q.nc / v.nr, '1')} of its speed.` : `The carrier's speed is a weighted average of the sun's and the ring's: ${n4(q.nc)} rpm.`;
+      if (v.ns === 0 && v.nr === 0) { bad.push('Nothing turns. Give the sun or the ring some speed.'); return q; } q.fast = Math.max(Math.abs(v.ns), Math.abs(v.nr), Math.abs(q.np), Math.abs(q.nc));
+    } else {
+      q.r1 = rad(v.N1); q.r2 = rad(v.N2);
+      if (w.kind === 'start') {
+        q.R = v.N2 / v.N1; q.Ieq = v.I1 + v.I2 / (q.R * q.R); q.a1 = v.M / q.Ieq; q.a2 = -q.a1 / q.R; q.Ft = v.I2 * Math.abs(q.a2) / q.r2; q.C = q.r1 + q.r2; q.w1 = q.a1 * v.t; q.w2 = q.a2 * v.t; q.T = v.t;
+        q.say = `Seen from the motor, the big load feels like only ${n4(v.I2 / (q.R * q.R))} kg·m²: its inertia is divided by the ratio squared. The motor speeds up at ${n4(q.a1)} rad/s².`; q.ok = true; return q;
+      }
+      if (v.n1 === 0) { bad.push('Nothing turns. Give gear 1 some speed.'); return q; }
+      q.v = Math.abs(v.n1 * GEAR_W * q.r1); q.Ft = Math.abs(v.T1) / q.r1; q.Fr = q.Ft * Math.tan(20 * Math.PI / 180); q.P = Math.abs(v.T1 * v.n1 * GEAR_W); q.n2 = -v.n1 * v.N1 / v.N2;
+      if (w.kind === 'pair') { q.nout = q.n2; q.R = v.N2 / v.N1; q.C = q.r1 + q.r2; }
+      else if (w.kind === 'idler') { q.r3 = rad(v.N3); q.nout = -q.n2 * v.N2 / v.N3; q.R = v.N3 / v.N1; q.C = q.r1 + 2 * q.r2 + q.r3; q.Fax = 2 * q.Ft; }
+      else { q.r3 = rad(v.N3); q.r4 = rad(v.N4); q.nout = -q.n2 * v.N3 / v.N4; q.R = v.N2 * v.N4 / (v.N1 * v.N3); q.C = q.r1 + q.r2 + q.r3 + q.r4; q.Tmid = Math.abs(v.T1) * v.N2 / v.N1; q.Ft2 = q.Tmid / q.r3; }
+      q.Tout = Math.abs(v.T1) * q.R; q.fast = Math.max(Math.abs(v.n1), Math.abs(q.n2), Math.abs(q.nout));
+      const how = q.R > 1 ? `${n4(q.R, '1')} times slower, with ${n4(q.R, '1')} times the torque` : q.R < 1 ? `${n4(1 / q.R, '1')} times faster, with ${n4(q.R, '1')} of the torque` : 'at the same speed, with the same torque';
+      q.say = w.kind === 'pair' ? `Gear 2 turns the other way, ${how}.` : w.kind === 'idler' ? `Gear 3 turns the same way as gear 1, ${how}. The idler's own tooth count cancels.` : `Gear 4 turns ${how}. Two small steps make one big ratio.`;
+    }
+    q.turn = turn; q.T = Math.min(60, Math.max(4, 240 / q.fast)); q.ok = true; return q;
+  },
+  at(q, t) { const tt = Math.min(Math.max(t, 0), q.T); return q.kind === 'start' ? { t: tt, w1: q.a1 * tt, w2: q.a2 * tt, p1: q.a1 * tt * tt / 2, p2: q.a2 * tt * tt / 2 } : { t: tt }; },
+};
+const GEAR_KEY = 'mol:gears';
+const GEAR_KINDS = { pair: 'Two gears', idler: 'Three gears in a row', compound: 'Two pairs on three shafts', planet: 'Planetary gears', start: 'Speeding up a geared load' };
+const GEAR_N = (k, l) => [k, l, 6, 200, 'teeth'], GEAR_M = ['md', 'Module (diameter per tooth)', 0.1, 50, 'mm'], GEAR_IN = [['n1', 'Speed of gear 1 (minus is clockwise)', -10000, 10000, 'rpm'], ['T1', 'Torque on gear 1', 0, 1000000, 'N·m']];
+const GEAR_FIELDS = {
+  pair: [GEAR_N('N1', 'Gear 1'), GEAR_N('N2', 'Gear 2'), GEAR_M, ...GEAR_IN],
+  idler: [GEAR_N('N1', 'Gear 1'), GEAR_N('N2', 'Gear 2, the idler'), GEAR_N('N3', 'Gear 3'), GEAR_M, ...GEAR_IN],
+  compound: [GEAR_N('N1', 'Gear 1'), GEAR_N('N2', 'Gear 2'), GEAR_N('N3', 'Gear 3, on the same shaft as 2'), GEAR_N('N4', 'Gear 4'), GEAR_M, ...GEAR_IN],
+  planet: [GEAR_N('Ns', 'Sun'), GEAR_N('Nr', 'Ring (teeth inside)'), GEAR_M, ['ns', 'Speed of the sun', -10000, 10000, 'rpm'], ['nr', 'Speed of the ring (0 holds it)', -10000, 10000, 'rpm'], ['T', 'Torque on the sun', 0, 1000000, 'N·m']],
+  start: [GEAR_N('N1', 'Gear 1, on the motor'), GEAR_N('N2', 'Gear 2, on the load'), GEAR_M, ['I1', 'Inertia of the motor and gear 1', 0.000001, 100000, 'kg·m²'], ['I2', 'Inertia of the load and gear 2', 0.000001, 100000, 'kg·m²'], ['M', 'Torque of the motor', 0.0001, 1000000, 'N·m'], ['t', 'How long it pushes', 0.1, 60, 's']],
+};
+const GEAR_STARTS = {
+  pair: ['A small gear turns a big one', () => kindState('pair', { N1: 16, N2: 40, md: 4, n1: 20, T1: 12 })],
+  up: ['A big gear turns a small one', () => kindState('pair', { N1: 48, N2: 16, md: 4, n1: 8, T1: 12 })],
+  idler: ['An idler in the middle', () => kindState('idler', { N1: 18, N2: 24, N3: 36, md: 3, n1: 16, T1: 6 })],
+  train: ['A two-step speed reducer', () => kindState('compound', { N1: 14, N2: 42, N3: 16, N4: 48, md: 3, n1: 45, T1: 5 })],
+  planet: ['Planetary gears with the ring held', () => kindState('planet', { Ns: 24, Nr: 72, md: 3, ns: 30, nr: 0, T: 10 })],
+  over: ['Planetary gears with the sun held', () => kindState('planet', { Ns: 24, Nr: 72, md: 3, ns: 0, nr: 15, T: 10 })],
+  back: ['Planetary gears in reverse', () => kindState('planet', { Ns: 24, Nr: 72, md: 3, ns: 30, nr: -10, T: 10 })],
+  start: ['A motor speeds up a heavy wheel', () => kindState('start', { N1: 15, N2: 45, md: 4, I1: 0.02, I2: 0.9, M: 0.6, t: 3 })],
+};
+const GEAR_GRAPHS = { vel: 'Speed', pos: 'Turns' };
+/* ===== Gears: the scene ===== */
+const Gearbox = kindStore(GEAR_KEY, GEAR_STARTS, GEAR_FIELDS, 'pair', 'gears');
+kindScene({
+  id: 'gears', topic: 'Gears', title: 'Gears, trains, and planets', short: 'Gears', specName: 'gears', noGrid: true, graphs: () => GEAR_GRAPHS,
+  store: Gearbox, solver: Mesh, pre: 'g', starts: GEAR_STARTS, fields: GEAR_FIELDS, kinds: GEAR_KINDS, toolTips: { move: 'Change a value below, then press Play' },
+  family: 'gears: a pair, an idler, a compound train, planetary gears, and a geared load that speeds up', signs: 'counterclockwise is positive; ideal gears with no friction; tooth pressure angle 20°',
+  questions: ['Why does a slower gear have more torque?', 'What is an idler gear for?', 'Why does a motor feel a load\'s inertia divided by the ratio squared?'],
+  look: {
+    pair: ['Which gear turns faster?', 'Do the two gears turn the same way?', 'How many teeth pass the meeting point on each gear?'],
+    idler: ['Which way does the last gear turn?', 'Change the idler\'s teeth. Does the last gear\'s speed change?', 'Which way is the idler pushed?'],
+    compound: ['Which two gears turn together?', 'Which gear is slowest?', 'Would one pair with the same ratio be bigger or smaller?'],
+    planet: ['Which part stands still?', 'Which way do the planets spin?', 'Does the carrier turn faster or slower than the sun?'],
+    start: ['Which gear reaches a higher speed?', 'Which wheel is harder to get moving?', 'Would a bigger ratio make the motor speed up faster or slower?'],
+  },
+  idea: {
+    pair: 'Where the teeth touch, both gears move at one speed. A gear with more teeth has a longer way around, so it turns slower. The teeth push on each other with one force F, and the bigger gear has the longer arm, so it gets more torque. Power stays the same.',
+    idler: 'The same tooth speed passes through all three gears, so the middle one changes only the direction. Both neighbors push the idler the same way, so its axle carries twice the tooth force.',
+    compound: 'Gears 2 and 3 share a shaft, so they turn together. Work through one pair at a time: the ratios multiply.',
+    planet: 'Ride on the carrier, and the gears look like a plain train: the ring turns backward, N_s / N_r as fast as the sun. Then add the carrier\'s own turning to everything. That gives one equation for three speeds.',
+    start: 'Cut the gears apart where they touch. Each one has its own ΣM = I α, with the tooth force F in both. The teeth tie the two accelerations together.',
+  },
+  pad: narrow => ({ l: 20, r: 20, t: narrow ? 92 : 100, b: narrow ? 118 : 86 }),
+  /* where each gear is, how far it has turned, and how its teeth line up */
+  _gears(S) {
+    const r = S.r, v = S.w.v, k = S.w.kind, t = S.now.t, ang = n => n * GEAR_W * t, mate = (b, p1, N1, N2) => b + Math.PI - Math.PI / N2 + (b - p1) * N1 / N2; // gear 2, seen from gear 1 in direction b
+    if (k === 'planet') { const c0 = Math.PI / 2, c = c0 + ang(r.nc), s0 = 0, out = [{ x: 0, y: 0, N: v.Ns, r: r.rs, a: s0 + ang(v.ns), col: C.load, name: 'sun' }], p0 = mate(c0, s0, v.Ns, r.Np); for (let i = 0; i < r.k; i++) { const d = i * 2 * Math.PI / r.k, g = c + d; out.push({ x: r.rc * Math.cos(g), y: r.rc * Math.sin(g), N: r.Np, r: r.rp, a: mate(g, s0 + ang(v.ns), v.Ns, r.Np), col: C.react, name: i ? '' : 'planet' }); }
+      /* the ring's space sits on the first planet's outer tooth at the start */
+      const u = (c0 - p0) * r.Np / (2 * Math.PI) + 0.5; out.ring = { N: v.Nr, r: r.rr, a: c0 - u * 2 * Math.PI / v.Nr + ang(v.nr) }; out.c = c; return out; }
+    if (k === 'start') { const a1 = S.now.p1; return [{ x: 0, y: 0, N: v.N1, r: r.r1, a: a1, col: C.load, name: '1' }, { x: r.C, y: 0, N: v.N2, r: r.r2, a: mate(0, 0, v.N1, v.N2) + S.now.p2, col: C.react, name: '2' }]; }
+    const a1 = ang(v.n1), G = [{ x: 0, y: 0, N: v.N1, r: r.r1, a: a1, col: C.load, name: '1' }], x2 = r.r1 + r.r2, a2 = mate(0, 0, v.N1, v.N2) + ang(r.n2); G.push({ x: x2, y: 0, N: v.N2, r: r.r2, a: a2, col: C.react, name: '2' });
+    if (k === 'idler') G.push({ x: x2 + r.r2 + r.r3, y: 0, N: v.N3, r: r.r3, a: mate(0, mate(0, 0, v.N1, v.N2), v.N2, v.N3) + ang(r.nout), col: C.ke, name: '3' });
+    if (k === 'compound') G.push({ x: x2, y: 0, N: v.N3, r: r.r3, a: a2, col: C.pe, name: '3' }, { x: x2 + r.r3 + r.r4, y: 0, N: v.N4, r: r.r4, a: mate(0, mate(0, 0, v.N1, v.N2), v.N3, v.N4) + ang(r.nout), col: C.ke, name: '4', under: true });
+    return G;
+  },
+  bounds(S) { const r = S.r, v = S.w.v, m = 1.2 * v.md / 1000; if (!r.ok) return { x0: -1, x1: 1, y0: -1, y1: 1 }; if (S.w.kind === 'planet') { const R = r.rr + 5 * m; return { x0: -R, x1: R, y0: -R, y1: R }; } const last = S.w.kind === 'idler' ? r.r3 : S.w.kind === 'compound' ? r.r4 : r.r2, top = Math.max(r.r1, r.r2, last) + m; return { x0: -r.r1 - m, x1: r.C + Math.max(last, S.w.kind === 'compound' ? r.r2 - r.r3 - r.r4 : 0) + m, y0: -top, y1: top }; },
+  handles() { return []; },
+  engine() { return 'Lab solver · tooth speeds match · exact'; },
+  /* straight-sided teeth: the right count, size, and spacing, but not the true curved shape */
+  _teeth(D, g, ring) { const m = S => S * 2 * g.r / g.N, p = 2 * Math.PI / g.N, top = ring ? g.r - m(1) : g.r + m(1), foot = ring ? g.r + m(1.15) : g.r - m(1.15), P = []; for (let i = 0; i < g.N; i++) { const a = g.a + i * p; for (const [R, d] of [[foot, -0.36], [top, -0.13], [top, 0.13], [foot, 0.36]]) P.push([g.x + R * Math.cos(a + d * p), g.y + R * Math.sin(a + d * p)]); } return P; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), show = o.layers.forces || st >= 1; if (!r.ok) return; const G = this._gears(S);
+    if (G.ring) { G.ring.x = G.ring.y = 0; const c = D.ctx, P = this._teeth(D, G.ring, true), R = (r.rr + 4.2 * v.md / 1000) * View.s; c.save(); c.beginPath(); c.arc(View.X(0), View.Y(0), R, 0, 2 * Math.PI); P.forEach(([x, y], i) => (i ? c.lineTo(View.X(x), View.Y(y)) : c.moveTo(View.X(x), View.Y(y)))); c.closePath(); c.fillStyle = alpha(C.ke, 0.28); c.fill('evenodd'); c.strokeStyle = C.ink; c.lineWidth = 1.5; c.stroke(); c.restore(); const a = G.ring.a; D.dotPx(View.X((r.rr + 2.9 * v.md / 1000) * Math.cos(a)), View.Y((r.rr + 2.9 * v.md / 1000) * Math.sin(a)), 4, C.ink); }
+    const order = [...G].sort((a, b) => (b.under ? 1 : 0) - (a.under ? 1 : 0));
+    for (const g of order) { D.poly(this._teeth(D, g), { fill: C.paper, stroke: C.ink, w: 1.4 }); D.poly(this._teeth(D, g), { fill: alpha(g.col, 0.28) }); if (st >= 2) D.circle(g.x, g.y, g.r, { stroke: g.col, w: 1.2, dash: [5, 4] }); D.line(g.x, g.y, g.x + 0.72 * g.r * Math.cos(g.a), g.y + 0.72 * g.r * Math.sin(g.a), alpha(C.ink, 0.6), 2); D.dotPx(View.X(g.x + 0.72 * g.r * Math.cos(g.a)), View.Y(g.y + 0.72 * g.r * Math.sin(g.a)), 3.5, C.ink); D.dotPx(View.X(g.x), View.Y(g.y), 4, C.ink); }
+    if (G.ring) for (const g of G.slice(1)) D.line(0, 0, g.x, g.y, C.pe, 6);
+    const spinR = g => Math.min(0.6 * g.r * View.s, 60), lift = g => (spinR(g) >= 40 && !(k === 'compound' && g === G[1]) ? 21 : spinR(g) + 11);
+    if (lab) for (const g of G) { if (!g.name) continue; const same = k === 'compound' && g.name === '3', y = same ? g.y - g.r * 0.5 : g.y; D.textPx(View.X(g.x) + (k === 'planet' ? 9 : 0), View.Y(y) - (k === 'planet' ? 10 : same ? 0 : lift(g)), k === 'planet' ? g.name : `${g.name}: ${g.N} teeth`, { font: FONT.ui(12, 750), align: k === 'planet' ? 'left' : 'center', color: g.col, bg: alpha(C.paper, 0.86) }); }
+    if (st >= 2 && k !== 'planet') { const sp = k === 'start' ? [r.a1, r.a2] : k === 'pair' ? [v.n1, r.n2] : [v.n1, r.n2, r.nout], C3 = k === 'compound' ? [G[0], G[1], G[3]] : G; C3.forEach((g, i) => { const R = spinR(g); if (R > 14) D.momentPx(View.X(g.x), View.Y(g.y), R, sp[i] > 0, C.mom, '', {}); if (lab && st >= 3) D.textPx(View.X(g.x), View.Y(g.y) + (k === 'compound' && i === 1 ? 0.86 * g.r * View.s : lift(g)), k === 'start' ? `${n(S.now[i ? 'w2' : 'w1'])} rad/s` : `${n(sp[i])} rpm`, { font: FONT.ui(12, 750), align: 'center', color: C.mom, bg: alpha(C.paper, 0.86) }); }); }
+    if (show && k !== 'planet' && r.Ft > 1e-9) { // the push on each gear where it meets the one that drives it
+      const up = k === 'start' ? 1 : Math.sign(v.n1), push = (x, dir, col, name, val, al) => { D.force(x, 0, 0, dir * 50, { scale: 1, color: col, label: lab ? (st >= 3 && (k !== 'compound' || View.w > 500) ? `${name} = ${n(val)} N` : name) : null, lsize: 13, align: al || (dir > 0 ? 'left' : 'right') }); }; push(r.r1 + 0.002 * r.r1, up, C.react, 'F', r.Ft); push(r.r1 - 0.002 * r.r1, -up, C.load, 'F', r.Ft); if (k === 'idler') push(r.r1 + 2 * r.r2, up, C.react, 'F', r.Ft); if (k === 'compound') push(r.r1 + r.r2 + r.r3, -up, C.ke, 'F_2', r.Ft2, 'left'); }
+    if (G.ring && lab) { if (st >= 3) D.textPx(View.X(0), View.Y(-r.rr - 5 * v.md / 1000) + 14, `sun ${n(v.ns)}, ring ${n(v.nr)}, carrier ${n(r.nc)} rpm`, { font: FONT.ui(12.5, 750), align: 'center', color: C.ink, bg: alpha(C.paper, 0.86) }); }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind, d = x => `${n(Math.abs(x))} rpm ${x > 0 ? 'counterclockwise' : 'clockwise'}`, m = `The module is ${n(v.md)} mm.`;
+    return k === 'pair' ? `Gear 1 has ${v.N1} teeth and turns at ${d(v.n1)}, with a torque of ${n(v.T1)} N·m. It drives gear 2, which has ${v.N2} teeth. ${m}` : k === 'idler' ? `Gear 1 has ${v.N1} teeth and turns at ${d(v.n1)}, with a torque of ${n(v.T1)} N·m. It drives an idler with ${v.N2} teeth, which drives gear 3 with ${v.N3} teeth. ${m}`
+      : k === 'compound' ? `Gear 1 has ${v.N1} teeth and turns at ${d(v.n1)}, with a torque of ${n(v.T1)} N·m. It drives gear 2, with ${v.N2} teeth. Gear 3, with ${v.N3} teeth, is on the same shaft as gear 2, and drives gear 4, with ${v.N4} teeth. ${m}`
+      : k === 'planet' ? `A planetary gear set has a sun with ${v.Ns} teeth and a ring with ${v.Nr} teeth. The sun ${v.ns ? `turns at ${d(v.ns)}` : 'is held'}, and the ring ${v.nr ? `turns at ${d(v.nr)}` : 'is held'}. The torque on the sun is ${n(v.T)} N·m. ${m}`
+      : `A motor puts ${n(v.M)} N·m on gear 1, which has ${v.N1} teeth. Gear 2 has ${v.N2} teeth and turns the load. The inertia is ${n(v.I1)} kg·m² on the motor's shaft and ${n(v.I2)} kg·m² on the load's. Everything starts at rest, and the motor pushes for ${n(v.t)} s. ${m}`; },
+  _ask: k => ({ given: k === 'planet' ? 'The teeth, two speeds, and the torque on the sun' : k === 'start' ? 'The teeth, the inertias, and the motor\'s torque' : 'The teeth, the speed, and the torque on gear 1', find: { pair: 'The speed and torque of gear 2, and the force between the teeth', idler: 'The speed and torque of gear 3, and the load on the idler\'s axle', compound: 'The speed and torque of gear 4', planet: 'The speeds of the carrier and the planets, and the torques', start: 'How fast each shaft speeds up, and the force between the teeth' }[k], assume: 'No friction, and no gaps between the teeth' }),
+  _now(S) { const r = S.r, v = S.w.v, w = S.now, n = (x, u) => num(x, 4, u); if (S.w.kind === 'start') return `gear 1 turns at ${n(w.w1)} rad/s, and gear 2 at ${n(w.w2)} rad/s.`; const t = x => n(x * w.t / 60, '1'); return S.w.kind === 'planet' ? `the sun has made ${t(v.ns)} turns, the ring ${t(v.nr)}, and the carrier ${t(r.nc)}.` : `gear 1 has made ${t(v.n1)} turns, and the last gear ${t(r.nout)}.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), dir = x => (Math.abs(x) < 1e-12 ? 'rpm: held' : `rpm, ${x > 0 ? 'counterclockwise' : 'clockwise'}`), rx = (name, N, x) => eqRow(`${name} = m ${N} / 2`, go ? `= ${n(1000 * x)} mm` : 'to where the teeth meet', '');
+    if (k === 'planet') { const P = r.Ps + r.Pr + r.Pc, tol = 1e-9 * Math.max(1, Math.abs(r.Ps), Math.abs(r.Pr), Math.abs(r.Pc)), f = (r.np - r.nc) * r.Np - (v.nr - r.nc) * v.Nr;
+      return { rows: [['carrier', n(r.nc), dir(r.nc)], ['planets', n(r.np), dir(r.np).replace(': held', '')], ['N_p', r.Np, 'teeth on each planet'], ['T_r', n(r.Tr), 'N·m on the ring'], ['T_c', n(r.Tc), 'N·m on the carrier, from outside'], ['tooth speed', n(r.v), 'm/s past the carrier']],
+        eqs: eqRow('N_r = N_s + 2 N_p', go ? `N_p = ${r.Np}` : 'they have to fit', '') + eqRow('(n_r − n_c) / (n_s − n_c) = −N_s / N_r', 'seen from the carrier', 'a plain train: the ring turns backward') + eqRow('n_c = (N_s n_s + N_r n_r) / (N_s + N_r)', go ? `= ${n(r.nc)} rpm` : 'solve for the carrier', '') + eqRow('n_p = n_c − (n_s − n_c) N_s / N_p', go ? `= ${n(r.np)} rpm` : 'each planet', '') + eqRow('T_r = T_s N_r / N_s', go ? `= ${n(r.Tr)} N·m` : 'the same tooth force', '') + eqRow('T_s + T_r + T_c = 0', go ? `T_c = ${n(r.Tc)} N·m` : 'the whole set balances', ''),
+        check: checkRow('T_s ω_s + T_r ω_r + T_c ω_c', P, tol, 'power in equals power out') + checkRow('N_p (n_p − n_c) − N_r (n_r − n_c)', f, 1e-9 * Math.max(1, r.fast) * v.Nr, 'the planets mesh with the ring too') }; }
+    if (k === 'start') { const e = v.M * r.a1 * v.t * v.t / 2, ke = v.I1 * r.w1 * r.w1 / 2 + v.I2 * r.w2 * r.w2 / 2;
+      return { rows: [['α_1', n(r.a1), 'rad/s², the motor'], ['α_2', n(r.a2), 'rad/s², the load, the other way'], ['F', n(r.Ft), 'N between the teeth'], ['I_{eq}', n(r.Ieq), 'kg·m², all of it as the motor feels it'], ['ω_1', n(r.w1), 'rad/s at the end'], ['ω_2', n(r.w2), 'rad/s at the end']],
+        eqs: rx('r_1', 'N_1', r.r1) + rx('r_2', 'N_2', r.r2) + eqRow('Motor:  M − F r_1 = I_1 α_1', 'ΣM about its shaft', '') + eqRow('Load:  F r_2 = I_2 |α_2|', go ? `F = ${n(r.Ft)} N` : 'ΣM about its shaft', '') + eqRow('N_1 α_1 = N_2 |α_2|', go ? `|α_2| = ${n(Math.abs(r.a2))} rad/s²` : 'the teeth tie them', '') + eqRow('α_1 = M / (I_1 + I_2 (N_1 / N_2)²)', go ? `= ${n(r.a1)} rad/s²` : 'solve', 'the ratio counts twice: once for speed, and once for torque'), check: checkRow('½ I_1 ω_1² + ½ I_2 ω_2² − M θ_1', ke - e, 1e-9 * Math.max(1, e), 'the motor\'s work is all in the spinning') + checkRow('M − F r_1 − I_1 α_1', v.M - r.Ft * r.r1 - v.I1 * r.a1, 1e-9 * Math.max(1, v.M), 'the motor\'s own equation') }; }
+    const pair = k === 'pair', idl = k === 'idler', last = pair ? '2' : idl ? '3' : '4', rl = pair ? r.r2 : idl ? r.r3 : r.r4, Fl = k === 'compound' ? r.Ft2 : r.Ft, vl = Math.abs(r.nout) * GEAR_W * rl, vm = k === 'compound' ? Math.abs(r.n2) * GEAR_W * r.r3 : r.v;
+    return { rows: [[`n_${last}`, n(r.nout), dir(r.nout)], ...(pair ? [] : [['n_2', n(r.n2), dir(r.n2)]]), [`T_${last}`, n(r.Tout), 'N·m'], ['ratio', n(r.R, '1'), 'turns of gear 1 for one of the last'], ['F', n(r.Ft), 'N between the teeth of 1 and 2'], ...(idl ? [['axle', n(r.Fax), 'N on the idler, from the two pushes along the teeth']] : k === 'compound' ? [['F_2', n(r.Ft2), 'N between the teeth of 3 and 4']] : [['apart', n(r.Fr), 'N pushing the gears apart']]), ['tooth speed', n(r.v), 'm/s where 1 and 2 meet'], ['power', n(r.P), 'W']],
+      eqs: rx('r_1', 'N_1', r.r1) + eqRow('N_1 n_1 = −N_2 n_2', go ? `n_2 = ${n(r.n2)} rpm` : 'the same teeth per minute', 'the minus: they turn opposite ways') + (pair ? '' : idl ? eqRow('N_2 n_2 = −N_3 n_3', go ? `n_3 = ${n(r.nout)} rpm` : 'again', 'N_2 cancels') : eqRow('N_3 n_2 = −N_4 n_4', go ? `n_4 = ${n(r.nout)} rpm` : 'the second pair', 'gears 2 and 3 turn together')) + eqRow('F = T_1 / r_1', go ? `= ${n(r.Ft)} N` : 'the push along the teeth', '') + eqRow(k === 'compound' ? 'T_4 = T_1 (N_2 / N_1) (N_4 / N_3)' : `T_${last} = F r_${last}`, go ? `= ${n(r.Tout)} N·m` : 'the longer arm gets more', '') + (pair ? eqRow('Apart:  F tan 20°', go ? `= ${n(r.Fr)} N` : 'the slope of the teeth', 'most gears use a 20° pressure angle') : ''),
+      check: checkRow(`T_1 ω_1 − T_${last} ω_${last}`, r.P - r.Tout * Math.abs(r.nout) * GEAR_W, 1e-9 * Math.max(1, r.P), 'power in equals power out') + checkRow('the last two teeth\'s speeds', vl - vm, 1e-9 * Math.max(1, vm), 'the last pair moves together too') + checkRow(`T_${last} − F r_${last}`.replace('F r', k === 'compound' ? 'F_2 r' : 'F r'), r.Tout - Fl * rl, 1e-9 * Math.max(1, r.Tout), 'the torque from the tooth force') };
+  },
+  series(S) { const mode = App.graph && GEAR_GRAPHS[App.graph] ? App.graph : 'vel', r = S.r, v = S.w.v, k = S.w.kind, on = m => (mode === m ? 1 : 2), t = S.now ? S.now.t : 0; if (!r.ok) return [];
+    if (k === 'start') return [{ label: 'Gear 1', value: S.now.w1, color: C.load, unit: 'rad/s', axis: on('vel') }, { label: 'Gear 2', value: S.now.w2, color: C.react, unit: 'rad/s', axis: on('vel') }, { label: 'Gear 1 turned', value: S.now.p1 / (2 * Math.PI), color: C.load, unit: 'turns', axis: on('pos') }, { label: 'Gear 2 turned', value: S.now.p2 / (2 * Math.PI), color: C.react, unit: 'turns', axis: on('pos') }];
+    const [a, b, x, y] = k === 'planet' ? ['Sun', 'Carrier', v.ns, r.nc] : ['Gear 1', 'Last gear', v.n1, r.nout]; return [{ label: a, value: x, color: C.load, unit: 'rpm', axis: on('vel') }, { label: b, value: y, color: C.react, unit: 'rpm', axis: on('vel') }, { label: `${a} turned`, value: x * t / 60, color: C.load, unit: 'turns', axis: on('pos') }, { label: `${b} turned`, value: y * t / 60, color: C.react, unit: 'turns', axis: on('pos') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7); return r.kind === 'planet' ? { carrier_rpm: f(r.nc), planet_rpm: f(r.np), planet_teeth: r.Np, ring_torque_Nm: f(r.Tr), carrier_torque_Nm: f(r.Tc), held: r.held } : r.kind === 'start' ? { motor_acceleration_rad_s2: f(r.a1), load_acceleration_rad_s2: f(r.a2), tooth_force_N: f(r.Ft), inertia_at_motor_kg_m2: f(r.Ieq), motor_speed_at_end_rad_s: f(r.w1), load_speed_at_end_rad_s: f(r.w2) } : { output_rpm: f(r.nout), gear_2_rpm: f(r.n2), output_torque_Nm: f(r.Tout), ratio: f(r.R), tooth_force_N: f(r.Ft), power_W: f(r.P), ...(r.kind === 'idler' ? { idler_axle_force_N: f(r.Fax) } : {}) }; },
+  hints: [
+    ['Watch the point where two gears touch. Both sets of teeth pass it at one speed.', 'Count the teeth: more teeth means slower.'],
+    ['Gears that touch on the outside turn opposite ways.', 'Gears on one shaft turn together. Gears in mesh share a tooth speed.'],
+    ['Teeth per minute match: N times n is the same for both.', 'For planetary gears, subtract the carrier\'s speed from everything first.'],
+    ['Check that power in equals power out.', 'If the output is slower, its torque must be bigger by the same factor.'],
+  ],
+});
+/* ===== Linkages: the solver =====
+   Three machines driven by a crank that turns at a steady speed. Each position comes from the triangle the links make,
+   and the speeds and accelerations from the same triangle, differentiated. Units: mm in, m out, degrees, rpm, N, N·m, s.
+   Counterclockwise is positive. Nothing here draws. */
+const LINK_D = Math.PI / 180, LINK_W = Math.PI / 30;
+const Chain = {
+  wrap: a => ((a % 360) + 360) % 360,
+  /* everything about one crank angle, in degrees, at crank speed om in rad/s */
+  pose(k, v, deg, om) {
+    const t = deg * LINK_D, c = Math.cos(t), s = Math.sin(t), m = 1 / 1000;
+    if (k === 'slider') {
+      const r = v.r * m, l = v.l * m, e = v.e * m, A = [r * c, r * s], sb = (e - A[1]) / l, cb = Math.sqrt(1 - sb * sb), db = -r * c * om / (l * cb), ddb = (r * s * om * om + l * sb * db * db) / (l * cb), x = A[0] + l * cb;
+      const vel = -r * s * om - l * sb * db, acc = -r * c * om * om - l * cb * db * db - l * sb * ddb; return { th: deg, A, B: [x, e], x, be: Math.atan2(sb, cb) / LINK_D, w3: db, al3: ddb, v: vel, a: acc, vA: [-A[1] * om, A[0] * om], T: v.Q * vel / om };
+    }
+    if (k === 'four') {
+      const a = v.a * m, b = v.b * m, cc = v.c * m, d = v.d * m, A = [a * c, a * s], f = Math.hypot(A[0] - d, A[1]), psi = Math.atan2(A[1], A[0] - d), del = Math.acos(Math.max(-1, Math.min(1, (cc * cc + f * f - b * b) / (2 * cc * f)))), t4 = psi - del, B = [d + cc * Math.cos(t4), cc * Math.sin(t4)], t3 = Math.atan2(B[1] - A[1], B[0] - A[0]), D = Math.sin(t4 - t3);
+      const w3 = a * om * Math.sin(t - t4) / (b * D), w4 = a * om * Math.sin(t - t3) / (cc * D);
+      /* what is left after the pulls toward the pins: b α3 n3 − c α4 n4 = p, solved along each link */
+      const px = a * om * om * c + b * w3 * w3 * Math.cos(t3) - cc * w4 * w4 * Math.cos(t4), py = a * om * om * s + b * w3 * w3 * Math.sin(t3) - cc * w4 * w4 * Math.sin(t4), al3 = (px * Math.cos(t4) + py * Math.sin(t4)) / (b * D), al4 = (px * Math.cos(t3) + py * Math.sin(t3)) / (cc * D);
+      const mu = Math.acos(Math.max(-1, Math.min(1, (b * b + cc * cc - f * f) / (2 * b * cc)))) / LINK_D; return { th: deg, A, B, D: [d, 0], t3: t3 / LINK_D, t4: Chain.wrap(t4 / LINK_D), w3, w4, al3, al4, mu, vA: [-A[1] * om, A[0] * om], vB: [-B[1] * w4, (B[0] - d) * w4] };
+    }
+    const r = v.r * m, d = v.d * m, L = v.L * m, A = [r * c, r * s], x = A[0], y = A[1] + d, q = Math.hypot(x, y), e = [x / q, y / q], n = [-e[1], e[0]], vA = [-A[1] * om, A[0] * om], u = vA[0] * e[0] + vA[1] * e[1], w4 = (vA[0] * n[0] + vA[1] * n[1]) / q, aA = [-A[0] * om * om, -A[1] * om * om], cor = 2 * u * w4, al4 = (aA[0] * n[0] + aA[1] * n[1] - cor) / q, da = aA[0] * e[0] + aA[1] * e[1] + q * w4 * w4;
+    return { th: deg, A, B: [0, -d], E: [L * e[0], -d + L * e[1]], s: q, ph: Chain.wrap(Math.atan2(y, x) / LINK_D), u, w4, al4, cor, slide: da, vA, vE: L * w4 };
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u);
+    if (v.n === 0) { bad.push('Nothing turns. Give the crank some speed.'); return q; }
+    q.om = v.n * LINK_W; q.turn = 60 / Math.abs(v.n); q.T = q.turn * Math.max(2, Math.ceil(6 / q.turn)); q.free = true; const m = 1 / 1000;
+    if (k === 'slider') {
+      if (v.l <= (v.r + Math.abs(v.e)) * 1.001) { bad.push('The rod is too short to let the crank go around. Make it longer than the crank and the offset together.'); return q; }
+      const far = Math.sqrt((v.l + v.r) ** 2 - v.e ** 2), near = Math.sqrt((v.l - v.r) ** 2 - v.e ** 2), a1 = Math.asin(v.e / (v.l + v.r)) / LINK_D, a2 = 180 + Math.asin(v.e / (v.l - v.r)) / LINK_D; q.far = far * m; q.near = near * m; q.stroke = (far - near) * m; q.out = a2 - a1; q.ratio = Math.max(q.out, 360 - q.out) / Math.min(q.out, 360 - q.out);
+      q.say = `Each turn moves the slider ${n4(1000 * q.stroke)} mm and back.${v.e ? ` It is off center, so one way takes ${n4(q.ratio, '1')} times as long as the other.` : ' That is twice the crank.'}`;
+    } else if (k === 'four') {
+      const { a, b, c, d } = v, all = [a, b, c, d], big = Math.max(...all), sml = Math.min(...all), sum = a + b + c + d; if (big >= (sum - big) * 0.9999) { bad.push('One link is longer than the other three together, so they can\'t close the loop. Change a length.'); return q; }
+      const g = 2 * (big + sml) - sum, tie = Math.abs(g) < 1e-6 * sum; q.type = tie ? 'folds flat' : g > 0 ? 'triple rocker' : sml === d ? 'double crank' : sml === a ? 'crank and rocker' : sml === c ? 'rocker and crank' : 'double rocker';
+      const f2 = t => a * a + d * d - 2 * a * d * Math.cos(t * LINK_D), hi = (b + c) ** 2, lo = (b - c) ** 2, eps = 1e-9 * big * big; q.free = Math.abs(a - d) > Math.abs(b - c) * (1 + 1e-9) && a + d < (b + c) * (1 - 1e-9);
+      if (f2(v.th) > hi + eps || f2(v.th) < lo - eps) { bad.push('The links can\'t reach each other with the crank at that angle. Change the starting angle or a length.'); return q; }
+      const near = t => { const p = Chain.pose(k, v, t, 1); return Math.min(p.mu, 180 - p.mu); }; if (near(v.th) < 2) { bad.push('The links start out lined up, so they are locked. Change the starting angle.'); return q; }
+      if (!q.free) { // turn until the coupler and the rocker line up; stop half a degree short
+        const dir = Math.sign(v.n), all2 = []; for (const F of [hi, lo]) { const cs = (a * a + d * d - F) / (2 * a * d); if (Math.abs(cs) <= 1 + 1e-12) { const t = Math.acos(Math.max(-1, Math.min(1, cs))) / LINK_D; all2.push(t, -t); } }
+        q.lock = Math.min(...all2.map(t => Chain.wrap(dir * (t - v.th))).filter(x => x > 1e-6)); if (q.lock < 1) { bad.push('The links start out almost lined up, so they are about to lock. Change the starting angle.'); return q; } q.lockAt = v.th + dir * q.lock; q.T = (q.lock - 0.5) / 360 * q.turn;
+      }
+      let lo4 = Infinity, hi4 = -Infinity, prev = null, tot = 0, wmin = 180; const N = 720, span = q.free ? 360 : q.lock - 0.5; for (let i = 0; i <= N; i++) { const p = Chain.pose(k, v, v.th + Math.sign(v.n) * span * i / N, 1); if (prev !== null) { let e = p.t4 - prev; if (e > 180) e -= 360; if (e < -180) e += 360; tot += e; } prev = p.t4; lo4 = Math.min(lo4, tot); hi4 = Math.max(hi4, tot); wmin = Math.min(wmin, p.mu, 180 - p.mu); }
+      q.swing = hi4 - lo4; q.around = q.free && Math.abs(tot) > 359; q.muMin = wmin;
+      q.say = !q.free ? `The crank can't go all the way around: the other two links line up when it reaches ${n4(Chain.wrap(q.lockAt))}°, and it locks${tie ? ' or flips' : ''} there.` : q.around ? 'Both the crank and the output link go all the way around.' : `The crank goes all the way around, and the output link rocks back and forth through ${n4(q.swing)}°.`; q.warn = !q.free;
+    } else {
+      if (Math.abs(v.r - v.d) < 0.02 * v.d) { bad.push('The crank pin would pass right over the arm\'s pivot. Make the crank shorter or longer than the distance between the pivots.'); return q; }
+      if (v.L < v.r + v.d) { bad.push('The arm is too short: the pin would slide off its end. Make it at least as long as the crank and the distance between the pivots together.'); return q; }
+      q.around = v.r > v.d; q.gam = q.around ? null : Math.asin(v.r / v.d) / LINK_D; q.ratio = q.around ? null : (180 + 2 * q.gam) / (180 - 2 * q.gam);
+      q.say = q.around ? 'The pivot is inside the crank\'s circle, so the arm goes all the way around, fast on one side and slow on the other.' : `The arm rocks through ${n4(2 * q.gam)}°. It takes ${n4(q.ratio, '1')} times as long one way as the other: a slow push and a quick return.`;
+    }
+    q.ok = true; return q;
+  },
+  at(q, t) { const tt = Math.min(Math.max(t, 0), q.T); return { t: tt, ...Chain.pose(q.kind, q.v, q.v.th + q.v.n * 6 * tt, q.om) }; },
+};
+const LKG_KEY = 'mol:linkage';
+const LKG_KINDS = { slider: 'Slider and crank', four: 'Four-bar linkage', slot: 'Crank in a slotted arm' };
+const LKG_N = ['n', 'Speed of the crank (minus is clockwise)', -10000, 10000, 'rpm'], LKG_T = ['th', 'Crank angle at the start, θ', -360, 360, '°'], LKG_L = (k, l) => [k, l, 1, 10000, 'mm'];
+const LKG_FIELDS = {
+  slider: [LKG_L('r', 'Crank, r'), LKG_L('l', 'Rod, l'), ['e', 'Slider\'s line above the crank\'s pivot, e', -10000, 10000, 'mm'], LKG_T, LKG_N, ['Q', 'Push on the slider, toward the crank', 0, 10000000, 'N']],
+  four: [LKG_L('a', 'Crank, a'), LKG_L('b', 'Coupler, b'), LKG_L('c', 'Output link, c'), LKG_L('d', 'Distance between the pivots, d'), LKG_T, LKG_N],
+  slot: [LKG_L('r', 'Crank, r'), LKG_L('d', 'Arm\'s pivot below the crank\'s, d'), LKG_L('L', 'Length of the arm, L'), LKG_T, LKG_N],
+};
+const LKG_STARTS = {
+  slider: ['Slider and crank', () => kindState('slider', { r: 50, l: 160, e: 0, th: 40, n: 20, Q: 400 })],
+  offset: ['A slider that is off center', () => kindState('slider', { r: 50, l: 140, e: 45, th: 40, n: 20, Q: 400 })],
+  engine: ['One cylinder of an engine at 3000 rpm', () => kindState('slider', { r: 40, l: 130, e: 0, th: 30, n: 3000, Q: 5000 })],
+  rocker: ['Crank and rocker: a windshield wiper', () => kindState('four', { a: 40, b: 120, c: 80, d: 130, th: 60, n: 20 })],
+  drag: ['Double crank: both go around', () => kindState('four', { a: 110, b: 90, c: 120, d: 50, th: 60, n: 20 })],
+  lock: ['A linkage that locks', () => kindState('four', { a: 100, b: 70, c: 90, d: 140, th: 20, n: 10 })],
+  par: ['A parallelogram', () => kindState('four', { a: 60, b: 130, c: 60, d: 130, th: 60, n: 10 })],
+  slot: ['Slow push, quick return', () => kindState('slot', { r: 50, d: 110, L: 190, th: 20, n: 20 })],
+  whit: ['An arm that goes all the way around', () => kindState('slot', { r: 90, d: 40, L: 160, th: 20, n: 20 })],
+};
+const LKG_GRAPHS = { vel: 'Speed', pos: 'Position', acc: 'Acceleration' };
+/* ===== Linkages: the scene ===== */
+const Tinker = kindStore(LKG_KEY, LKG_STARTS, LKG_FIELDS, 'slider', 'linkage');
+kindScene({
+  id: 'linkage', topic: 'Linkages', title: 'Cranks, rockers, and sliders', short: 'Linkages', specName: 'linkage', graphs: () => LKG_GRAPHS,
+  store: Tinker, solver: Chain, pre: 'lk', starts: LKG_STARTS, fields: LKG_FIELDS, kinds: LKG_KINDS, toolTips: { move: 'Drag the pink ring to set where the crank starts' },
+  family: 'planar linkages with a crank at a steady speed: slider-crank, four-bar, and a crank pin in a slotted arm', signs: 'counterclockwise positive; x right, y up; the crank\'s pivot O is the origin',
+  questions: ['Where is the slider fastest?', 'How do I know whether a crank can go all the way around?', 'Where does Coriolis acceleration come from?'],
+  look: {
+    slider: ['Where does the slider stop and turn around?', 'Is the slider fastest exactly halfway?', 'Which way does the rod turn as the crank goes around?'],
+    four: ['Does the crank go all the way around? Does the output link?', 'When is the output link standing still?', 'What happens when two links line up?'],
+    slot: ['Which way does the pin slide in the slot?', 'Is the arm faster when the pin is near its pivot or far from it?', 'Does each direction take the same time?'],
+  },
+  idea: {
+    slider: 'The crank pin A goes in a circle. The slider B can move only along its line. The rod joins them and can\'t stretch, so A and B always have the same speed along the rod. Where lines square to the two velocities cross, the rod is turning about that point for a moment.',
+    four: 'Go around the loop: crank, coupler, output link, and the ground bring you back to the start. That gives two equations for two unknown angles. The shortest link goes all the way around only if the shortest and the longest together are shorter than the other two (Grashof\'s rule).',
+    slot: 'Ride on the arm, and the pin only slides along the slot. The arm turns too, so the pin\'s velocity has two parts: sliding along the slot, and going around with the arm. Its acceleration has one more part, 2 u ω, because the slide itself is being turned. That is the Coriolis acceleration.',
+  },
+  bounds(S) { const v = S.w.v, r = S.r, k = S.w.kind, m = 1 / 1000; if (!r.ok) return { x0: -0.1, x1: 0.1, y0: -0.1, y1: 0.1 };
+    const P = [[0, 0]], N = 48; for (let i = 0; i <= N; i++) { const p = Chain.pose(k, v, r.free ? i * 360 / N : v.th + Math.sign(v.n) * (r.lock - 0.5) * i / N, 1); P.push(p.A, p.B); if (p.E) P.push(p.E); } if (k === 'four') P.push([v.d * m, 0]);
+    const x = P.map(p => p[0]), y = P.map(p => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), g = 0.09 * Math.max(x1 - x0, y1 - y0); return { x0: x0 - g, x1: x1 + g * (k === 'slider' ? 2.4 : View.w < 500 ? 3 : 1), y0: y0 - g, y1: y1 + g }; },
+  handles(S) { const p = S.ok && S.now; if (!p) return []; return [{ id: 'th', x: p.A[0], y: p.A[1], start: () => Tinker.mark(), end: () => Tinker.endDrag(), drag: (x, y) => { if (Math.hypot(x, y) > 1e-9) Tinker.nudge('th', Math.round(Math.atan2(y, x) / LINK_D)); } }]; },
+  engine() { return 'Lab solver · the links\' triangle, differentiated · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), m = 1 / 1000; if (!r.ok) return;
+    const bar = (a, b, col, w = 7) => { D.line(a[0], a[1], b[0], b[1], C.ink, w + 3); D.line(a[0], a[1], b[0], b[1], col, w); }, dot = q => { D.dotPx(View.X(q[0]), View.Y(q[1]), 5.5, C.ink); D.dotPx(View.X(q[0]), View.Y(q[1]), 2.4, C.paper); }, name = (q, t, dx = 0, dy = -17) => { if (lab) D.textPx(View.X(q[0]) + dx, View.Y(q[1]) + dy, t, { font: FONT.ui(13, 800), align: 'center', color: C.ink, bg: alpha(C.paper, 0.8) }); };
+    const big = Math.abs(r.om) * v[k === 'four' ? 'a' : 'r'] * m, arrow = (q, d, col, t) => { const L = Math.hypot(d[0], d[1]); if (L > 1e-3 * big) D.force(q[0], q[1], d[0], d[1], { scale: 58 / big, min: 6, max: 120, color: col, lsize: 13, label: lab ? (st >= 3 ? `${t} = ${n(L)} m/s` : t) : null }); }, path = f => { const P = []; for (let i = 0; i <= 120; i++) { const q = Chain.pose(k, v, r.free ? i * 3 : v.th + Math.sign(v.n) * (r.lock - 0.5) * i / 120, 1); P.push(f(q)); } D.poly(P, { close: false, stroke: alpha(C.ink, 0.35), w: 1.3, dash: [3, 4] }); };
+    path(q => q.A); const O = [0, 0];
+    if (k === 'slider') {
+      const e = v.e * m, h = 13 / View.s, w = 20 / View.s; D.ground(r.near - 2.2 * w, e - h, r.far + 2.2 * w); if (v.e) D.line(View.wx(0), e, View.wx(View.w), e, alpha(C.ink, 0.3), 1, [6, 5]); D.poly([[p.x - w, e - h], [p.x + w, e - h], [p.x + w, e + h], [p.x - w, e + h]], { fill: C.paper, stroke: C.ink, w: 2 }); D.poly([[p.x - w, e - h], [p.x + w, e - h], [p.x + w, e + h], [p.x - w, e + h]], { fill: alpha(C.ke, 0.4) });
+      D.pin(0, 0); bar(p.A, p.B, C.react); bar(O, p.A, C.load); dot(O); dot(p.A); dot(p.B); name(O, 'O', 0, 34); name(p.A, 'A'); name(p.B, 'B', 0, -26);
+      if ((st >= 1 || o.layers.forces) && v.Q > 0) D.force(p.x + w, e, -v.Q, 0, { scale: 46 / v.Q, min: 46, max: 46, mode: 'head', color: C.tension, lsize: 13, label: null });
+      if (st >= 1) { arrow(p.A, p.vA, C.pe, 'v_A'); D.arrowPx(View.X(p.x), View.Y(e) + 30, View.X(p.x) + p.v / big * 58, View.Y(e) + 30, C.mom, 2.8); if (lab && Math.abs(p.v) > 1e-3 * big) D.mathLabelPx(View.X(p.x), View.Y(e) + 47, st >= 3 ? `v_B = ${n(Math.abs(p.v))} m/s` : 'v_B', { color: C.mom, align: 'center', size: 13 }); }
+      if (st >= 2 && Math.abs(p.A[0]) > 1e-6) { const I = [p.x, p.x * p.A[1] / p.A[0]], Y = View.Y(I[1]); if (Y > 74 && Y < View.h - 60 && Math.abs(I[1] - e) > 12 / View.s) { D.line(p.A[0], p.A[1], I[0], I[1], alpha(C.mom, 0.6), 1.2, [5, 4]); D.line(p.x, e, I[0], I[1], alpha(C.mom, 0.6), 1.2, [5, 4]); D.dotPx(View.X(I[0]), Y, 4, C.mom); if (lab) D.textPx(View.X(I[0]) + 9, Y - 4, 'instant center', { font: FONT.ui(11.5, 700), align: 'left', color: C.mom, bg: alpha(C.paper, 0.85) }); } }
+    } else if (k === 'four') {
+      path(q => q.B); const Q = p.D; D.line(0, 0, Q[0], 0, alpha(C.ink, 0.4), 1.4, [7, 5]); D.pin(0, 0); D.pin(Q[0], 0); bar(p.A, p.B, C.react); bar(Q, p.B, C.ke); bar(O, p.A, C.load); for (const q of [O, Q, p.A, p.B]) dot(q); name(O, 'O', 0, 34); name(Q, 'C', 0, 34); name(p.A, 'A', -10); name(p.B, 'B', 10);
+      if (st >= 1) { arrow(p.A, p.vA, C.pe, 'v_A'); arrow(p.B, p.vB, C.mom, 'v_B'); }
+    } else {
+      const B = p.B; path(q => q.E); D.pin(0, 0); D.pin(B[0], B[1]); D.line(B[0], B[1], p.E[0], p.E[1], C.ink, 15); D.line(B[0], B[1], p.E[0], p.E[1], C.ke, 12); const e = [(p.E[0] - B[0]) / (v.L * m), (p.E[1] - B[1]) / (v.L * m)], s0 = Math.max(Math.abs(v.d - v.r) * m - 8 / View.s, 10 / View.s), s1 = Math.min((v.d + v.r) * m + 8 / View.s, v.L * m - 5 / View.s); D.line(B[0] + s0 * e[0], B[1] + s0 * e[1], B[0] + s1 * e[0], B[1] + s1 * e[1], C.paper, 6);
+      bar(O, p.A, C.load, 6); dot(O); dot(B); dot(p.A); name(O, 'O', -34, 2); name(B, 'C', 19, 2); name(p.A, 'A', -14); if (st < 3 || View.w > 500) name(p.E, 'E', 0, -14);
+      if (st >= 1) { arrow(p.A, [p.u * e[0], p.u * e[1]], C.pe, 'u'); arrow(p.A, [-p.s * p.w4 * e[1], p.s * p.w4 * e[0]], C.mom, 's ω'); }
+    }
+    if (st >= 1) { const R = Math.max(16, Math.min(26, 0.4 * Math.hypot(p.A[0], p.A[1]) * View.s)); D.momentPx(View.X(0), View.Y(0), R, v.n > 0, C.load, ''); }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind, sp = `turns ${v.n > 0 ? 'counterclockwise' : 'clockwise'} at a steady ${n(Math.abs(v.n))} rpm, starting ${n(v.th)}° from the +x axis`;
+    return k === 'slider' ? `A ${n(v.r)} mm crank ${sp}. A ${n(v.l)} mm rod joins it to a slider. The slider moves along a line ${v.e ? `${n(Math.abs(v.e))} mm ${v.e > 0 ? 'above' : 'below'}` : 'straight through'} the crank's pivot${v.Q ? `, and a force of ${n(v.Q)} N pushes it toward the crank` : ''}.`
+      : k === 'four' ? `A ${n(v.a)} mm crank ${sp}. A ${n(v.b)} mm coupler joins it to a ${n(v.c)} mm output link. The two fixed pivots are ${n(v.d)} mm apart.` : `A ${n(v.r)} mm crank ${sp}. The pin at its end slides in a slot in a ${n(v.L)} mm arm. The arm's pivot is ${n(v.d)} mm below the crank's.`; },
+  _ask: k => ({ given: 'The lengths, and the crank\'s angle and speed', find: { slider: 'The slider\'s velocity and acceleration, and the torque on the crank', four: 'How the coupler and the output link turn, and whether the crank can go around', slot: 'How the arm turns, how the pin slides, and the Coriolis acceleration' }[k], assume: k === 'slider' ? 'Stiff links, no friction, and links so light that the torque only has to balance the push' : 'Stiff links, and pins with no play' }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u), a = n(Chain.wrap(p.th)); return S.w.kind === 'slider' ? `the crank is at ${a}°, and the slider moves at ${n(p.v)} m/s.` : S.w.kind === 'four' ? `the crank is at ${a}°, and the output link turns at ${n(p.w4)} rad/s.` : `the crank is at ${a}°, and the arm turns at ${n(p.w4)} rad/s.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, p = S.now, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), om = Math.abs(r.om), m = 1 / 1000, head = eqRow('ω = 2π n / 60', go ? `= ${n(r.om)} rad/s` : 'the crank', '');
+    if (k === 'slider') { const e = [(p.B[0] - p.A[0]) / (v.l * m), (p.B[1] - p.A[1]) / (v.l * m)], al = p.vA[0] * e[0] + p.vA[1] * e[1];
+      /* about the instant center I, A and B turn at the same rate: v_B / IB = v_A / IA */
+      const I = Math.abs(p.A[0]) > 1e-6 * v.r * m ? [p.x, p.x * p.A[1] / p.A[0]] : null, IA = I && Math.hypot(I[0] - p.A[0], I[1] - p.A[1]), vb = I && om * v.r * m * Math.abs(I[1] - v.e * m) / IA, big = om * v.r * m;
+      return { rows: [['x_B', n(1000 * p.x), 'mm from the crank\'s pivot'], ['v_B', n(p.v), 'm/s, plus is to the right'], ['a_B', n(p.a), 'm/s²'], ['ω_{rod}', n(p.w3), 'rad/s'], ['T', n(p.T), 'N·m on the crank to balance the push'], ['stroke', n(1000 * r.stroke), 'mm']],
+        eqs: head + eqRow('l sin β = e − r sin θ', go ? `β = ${n(p.be)}°` : 'the rod\'s angle', '') + eqRow('x_B = r cos θ + l cos β', go ? `= ${n(1000 * p.x)} mm` : 'the slider', '') + eqRow('ω_{rod} = −r ω cos θ / (l cos β)', go ? `= ${n(p.w3)} rad/s` : 'B can\'t move up or down', '') + eqRow('v_B = −r ω sin θ − l ω_{rod} sin β', go ? `= ${n(p.v)} m/s` : 'v_B = v_A + v_{B/A}', '') + eqRow('a_B = a_A + α × l − ω_{rod}² l', go ? `= ${n(p.a)} m/s²` : 'along the slider\'s line', go ? `α_{rod} = ${n(p.al3)} rad/s²` : '') + eqRow('T ω = Q v_B', go ? `T = ${n(p.T)} N·m` : 'power in, power out', ''),
+        check: checkRow('v_A · e − v_B · e', al - p.v * e[0], 1e-9 * Math.max(1e-3, big), 'e points along the rod, which can\'t stretch') + (I ? checkRow('v_A (IB / IA) − |v_B|', vb - Math.abs(p.v), 1e-6 * Math.max(1e-3, big), 'about the instant center I') : '') }; }
+    if (k === 'four') { const a = v.a * m, b = v.b * m, c = v.c * m, t = p.th * LINK_D, t3 = p.t3 * LINK_D, t4 = p.t4 * LINK_D, lx = a * Math.cos(t) + b * Math.cos(t3) - v.d * m - c * Math.cos(t4), ly = a * Math.sin(t) + b * Math.sin(t3) - c * Math.sin(t4), wx = -a * r.om * Math.sin(t) - b * p.w3 * Math.sin(t3) + c * p.w4 * Math.sin(t4), wy = a * r.om * Math.cos(t) + b * p.w3 * Math.cos(t3) - c * p.w4 * Math.cos(t4), L = [v.a, v.b, v.c, v.d], hi = Math.max(...L), lo = Math.min(...L), rest = v.a + v.b + v.c + v.d - hi - lo, scale = Math.max(a * om, c * Math.abs(p.w4), 1e-3);
+      return { rows: [['θ_3', n(p.t3), '° coupler'], ['θ_4', n(p.t4), '° output link'], ['ω_3', n(p.w3), 'rad/s'], ['ω_4', n(p.w4), 'rad/s'], ['α_4', n(p.al4), 'rad/s²'], ['type', r.type, ''], [r.around ? 'turns' : 'swings', n(r.around ? 360 : r.swing), r.free ? '° output link, each turn of the crank' : '° output link, until it locks'], ['at joint B', n(p.mu), '°: it pushes best near 90°']],
+        eqs: eqRow('shortest + longest < other two?', go ? `${n(hi + lo)} mm and ${n(rest)} mm` : 'Grashof\'s rule', 'if so, the shortest link can go all the way around') + head + eqRow('a cos θ + b cos θ_3 = d + c cos θ_4', 'across', 'around the loop') + eqRow('a sin θ + b sin θ_3 = c sin θ_4', 'up', go ? `θ_3 = ${n(p.t3)}°, θ_4 = ${n(p.t4)}°` : 'two equations, two angles') + eqRow('v_B = v_A + v_{B/A}', 'both ends of the coupler', '') + eqRow('ω_4 = ω (a / c) sin(θ − θ_3) / sin(θ_4 − θ_3)', go ? `= ${n(p.w4)} rad/s` : 'the output link', '') + eqRow('ω_3 = ω (a / b) sin(θ − θ_4) / sin(θ_4 − θ_3)', go ? `= ${n(p.w3)} rad/s` : 'the coupler', 'dividing by zero when b and c line up: that is where it locks'),
+        check: checkRow('the loop closes', Math.hypot(lx, ly), 1e-9 * hi * m, 'back to the start, across and up') + checkRow('v_A + v_{B/A} − v_B', Math.hypot(wx, wy), 1e-8 * scale, 'both ways to B give one velocity') }; }
+    const vv = Math.hypot(...p.vA), res = Math.hypot(p.u, p.s * p.w4) - vv, aA = v.r * m * r.om * r.om, a2 = Math.hypot(p.slide - p.s * p.w4 * p.w4, p.s * p.al4 + p.cor);
+    return { rows: [['s', n(1000 * p.s), 'mm from the arm\'s pivot to the pin'], ['φ', n(p.ph), '° angle of the arm'], ['u', n(p.u), 'm/s along the slot, plus is outward'], ['ω_{arm}', n(p.w4), 'rad/s'], ['2 u ω_{arm}', n(p.cor), 'm/s², the Coriolis part'], ['α_{arm}', n(p.al4), 'rad/s²'], ['v_E', n(Math.abs(p.vE)), 'm/s at the arm\'s end'], ...(r.around ? [] : [['swing', n(2 * r.gam), '°'], ['time ratio', n(r.ratio, '1'), 'slow way over quick way']])],
+      eqs: head + eqRow('s cos φ = r cos θ', 'across', '') + eqRow('s sin φ = d + r sin θ', go ? `s = ${n(1000 * p.s)} mm, φ = ${n(p.ph)}°` : 'up, from the arm\'s pivot', '') + eqRow('u = v_A · e_s', go ? `= ${n(p.u)} m/s` : 'along the slot', 'v_A = r ω, square to the crank') + eqRow('s ω_{arm} = v_A · e_φ', go ? `ω_{arm} = ${n(p.w4)} rad/s` : 'across the slot', '') + eqRow('s α_{arm} + 2 u ω_{arm} = a_A · e_φ', go ? `α_{arm} = ${n(p.al4)} rad/s²` : 'across the slot', 'a_A = r ω², toward the crank\'s pivot') + (r.around ? '' : eqRow('sin γ = r / d', go ? `γ = ${n(r.gam)}°` : 'half the swing', 'at the ends, the arm just touches the crank\'s circle')),
+      check: checkRow('√(u² + (s ω_{arm})²) − r ω', res, 1e-9 * Math.max(1e-3, vv), 'the two parts make the pin\'s whole speed') + checkRow('|a_A| − r ω²', a2 - aA, 1e-8 * Math.max(1e-3, aA), 'and all four parts make its whole acceleration') };
+  },
+  series(S) { const mode = App.graph && LKG_GRAPHS[App.graph] ? App.graph : 'vel', on = k => (mode === k ? 1 : 2), p = S.now, k = S.w.kind; if (!p) return [];
+    if (k === 'slider') return [{ label: 'Slider', value: p.v, color: C.mom, unit: 'm/s', axis: on('vel') }, { label: 'Slider at', value: 1000 * p.x, color: C.handle, unit: 'mm', axis: on('pos') }, { label: 'Slider\'s acceleration', value: p.a, color: C.load, unit: 'm/s²', axis: on('acc') }];
+    const nm = k === 'four' ? 'Output link' : 'Arm'; return [{ label: nm, value: p.w4, color: C.mom, unit: 'rad/s', axis: on('vel') }, { label: `${nm} at`, value: k === 'four' ? p.t4 : p.ph, color: C.handle, unit: '°', axis: on('pos') }, { label: `${nm}'s acceleration`, value: p.al4, color: C.load, unit: 'rad/s²', axis: on('acc') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), p = Chain.at(r, 0); return r.kind === 'slider' ? { slider_velocity_m_s: f(p.v), slider_acceleration_m_s2: f(p.a), slider_position_m: f(p.x), rod_spin_rad_s: f(p.w3), crank_torque_Nm: f(p.T), stroke_m: f(r.stroke), note: 'values at the starting angle' } : r.kind === 'four' ? { type: r.type, crank_turns_fully: r.free, coupler_angle_deg: f(p.t3), output_angle_deg: f(p.t4), coupler_spin_rad_s: f(p.w3), output_spin_rad_s: f(p.w4), output_angular_acceleration_rad_s2: f(p.al4), output_swing_deg: f(r.around ? 360 : r.swing), note: 'angles and spins at the starting angle' } : { arm_angle_deg: f(p.ph), pin_distance_m: f(p.s), sliding_speed_m_s: f(p.u), arm_spin_rad_s: f(p.w4), coriolis_acceleration_m_s2: f(p.cor), arm_angular_acceleration_rad_s2: f(p.al4), swing_deg: r.around ? 360 : f(2 * r.gam), time_ratio: r.around ? null : f(r.ratio), note: 'values at the starting angle' }; },
+  hints: [
+    ['Follow one pin at a time. Some go in circles, and some go in straight lines.', 'Press Play and watch where each part stops for a moment.'],
+    ['A stiff link can\'t stretch, so its two ends have the same speed along the link.', 'Write the velocity of one end as the other end\'s velocity plus the turning.'],
+    ['Find all the angles first, then the velocities, and then the accelerations.', 'Each step gives two equations, across and up, for two unknowns.'],
+    ['Where the slider or the output link turns around, its speed is zero, but its acceleration is not.', 'For the slotted arm, don\'t forget 2 u ω.'],
   ],
 });
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
