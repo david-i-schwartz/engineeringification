@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4F8A">
+<meta name="generator" content="Manifest 1.16">
+<title>OFT: Open Formula Tables</title>
+<script>document.documentElement.classList.remove('nojs')/* scripts run, so the app shows instead of the preview note */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230B4F8A%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23FFFFFF%22%3EOFT%3C%2Ftext%3E%3C%2Fsvg%3E">
+<script type="application/json" id="app-spec">
+{
+ "code": "OFT",
+ "name": "Open Formula Tables",
+ "tagline": "Formulas for shapes, solids, coordinates, vectors, and matrices that you can change and watch. Everything stays in this browser.",
+ "version": "0.1",
+ "date": "23 Dec 2026",
+ "unit": {
+  "one": "cell",
+  "many": "cells"
+ },
+ "shape": "circle",
+ "pitch": 0,
+ "accent": "#0B4F8A",
+ "accentDark": "#7DB8EE",
+ "features": {
+  "board": false,
+  "picture": false,
+  "edit": false,
+  "progress": false,
+  "project": false,
+  "export": false
+ },
+ "grid": {
+  "minW": 4,
+  "maxW": 160,
+  "defW": 48,
+  "defH": 48,
+  "maxCells": 40000
+ },
+ "boards": [],
+ "palette": [
+  {
+   "name": "White",
+   "hex": "#FFFFFF"
+  },
+  {
+   "name": "Light grey",
+   "hex": "#C8CCD2"
+  },
+  {
+   "name": "Dark grey",
+   "hex": "#5E636B"
+  },
+  {
+   "name": "Black",
+   "hex": "#15171B"
+  },
+  {
+   "name": "Red",
+   "hex": "#D7262E"
+  },
+  {
+   "name": "Orange",
+   "hex": "#F07D1A"
+  },
+  {
+   "name": "Yellow",
+   "hex": "#F6CF2A"
+  },
+  {
+   "name": "Lime",
+   "hex": "#9BCB3C"
+  },
+  {
+   "name": "Green",
+   "hex": "#2E9A4B"
+  },
+  {
+   "name": "Teal",
+   "hex": "#138C8C"
+  },
+  {
+   "name": "Light blue",
+   "hex": "#6CB8E6"
+  },
+  {
+   "name": "Blue",
+   "hex": "#2457B8"
+  },
+  {
+   "name": "Purple",
+   "hex": "#6E3FA3"
+  },
+  {
+   "name": "Pink",
+   "hex": "#EE8CB4"
+  },
+  {
+   "name": "Tan",
+   "hex": "#D9B98C"
+  },
+  {
+   "name": "Brown",
+   "hex": "#7A4A2A"
+  }
+ ],
+ "sets": [],
+ "learn": [
+  {
+   "topic": "Statics and dynamics",
+   "links": [
+    {
+     "title": "Mechanics Map (open textbook)",
+     "url": "https://mechanicsmap.org/"
+    },
+    {
+     "title": "Engineering Statics: Open and Interactive",
+     "url": "https://engineeringstatics.org/"
+    }
+   ]
+  },
+  {
+   "topic": "Units",
+   "links": [
+    {
+     "title": "Guide for the Use of the SI (SP 811)",
+     "url": "https://www.nist.gov/pml/special-publication-811",
+     "source": "NIST"
+    }
+   ]
+  }
+ ],
+ "changes": [
+  "0.1: First version. 24 shapes and solids, 3 coordinate systems, vectors in 2D and 3D, and matrices, all of them live."
+ ],
+ "credits": [
+  "Idea and direction by Dave Schwartz. Built with Claude (Anthropic).",
+  "The formulas are mathematical facts. Each one was checked by computer against its definition. The wording and drawings were made for this app, and no published table was copied.",
+  "The tables (formulas, notes, and drawings) are free for any use under CC0 1.0. The app's code is under GPL-3.0."
+ ],
+ "homeUrl": "https://david-i-schwartz.github.io/engineeringification/formula-tables/",
+ "oldCodes": [],
+ "key": "oft:",
+ "oldKeys": [],
+ "ext": ".oft.json",
+ "core": "1.7.3",
+ "generator": "1.16"
+}
+</script>
+<style>
+/* ==== CORE CSS: made by Manifest 1.16 (core 1.7.3). Upgrade it with the generator rather than editing it here. ==== */
+/* Core stylesheet of apps made with Manifest (formerly HTML App Generator). It grew from the stylesheet FIG and BIG share.
+   The app's accent colours come after it, then the app's own styles (APP CSS). */
+
+:root{
+  --bg:#EEF1F5;--panel:#FFFFFF;--ink:#1D2230;--muted:#5B6375;--line:#D5DAE3;--accent:#0E7C7B;--accent-ink:#FFFFFF;--chip:#E3E8EF;--edge:#6F7888;
+  --board:#DCE1E8;--peg:#B4BBC6;--vp:#F5F7FA;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#14171E;--panel:#1C2029;--ink:#E7EAF0;--muted:#9AA3B5;--line:#2E3442;--accent:#3FB8B6;--accent-ink:#0B1F1F;--chip:#262B36;--edge:#8B95A7;--board:#2B303B;--peg:#4C5361;--vp:#12151B;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#14171E;--panel:#1C2029;--ink:#E7EAF0;--muted:#9AA3B5;--line:#2E3442;--accent:#3FB8B6;--accent-ink:#0B1F1F;--chip:#262B36;--edge:#8B95A7;--board:#2B303B;--peg:#4C5361;--vp:#12151B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+header{max-width:1180px;margin:0 auto;padding:18px 16px 2px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 4px;letter-spacing:-0.01em;font-weight:800}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.hub-top{margin:0 0 8px}   /* core 1.7: opened from the launcher, ‹ DIS starts the header (house rule 10) */
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:calc(12px + env(safe-area-inset-top,0px))}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.controls{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+h2{font-size:19px;margin:0 0 8px;line-height:1.25;font-weight:750}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.pick input[type=file]{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);opacity:0;cursor:pointer;font-size:100px}
+h3{font-size:16px;margin:14px 0 4px;font-weight:700}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 0}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:3px;margin:6px 0}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:44px;line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.toolbar .seg{margin:0}
+.tapwrap{display:flex;align-items:center}
+.zoom{display:flex;align-items:center;gap:6px}
+#cmpRow{margin:10px 2px 0}
+#board .cmp{pointer-events:none}
+.btn,.ib{border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:15px;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.ib{width:44px;padding:0;font-size:20px;line-height:1}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#vp{position:relative;overflow:auto;max-height:70vh;border-radius:12px;background:var(--vp);outline:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#vp:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+#board{display:block;margin:0 auto;touch-action:manipulation}
+#board .cell{pointer-events:all;cursor:pointer;transition:opacity .15s}
+#board .peg{fill:var(--peg);stroke:transparent;stroke-width:.6;pointer-events:all;cursor:pointer}
+#board .bd{fill:var(--board)}
+#board .cl{stroke:var(--muted);stroke-width:.07;opacity:.75}
+#board .ring{fill:none;stroke:var(--accent);stroke-width:.14;pointer-events:none}
+#board .lbl{fill:var(--ink);stroke:var(--board);stroke-width:.28;paint-order:stroke;font-weight:700;font-size:.9px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#board .cell{transition:none}}
+#empty{padding:48px 20px;text-align:center;color:var(--muted)}
+#empty p{margin:0 auto 14px;max-width:34ch}
+#hud{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;min-height:44px}
+#hudDot{width:26px;height:26px;border-radius:50%;flex:none;margin-top:2px;border:1px solid var(--line)}
+#hudDot.empty{background:transparent!important;border-style:dashed}
+#hudName{font-weight:700;font-size:17px;line-height:1.3}
+#hudWhere{font-size:14px;color:var(--muted)}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin:4px 0 6px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#pct{font-size:15px;color:var(--ink);margin:0 0 10px;font-variant-numeric:tabular-nums}
+#legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.crow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;cursor:pointer;min-height:44px;text-align:left}
+.crow[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.crow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .ct{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.crow.done .ct{color:var(--accent)}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}
+.checks label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.4em;align-items:center;gap:10px;margin:6px 0}
+.row label{color:var(--muted);font-size:15px}
+.row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--accent)}   /* 44 px tall to tap (house rule 6; 28 px before 1.10.4) */
+#cropWrap{display:flex;justify-content:center;margin:8px 0 4px;background:var(--vp);border-radius:12px;padding:8px}
+#cropCv{display:block;touch-action:none;cursor:crosshair;border-radius:4px;max-width:100%}
+/* the ? help button: a 24 px circle inside a 44 px touch target (house rule 6); the transparent border is the extra target */
+.q{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px -4px;vertical-align:middle;border-radius:50%;border:10px solid transparent;background:var(--chip);background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:700 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;padding:0}
+.q[aria-expanded="true"]{background-color:var(--accent);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.q:focus-visible{outline-offset:-8px}
+.tip{background:var(--chip);border-radius:10px;padding:8px 12px;margin:4px 0 8px}
+.tip p{margin:0 0 6px}.tip p:last-child{margin:0}
+input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+input[type=text],select{width:100%;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:7px 10px;min-height:44px}
+details summary{cursor:pointer;font-size:19px;font-weight:750}
+details.mini{margin-top:12px}
+details.mini summary{font-size:16px;font-weight:700;min-height:44px;display:list-item;padding:10px 0;line-height:24px}
+details.mini summary span{font-weight:400;font-size:14px;color:var(--muted)}
+details.mini>summary h3{display:inline;font:inherit;margin:0}
+.group>details.mini{border-top:1px solid var(--line);margin-top:10px}
+textarea{width:100%;height:170px;margin-top:10px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px;resize:vertical}
+#imgMsg,#copyMsg{font-size:14px;color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.warn{margin:8px 0 0;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:14px;max-width:62ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sub.gap{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+.group ul{margin:6px 0 0;padding-left:20px}
+.group li{margin:4px 0}
+.seg.four{flex-wrap:wrap;border-radius:26px}
+.seg.four button{flex:1 1 40%}
+.row.wide{grid-template-columns:7.5em minmax(0,1fr) 3.4em}
+input.zero{--zero:linear-gradient(90deg,var(--line) calc(50% - 1px),var(--muted) calc(50% - 1px),var(--muted) calc(50% + 1px),var(--line) calc(50% + 1px))}
+input.zero::-webkit-slider-runnable-track{background:var(--zero)}
+input.zero::-moz-range-track{background:var(--zero)}
+#bgDot{width:26px;height:26px}
+#cropCv.picking{cursor:copy;outline:3px solid var(--accent);outline-offset:2px}
+#adjReset:disabled{opacity:.5;cursor:default}
+.tip{text-align:left}
+.tip ul{margin:0;padding-left:1.15em}
+.tip li{margin:0 0 6px}
+.tip li:last-child{margin-bottom:0}
+.tip h4{font-size:14px;font-weight:700;color:var(--ink);margin:10px 0 4px}
+.tip h4:first-child{margin-top:0}
+.tip p + ul,.tip ul + p{margin-top:6px}
+.tip a,#learn a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+h2 .q,h3 .q,details.mini .q{margin:-10px -10px -10px -6px}
+/* ---- editing ---- */
+.btn:disabled,.ib:disabled{opacity:.45;cursor:default}
+#editBar{margin:0 0 10px}
+.ebar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.ebar .seg{margin:0;flex:1 1 250px}
+.ebar .zoom{margin-left:auto}
+.pc{display:flex;align-items:center;gap:8px;margin:10px 2px 2px;font-size:15px;min-width:0}
+.pc .dot{width:22px;height:22px}
+.pc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sws{display:flex;flex-wrap:wrap;gap:10px;padding:6px 6px 8px}
+.swb{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--edge);padding:0;cursor:pointer}
+.swb::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.swb[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--accent)}
+#editMsg{min-height:1.5em;margin:2px 2px 0}
+#board.editing .cell{cursor:crosshair}
+#board.lock{touch-action:none}
+.btn.sm{min-height:44px;padding:4px 12px;font-size:14px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+/* ---- from BIG, made general ---- */
+#board .ov{pointer-events:none}
+#board .stud{fill:rgba(255,255,255,.16);stroke:rgba(0,0,0,.3);stroke-width:.06}
+#board .hole{fill:var(--board)}
+#board .cell{cursor:pointer}
+#board .bnum{fill:var(--muted);font-size:.8px;font-weight:700;pointer-events:none}
+.seg.six{flex-wrap:wrap;border-radius:26px}
+.seg.six button{flex:1 1 30%}
+.lsw[aria-pressed="false"]{opacity:.22;border-style:dashed}
+.lsw[aria-pressed="true"]{box-shadow:none}
+#palSw,#paintSw{max-height:228px;overflow-y:auto}
+#editBar .sws{padding:6px 2px 8px}
+.pasteBox{margin:12px auto 0;max-width:36ch;min-height:48px;padding:10px 14px;border:2px dashed var(--edge);border-radius:12px;color:var(--muted);font-size:14px;text-align:center;caret-color:transparent;outline:none;overflow:hidden;cursor:text;-webkit-user-select:text;user-select:text}
+.pasteBox:empty::before{content:attr(data-ph)}
+.pasteBox:focus{border-color:var(--accent);color:var(--ink)}
+.pasteBox:focus:empty::before{content:"Now paste: long-press here and choose Paste, or press Ctrl+V / \2318 V."}
+.pasteBox img{max-width:100%;max-height:80px}
+#empty .sub{max-width:40ch;margin:8px auto 0}
+.stepper{display:grid;grid-template-columns:7.5em 44px minmax(3em,auto) 44px;gap:8px;align-items:center;margin:6px 0}
+.stepper label{color:var(--muted);font-size:15px}
+.stepper output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.controls.solo{max-width:760px;margin:0 auto;width:100%}
+.wrap.solo{grid-template-columns:minmax(0,1fr)!important}
+.foot{max-width:1180px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:13px}
+/* ---- when scripts can't run (a phone's file preview): only the header and a note show ---- */
+.nojs-note{display:none}
+.nojs .nojs-note{display:block;max-width:640px;margin:8px auto 24px;padding:16px 18px;border:2px solid var(--accent);border-radius:14px;background:var(--panel);font-size:17px;line-height:1.5}
+.nojs .nojs-note a{color:var(--accent);font-weight:700;word-break:break-all}
+.nojs main,.nojs .foot{display:none}
+#homeHow .hh-lead{margin-top:0}
+/* ---- fold-up sections (core 1.4, house rule 10). Every section with a heading is <details class="group" data-ui="…">
+   with its <h2> inside the <summary>: tap the heading to fold or unfold it, and the app remembers each one (st.ui).
+   Reference sections (Learn the Ideas, On Your Phone, About This Version, Credits) start closed; the rest start open. ---- */
+details.group>summary{min-height:44px;margin:-10px 0;padding:10px 0;line-height:24px;list-style-position:inside}
+details.group[open]>summary{margin-bottom:-2px}
+details.group>summary h2{display:inline;margin:0;line-height:inherit}
+details.group>summary .sub{font-weight:400}
+details.group>summary::marker{color:var(--muted)}
+details.group>summary::-webkit-details-marker{color:var(--muted)}
+/* core 1.7.2: a section's ? comes right after its </summary> (a button can't sit inside the summary, which is a button itself),
+   and shows at the end of the heading's row while the section is open. Folded, the section shows only its heading. */
+details.group,details.mini,details[data-ui]{position:relative}
+details.group>summary{padding-right:38px}
+details>.q.fq{position:absolute;top:0;right:-10px;margin:0}
+details.group>.q.fq{top:4px;right:6px}
+/* ---- OFT's accent colours (from the spec) ---- */
+:root{--accent:#0B4F8A;--accent-ink:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7DB8EE;--accent-ink:#141D26}}
+:root[data-theme="dark"]{--accent:#7DB8EE;--accent-ink:#141D26}
+/* ==== APP CSS START ==== */
+:root{--red:#C1121F;--fill:#DCE9F5;--blue:#0B4F8A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#FF7A80;--fill:#1B3047;--blue:#7DB8EE}}
+:root[data-theme="dark"]{--red:#FF7A80;--fill:#1B3047;--blue:#7DB8EE}
+.oft-pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin:8px 0}
+.oft-unit{display:grid;grid-template-columns:7.5em minmax(0,10em);gap:10px;align-items:center;margin:6px 0;font-size:15px;color:var(--muted)}
+.plane{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:8px 0}
+.controls canvas{display:block;width:100%;height:340px;touch-action:pan-y;cursor:grab;margin:8px 0;border-radius:12px;background:var(--vp)}
+.controls canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.f,.p{fill:var(--fill);stroke:var(--blue);stroke-width:1.6;stroke-linejoin:round}.p{fill:color-mix(in srgb,var(--fill),var(--blue) calc(70% - var(--s)))}
+.e{fill:none;stroke:var(--blue);stroke-width:1.2}.o{fill:var(--panel);stroke:var(--blue);stroke-width:1.4}.k{fill:none;stroke:var(--blue);stroke-width:1;stroke-dasharray:3 3;opacity:.8}.d{fill:none;stroke:var(--red);stroke-width:1.4}.s{fill:none;stroke:var(--ink);stroke-width:1.4}.ax{stroke:var(--ink);stroke-width:1.2}.g{stroke:var(--line);stroke-width:.7}.c{fill:var(--red)}
+svg .t{fill:var(--ink);font:italic 600 15px Georgia,serif}.plane .t{font-size:20px}.ff{fill:var(--blue);opacity:.6}.v{stroke-width:3.5}
+.h{cursor:grab;touch-action:none}.h .hit{fill:transparent}.h .knob{fill:var(--red);fill-opacity:.25;stroke:var(--red);stroke-width:2}.h:focus{outline:none}.h:focus-visible .knob{stroke-width:6}
+.oft-scroll{overflow-x:auto}.oft{width:100%;border-collapse:collapse;margin-top:8px}.oft th,.oft td{border-top:1px solid var(--line);padding:7px 8px 7px 0;text-align:left;font-weight:400;vertical-align:middle}.oft th{font-size:15px;color:var(--muted);white-space:nowrap}.oft td:last-child{text-align:right;padding-right:0;font-weight:700;font-variant-numeric:tabular-nums}.oft small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+math{font-size:18px}.obar{text-decoration:overline;text-decoration-thickness:1px;font-family:Georgia,serif;font-size:17px}sub{line-height:0;font-size:.75em}.dd{font-size:.55em;letter-spacing:.1em}
+.oft-ask{font-weight:650;margin:12px 0 0}.oft-why{min-height:1.5em;margin:8px 0 0;font-weight:650}
+.oft-v3{display:grid;gap:8px;margin:8px 0}.oft-v3>div{display:grid;grid-template-columns:1.4em repeat(3,minmax(0,6em));gap:8px;align-items:center;font-weight:700}
+.controls input[type=number]{width:100%;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:center;padding:4px}
+.oft-mat,.oft-m{display:grid;grid-template-columns:repeat(2,64px);gap:6px;width:max-content;padding:4px 8px;border-inline:2px solid var(--ink)}.oft-mat{margin:8px auto}
+.oft-mul{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;font-weight:700}.oft-mul p{display:flex;gap:10px;align-items:center;margin:0}.oft-mul p>span:first-child{min-width:1.8em}@media(max-width:560px){.oft-mul p{width:100%}}#mulA span{display:grid;place-items:center;min-height:44px}.oft-m .btn{padding:0;border-radius:10px}.oft-m .lit{background:var(--chip);box-shadow:0 0 0 2px var(--red);border-radius:10px}
+.oft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;margin-top:12px}.oft-grid article{border-top:2px solid var(--blue);padding-top:10px}.oft-grid svg{display:block;width:100%;max-width:230px;margin:auto}
+.oft-grid h4{margin:6px 0 0;font-size:17px}.dim,.note{margin:2px 0 8px;font-size:14px;color:var(--muted)}.oft-grid .btn{margin-top:8px}.note{margin-top:8px}
+.oft-grid dl{margin:0}.oft-grid dl div{display:grid;grid-template-columns:98px minmax(0,1fr);align-items:center;border-top:1px solid var(--line);min-height:40px;padding:4px 0}.oft-grid dt{font-size:14px;color:var(--muted)}.oft-grid dd{margin:0;line-height:2}.oft-grid dd math{font-size:16px}
+#allGroup section>h3{margin-top:22px}
+@media (max-width:480px){.oft-grid dl div{grid-template-columns:84px minmax(0,1fr)}.oft-grid dt{font-size:13px}.oft-grid dd math{font-size:14px}}
+#vecTable td:last-child{white-space:nowrap}
+.long tbody,.long table{display:block}.long tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);padding:6px 0}.long th,.long td{border:0!important;padding:3px 0!important}.long td:nth-child(2){grid-row:2;grid-column:1/-1;overflow-x:auto}.long td:nth-child(2) math{font-size:16px}
+
+/* ==== APP CSS END ==== */
+</style>
+</head>
+<body>
+<div class="nojs-note" id="nojsNote"><p><b>This is only a preview, so OFT can’t run here.</b></p><p>To use it, open this link in Safari or Chrome: <a href="https://david-i-schwartz.github.io/engineeringification/formula-tables/">https://david-i-schwartz.github.io/engineeringification/formula-tables/</a></p></div>
+<header>
+  <div class="hub-top" data-hub="back-icon"></div>
+  <h1 id="appTitle">OFT: Open Formula Tables</h1>
+  <p id="appTag">Formulas for shapes, solids, coordinates, vectors, and matrices that you can change and watch. Everything stays in this browser.</p>
+</header>
+<main class="wrap solo">
+  <div class="controls solo">
+    <p class="warn" id="saveMsg" hidden>This browser isn’t keeping your work between visits.</p>
+    <!-- ==== APP PANELS START ==== -->
+<details class="group" id="shapeGroup" data-ui="shapeSec" open>
+  <summary><h2>Shapes, Solids, and Coordinates</h2></summary>
+  <div class="oft-pick"><button type="button" class="ib" id="shPrev" aria-label="Previous one">‹</button><label class="sr" for="shSel">Choose a shape, a solid, or a coordinate system</label><select id="shSel"></select><button type="button" class="ib" id="shNext" aria-label="Next one">›</button></div>
+  <p class="sub" id="shDims"></p>
+  <div id="shPlane"></div>
+  <div id="shSpace"><canvas id="shCv" tabindex="0" role="img"></canvas><div class="row"><label for="shTilt">Tilt</label><input type="range" id="shTilt" min="-80" max="80" step="1"><output id="shTiltOut" for="shTilt"></output></div><p class="sub">Drag sideways to turn it, or use the arrow keys.</p></div>
+  <div id="shSliders"></div>
+  <div id="shUnitRow" class="oft-unit"><label for="shUnit">Length unit</label><select id="shUnit"><option value="">none</option><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
+  <div class="oft-scroll" id="shWrap" tabindex="0" role="region" aria-label="Formulas and values"><table class="oft" id="shTable"></table></div>
+  <p class="sub gap" id="shNote"></p>
+  <p class="oft-ask" id="shAsk"></p>
+  <p class="sub gap" id="shTimes">After a change, the small × numbers show how much each value grew or shrank.</p>
+  <div class="btns"><button type="button" class="btn" id="shDouble">Double Every Length</button><button type="button" class="btn" id="shBase">Compare from Here</button><button type="button" class="btn" id="shReset">Start Over</button></div>
+</details>
+<details class="group" id="vecGroup" data-ui="vecSec" open>
+  <summary><h2>Vectors in 2D</h2></summary>
+  <div class="seg four" id="vecOp" role="group" aria-label="What to do with A and B"><button type="button" data-v="add">A + B</button><button type="button" data-v="sub">A − B</button><button type="button" data-v="dot">A · B</button><button type="button" data-v="cross">A × B</button></div>
+  <p class="sub">Drag the tip of A or B. The arrow keys work too.</p>
+  <div id="vecPlane"></div>
+  <table class="oft" id="vecTable"></table>
+  <p class="oft-ask" id="vecAsk"></p>
+  <div class="btns"><button type="button" class="btn" id="vecReset">Start Over</button></div>
+</details>
+<details class="group" id="v3Group" data-ui="v3Sec">
+  <summary><h2>Vectors in 3D</h2></summary>
+  <div class="oft-v3" id="v3In"></div>
+  <canvas id="v3Cv" tabindex="0" role="img"></canvas>
+  <div class="row"><label for="v3Tilt">Tilt</label><input type="range" id="v3Tilt" min="-80" max="80" step="1"><output id="v3TiltOut" for="v3Tilt"></output></div>
+  <p class="sub">Drag sideways to turn the view. If A × B is long, its arrow is drawn shorter so that it fits.</p>
+  <table class="oft" id="v3Table"></table>
+  <p class="oft-ask">Turn the view until you look straight down A × B. Where do A and B lie now?</p>
+</details>
+<details class="group" id="matGroup" data-ui="matSec">
+  <summary><h2>Matrices</h2></summary>
+  <p class="sub">A matrix moves every point of the plane. The dashed square is the start, and the F shows where it goes. Drag an arrow, or type in the matrix.</p>
+  <div class="btns" id="matPre"></div>
+  <div id="matPlane"></div>
+  <div class="oft-mat" id="matIn"></div>
+  <table class="oft" id="matTable"></table>
+  <p class="oft-ask">Make the F flip over. What happens to the determinant? Then flatten the F and look at the inverse.</p>
+  <h3>Multiply Two Matrices</h3>
+  <p class="sub">A is the matrix above. Tap a number in the answer to see where it comes from.</p>
+  <div class="oft-mul" id="mul"></div>
+  <p id="mulWhy" class="oft-why" aria-live="polite"></p>
+  <p class="sub" id="mulSwap"></p>
+</details>
+<details class="group" id="allGroup" data-ui="allSec">
+  <summary><h2>All the Formulas</h2></summary>
+  <label for="find">Find one</label><input type="text" id="find" placeholder="cone, circle, spherical" autocomplete="off">
+  <p class="sub" id="findNone" hidden>Nothing here matches that yet.</p>
+  <section><h3>Flat Shapes</h3><p class="sub">The red dot is the centroid. <i class="obar">x</i> runs from the left end of the base and <i class="obar">y</i> up from the base, unless a note says otherwise. I<sub>x</sub> and I<sub>y</sub> are second moments of area about level and upright axes through the centroid.</p><div class="oft-grid"><article data-k="flat 2d area rectangle width b, height h "><svg viewBox="0 0 200 150" role="img" aria-label="Rectangle, width b, height h"><path class="f" d="M35 25H155V110H35Z"/><circle class="c" cx="95.0" cy="67.5" r="4"/><path class="d" d="M35.0 122.0L155.0 122.0"/><path class="d" d="M35.0 118.0L35.0 126.0"/><path class="d" d="M155.0 118.0L155.0 126.0"/><text class="t" x="95.0" y="137.0" text-anchor="middle">b</text><path class="d" d="M166.0 25.0L166.0 110.0"/><path class="d" d="M162.0 25.0L170.0 25.0"/><path class="d" d="M162.0 110.0L170.0 110.0"/><text class="t" x="172.0" y="72.5" text-anchor="start">h</text></svg><h4>Rectangle</h4><p class="dim">width b, height h</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mrow><mi>b</mi><mspace width="0.14em"/><mi>h</mi></mrow></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mn>2</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>b</mi><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mfrac><mi>b</mi><mn>2</mn></mfrac></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mfrac><mi>h</mi><mn>2</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>b</mi><mspace width="0.14em"/><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.14em"/><msup><mi>b</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="rect" aria-label="Try Rectangle">Try It</button></article><article data-k="flat 2d area triangle base b, height h, top corner a from the left end "><svg viewBox="0 0 200 150" role="img" aria-label="Triangle, base b, height h, top corner a from the left end"><path class="f" d="M30 110H160L70 22Z"/><circle class="c" cx="86.7" cy="80.7" r="4"/><path class="d" d="M30.0 122.0L160.0 122.0"/><path class="d" d="M30.0 118.0L30.0 126.0"/><path class="d" d="M160.0 118.0L160.0 126.0"/><text class="t" x="95.0" y="137.0" text-anchor="middle">b</text><path class="d" d="M172.0 22.0L172.0 110.0"/><path class="d" d="M168.0 22.0L176.0 22.0"/><path class="d" d="M168.0 110.0L176.0 110.0"/><text class="t" x="178.0" y="71.0" text-anchor="start">h</text><path class="d" d="M30.0 14.0L70.0 14.0"/><path class="d" d="M30.0 10.0L30.0 18.0"/><path class="d" d="M70.0 10.0L70.0 18.0"/><text class="t" x="80.0" y="19.0" text-anchor="start">a</text></svg><h4>Triangle</h4><p class="dim">base b, height h, top corner a from the left end</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mfrac><mrow><mi>b</mi><mspace width="0.14em"/><mi>h</mi></mrow><mn>2</mn></mfrac></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>3</mn></mfrac></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mfrac><mi>h</mi><mn>3</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>b</mi><mspace width="0.14em"/><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>36</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mi>b</mi><mspace width="0.14em"/><mi>h</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><mrow><mi>a</mi><mspace width="0.14em"/><mi>b</mi></mrow></mrow><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>36</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="tri" aria-label="Try Triangle">Try It</button><p class="note">For a right triangle, a = 0.</p></article><article data-k="flat 2d area trapezoid, equal sides base b, top a, height h "><svg viewBox="0 0 200 150" role="img" aria-label="Trapezoid, equal sides, base b, top a, height h"><path class="f" d="M25 110H165L130 34H60Z"/><circle class="c" cx="95.0" cy="76.2" r="4"/><path class="d" d="M25.0 122.0L165.0 122.0"/><path class="d" d="M25.0 118.0L25.0 126.0"/><path class="d" d="M165.0 118.0L165.0 126.0"/><text class="t" x="95.0" y="137.0" text-anchor="middle">b</text><path class="d" d="M60.0 24.0L130.0 24.0"/><path class="d" d="M60.0 20.0L60.0 28.0"/><path class="d" d="M130.0 20.0L130.0 28.0"/><text class="t" x="95.0" y="18.0" text-anchor="middle">a</text><path class="d" d="M176.0 34.0L176.0 110.0"/><path class="d" d="M172.0 34.0L180.0 34.0"/><path class="d" d="M172.0 110.0L180.0 110.0"/><text class="t" x="182.0" y="77.0" text-anchor="start">h</text></svg><h4>Trapezoid, equal sides</h4><p class="dim">base b, top a, height h</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>+</mo><msqrt><mrow><msup><mrow><mo>(</mo><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>h</mi><mn>2</mn></msup></mrow></mrow></msqrt></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mfrac><mi>b</mi><mn>2</mn></mfrac></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>a</mi></mrow><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mrow><mn>3</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><msup><mi>h</mi><mn>3</mn></msup><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mrow><mrow><mn>4</mn><mspace width="0.14em"/><mi>a</mi></mrow><mspace width="0.14em"/><mi>b</mi></mrow></mrow><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mrow><mn>36</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mi>h</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>48</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="trap" aria-label="Try Trapezoid, equal sides">Try It</button><p class="note">The area, <i class="obar">y</i>, and I<sub>x</sub> hold for any trapezoid.</p></article><article data-k="flat 2d area circle radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Circle, radius r"><ellipse class="f" cx="100" cy="75" rx="58" ry="58"/><path class="d" d="M100.0 75.0L141.0 34.0"/><circle class="c" cx="100.0" cy="75.0" r="4"/><text class="t" x="127.0" y="66.0" text-anchor="middle">r</text></svg><h4>Circle</h4><p class="dim">radius r</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><mi>r</mi></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="circ" aria-label="Try Circle">Try It</button><p class="note">Measured from the center.</p></article><article data-k="flat 2d area ring outer radius r, inner radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Ring, outer radius R, inner radius r"><path class="f" fill-rule="evenodd" d="M40 75a60 60 0 1 0 120 0a60 60 0 1 0 -120 0M68 75a32 32 0 1 0 64 0a32 32 0 1 0 -64 0"/><path class="d" d="M100.0 75.0L100.0 107.0"/><path class="d" d="M100.0 75.0L142.4 32.6"/><circle class="c" cx="100.0" cy="75.0" r="4"/><text class="t" x="90.0" y="97.0" text-anchor="middle">r</text><text class="t" x="147.0" y="52.0" text-anchor="middle">R</text></svg><h4>Ring</h4><p class="dim">outer radius R, inner radius r</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mrow><mi>π</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>4</mn></msup><mo>−</mo><msup><mi>r</mi><mn>4</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>4</mn></msup><mo>−</mo><msup><mi>r</mi><mn>4</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="ring" aria-label="Try Ring">Try It</button><p class="note">Measured from the center. The perimeter counts both edges.</p></article><article data-k="flat 2d area half circle radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Half circle, radius r"><path class="f" d="M30 108A70 70 0 0 1 170 108Z"/><circle class="c" cx="100.0" cy="78.3" r="4"/><path class="d" d="M100.0 121.0L170.0 121.0"/><path class="d" d="M100.0 117.0L100.0 125.0"/><path class="d" d="M170.0 117.0L170.0 125.0"/><text class="t" x="135.0" y="136.0" text-anchor="middle">r</text></svg><h4>Half circle</h4><p class="dim">radius r</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mo>(</mo><mrow><mi>π</mi><mo>+</mo><mn>2</mn></mrow><mo>)</mo></mrow><mspace width="0.14em"/><mi>r</mi></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mfrac><mrow><mn>4</mn><mspace width="0.14em"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>8</mn></mfrac><mo>−</mo><mfrac><mn>8</mn><mrow><mn>9</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>8</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="semi" aria-label="Try Half circle">Try It</button><p class="note"><i class="obar">x</i> is measured from the center.</p></article><article data-k="flat 2d area quarter circle radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Quarter circle, radius r"><path class="f" d="M50 120H150A100 100 0 0 0 50 20Z"/><circle class="c" cx="92.4" cy="77.6" r="4"/><path class="d" d="M50.0 130.0L150.0 130.0"/><path class="d" d="M50.0 126.0L50.0 134.0"/><path class="d" d="M150.0 126.0L150.0 134.0"/><text class="t" x="100.0" y="145.0" text-anchor="middle">r</text></svg><h4>Quarter circle</h4><p class="dim">radius r</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mfrac><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>+</mo><mn>2</mn></mrow><mo>)</mo></mrow><mspace width="0.14em"/><mi>r</mi></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mfrac><mrow><mn>4</mn><mspace width="0.14em"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mfrac><mrow><mn>4</mn><mspace width="0.14em"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>4</mn><mrow><mn>9</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>4</mn><mrow><mn>9</mn><mspace width="0.14em"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math></dd></div></dl><button type="button" class="btn sm" data-try="quart" aria-label="Try Quarter circle">Try It</button><p class="note">Measured from the square corner.</p></article><article data-k="flat 2d area circular sector radius r, half-angle α in radians "><svg viewBox="0 0 200 150" role="img" aria-label="Circular sector, radius r, half-angle α in radians"><path class="f" d="M35 75L134.0 7.2A120 120 0 0 1 134.0 142.8Z"/><path class="k" d="M35 75H155"/><path class="d" d="M75 75A40 40 0 0 0 68.0 52.4"/><text class="t" x="84.0" y="64.0" text-anchor="middle">α</text><text class="t" x="85.0" y="130.0" text-anchor="middle">r</text><circle class="c" cx="110.3" cy="75.0" r="4"/></svg><h4>Circular sector</h4><p class="dim">radius r, half-angle α in radians</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mrow><mi>α</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Perimeter</dt><dd><math displaystyle="true"><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>r</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><mi>α</mi></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>r</mi></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow></mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>α</mi></mrow></mfrac></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><msup><mi>r</mi><mn>4</mn></msup><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>α</mi><mo>−</mo><mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mrow><mfrac><mrow><msup><mi>r</mi><mn>4</mn></msup><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>α</mi><mo>+</mo><mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac><mo>−</mo><mfrac><mrow><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mspace width="0.14em"/><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mi>α</mi></mrow></mrow><mrow><mn>9</mn><mspace width="0.14em"/><mi>α</mi></mrow></mfrac></mrow></math></dd></div></dl><button type="button" class="btn sm" data-try="sect" aria-label="Try Circular sector">Try It</button><p class="note">Measured from the tip, along the line of symmetry.</p></article><article data-k="flat 2d area ellipse half-width a, half-height b "><svg viewBox="0 0 200 150" role="img" aria-label="Ellipse, half-width a, half-height b"><ellipse class="f" cx="100" cy="72" rx="74" ry="42"/><path class="d" d="M100.0 72.0L174.0 72.0"/><path class="d" d="M100.0 72.0L100.0 30.0"/><circle class="c" cx="100.0" cy="72.0" r="4"/><text class="t" x="140.0" y="88.0" text-anchor="middle">a</text><text class="t" x="90.0" y="56.0" text-anchor="middle">b</text></svg><h4>Ellipse</h4><p class="dim">half-width a, half-height b</p><dl><div><dt>Area</dt><dd><math displaystyle="true"><mrow><mrow><mi>π</mi><mspace width="0.14em"/><mi>a</mi></mrow><mspace width="0.14em"/><mi>b</mi></mrow></math></dd></div><div><dt><i class="obar">x</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><i class="obar">y</i></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mi>π</mi><mspace width="0.14em"/><mi>a</mi></mrow><mspace width="0.14em"/><msup><mi>b</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>y</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mi>π</mi><mspace width="0.14em"/><mi>b</mi></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="ell" aria-label="Try Ellipse">Try It</button><p class="note">Measured from the center. The perimeter has no exact simple formula.</p></article></div></section>
+  <section><h3>Solids</h3><p class="sub">Each solid has even density and total mass m. The z axis points up, and <i class="obar">z</i> is the height of the center of mass above the lowest point. I<sub>x</sub> and I<sub>z</sub> are mass moments of inertia about axes through the center of mass. For a box or an ellipsoid, swap letters to get I<sub>y</sub>. For the others, I<sub>y</sub> = I<sub>x</sub>.</p><div class="oft-grid"><article data-k="solid 3d volume box sides a (x), b (y), c (z) "><svg viewBox="0 0 200 150" role="img" aria-label="Box, sides a (x), b (y), c (z)"><path class="f" d="M40 50L110 65V130L40 115Z"/><path class="f" d="M110 65L160 42V107L110 130Z"/><path class="f" d="M40 50L90 27L160 42L110 65Z"/><text class="t" x="70.0" y="139.0" text-anchor="middle">b</text><text class="t" x="142.0" y="132.0" text-anchor="middle">a</text><text class="t" x="168.0" y="80.0" text-anchor="start">c</text></svg><h4>Box</h4><p class="dim">sides a (x), b (y), c (z)</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mrow><mrow><mi>a</mi><mspace width="0.14em"/><mi>b</mi></mrow><mspace width="0.14em"/><mi>c</mi></mrow></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mn>2</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mrow><mi>a</mi><mspace width="0.14em"/><mi>b</mi></mrow><mo>+</mo><mrow><mi>b</mi><mspace width="0.14em"/><mi>c</mi></mrow></mrow><mo>+</mo><mrow><mi>c</mi><mspace width="0.14em"/><mi>a</mi></mrow></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mi>c</mi><mn>2</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="box" aria-label="Try Box">Try It</button></article><article data-k="solid 3d volume cylinder radius r, height h "><svg viewBox="0 0 200 150" role="img" aria-label="Cylinder, radius r, height h"><path class="f" d="M55 32V112A45 13 0 0 0 145 112V32"/><ellipse class="f" cx="100" cy="32" rx="45" ry="13"/><path class="k" d="M55 112A45 13 0 0 1 145 112"/><path class="d" d="M100.0 32.0L145.0 32.0"/><text class="t" x="122.0" y="28.0" text-anchor="middle">r</text><path class="d" d="M158.0 32.0L158.0 112.0"/><path class="d" d="M154.0 32.0L162.0 32.0"/><path class="d" d="M154.0 112.0L162.0 112.0"/><text class="t" x="164.0" y="77.0" text-anchor="start">h</text></svg><h4>Cylinder</h4><p class="dim">radius r, height h</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mrow><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mspace width="0.14em"/><mi>h</mi></mrow></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><mi>r</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mi>h</mi><mn>2</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>3</mn><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="cyl" aria-label="Try Cylinder">Try It</button></article><article data-k="solid 3d volume thick tube outer radius r, inner radius r, height h "><svg viewBox="0 0 200 150" role="img" aria-label="Thick tube, outer radius R, inner radius r, height h"><path class="f" d="M50 32V112A50 14 0 0 0 150 112V32"/><ellipse class="f" cx="100" cy="32" rx="50" ry="14"/><ellipse class="o" cx="100" cy="32" rx="27" ry="7.5"/><path class="d" d="M100.0 32.0L127.0 32.0"/><path class="d" d="M100.0 32.0L64.0 22.0"/><text class="t" x="115.0" y="29.0" text-anchor="middle">r</text><text class="t" x="56.0" y="16.0" text-anchor="middle">R</text><path class="d" d="M162.0 32.0L162.0 112.0"/><path class="d" d="M158.0 32.0L166.0 32.0"/><path class="d" d="M158.0 112.0L166.0 112.0"/><text class="t" x="168.0" y="77.0" text-anchor="start">h</text></svg><h4>Thick tube</h4><p class="dim">outer radius R, inner radius r, height h</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mrow><mrow><mi>π</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><mi>h</mi></mrow></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mi>R</mi><mo>−</mo><mi>r</mi></mrow><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mi>h</mi><mn>2</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>3</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="tube" aria-label="Try Thick tube">Try It</button></article><article data-k="solid 3d volume cone base radius r, height h "><svg viewBox="0 0 200 150" role="img" aria-label="Cone, base radius r, height h"><path class="f" d="M100 18L45 112A55 14 0 0 0 155 112Z"/><path class="k" d="M45 112A55 14 0 0 1 155 112"/><path class="d" d="M100.0 112.0L155.0 112.0"/><text class="t" x="128.0" y="108.0" text-anchor="middle">r</text><path class="d" d="M168.0 18.0L168.0 112.0"/><path class="d" d="M164.0 18.0L172.0 18.0"/><path class="d" d="M164.0 112.0L172.0 112.0"/><text class="t" x="174.0" y="70.0" text-anchor="start">h</text><circle class="c" cx="100.0" cy="88.5" r="4"/></svg><h4>Cone</h4><p class="dim">base radius r, height h</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mi>π</mi><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mspace width="0.14em"/><mi>h</mi></mrow><mn>3</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mi>π</mi><mspace width="0.14em"/><mi>r</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><msqrt><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msqrt></mrow><mo>)</mo></mrow></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mi>h</mi><mn>4</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>80</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>10</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="cone" aria-label="Try Cone">Try It</button></article><article data-k="solid 3d volume ball radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Ball, radius r"><ellipse class="f" cx="100" cy="75" rx="56" ry="56"/><path class="k" d="M44 75A56 15 0 0 1 156 75"/><path class="e" d="M44 75A56 15 0 0 0 156 75"/><path class="d" d="M100.0 75.0L140.0 36.0"/><circle class="c" cx="100.0" cy="75.0" r="4"/><text class="t" x="126.0" y="64.0" text-anchor="middle">r</text></svg><h4>Ball</h4><p class="dim">radius r</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>4</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>4</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mi>r</mi></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="ball" aria-label="Try Ball">Try It</button></article><article data-k="solid 3d volume thin hollow ball radius r, thin wall "><svg viewBox="0 0 200 150" role="img" aria-label="Thin hollow ball, radius r, thin wall"><ellipse class="f" cx="100" cy="75" rx="56" ry="56"/><ellipse class="e" cx="100" cy="75" rx="51" ry="51"/><path class="k" d="M49 75A51 14 0 0 1 151 75"/><path class="e" d="M49 75A51 14 0 0 0 151 75"/><path class="d" d="M100.0 75.0L138.0 38.0"/><circle class="c" cx="100.0" cy="75.0" r="4"/><text class="t" x="126.0" y="64.0" text-anchor="middle">r</text></svg><h4>Thin hollow ball</h4><p class="dim">radius r, thin wall</p><dl><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>4</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mi>r</mi></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>3</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>3</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="shell" aria-label="Try Thin hollow ball">Try It</button><p class="note">The surface is the outside only. All the mass is at radius r.</p></article><article data-k="solid 3d volume half ball radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Half ball, radius r"><path class="f" d="M35 90A65 65 0 0 1 165 90A65 17 0 0 1 35 90"/><path class="k" d="M35 90A65 17 0 0 1 165 90"/><path class="d" d="M100.0 90.0L165.0 90.0"/><circle class="c" cx="100.0" cy="65.6" r="4"/><text class="t" x="135.0" y="86.0" text-anchor="middle">r</text></svg><h4>Half ball</h4><p class="dim">radius r</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>3</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mrow><mn>3</mn><mspace width="0.14em"/><mi>r</mi></mrow><mn>8</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>83</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>320</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>m</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="hemi" aria-label="Try Half ball">Try It</button></article><article data-k="solid 3d volume ellipsoid half-widths a (x), b (y), c (z) "><svg viewBox="0 0 200 150" role="img" aria-label="Ellipsoid, half-widths a (x), b (y), c (z)"><ellipse class="f" cx="100" cy="75" rx="74" ry="46"/><path class="k" d="M26 75A74 17 0 0 1 174 75"/><path class="e" d="M26 75A74 17 0 0 0 174 75"/><path class="d" d="M100.0 75.0L174.0 75.0"/><path class="d" d="M100.0 75.0L100.0 29.0"/><path class="d" d="M100.0 75.0L70.0 90.5"/><circle class="c" cx="100.0" cy="75.0" r="4"/><text class="t" x="140.0" y="71.0" text-anchor="middle">b</text><text class="t" x="110.0" y="54.0" text-anchor="middle">c</text><text class="t" x="80.0" y="103.0" text-anchor="middle">a</text></svg><h4>Ellipsoid</h4><p class="dim">half-widths a (x), b (y), c (z)</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mrow><mrow><mn>4</mn><mspace width="0.14em"/><mi>π</mi></mrow><mspace width="0.14em"/><mi>a</mi></mrow><mspace width="0.14em"/><mi>b</mi></mrow><mspace width="0.14em"/><mi>c</mi></mrow><mn>3</mn></mfrac></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mi>c</mi></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>5</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>5</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="elld" aria-label="Try Ellipsoid">Try It</button><p class="note">The surface area has no exact simple formula.</p></article><article data-k="solid 3d volume ring torus r to the center of the tube, tube radius r "><svg viewBox="0 0 200 150" role="img" aria-label="Ring torus, R to the center of the tube, tube radius r"><path class="f" fill-rule="evenodd" d="M20 75a80 42 0 1 0 160 0a80 42 0 1 0 -160 0M62 72a38 13 0 0 0 76 0a38 11 0 0 0 -76 0"/><path class="e" d="M56 66Q60 73 62 72M144 66Q140 73 138 72"/><ellipse class="k" cx="159" cy="75" rx="21" ry="21"/><path class="d" d="M100.0 75.0L159.0 75.0"/><path class="d" d="M159.0 75.0L159.0 54.0"/><text class="t" x="122.0" y="70.0" text-anchor="middle">R</text><text class="t" x="168.0" y="70.0" text-anchor="middle">r</text></svg><h4>Ring torus</h4><p class="dim">R to the center of the tube, tube radius r</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mrow><mrow><mrow><mn>2</mn><mspace width="0.14em"/><msup><mi>π</mi><mn>2</mn></msup></mrow><mspace width="0.14em"/><mi>R</mi></mrow><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>π</mi><mn>2</mn></msup></mrow><mspace width="0.14em"/><mi>R</mi></mrow><mspace width="0.14em"/><mi>r</mi></mrow></math></dd></div><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mi>r</mi></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>R</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow><mn>5</mn><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow></mrow><mn>8</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width="0.14em"/><msup><mi>R</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow><mn>3</mn><mspace width="0.14em"/><msup><mi>r</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math></dd></div></dl><button type="button" class="btn sm" data-try="tor" aria-label="Try Ring torus">Try It</button></article><article data-k="solid 3d volume thin rod length l, along z "><svg viewBox="0 0 200 150" role="img" aria-label="Thin rod, length L, along z"><path class="f" d="M97 18H103V132H97Z"/><circle class="c" cx="100.0" cy="75.0" r="4"/><path class="d" d="M122.0 18.0L122.0 132.0"/><path class="d" d="M118.0 18.0L126.0 18.0"/><path class="d" d="M118.0 132.0L126.0 132.0"/><text class="t" x="128.0" y="80.0" text-anchor="start">L</text></svg><h4>Thin rod</h4><p class="dim">length L, along z</p><dl><div><dt><i class="obar">z</i></dt><dd><math displaystyle="true"><mfrac><mi>L</mi><mn>2</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>x</mi></msub></math></dt><dd><math displaystyle="true"><mfrac><mrow><mi>m</mi><mspace width="0.14em"/><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>12</mn></mfrac></math></dd></div><div><dt><math><msub><mi>I</mi><mi>z</mi></msub></math></dt><dd><math displaystyle="true"><mn>0</mn></math></dd></div></dl><button type="button" class="btn sm" data-try="rod" aria-label="Try Thin rod">Try It</button><p class="note">About one end, I<sub>x</sub> = m L²/3.</p></article></div></section>
+  <section><h3>The Five Regular Solids</h3><p class="sub">Every edge has length a. The inner radius reaches the middle of each face, and the outer radius reaches each corner.</p><div class="oft-grid"><article data-k="solid 3d polyhedron platonic tetrahedron  4 triangles, 6 edges, 4 corners"><svg viewBox="0 0 200 150" role="img" aria-label="Tetrahedron, 4 triangles, 6 edges, 4 corners"><path class="k" d="M52.7 35.2L147.3 47.6L118.1 92.4Z"/><path class="k" d="M52.7 35.2L118.1 92.4L81.9 124.8Z"/><path class="p" style="--s:8%" d="M118.1 92.4L147.3 47.6L81.9 124.8Z"/><path class="p" style="--s:66%" d="M81.9 124.8L147.3 47.6L52.7 35.2Z"/></svg><h4>Tetrahedron</h4><p class="dim">4 triangles, 6 edges, 4 corners</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><msup><mi>a</mi><mn>3</mn></msup><mrow><mn>6</mn><mspace width="0.14em"/><msqrt><mn>2</mn></msqrt></mrow></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><msqrt><mn>3</mn></msqrt><mspace width="0.14em"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Inner radius</dt><dd><math displaystyle="true"><mfrac><mi>a</mi><mrow><mn>2</mn><mspace width="0.14em"/><msqrt><mn>6</mn></msqrt></mrow></mfrac></math></dd></div><div><dt>Outer radius</dt><dd><math displaystyle="true"><mfrac><mrow><msqrt><mn>6</mn></msqrt><mspace width="0.14em"/><mi>a</mi></mrow><mn>4</mn></mfrac></math></dd></div><div><dt>Face angle</dt><dd><math displaystyle="true"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mrow><mo>(</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math> <span class="n">= 70.53°</span></dd></div></dl><button type="button" class="btn sm" data-try="tetra" aria-label="Try Tetrahedron">Try It</button></article><article data-k="solid 3d polyhedron platonic cube  6 squares, 12 edges, 8 corners"><svg viewBox="0 0 200 150" role="img" aria-label="Cube, 6 squares, 12 edges, 8 corners"><path class="k" d="M118.1 92.4L52.7 102.4L52.7 35.2L118.1 25.2Z"/><path class="k" d="M147.3 47.6L147.3 114.8L118.1 92.4L118.1 25.2Z"/><path class="k" d="M81.9 124.8L52.7 102.4L118.1 92.4L147.3 114.8Z"/><path class="p" style="--s:67%" d="M147.3 47.6L118.1 25.2L52.7 35.2L81.9 57.6Z"/><path class="p" style="--s:45%" d="M81.9 57.6L52.7 35.2L52.7 102.4L81.9 124.8Z"/><path class="p" style="--s:13%" d="M147.3 47.6L81.9 57.6L81.9 124.8L147.3 114.8Z"/></svg><h4>Cube</h4><p class="dim">6 squares, 12 edges, 8 corners</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><msup><mi>a</mi><mn>3</mn></msup></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mn>6</mn><mspace width="0.14em"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Inner radius</dt><dd><math displaystyle="true"><mfrac><mi>a</mi><mn>2</mn></mfrac></math></dd></div><div><dt>Outer radius</dt><dd><math displaystyle="true"><mfrac><mrow><msqrt><mn>3</mn></msqrt><mspace width="0.14em"/><mi>a</mi></mrow><mn>2</mn></mfrac></math></dd></div><div><dt>Face angle</dt><dd><math displaystyle="true"><mfrac><mi>π</mi><mn>2</mn></mfrac></math> <span class="n">= 90.00°</span></dd></div></dl><button type="button" class="btn sm" data-try="cube" aria-label="Try Cube">Try It</button></article><article data-k="solid 3d polyhedron platonic octahedron  8 triangles, 12 edges, 6 corners"><svg viewBox="0 0 200 150" role="img" aria-label="Octahedron, 8 triangles, 12 edges, 6 corners"><path class="k" d="M74.7 55.6L156.6 66.3L100.0 133.2Z"/><path class="k" d="M100.0 16.8L156.6 66.3L74.7 55.6Z"/><path class="k" d="M100.0 133.2L43.4 83.7L74.7 55.6Z"/><path class="k" d="M74.7 55.6L43.4 83.7L100.0 16.8Z"/><path class="p" style="--s:8%" d="M100.0 133.2L156.6 66.3L125.3 94.4Z"/><path class="p" style="--s:24%" d="M125.3 94.4L156.6 66.3L100.0 16.8Z"/><path class="p" style="--s:8%" d="M125.3 94.4L43.4 83.7L100.0 133.2Z"/><path class="p" style="--s:66%" d="M100.0 16.8L43.4 83.7L125.3 94.4Z"/></svg><h4>Octahedron</h4><p class="dim">8 triangles, 12 edges, 6 corners</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><msqrt><mn>2</mn></msqrt><mspace width="0.14em"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>2</mn><mspace width="0.14em"/><msqrt><mn>3</mn></msqrt></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Inner radius</dt><dd><math displaystyle="true"><mfrac><mrow><msqrt><mn>6</mn></msqrt><mspace width="0.14em"/><mi>a</mi></mrow><mn>6</mn></mfrac></math></dd></div><div><dt>Outer radius</dt><dd><math displaystyle="true"><mfrac><mi>a</mi><msqrt><mn>2</mn></msqrt></mfrac></math></dd></div><div><dt>Face angle</dt><dd><math displaystyle="true"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math> <span class="n">= 109.47°</span></dd></div></dl><button type="button" class="btn sm" data-try="octa" aria-label="Try Octahedron">Try It</button></article><article data-k="solid 3d polyhedron platonic dodecahedron  12 pentagons, 30 edges, 20 corners"><svg viewBox="0 0 200 150" role="img" aria-label="Dodecahedron, 12 pentagons, 30 edges, 20 corners"><path class="k" d="M118.1 25.2L143.9 60.0L118.1 92.4L76.4 77.6L76.4 36.1Z"/><path class="k" d="M120.2 126.3L79.8 132.5L52.7 102.4L76.4 77.6L118.1 92.4Z"/><path class="k" d="M52.7 102.4L38.1 76.2L52.7 35.2L76.4 36.1L76.4 77.6Z"/><path class="k" d="M143.9 60.0L161.9 73.8L147.3 114.8L120.2 126.3L118.1 92.4Z"/><path class="k" d="M118.1 25.2L76.4 36.1L52.7 35.2L79.8 23.7L120.2 17.5Z"/><path class="k" d="M161.9 73.8L143.9 60.0L118.1 25.2L120.2 17.5L147.3 47.6Z"/><path class="p" style="--s:8%" d="M56.1 90.0L38.1 76.2L52.7 102.4L79.8 132.5L81.9 124.8Z"/><path class="p" style="--s:8%" d="M79.8 132.5L120.2 126.3L147.3 114.8L123.6 113.9L81.9 124.8Z"/><path class="p" style="--s:70%" d="M81.9 57.6L79.8 23.7L52.7 35.2L38.1 76.2L56.1 90.0Z"/><path class="p" style="--s:8%" d="M123.6 72.4L123.6 113.9L147.3 114.8L161.9 73.8L147.3 47.6Z"/><path class="p" style="--s:61%" d="M120.2 17.5L79.8 23.7L81.9 57.6L123.6 72.4L147.3 47.6Z"/><path class="p" style="--s:31%" d="M123.6 113.9L123.6 72.4L81.9 57.6L56.1 90.0L81.9 124.8Z"/></svg><h4>Dodecahedron</h4><p class="dim">12 pentagons, 30 edges, 20 corners</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mo>(</mo><mrow><mn>15</mn><mo>+</mo><mrow><mn>7</mn><mspace width="0.14em"/><msqrt><mn>5</mn></msqrt></mrow></mrow><mo>)</mo></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>3</mn><mspace width="0.14em"/><msqrt><mrow><mn>25</mn><mo>+</mo><mrow><mn>10</mn><mspace width="0.14em"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Inner radius</dt><dd><math displaystyle="true"><mfrac><mrow><mi>a</mi><mspace width="0.14em"/><msqrt><mrow><mn>250</mn><mo>+</mo><mrow><mn>110</mn><mspace width="0.14em"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mn>20</mn></mfrac></math></dd></div><div><dt>Outer radius</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><msqrt><mn>3</mn></msqrt><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><mi>a</mi></mrow><mn>4</mn></mfrac></math></dd></div><div><dt>Face angle</dt><dd><math displaystyle="true"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><mn>1</mn></mrow><msqrt><mn>5</mn></msqrt></mfrac><mo>)</mo></mrow></mrow></math> <span class="n">= 116.57°</span></dd></div></dl><button type="button" class="btn sm" data-try="dodeca" aria-label="Try Dodecahedron">Try It</button></article><article data-k="solid 3d polyhedron platonic icosahedron  20 triangles, 30 edges, 12 corners"><svg viewBox="0 0 200 150" role="img" aria-label="Icosahedron, 20 triangles, 30 edges, 12 corners"><path class="k" d="M78.5 89.1L78.5 27.9L134.9 57.4Z"/><path class="k" d="M129.8 120.0L78.5 89.1L134.9 57.4Z"/><path class="k" d="M38.6 72.2L78.5 27.9L78.5 89.1Z"/><path class="k" d="M70.2 129.1L78.5 89.1L129.8 120.0Z"/><path class="k" d="M134.9 57.4L78.5 27.9L129.8 20.9Z"/><path class="k" d="M129.8 120.0L134.9 57.4L161.4 77.8Z"/><path class="k" d="M38.6 72.2L78.5 89.1L70.2 129.1Z"/><path class="k" d="M161.4 77.8L134.9 57.4L129.8 20.9Z"/><path class="k" d="M70.2 30.0L78.5 27.9L38.6 72.2Z"/><path class="k" d="M129.8 120.0L121.5 122.1L70.2 129.1Z"/><path class="p" style="--s:62%" d="M129.8 20.9L78.5 27.9L70.2 30.0Z"/><path class="p" style="--s:8%" d="M161.4 77.8L121.5 122.1L129.8 120.0Z"/><path class="p" style="--s:21%" d="M65.1 92.6L38.6 72.2L70.2 129.1Z"/><path class="p" style="--s:24%" d="M129.8 20.9L121.5 60.9L161.4 77.8Z"/><path class="p" style="--s:64%" d="M70.2 30.0L38.6 72.2L65.1 92.6Z"/><path class="p" style="--s:8%" d="M70.2 129.1L121.5 122.1L65.1 92.6Z"/><path class="p" style="--s:65%" d="M70.2 30.0L121.5 60.9L129.8 20.9Z"/><path class="p" style="--s:8%" d="M121.5 60.9L121.5 122.1L161.4 77.8Z"/><path class="p" style="--s:66%" d="M65.1 92.6L121.5 60.9L70.2 30.0Z"/><path class="p" style="--s:26%" d="M65.1 92.6L121.5 122.1L121.5 60.9Z"/></svg><h4>Icosahedron</h4><p class="dim">20 triangles, 30 edges, 12 corners</p><dl><div><dt>Volume</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><mn>5</mn><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mn>3</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math></dd></div><div><dt>Surface</dt><dd><math displaystyle="true"><mrow><mrow><mn>5</mn><mspace width="0.14em"/><msqrt><mn>3</mn></msqrt></mrow><mspace width="0.14em"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math></dd></div><div><dt>Inner radius</dt><dd><math displaystyle="true"><mfrac><mrow><mrow><msqrt><mn>3</mn></msqrt><mspace width="0.14em"/><mrow><mo>(</mo><mrow><mn>3</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width="0.14em"/><mi>a</mi></mrow><mn>12</mn></mfrac></math></dd></div><div><dt>Outer radius</dt><dd><math displaystyle="true"><mfrac><mrow><mi>a</mi><mspace width="0.14em"/><msqrt><mrow><mn>10</mn><mo>+</mo><mrow><mn>2</mn><mspace width="0.14em"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mn>4</mn></mfrac></math></dd></div><div><dt>Face angle</dt><dd><math displaystyle="true"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><msqrt><mn>5</mn></msqrt></mrow><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math> <span class="n">= 138.19°</span></dd></div></dl><button type="button" class="btn sm" data-try="icosa" aria-label="Try Icosahedron">Try It</button></article></div></section>
+  <section><h3>Coordinate Systems</h3><p class="sub">One dot over a letter means its rate of change in time, and two dots mean the rate of that rate. The small piece is what you multiply by when you integrate over an area or a volume.</p><div class="oft-grid"><article data-k="coordinates polar r from the origin, θ from the x axis "><svg viewBox="0 0 200 150" role="img" aria-label="Polar, r from the origin, θ from the x axis"><path class="ax" d="M35.0 120.0L180.0 120.0"/><path class="ax" d="M35.0 120.0L35.0 15.0"/><text class="t" x="188.0" y="125.0" text-anchor="middle">x</text><text class="t" x="24.0" y="20.0" text-anchor="middle">y</text><path class="d" d="M35.0 120.0L140.0 40.0"/><path class="d" d="M80 120A45 45 0 0 0 71 93"/><text class="t" x="90.0" y="109.0" text-anchor="middle">θ</text><text class="t" x="80.0" y="72.0" text-anchor="middle">r</text><circle class="c" cx="140.0" cy="40.0" r="4"/></svg><h4>Polar</h4><p class="dim">r from the origin, θ from the x axis</p><dl><div><dt>Position</dt><dd><math><mi>x</mi><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math><br><math><mi>y</mi><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math></dd></div><div><dt>Velocity</dt><dd><math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></math><br><math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></math></dd></div><div><dt>Acceleration</dt><dd><math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mover><mi>r</mi><mo class="dd" stretchy="false">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width="0.14em"/><msup><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover><mn>2</mn></msup></mrow></mrow></math><br><math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></mrow></math></dd></div><div><dt>Small piece</dt><dd><math><mrow><mi mathvariant="normal">d</mi><mi>A</mi></mrow><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>r</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>θ</mi></mrow></mrow></math></dd></div></dl><button type="button" class="btn sm" data-try="polar" aria-label="Try Polar">Try It</button></article><article data-k="coordinates cylindrical r from the z axis, θ around it, z along it "><svg viewBox="0 0 200 150" role="img" aria-label="Cylindrical, r from the z axis, θ around it, z along it"><path class="ax" d="M85.0 98.0L33.0 134.0"/><path class="ax" d="M85.0 98.0L167.0 108.0"/><path class="ax" d="M85.0 98.0L85.0 10.0"/><text class="t" x="25.0" y="142.0" text-anchor="middle">x</text><text class="t" x="176.0" y="113.0" text-anchor="middle">y</text><text class="t" x="94.0" y="14.0" text-anchor="middle">z</text><path class="d" d="M85.0 98.0L121.0 124.0"/><path class="d" d="M121.0 124.0L121.0 54.0"/><path class="k" d="M85.0 28.0L121.0 54.0"/><path class="d" d="M62 114Q80 124 104 112"/><text class="t" x="80.0" y="133.0" text-anchor="middle">θ</text><text class="t" x="108.0" y="108.0" text-anchor="middle">r</text><text class="t" x="130.0" y="92.0" text-anchor="middle">z</text><circle class="c" cx="121.0" cy="54.0" r="4"/></svg><h4>Cylindrical</h4><p class="dim">r from the z axis, θ around it, z along it</p><dl><div><dt>Position</dt><dd><math><mi>x</mi><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math><br><math><mi>y</mi><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math><br><math><mi>z</mi><mo>=</mo><mi>z</mi></math></dd></div><div><dt>Velocity</dt><dd><math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></math><br><math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></math><br><math><msub><mi>v</mi><mi>z</mi></msub><mo>=</mo><mover><mi>z</mi><mo class="dd" stretchy="false">•</mo></mover></math></dd></div><div><dt>Acceleration</dt><dd><math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mover><mi>r</mi><mo class="dd" stretchy="false">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width="0.14em"/><msup><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover><mn>2</mn></msup></mrow></mrow></math><br><math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></mrow></math><br><math><msub><mi>a</mi><mi>z</mi></msub><mo>=</mo><mover><mi>z</mi><mo class="dd" stretchy="false">••</mo></mover></math></dd></div><div><dt>Small piece</dt><dd><math><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mo>=</mo><mrow><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>r</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>z</mi></mrow></mrow></math></dd></div></dl><button type="button" class="btn sm" data-try="cylco" aria-label="Try Cylindrical">Try It</button></article><article data-k="coordinates spherical r from the origin, θ down from the z axis, φ around it "><svg viewBox="0 0 200 150" role="img" aria-label="Spherical, r from the origin, θ down from the z axis, φ around it"><path class="ax" d="M85.0 98.0L33.0 134.0"/><path class="ax" d="M85.0 98.0L167.0 108.0"/><path class="ax" d="M85.0 98.0L85.0 10.0"/><text class="t" x="25.0" y="142.0" text-anchor="middle">x</text><text class="t" x="176.0" y="113.0" text-anchor="middle">y</text><text class="t" x="94.0" y="14.0" text-anchor="middle">z</text><path class="d" d="M85.0 98.0L132.0 42.0"/><path class="k" d="M132.0 42.0L132.0 128.0"/><path class="k" d="M85.0 98.0L132.0 128.0"/><path class="d" d="M85 62Q100 60 108 71M62 114Q80 126 106 111"/><text class="t" x="99.0" y="55.0" text-anchor="middle">θ</text><text class="t" x="82.0" y="134.0" text-anchor="middle">φ</text><text class="t" x="119.0" y="79.0" text-anchor="middle">r</text><circle class="c" cx="132.0" cy="42.0" r="4"/></svg><h4>Spherical</h4><p class="dim">r from the origin, θ down from the z axis, φ around it</p><dl><div><dt>Position</dt><dd><math><mi>x</mi><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>φ</mi></mrow></mrow></math><br><math><mi>y</mi><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>φ</mi></mrow></mrow></math><br><math><mi>z</mi><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math></dd></div><div><dt>Velocity</dt><dd><math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></math><br><math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></math><br><math><msub><mi>v</mi><mi>φ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>φ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></math></dd></div><div><dt>Acceleration</dt><dd><math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mrow><mover><mi>r</mi><mo class="dd" stretchy="false">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width="0.14em"/><msup><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover><mn>2</mn></msup></mrow></mrow><mo>−</mo><mrow><mrow><mi>r</mi><mspace width="0.14em"/><msup><mover><mi>φ</mi><mo class="dd" stretchy="false">•</mo></mover><mn>2</mn></msup></mrow><mspace width="0.14em"/><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></mrow></math><br><math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow></mrow><mo>−</mo><mrow><mrow><mrow><mi>r</mi><mspace width="0.14em"/><msup><mover><mi>φ</mi><mo class="dd" stretchy="false">•</mo></mover><mn>2</mn></msup></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></mrow></math><br><math><msub><mi>a</mi><mi>φ</mi></msub><mo>=</mo><mrow><mrow><mrow><mrow><mi>r</mi><mspace width="0.14em"/><mover><mi>φ</mi><mo class="dd" stretchy="false">••</mo></mover></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow><mo>+</mo><mrow><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mover><mi>r</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mover><mi>φ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></mrow><mo>+</mo><mrow><mrow><mrow><mrow><mn>2</mn><mspace width="0.14em"/><mi>r</mi></mrow><mspace width="0.14em"/><mover><mi>θ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mover><mi>φ</mi><mo class="dd" stretchy="false">•</mo></mover></mrow><mspace width="0.14em"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow></mrow></math></dd></div><div><dt>Small piece</dt><dd><math><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mo>=</mo><mrow><mrow><mrow><mrow><msup><mi>r</mi><mn>2</mn></msup><mspace width="0.14em"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width="0.12em"/><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>r</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>θ</mi></mrow></mrow><mspace width="0.14em"/><mrow><mi mathvariant="normal">d</mi><mi>φ</mi></mrow></mrow></math></dd></div></dl><button type="button" class="btn sm" data-try="sphco" aria-label="Try Spherical">Try It</button><p class="note">Many math books swap θ and φ. Check which one a book uses before you copy from it.</p></article></div></section>
+  <section><h3>Free to Reuse</h3><p class="sub">Dave Schwartz has given these tables to everyone under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>: the formulas, the notes, and the drawings on this page. Copy, change, teach from, or sell them. You don't have to ask or give credit. The app's own code is under GPL-3.0.</p></section>
+</details>
+
+<!-- ==== APP PANELS END ==== -->    <details class="group" id="aboutAll" data-ui="aboutAll">
+      <summary><h2>About</h2></summary>
+      <details class="mini" id="learn" data-ui="learnSec">
+        <summary><h3>Learn the Ideas</h3></summary>
+        <ul class="sub" id="learnList"></ul>
+      </details>
+      <details class="mini" id="homeBox" data-ui="homeSec">
+        <summary><h3>On Your Phone</h3></summary>
+        <div class="sub" id="homeHow"></div>
+      </details>
+      <details class="mini" id="aboutBox" data-ui="aboutSec">
+        <summary><h3>This Version <span class="sub" id="aboutWhen"></span></h3></summary>
+        <ul class="sub" id="aboutList"></ul>
+        <p data-hub="fresh"></p>
+      </details>
+      <details class="mini" id="creditBox" data-ui="creditSec">
+        <summary><h3>Credits</h3></summary>
+        <ul class="sub" id="creditList"></ul>
+      </details>
+    </details>
+  </div>
+</main>
+<p class="foot">OFT 0.1, made with Manifest 1.16. One file, no server: everything stays in this browser.</p>
+<div id="sr" class="sr" aria-live="polite"></div>
+<script>
+/* OFT: Open Formula Tables 0.1. Made with Manifest 1.16 (core 1.7.3).
+   The core parts below are shared by every app the generator makes; the app's own code is between the APP CODE markers. */
+(()=>{
+'use strict';
+const HAS={"board":false,"picture":false,"edit":false,"progress":false,"project":false,"export":false};
+/* ---------- base: helpers, storage, settings, controls and files. Every app has this part. ---------- */
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const plural=(n,one,many)=>n.toLocaleString()+' '+(n===1?one:(many||one+'s'));
+const txt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+const signed=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
+const hashStr=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)};
+
+/* The app spec: name, version, colours, sizes and words, written by the generator. The page reads it at start-up. */
+const SPEC=JSON.parse($('app-spec').textContent);
+const VERSION=SPEC.version,KEY=SPEC.key;
+
+/* ---------- storage: localStorage when it works, memory when it doesn't ---------- */
+const mem={},unsaved=new Set();
+const store={
+  get(k){if(unsaved.has(k))return mem[k];try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:null},
+  set(k,v){mem[k]=v;let ok=true;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){ok=false}
+    ok?unsaved.delete(k):unsaved.add(k);const m=$('saveMsg');if(m){const was=m.hidden;m.hidden=!unsaved.size;if(was&&!m.hidden)reveal(m)}return ok},
+  del(k){delete mem[k];unsaved.delete(k);try{localStorage.removeItem(k)}catch(e){}}
+};
+/* An app that was renamed moves what this browser saved under its old names (SPEC.oldKeys). */
+try{for(const ok of SPEC.oldKeys||[]){const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(ok))old.push(k)}
+  for(const k of old){const n=KEY+k.slice(ok.length);if(localStorage.getItem(n)==null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}}}catch(e){}
+
+/* ---------- hooks: the app's own code (APP CODE) can set any of these ---------- */
+const APP={
+  unit:{one:SPEC.unit.one,many:SPEC.unit.many},
+  palette:SPEC.palette.map((c,i)=>({name:c.name,hex:c.hex.toUpperCase(),code:c.code||'',i})),
+  describe:null,     /* (x, y, colourIndex) => {name, where}: what the readout says about a tapped cell */
+  cellSvg:null,      /* (cell) => SVG markup for one cell; cell has i, x, y, cx, cy, c, hex */
+  cellPaint:null,    /* (g, cell, u) => draws one cell on a canvas for Save picture; u is pixels per cell */
+  lists:[],          /* more lists under Export: {id, label, ext, make: () => text} */
+  onPattern:null,    /* (pattern) => after every rebuild */
+  onSync:null,       /* () => keep the app's own controls in step with the settings */
+  onRefresh:null,    /* () => after every redraw of the cell states */
+  projectOut:null,   /* () => extra data to keep in project files */
+  projectIn:null,    /* (data) => read that data back (tidy it first: files can be old or hand-made) */
+  onStart:null       /* () => once, when the page has loaded */
+};
+const PAL_BY=new Map(APP.palette.map(c=>[c.name,c]));
+const units=n=>plural(n,APP.unit.one,APP.unit.many);   /* "3 beads", "1 bead" */
+const HOOK={load:[],start:[],sync:[],refresh:[],compose:[],after:[],resize:[]};
+
+/* ---------- settings: defaults, allowed choices and number limits, gathered from each part and from the app ---------- */
+const DEF={tap:'inspect',ui:{}},CHOICES={tap:['inspect']},LIMITS={},TIDY=[];
+function addSettings(def,choices,limits,tidyFn){
+  (function deep(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])){if(!d[k]||typeof d[k]!=='object')d[k]={};deep(d[k],s[k])}else d[k]=s[k]}})(DEF,def||{});
+  for(const k in choices||{})CHOICES[k]=[...new Set([...(CHOICES[k]||[]),...choices[k]])];
+  Object.assign(LIMITS,limits||{});if(tidyFn)TIDY.push(tidyFn);
+}
+const getIn=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setIn=(o,p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
+function merge(d,s){
+  if(d===null)return null;   /* null defaults are read back by that part's own tidy step */
+  if(Array.isArray(d))return Array.isArray(s)?s.slice(0,500):d.slice();
+  if(typeof d==='object'){const o={};for(const k in d)o[k]=merge(d[k],s&&typeof s==='object'&&!Array.isArray(s)?s[k]:undefined);return o}
+  return typeof s===typeof d&&(typeof s!=='number'||Number.isFinite(s))?s:d;
+}
+/* tidy: anything read from storage or a file becomes valid settings */
+function tidy(s){
+  if(!s||typeof s!=='object')s={};
+  const o=merge(DEF,s);
+  for(const p in CHOICES)if(!CHOICES[p].includes(getIn(o,p)))setIn(o,p,getIn(DEF,p));
+  for(const p in LIMITS){const[a,b,f]=LIMITS[p],v=Number(getIn(o,p)),d=getIn(DEF,p);setIn(o,p,clamp(Number.isFinite(v)?(f?v:Math.round(v)):d,a,b))}
+  const ui={};if(s.ui&&typeof s.ui==='object')for(const k in s.ui)if(/^\w{1,30}$/.test(k))ui[k]=!!s.ui[k];o.ui=ui;
+  for(const f of TIDY)f(o,s);
+  return o;
+}
+let st=null;
+const saveSettings=()=>store.set(KEY+'settings',st);
+
+/* open every folded section round an element, so something the app shows by itself (a message, a warning, a help tip)
+   can be seen. Returns the element. Sections fold up (house rule 10), so APP CODE should call this too. */
+function reveal(el){for(let d=el&&el.closest?el.closest('details'):null;d;d=d.parentElement?d.parentElement.closest('details'):null)if(!d.open)d.open=true;return el}
+
+/* one-off messages for screen readers */
+function say(t){const e=$('sr');if(!e)return;e.textContent='';setTimeout(()=>{e.textContent=t},60)}
+
+/* ---------- controls ----------
+   .seg buttons with data-k (a setting path) and data-v (its value), checkboxes with data-k, and sliders set up with slider().
+   watch(test, fn) says what happens after a setting changes; anything unclaimed rebuilds. */
+const WATCH=[];
+function watch(test,fn){WATCH.push([test,fn])}
+function changed(k){for(const[t,f]of WATCH)if(typeof t==='function'?t(k):t.test(k)){f(k);return}rebuild()}
+function asValue(k,v){const d=getIn(DEF,k);return typeof d==='number'?Number(v):typeof d==='boolean'?v==='true':v}
+document.querySelectorAll('.seg button[data-k]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;setIn(st,k,asValue(k,b.dataset.v));changed(k)}));
+document.querySelectorAll('input[type=checkbox][data-k]').forEach(c=>c.addEventListener('change',()=>{setIn(st,c.dataset.k,c.checked);changed(c.dataset.k)}));
+const OUT={},FMT={};
+function readout(id,v){const t=(FMT[id]||String)(v),o=$(OUT[id]||id+'Out');if(o&&o.textContent!==t)o.textContent=t;const e=$(id);if(e)e.setAttribute('aria-valuetext',t)}
+function put(id,v){const e=$(id);if(!e)return;e.value=v;readout(id,v)}
+/* fmt: value to text; commit: once when the drag ends; live: on every step of the drag */
+function slider(id,fmt,commit,live){FMT[id]=fmt;const e=$(id);if(!e)return;e.addEventListener('input',()=>{if(live)live(+e.value);readout(id,+e.value)});e.addEventListener('change',()=>commit(+e.value))}
+/* a slider tied straight to a setting */
+function bindSlider(id,key,fmt){slider(id,fmt||String,v=>{setIn(st,key,v);changed(key)});HOOK.sync.push(()=>put(id,getIn(st,key)))}
+function fillBox(id,html){const b=$(id);if(b&&b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}
+/* a button that needs a second tap within 3 seconds, for things that can't be undone */
+function twoTap(id,again,fn){const b=$(id);if(!b)return;const label=b.textContent;let armed=0;
+  b.addEventListener('click',()=>{if(!armed){b.textContent=again;armed=setTimeout(()=>{armed=0;b.textContent=label},3000);return}
+    clearTimeout(armed);armed=0;b.textContent=label;fn()})}
+
+/* the three steps every change goes through: rebuild (remake what's shown), sync (controls), refresh (cell states) */
+let rebuild=()=>{saveSettings();sync();refresh()};
+function sync(){
+  document.querySelectorAll('.seg button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(String(getIn(st,b.dataset.k))===b.dataset.v)));
+  document.querySelectorAll('input[type=checkbox][data-k]').forEach(c=>{c.checked=!!getIn(st,c.dataset.k)});
+  for(const f of HOOK.sync)f();
+  if(APP.onSync)APP.onSync();
+}
+function refresh(){for(const f of HOOK.refresh)f();if(APP.onRefresh)APP.onRefresh()}
+
+/* ---------- files ---------- */
+/* hand a file to the person: through the host's save box where there is one, otherwise as an ordinary download. True if it went. */
+async function saveFile(name,blob,msg){
+  let dl=null;
+  try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){
+    try{await dl.save({filename:name,data:blob});msg.textContent='Saved '+name+'.';return true}
+    catch(e){msg.textContent=e&&e.code==='declined'?'Save cancelled.':'Saving isn’t available here. Open the page in your browser instead.';return false}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='Downloaded '+name+'.';return true;
+}
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const fileBase=()=>{const n=$('projName');return slug(n&&n.value.trim()||'')||slug(SPEC.code+' '+SPEC.unit.one+'s')||'app'};
+/* a CSV cell: quoted when needed, and never read as a formula by a spreadsheet */
+const csv=v=>{let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+
+/* ---------- the parts of the page written from the spec: header, Learn the ideas, About, Credits ---------- */
+function specText(){
+  document.title=SPEC.code+': '+SPEC.name;txt('appTitle',SPEC.code+': '+SPEC.name);txt('appTag',SPEC.tagline);
+  const L=$('learnList');if(L)L.innerHTML=(SPEC.learn||[]).map(t=>`<li><b>${esc(t.topic)}</b>: `+t.links.map(l=>
+    `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a>`+(l.source?` (${esc(l.source)})`:'')).join(', ')+'.</li>').join('');
+  const lg=$('learn');if(lg)lg.hidden=!(SPEC.learn||[]).length;
+  txt('aboutWhen',SPEC.version+' · '+SPEC.date);
+  const A=$('aboutList');if(A)A.innerHTML=(SPEC.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('');
+  const C=$('creditList');if(C)C.innerHTML=(SPEC.credits||[]).concat(CREDITS).map(c=>`<li>${esc(c)}</li>`).join('');
+}
+const CREDITS=[];   /* each part adds the credits it needs */
+
+/* ---------- start-up ---------- */
+function start(){
+  st=tidy(store.get(KEY+'settings'));
+  for(const f of HOOK.load)f();
+  specText();
+  /* a help tip can have more than one ? button: they open and close it together. A section's ? sits just after its <summary>
+     (core 1.7.2); one still inside a <summary> (an old page) stops its click there, so it doesn't fold the section. */
+  document.querySelectorAll('.q').forEach(b=>b.addEventListener('click',ev=>{if(b.closest('summary')){ev.preventDefault();ev.stopPropagation()}
+    const id=b.getAttribute('aria-controls'),t=$(id);if(!t)return;const open=t.hidden||!!t.closest('details:not([open])');t.hidden=!open;if(open)reveal(t);
+    document.querySelectorAll('.q[aria-controls="'+id+'"]').forEach(x=>x.setAttribute('aria-expanded',String(open)))}));
+  document.querySelectorAll('details[data-ui]').forEach(d=>{const k=d.dataset.ui;d.open=k in st.ui?st.ui[k]:d.hasAttribute('open');
+    d.addEventListener('toggle',()=>{if(st.ui[k]!==d.open){st.ui[k]=d.open;saveSettings()}})});
+  for(const f of HOOK.start)f();
+  if(APP.onStart)APP.onStart();
+  rebuild();
+  homeHint({code:SPEC.code,name:SPEC.name,url:SPEC.homeUrl||'',key:KEY,mount:$('homeHow'),version:SPEC.version,slots:true});
+}
+
+/* ---------- home screen: helps people put the app on a phone's Home Screen ----------
+   Works out where the page is running (iPhone or iPad, Android, a computer, inside another app's browser, already on the
+   Home Screen, opened as a file, or inside another page) and shows the taps that apply, with pictures of the buttons.
+   On a phone it shows once as a card at the bottom until it's dismissed; the steps also go in `mount` if given.
+   Self-contained, so it can also be added to apps the generator didn't make (FIG, BIG): homeHint({code, name, url, key, mount, version, guard}).
+   A site with a launcher (DIS) sets window.HOME_HUB = {name, short, url, how, flag} in each app's web folder. Then, on an iPhone or
+   iPad, the card offers the launcher instead of this one app, and an app opened from inside the launcher gets a Back button and a
+   button that fetches the newest version (a Home Screen app has no address bar to reload from).
+   Core 1.7, the DIS slot: an app can say where those buttons go, in its own screens, with elements marked data-hub:
+     icons      ‹ DIS and ↻, small (a game's menu)          words  "‹ Back to DIS" and "↻ Get the Newest Version", full width (pause)
+     back       "‹ Back to DIS" (end screens, Turn Your Phone)   back-icon  "‹ DIS" (a picture app's header)
+     fresh      "↻ Get the Newest Version" (This Version)
+   data-hub-class="b" gives the buttons the app's own class. With slots (cfg.slots, or any data-hub on the page) there is no
+   floating bar. Opened anywhere but inside the launcher, every slot stays empty and hidden. homeHint.fill(root) fills the
+   slots in root, for a screen drawn after start-up; each is filled once (data-hub-done). Apps without slots keep the bar. */
+function homeHint(cfg){
+  const d=document,ua=navigator.userAgent||'',code=String(cfg.code||'this app'),name=String(cfg.name||code);
+  const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua),android=/Android/.test(ua);
+  let standalone=navigator.standalone===true;try{standalone=standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(x){}
+  let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
+  const web=/^https?:$/.test(location.protocol);
+  const inApp=/GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Twitter|Snapchat|Pinterest|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+  const iosOther=/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  /* From iOS 26 Safari stops raising the iOS number in its name, so go by its own Version/ number to guess the layout */
+  const sv=/Version\/(\d+)/.exec(ua),safari=sv?+sv[1]:0;
+  const where=standalone?'installed':!web?'file':framed?'framed':ios?(inApp?'ios-app':'ios'):android?(inApp?'android-app':'android'):'computer';
+  const url=cfg.url||(web&&!framed?location.href.split('#')[0]:'');
+  const pre=cfg.key||code.toLowerCase()+':',key=pre+'homeHint',freshKey=pre+'fresh';
+  /* the launcher, if the site has one (checked, since it comes from the page) */
+  let hub=cfg.hub||(typeof window!=='undefined'?window.HOME_HUB:null);
+  hub=hub&&typeof hub==='object'&&typeof hub.url==='string'&&hub.short?{name:String(hub.name||hub.short),short:String(hub.short),url:hub.url,back:typeof hub.back==='string'&&hub.back?hub.back:hub.url,how:String(hub.how||hub.url),flag:String(hub.flag||'')}:null;   /* core 1.7.3: back, where ‹ goes (an app's category page); url stays the launcher itself */
+  let inHub=false;if(hub&&standalone&&hub.flag)try{inHub=sessionStorage.getItem(hub.flag)==='1'}catch(x){}
+  /* pictures of the buttons to tap (drawn here, not taken from any system) */
+  const svg=p=>`<span class="hh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  const I={share:svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/>'),dots:svg('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
+    plus:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),kebab:svg('<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>'),
+    compass:svg('<circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/>')};
+  let prompt=null;
+  /* where Share is, from Apple's iPhone and iPad User Guides (iOS 18, 26 and 27): in the bar, behind the three dots, or in the Page Menu */
+  function shareStep(){
+    if(iosOther)return`Tap ${I.share} <b>Share</b> (in the address bar or the ${I.dots} menu).`;
+    if(ipad)return`Tap ${I.share} <b>Share</b> (top right), then <b>View More</b> if you see it.`;
+    const bar=` A Share button ${I.share} in the bar at the bottom? Tap that instead.`;
+    if(safari>=27)return`Tap the small button at the <b>left end of the address bar</b>, then <b>Share</b>.`+bar;
+    if(safari===26)return`Tap ${I.dots} to the right of the address bar, then <b>Share</b>.`+bar;
+    if(safari)return`Tap ${I.share} <b>Share</b>.`;
+    return`Tap ${I.share} <b>Share</b>. No Share button? Tap ${I.dots} or the button at the left end of the address bar, then <b>Share</b>.`;
+  }
+  function steps(){
+    if(where==='ios')return{lead:'It opens like an app, with its own icon.',list:[shareStep(),
+      `Scroll down and tap ${I.plus} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions</b> at the bottom of the list and add it.`,
+      'If you see <b>Open as Web App</b>, leave it on.','Tap <b>Add</b>.'],note:'Best done before you start: the Home Screen app keeps its own copy of your work.'};
+    if(where==='ios-app')return{lead:'This page is open inside another app, which can’t add it to your Home Screen.',list:[
+      `Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b>. (Or copy the link and paste it into Safari.)`,
+      `In Safari, find ${I.share} <b>Share</b>, then tap ${I.plus} <b>Add to Home Screen</b>.`],copy:true};
+    if(where==='android')return{lead:'It opens like an app, with its own icon.',list:prompt?[`Tap <b>Install ${e(code)}</b> below.`]:[
+      `Tap ${I.kebab} (top right).`,'Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b> or <b>Add</b>.']};
+    if(where==='android-app')return{lead:'This page is open inside another app, which can’t add it to your Home screen.',list:[
+      `Tap ${I.kebab} and choose <b>Open in Chrome</b> (or your browser).`,`Then tap ${I.kebab} again and <b>Add to Home screen</b>.`],copy:true};
+    if(where==='installed')return{lead:inHub?`You opened ${e(code)} from ${e(hub.short)}. Use <b>‹ ${e(hub.short)}</b> at the top to go back.`:`${e(code)} is on your Home Screen. Open it from there any time.`,list:[]};
+    if(where==='file')return{lead:`You opened ${e(code)} as a file. It works here, but a phone can’t run a file like this.`+
+      (url?` On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a> instead and follow the steps it shows.`:' To use it on a phone, it needs a web address.'),list:[],copy:!!url};
+    return{lead:url?`On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a>, and it shows the taps that put ${e(code)} on the Home Screen. On a computer, bookmark it.`:
+      `To put ${e(code)} on a phone, open its web address there.`,list:[],copy:!!url};
+  }
+  /* on an iPhone or iPad with a launcher, the card offers the launcher: one install for every app */
+  const hubCard=!!hub&&(where==='ios'||where==='ios-app');
+  function cardHtml(){
+    return`<div class="hh-t"><span>Get All of ${e(hub.name)}</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`+
+      `<p class="hh-lead">Put ${e(hub.short)} on your Home Screen: every app and game behind one icon.</p>`+
+      (where==='ios-app'?`<p class="hh-note"><b>This page is open inside another app.</b> Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b> first.</p>`:'<p class="hh-note">No Share button? Open this page in Safari first.</p>')+
+      `<div class="hh-btns"><a class="hh-b hh-go" href="${e(hub.how)}">Show Me How</a><button type="button" class="hh-b" data-hh="done">Already Did It</button><button type="button" class="hh-b" data-hh="later">Not Now</button><span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  function html(withTitle){
+    if(withTitle&&hubCard)return cardHtml();
+    const s=steps();
+    return(withTitle?`<div class="hh-t"><span>Put ${e(code)} on your Home Screen</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`:'')+
+      `<p class="hh-lead">${s.lead}</p>`+(s.list.length?`<ol class="hh-steps">${s.list.map(l=>`<li>${l}</li>`).join('')}</ol>`:'')+(s.note?`<p class="hh-note">${s.note}</p>`:'')+
+      (!withTitle&&hub&&!inHub?`<p class="hh-note">Want every app behind one icon? Put <a href="${e(hub.url)}">${e(hub.name)}</a> on your Home Screen instead. <a href="${e(hub.how)}">Show me how</a>.</p>`:'')+
+      `<div class="hh-btns">${prompt?`<button type="button" class="hh-b hh-go" data-hh="install">Install ${e(code)}</button>`:''}${s.copy&&url?'<button type="button" class="hh-b" data-hh="copy">Copy link</button>':''}${withTitle?'<button type="button" class="hh-b" data-hh="later">Not now</button>':''}`+
+      (!withTitle&&web&&!framed?'<button type="button" class="hh-b" data-hh="fresh">Get the Newest Version</button>':'')+`<span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  if(!d.getElementById('hh-style')){const st=d.createElement('style');st.id='hh-style';st.textContent=
+`#hh{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:var(--panel,#fff);color:var(--ink,#1b1f24);border:1px solid var(--edge,#c3c9d2);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.28);padding:12px 14px 10px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh .hh-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.hh-lead{margin:4px 0}.hh-steps{margin:6px 0;padding-left:1.4em}.hh-steps li{margin:5px 0}
+.hh-i{display:inline-flex;vertical-align:-5px;width:24px;height:24px;align-items:center;justify-content:center;border-radius:7px;background:var(--chip,#e9edf2);color:var(--accent,#0E7C7B);margin:0 1px}.hh-i svg{width:18px;height:18px}
+.hh-note,.hh-msg{color:var(--muted,#5b6470);font-size:13px;margin:4px 0}.hh-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.hh-b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--chip,#e9edf2);color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.hh-go{background:var(--accent,#0E7C7B);color:var(--accent-ink,#fff);border-color:transparent}
+#hh .hh-x{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+#hh-bar{position:absolute;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:9998;display:flex;gap:6px;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh-bar a,#hh-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--panel,#fff);color:var(--ink,#1b1f24);font:inherit;text-decoration:none;opacity:.92;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+#hh-bar button{padding:0;font-size:20px}
+[data-hub][hidden]{display:none!important}
+.hh-s{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,var(--line,#c3c9d2));background:var(--panel,#fff);color:var(--ink,#1b1f24);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+button.hh-s:not(.hh-w){padding:0;font-size:20px}
+.hh-w{display:flex;width:100%;box-sizing:border-box;justify-content:center;text-align:center;text-decoration:none}
+.hh-s:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+#hh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));z-index:9999;background:var(--ink,#1b1f24);color:var(--panel,#fff);padding:10px 16px;border-radius:12px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:90vw}
+#hh-bar a:focus-visible,#hh-bar button:focus-visible,.hh-b:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+@media (prefers-color-scheme:dark){#hh,#hh-bar a,#hh-bar button,.hh-s{background:var(--panel,#1d2229);color:var(--ink,#e8ebef);border-color:var(--edge,#3a424d)}.hh-i,.hh-b{background:var(--chip,#2a313a)}.hh-go{background:var(--accent,#3FB8B6);color:var(--accent-ink,#0B1F1F)}}`;
+    d.head.appendChild(st)}
+  const phone=where==='ios'||where==='ios-app'||where==='android'||where==='android-app';
+  let later=0,seen='';try{seen=localStorage.getItem(key)||'';later=+seen||0}catch(x){}
+  let card=null;
+  /* fetch the newest copy: ask the offline helper to check, then reload; after the reload, say which version this is */
+  async function fresh(m){
+    if(navigator.onLine===false){if(m)m.textContent='You’re offline. Connect to the internet, then try again.';return}
+    if(m)m.textContent='Getting the newest version…';
+    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}
+    try{sessionStorage.setItem(freshKey,'1')}catch(x){}
+    location.reload();
+  }
+  function wire(box){box.addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-hh],.hh-x');if(!b)return;const m=box.querySelector('.hh-msg'),act=b.dataset.hh||'later';
+    if(act==='install'&&prompt){prompt.prompt();try{const r=await prompt.userChoice;if(r&&r.outcome==='accepted')hide()}catch(x){}prompt=null;draw()}
+    else if(act==='copy'){try{await navigator.clipboard.writeText(url);if(m)m.textContent='Link copied.'}catch(x){if(m)m.textContent=url}}
+    else if(act==='fresh')fresh(m);
+    else if(act==='done'){try{localStorage.setItem(key,'done')}catch(x){}hide()}
+    else if(act==='later'){try{localStorage.setItem(key,String(Date.now()))}catch(x){}hide()}
+  })}
+  function hide(){if(card){card.remove();card=null}}
+  function draw(){
+    if(cfg.mount){cfg.mount.innerHTML=html(false);if(!cfg.mount.dataset.hh){cfg.mount.dataset.hh='1';wire(cfg.mount)}}
+    if(card)card.innerHTML=html(true);
+  }
+  if(phone&&seen!=='done'&&Date.now()-later>30*864e5){card=d.createElement('div');card.id='hh';card.setAttribute('role','dialog');card.setAttribute('aria-label',hubCard?'Get all of '+hub.name:'Put '+code+' on your Home Screen');d.body.appendChild(card);wire(card)}
+  /* opened from inside the launcher: a way back, and a way to fetch the newest version */
+  /* cfg.guard(kind, go), if given, is asked first ('back' or 'fresh'): a game in the middle of a run returns false, pauses,
+     asks the player, and calls go() if they say yes. Anything else goes ahead at once. */
+  const guard=typeof cfg.guard==='function'?cfg.guard:null,ask=(k,go)=>{try{return!guard||guard(k,go)!==false}catch(x){return true}};
+  const backTo=a=>a.addEventListener('click',ev=>{if(!ask('back',()=>{location.href=hub.back}))ev.preventDefault()});
+  const freshBy=(b,m)=>b.addEventListener('click',()=>{if(ask('fresh',()=>fresh(m)))fresh(m)});
+  function fillHub(root){
+    root=root||d;
+    root.querySelectorAll('[data-hub]:not([data-hub-done])').forEach(el=>{
+      el.setAttribute('data-hub-done','');
+      if(!inHub){el.hidden=true;el.innerHTML='';return}
+      const kind=el.getAttribute('data-hub'),c=e(el.getAttribute('data-hub-class')||'hh-s'),wide=kind==='words'||kind==='back'||kind==='fresh';
+      const back=w=>`<a href="${e(hub.back)}" class="${c}${wide?' hh-w':''}"${w?'':` aria-label="Back to ${e(hub.name)}"`}>‹ ${w?'Back to ':''}${e(hub.short)}</a>`;
+      const fr=w=>`<button type="button" class="${c}${wide?' hh-w':''}" ${w?'':`aria-label="Get the newest version of ${e(code)}"`}>↻${w?' Get the Newest Version':''}</button>`;
+      el.innerHTML=kind==='icons'?back(false)+fr(false):kind==='words'?back(true)+fr(true):kind==='back'?back(true):kind==='back-icon'?back(false)
+        :kind==='fresh'?fr(true)+'<span class="hh-msg" aria-live="polite"></span>':'';
+      el.hidden=!el.innerHTML;
+      el.querySelectorAll('a').forEach(backTo);el.querySelectorAll('button').forEach(b=>freshBy(b,el.querySelector('.hh-msg')));
+    });
+  }
+  homeHint.fill=fillHub;homeHint.inHub=inHub;
+  const slots=!!cfg.slots||!!d.querySelector('[data-hub]');
+  if(inHub&&!slots&&!d.getElementById('hh-bar')){
+    const bar=d.createElement('nav');bar.id='hh-bar';bar.setAttribute('aria-label',hub.short);
+    bar.innerHTML=`<a href="${e(hub.back)}" aria-label="Back to ${e(hub.name)}">‹ ${e(hub.short)}</a><button type="button" aria-label="Get the newest version of ${e(code)}">↻</button>`;
+    backTo(bar.querySelector('a'));freshBy(bar.querySelector('button'),null);d.body.appendChild(bar);
+    /* a page that scrolls makes room for the buttons above its heading; a full-screen game keeps its layout and they sit over its corner */
+    const room=()=>{if(d.documentElement.scrollHeight>innerHeight+8&&!d.body.style.paddingTop)d.body.style.paddingTop='calc(56px + env(safe-area-inset-top))'};
+    room();setTimeout(room,600);
+  }
+  fillHub(d);
+  let was=null;try{was=sessionStorage.getItem(freshKey);if(was)sessionStorage.removeItem(freshKey)}catch(x){}
+  if(was){const t=d.createElement('div');t.id='hh-toast';t.setAttribute('role','status');d.body.appendChild(t);
+    setTimeout(()=>{t.textContent=cfg.version?`${code} is up to date: version ${cfg.version}.`:`${code} is up to date.`},50);setTimeout(()=>t.remove(),5000)}
+  window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();prompt=ev;draw()});
+  window.addEventListener('appinstalled',()=>{hide()});
+  draw();
+  return where;
+}
+
+/* ==== APP CODE START ==== */
+const PI=Math.PI;
+/* made by build.py from tables.py */
+const TABLES=[
+{id:"rect",kind:"flat",name:"Rectangle",dims:"width b, height h",note:"",rows:[["Area","<math displaystyle=\"true\"><mrow><mi>b</mi><mspace width=\"0.14em\"/><mi>h</mi></mrow></math>",d=>(d.b*d.h),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mn>2</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>b</mi><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math>",d=>(2*(d.b+d.h)),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mfrac><mi>b</mi><mn>2</mn></mfrac></math>",d=>(d.b/2),1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mfrac><mi>h</mi><mn>2</mn></mfrac></math>",d=>(d.h/2),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>b</mi><mspace width=\"0.14em\"/><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math>",d=>((d.b*Math.pow(d.h,3))/12),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>h</mi><mspace width=\"0.14em\"/><msup><mi>b</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math>",d=>((d.h*Math.pow(d.b,3))/12),4,0]]},
+{id:"tri",kind:"flat",name:"Triangle",dims:"base b, height h, top corner a from the left end",note:"For a right triangle, a = 0.",rows:[["Area","<math displaystyle=\"true\"><mfrac><mrow><mi>b</mi><mspace width=\"0.14em\"/><mi>h</mi></mrow><mn>2</mn></mfrac></math>",d=>((d.b*d.h)/2),2,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>3</mn></mfrac></math>",d=>((d.a+d.b)/3),1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mfrac><mi>h</mi><mn>3</mn></mfrac></math>",d=>(d.h/3),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>b</mi><mspace width=\"0.14em\"/><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>36</mn></mfrac></math>",d=>((d.b*Math.pow(d.h,3))/36),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mi>b</mi><mspace width=\"0.14em\"/><mi>h</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><mrow><mi>a</mi><mspace width=\"0.14em\"/><mi>b</mi></mrow></mrow><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>36</mn></mfrac></math>",d=>(((d.b*d.h)*((Math.pow(d.a,2)-(d.a*d.b))+Math.pow(d.b,2)))/36),4,0]]},
+{id:"trap",kind:"flat",name:"Trapezoid, equal sides",dims:"base b, top a, height h",note:"The area, <i class=\"obar\">y</i>, and I<sub>x</sub> hold for any trapezoid.",rows:[["Area","<math displaystyle=\"true\"><mfrac><mrow><mi>h</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></math>",d=>((d.h*(d.a+d.b))/2),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>+</mo><msqrt><mrow><msup><mrow><mo>(</mo><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>h</mi><mn>2</mn></msup></mrow></mrow></msqrt></mrow></math>",d=>((d.a+d.b)+Math.sqrt((Math.pow((d.b-d.a),2)+(4*Math.pow(d.h,2))))),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mfrac><mi>b</mi><mn>2</mn></mfrac></math>",d=>(d.b/2),1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mfrac><mrow><mi>h</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>a</mi></mrow><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math>",d=>((d.h*((2*d.a)+d.b))/(3*(d.a+d.b))),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><msup><mi>h</mi><mn>3</mn></msup><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>a</mi></mrow><mspace width=\"0.14em\"/><mi>b</mi></mrow></mrow><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mrow><mn>36</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math>",d=>((Math.pow(d.h,3)*((Math.pow(d.a,2)+((4*d.a)*d.b))+Math.pow(d.b,2)))/(36*(d.a+d.b))),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mi>h</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>48</mn></mfrac></math>",d=>(((d.h*(d.a+d.b))*(Math.pow(d.a,2)+Math.pow(d.b,2)))/48),4,0]]},
+{id:"circ",kind:"flat",name:"Circle",dims:"radius r",note:"Measured from the center.",rows:[["Area","<math displaystyle=\"true\"><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>(PI*Math.pow(d.r,2)),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><mi>r</mi></mrow></math>",d=>((2*PI)*d.r),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>((PI*Math.pow(d.r,4))/4),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>((PI*Math.pow(d.r,4))/4),4,0]]},
+{id:"ring",kind:"flat",name:"Ring",dims:"outer radius R, inner radius r",note:"Measured from the center. The perimeter counts both edges.",rows:[["Area","<math displaystyle=\"true\"><mrow><mi>π</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow></math>",d=>(PI*(Math.pow(d.R,2)-Math.pow(d.r,2))),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow><mo>)</mo></mrow></mrow></math>",d=>((2*PI)*(d.R+d.r)),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>4</mn></msup><mo>−</mo><msup><mi>r</mi><mn>4</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math>",d=>((PI*(Math.pow(d.R,4)-Math.pow(d.r,4)))/4),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>4</mn></msup><mo>−</mo><msup><mi>r</mi><mn>4</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math>",d=>((PI*(Math.pow(d.R,4)-Math.pow(d.r,4)))/4),4,0]]},
+{id:"semi",kind:"flat",name:"Half circle",dims:"radius r",note:"<i class=\"obar\">x</i> is measured from the center.",rows:[["Area","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>",d=>((PI*Math.pow(d.r,2))/2),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mo>(</mo><mrow><mi>π</mi><mo>+</mo><mn>2</mn></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><mi>r</mi></mrow></math>",d=>((PI+2)*d.r),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mfrac><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></math>",d=>((4*d.r)/(3*PI)),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>8</mn></mfrac><mo>−</mo><mfrac><mn>8</mn><mrow><mn>9</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math>",d=>(((PI/8)-(8/(9*PI)))*Math.pow(d.r,4)),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mn>8</mn></mfrac></math>",d=>((PI*Math.pow(d.r,4))/8),4,0]]},
+{id:"quart",kind:"flat",name:"Quarter circle",dims:"radius r",note:"Measured from the square corner.",rows:[["Area","<math displaystyle=\"true\"><mfrac><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>((PI*Math.pow(d.r,2))/4),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>+</mo><mn>2</mn></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><mi>r</mi></mrow></math>",d=>(((PI/2)+2)*d.r),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mfrac><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></math>",d=>((4*d.r)/(3*PI)),1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mfrac><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></math>",d=>((4*d.r)/(3*PI)),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>4</mn><mrow><mn>9</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math>",d=>(((PI/16)-(4/(9*PI)))*Math.pow(d.r,4)),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mrow><mrow><mo>(</mo><mrow><mfrac><mi>π</mi><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>4</mn><mrow><mn>9</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow></math>",d=>(((PI/16)-(4/(9*PI)))*Math.pow(d.r,4)),4,0]]},
+{id:"sect",kind:"flat",name:"Circular sector",dims:"radius r, half-angle α in radians",note:"Measured from the tip, along the line of symmetry.",rows:[["Area","<math displaystyle=\"true\"><mrow><mi>α</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>(d.al*Math.pow(d.r,2)),2,0],["Perimeter","<math displaystyle=\"true\"><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><mi>α</mi></mrow><mo>)</mo></mrow></mrow></math>",d=>((2*d.r)*(1+d.al)),1,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow></mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>α</mi></mrow></mfrac></math>",d=>(((2*d.r)*Math.sin(d.al))/(3*d.al)),1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><msup><mi>r</mi><mn>4</mn></msup><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>α</mi><mo>−</mo><mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math>",d=>((Math.pow(d.r,4)*(d.al-(Math.sin(d.al)*Math.cos(d.al))))/4),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mrow><mfrac><mrow><msup><mi>r</mi><mn>4</mn></msup><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>α</mi><mo>+</mo><mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac><mo>−</mo><mfrac><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>4</mn></msup></mrow><mspace width=\"0.14em\"/><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>α</mi></mrow></mrow><mrow><mn>9</mn><mspace width=\"0.14em\"/><mi>α</mi></mrow></mfrac></mrow></math>",d=>(((Math.pow(d.r,4)*(d.al+(Math.sin(d.al)*Math.cos(d.al))))/4)-(((4*Math.pow(d.r,4))*Math.pow(Math.sin(d.al),2))/(9*d.al))),4,0]]},
+{id:"ell",kind:"flat",name:"Ellipse",dims:"half-width a, half-height b",note:"Measured from the center. The perimeter has no exact simple formula.",rows:[["Area","<math displaystyle=\"true\"><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><mi>a</mi></mrow><mspace width=\"0.14em\"/><mi>b</mi></mrow></math>",d=>((PI*d.a)*d.b),2,0],["<i class=\"obar\">x</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<i class=\"obar\">y</i>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><mi>a</mi></mrow><mspace width=\"0.14em\"/><msup><mi>b</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>(((PI*d.a)*Math.pow(d.b,3))/4),4,0],["<math><msub><mi>I</mi><mi>y</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><mi>b</mi></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>(((PI*d.b)*Math.pow(d.a,3))/4),4,0]]},
+{id:"box",kind:"solid",name:"Box",dims:"sides a (x), b (y), c (z)",note:"",rows:[["Volume","<math displaystyle=\"true\"><mrow><mrow><mi>a</mi><mspace width=\"0.14em\"/><mi>b</mi></mrow><mspace width=\"0.14em\"/><mi>c</mi></mrow></math>",d=>((d.a*d.b)*d.c),3,0],["Surface","<math displaystyle=\"true\"><mrow><mn>2</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mrow><mi>a</mi><mspace width=\"0.14em\"/><mi>b</mi></mrow><mo>+</mo><mrow><mi>b</mi><mspace width=\"0.14em\"/><mi>c</mi></mrow></mrow><mo>+</mo><mrow><mi>c</mi><mspace width=\"0.14em\"/><mi>a</mi></mrow></mrow><mo>)</mo></mrow></mrow></math>",d=>(2*(((d.a*d.b)+(d.b*d.c))+(d.c*d.a))),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mi>c</mi><mn>2</mn></mfrac></math>",d=>(d.c/2),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math>",d=>((d.m*(Math.pow(d.b,2)+Math.pow(d.c,2)))/12),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math>",d=>((d.m*(Math.pow(d.a,2)+Math.pow(d.b,2)))/12),2,1]]},
+{id:"cyl",kind:"solid",name:"Cylinder",dims:"radius r, height h",note:"",rows:[["Volume","<math displaystyle=\"true\"><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mi>h</mi></mrow></math>",d=>((PI*Math.pow(d.r,2))*d.h),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><mi>r</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math>",d=>(((2*PI)*d.r)*(d.r+d.h)),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mi>h</mi><mn>2</mn></mfrac></math>",d=>(d.h/2),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math>",d=>((d.m*((3*Math.pow(d.r,2))+Math.pow(d.h,2)))/12),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></math>",d=>((d.m*Math.pow(d.r,2))/2),2,1]]},
+{id:"tube",kind:"solid",name:"Thick tube",dims:"outer radius R, inner radius r, height h",note:"",rows:[["Volume","<math displaystyle=\"true\"><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><mi>h</mi></mrow></math>",d=>((PI*(Math.pow(d.R,2)-Math.pow(d.r,2)))*d.h),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mi>R</mi><mo>−</mo><mi>r</mi></mrow><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow></mrow></math>",d=>(((2*PI)*(d.R+d.r))*((d.R-d.r)+d.h)),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mi>h</mi><mn>2</mn></mfrac></math>",d=>(d.h/2),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>12</mn></mfrac></math>",d=>((d.m*((3*(Math.pow(d.R,2)+Math.pow(d.r,2)))+Math.pow(d.h,2)))/12),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></math>",d=>((d.m*(Math.pow(d.R,2)+Math.pow(d.r,2)))/2),2,1]]},
+{id:"cone",kind:"solid",name:"Cone",dims:"base radius r, height h",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mi>h</mi></mrow><mn>3</mn></mfrac></math>",d=>(((PI*Math.pow(d.r,2))*d.h)/3),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mi>π</mi><mspace width=\"0.14em\"/><mi>r</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><msqrt><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msqrt></mrow><mo>)</mo></mrow></mrow></math>",d=>((PI*d.r)*(d.r+Math.sqrt((Math.pow(d.r,2)+Math.pow(d.h,2))))),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mi>h</mi><mn>4</mn></mfrac></math>",d=>(d.h/4),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>80</mn></mfrac></math>",d=>(((3*d.m)*((4*Math.pow(d.r,2))+Math.pow(d.h,2)))/80),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>10</mn></mfrac></math>",d=>(((3*d.m)*Math.pow(d.r,2))/10),2,1]]},
+{id:"ball",kind:"solid",name:"Ball",dims:"radius r",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math>",d=>(((4*PI)*Math.pow(d.r,3))/3),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>((4*PI)*Math.pow(d.r,2)),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mi>r</mi></math>",d=>d.r,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math>",d=>(((2*d.m)*Math.pow(d.r,2))/5),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math>",d=>(((2*d.m)*Math.pow(d.r,2))/5),2,1]]},
+{id:"shell",kind:"solid",name:"Thin hollow ball",dims:"radius r, thin wall",note:"The surface is the outside only. All the mass is at radius r.",rows:[["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>((4*PI)*Math.pow(d.r,2)),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mi>r</mi></math>",d=>d.r,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>3</mn></mfrac></math>",d=>(((2*d.m)*Math.pow(d.r,2))/3),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>3</mn></mfrac></math>",d=>(((2*d.m)*Math.pow(d.r,2))/3),2,1]]},
+{id:"hemi",kind:"solid",name:"Half ball",dims:"radius r",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math>",d=>(((2*PI)*Math.pow(d.r,3))/3),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>((3*PI)*Math.pow(d.r,2)),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mrow><mn>3</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mn>8</mn></mfrac></math>",d=>((3*d.r)/8),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>83</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>320</mn></mfrac></math>",d=>(((83*d.m)*Math.pow(d.r,2))/320),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>m</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow><mn>5</mn></mfrac></math>",d=>(((2*d.m)*Math.pow(d.r,2))/5),2,1]]},
+{id:"elld",kind:"solid",name:"Ellipsoid",dims:"half-widths a (x), b (y), c (z)",note:"The surface area has no exact simple formula.",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><mi>π</mi></mrow><mspace width=\"0.14em\"/><mi>a</mi></mrow><mspace width=\"0.14em\"/><mi>b</mi></mrow><mspace width=\"0.14em\"/><mi>c</mi></mrow><mn>3</mn></mfrac></math>",d=>(((((4*PI)*d.a)*d.b)*d.c)/3),3,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mi>c</mi></math>",d=>d.c,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>5</mn></mfrac></math>",d=>((d.m*(Math.pow(d.b,2)+Math.pow(d.c,2)))/5),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow><mn>5</mn></mfrac></math>",d=>((d.m*(Math.pow(d.a,2)+Math.pow(d.b,2)))/5),2,1]]},
+{id:"tor",kind:"solid",name:"Ring torus",dims:"R to the center of the tube, tube radius r",note:"",rows:[["Volume","<math displaystyle=\"true\"><mrow><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><msup><mi>π</mi><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mi>R</mi></mrow><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></math>",d=>(((2*Math.pow(PI,2))*d.R)*Math.pow(d.r,2)),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>π</mi><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mi>R</mi></mrow><mspace width=\"0.14em\"/><mi>r</mi></mrow></math>",d=>(((4*Math.pow(PI,2))*d.R)*d.r),2,0],["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mi>r</mi></math>",d=>d.r,1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>R</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow><mn>5</mn><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow></mrow><mn>8</mn></mfrac></math>",d=>((d.m*((4*Math.pow(d.R,2))+(5*Math.pow(d.r,2))))/8),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mrow><mn>4</mn><mspace width=\"0.14em\"/><msup><mi>R</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow><mn>3</mn><mspace width=\"0.14em\"/><msup><mi>r</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow></mrow><mn>4</mn></mfrac></math>",d=>((d.m*((4*Math.pow(d.R,2))+(3*Math.pow(d.r,2))))/4),2,1]]},
+{id:"rod",kind:"solid",name:"Thin rod",dims:"length L, along z",note:"About one end, I<sub>x</sub> = m L²/3.",rows:[["<i class=\"obar\">z</i>","<math displaystyle=\"true\"><mfrac><mi>L</mi><mn>2</mn></mfrac></math>",d=>(d.L/2),1,0],["<math><msub><mi>I</mi><mi>x</mi></msub></math>","<math displaystyle=\"true\"><mfrac><mrow><mi>m</mi><mspace width=\"0.14em\"/><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>12</mn></mfrac></math>",d=>((d.m*Math.pow(d.L,2))/12),2,1],["<math><msub><mi>I</mi><mi>z</mi></msub></math>","<math displaystyle=\"true\"><mn>0</mn></math>",d=>0,2,1]]},
+{id:"tetra",kind:"regular",name:"Tetrahedron",dims:"4 triangles, 6 edges, 4 corners",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><msup><mi>a</mi><mn>3</mn></msup><mrow><mn>6</mn><mspace width=\"0.14em\"/><msqrt><mn>2</mn></msqrt></mrow></mfrac></math>",d=>(Math.pow(d.a,3)/(6*Math.sqrt(2))),3,0],["Surface","<math displaystyle=\"true\"><mrow><msqrt><mn>3</mn></msqrt><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math>",d=>(Math.sqrt(3)*Math.pow(d.a,2)),2,0],["Inner radius","<math displaystyle=\"true\"><mfrac><mi>a</mi><mrow><mn>2</mn><mspace width=\"0.14em\"/><msqrt><mn>6</mn></msqrt></mrow></mfrac></math>",d=>(d.a/(2*Math.sqrt(6))),1,0],["Outer radius","<math displaystyle=\"true\"><mfrac><mrow><msqrt><mn>6</mn></msqrt><mspace width=\"0.14em\"/><mi>a</mi></mrow><mn>4</mn></mfrac></math>",d=>((Math.sqrt(6)*d.a)/4),1,0],["Face angle","<math displaystyle=\"true\"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mrow><mo>(</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math>",d=>Math.acos((1/3)),-1,0]],pts:[[0.353553391, 0.353553391, 0.353553391], [0.353553391, -0.353553391, -0.353553391], [-0.353553391, 0.353553391, -0.353553391], [-0.353553391, -0.353553391, 0.353553391]],faces:[[2, 1, 3], [3, 0, 2], [1, 0, 3], [2, 0, 1]]},
+{id:"cube",kind:"regular",name:"Cube",dims:"6 squares, 12 edges, 8 corners",note:"",rows:[["Volume","<math displaystyle=\"true\"><msup><mi>a</mi><mn>3</mn></msup></math>",d=>Math.pow(d.a,3),3,0],["Surface","<math displaystyle=\"true\"><mrow><mn>6</mn><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math>",d=>(6*Math.pow(d.a,2)),2,0],["Inner radius","<math displaystyle=\"true\"><mfrac><mi>a</mi><mn>2</mn></mfrac></math>",d=>(d.a/2),1,0],["Outer radius","<math displaystyle=\"true\"><mfrac><mrow><msqrt><mn>3</mn></msqrt><mspace width=\"0.14em\"/><mi>a</mi></mrow><mn>2</mn></mfrac></math>",d=>((Math.sqrt(3)*d.a)/2),1,0],["Face angle","<math displaystyle=\"true\"><mfrac><mi>π</mi><mn>2</mn></mfrac></math>",d=>(PI/2),-1,0]],pts:[[-0.5, 0.5, -0.5], [-0.5, 0.5, 0.5], [-0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5]],faces:[[1, 0, 2, 4], [4, 2, 5, 3], [2, 0, 6, 5], [7, 1, 4, 3], [6, 0, 1, 7], [7, 3, 5, 6]]},
+{id:"octa",kind:"regular",name:"Octahedron",dims:"8 triangles, 12 edges, 6 corners",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><msqrt><mn>2</mn></msqrt><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac></math>",d=>((Math.sqrt(2)*Math.pow(d.a,3))/3),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><msqrt><mn>3</mn></msqrt></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math>",d=>((2*Math.sqrt(3))*Math.pow(d.a,2)),2,0],["Inner radius","<math displaystyle=\"true\"><mfrac><mrow><msqrt><mn>6</mn></msqrt><mspace width=\"0.14em\"/><mi>a</mi></mrow><mn>6</mn></mfrac></math>",d=>((Math.sqrt(6)*d.a)/6),1,0],["Outer radius","<math displaystyle=\"true\"><mfrac><mi>a</mi><msqrt><mn>2</mn></msqrt></mfrac></math>",d=>(d.a/Math.sqrt(2)),1,0],["Face angle","<math displaystyle=\"true\"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math>",d=>Math.acos(((-1)/3)),-1,0]],pts:[[0.707106781, 0.0, 0.0], [-0.707106781, 0.0, 0.0], [0.0, -0.707106781, 0.0], [0.0, 0.707106781, 0.0], [0.0, 0.0, -0.707106781], [0.0, 0.0, 0.707106781]],faces:[[2, 1, 4], [5, 1, 2], [4, 1, 3], [3, 1, 5], [4, 0, 2], [2, 0, 5], [3, 0, 4], [5, 0, 3]]},
+{id:"dodeca",kind:"regular",name:"Dodecahedron",dims:"12 pentagons, 30 edges, 20 corners",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mo>(</mo><mrow><mn>15</mn><mo>+</mo><mrow><mn>7</mn><mspace width=\"0.14em\"/><msqrt><mn>5</mn></msqrt></mrow></mrow><mo>)</mo></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>4</mn></mfrac></math>",d=>(((15+(7*Math.sqrt(5)))*Math.pow(d.a,3))/4),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>3</mn><mspace width=\"0.14em\"/><msqrt><mrow><mn>25</mn><mo>+</mo><mrow><mn>10</mn><mspace width=\"0.14em\"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math>",d=>((3*Math.sqrt((25+(10*Math.sqrt(5)))))*Math.pow(d.a,2)),2,0],["Inner radius","<math displaystyle=\"true\"><mfrac><mrow><mi>a</mi><mspace width=\"0.14em\"/><msqrt><mrow><mn>250</mn><mo>+</mo><mrow><mn>110</mn><mspace width=\"0.14em\"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mn>20</mn></mfrac></math>",d=>((d.a*Math.sqrt((250+(110*Math.sqrt(5)))))/20),1,0],["Outer radius","<math displaystyle=\"true\"><mfrac><mrow><mrow><msqrt><mn>3</mn></msqrt><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><mi>a</mi></mrow><mn>4</mn></mfrac></math>",d=>(((Math.sqrt(3)*(1+Math.sqrt(5)))*d.a)/4),1,0],["Face angle","<math displaystyle=\"true\"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><mn>1</mn></mrow><msqrt><mn>5</mn></msqrt></mfrac><mo>)</mo></mrow></mrow></math>",d=>Math.acos(((-1)/Math.sqrt(5))),-1,0]],pts:[[-0.809016994, 0.809016994, -0.809016994], [-0.809016994, 0.809016994, 0.809016994], [-0.809016994, -0.809016994, -0.809016994], [0.809016994, -0.809016994, 0.809016994], [-0.809016994, -0.809016994, 0.809016994], [0.809016994, -0.809016994, -0.809016994], [0.809016994, 0.809016994, -0.809016994], [0.809016994, 0.809016994, 0.809016994], [0.0, 0.5, -1.309016994], [0.0, -0.5, 1.309016994], [0.0, 0.5, 1.309016994], [0.0, -0.5, -1.309016994], [1.309016994, 0.0, -0.5], [-1.309016994, 0.0, -0.5], [1.309016994, 0.0, 0.5], [-1.309016994, 0.0, 0.5], [0.5, -1.309016994, 0.0], [0.5, 1.309016994, 0.0], [-0.5, -1.309016994, 0.0], [-0.5, 1.309016994, 0.0]],faces:[[15, 13, 2, 18, 4], [1, 19, 0, 13, 15], [2, 13, 0, 8, 11], [9, 10, 1, 15, 4], [16, 18, 2, 11, 5], [18, 16, 3, 9, 4], [6, 8, 0, 19, 17], [17, 19, 1, 10, 7], [6, 12, 5, 11, 8], [10, 9, 3, 14, 7], [12, 14, 3, 16, 5], [14, 12, 6, 17, 7]]},
+{id:"icosa",kind:"regular",name:"Icosahedron",dims:"20 triangles, 30 edges, 12 corners",note:"",rows:[["Volume","<math displaystyle=\"true\"><mfrac><mrow><mrow><mn>5</mn><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mn>3</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math>",d=>(((5*(3+Math.sqrt(5)))*Math.pow(d.a,3))/12),3,0],["Surface","<math displaystyle=\"true\"><mrow><mrow><mn>5</mn><mspace width=\"0.14em\"/><msqrt><mn>3</mn></msqrt></mrow><mspace width=\"0.14em\"/><msup><mi>a</mi><mn>2</mn></msup></mrow></math>",d=>((5*Math.sqrt(3))*Math.pow(d.a,2)),2,0],["Inner radius","<math displaystyle=\"true\"><mfrac><mrow><mrow><msqrt><mn>3</mn></msqrt><mspace width=\"0.14em\"/><mrow><mo>(</mo><mrow><mn>3</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mo>)</mo></mrow></mrow><mspace width=\"0.14em\"/><mi>a</mi></mrow><mn>12</mn></mfrac></math>",d=>(((Math.sqrt(3)*(3+Math.sqrt(5)))*d.a)/12),1,0],["Outer radius","<math displaystyle=\"true\"><mfrac><mrow><mi>a</mi><mspace width=\"0.14em\"/><msqrt><mrow><mn>10</mn><mo>+</mo><mrow><mn>2</mn><mspace width=\"0.14em\"/><msqrt><mn>5</mn></msqrt></mrow></mrow></msqrt></mrow><mn>4</mn></mfrac></math>",d=>((d.a*Math.sqrt((10+(2*Math.sqrt(5)))))/4),1,0],["Face angle","<math displaystyle=\"true\"><mrow><msup><mi>cos</mi><mn>−1</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mrow><mo>(</mo><mfrac><mrow><mo>−</mo><msqrt><mn>5</mn></msqrt></mrow><mn>3</mn></mfrac><mo>)</mo></mrow></mrow></math>",d=>Math.acos(((-Math.sqrt(5))/3)),-1,0]],pts:[[0.0, 0.5, -0.809016994], [0.0, -0.5, 0.809016994], [0.0, 0.5, 0.809016994], [0.0, -0.5, -0.809016994], [0.809016994, 0.0, -0.5], [-0.809016994, 0.0, -0.5], [0.809016994, 0.0, 0.5], [-0.809016994, 0.0, 0.5], [0.5, -0.809016994, 0.0], [0.5, 0.809016994, 0.0], [-0.5, -0.809016994, 0.0], [-0.5, 0.809016994, 0.0]],faces:[[7, 5, 10], [11, 5, 7], [5, 3, 10], [10, 1, 7], [11, 0, 5], [7, 2, 11], [5, 0, 3], [7, 1, 2], [10, 3, 8], [8, 1, 10], [9, 0, 11], [11, 2, 9], [3, 0, 4], [2, 1, 6], [8, 3, 4], [6, 1, 8], [4, 0, 9], [9, 2, 6], [8, 4, 6], [6, 4, 9]]},
+{id:"polar",kind:"coord",name:"Polar",dims:"r from the origin, θ from the x axis",note:"",pos:[["x",d=>(d.r*Math.cos(d.theta))],["y",d=>(d.r*Math.sin(d.theta))]],rows:[],show:[["Position",["<math><mi>x</mi><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>","<math><mi>y</mi><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>"]],["Velocity",["<math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></math>","<math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></math>"]],["Acceleration",["<math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><msup><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover><mn>2</mn></msup></mrow></mrow></math>","<math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></mrow></math>"]],["Small piece",["<math><mrow><mi mathvariant=\"normal\">d</mi><mi>A</mi></mrow><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>r</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>θ</mi></mrow></mrow></math>"]]]},
+{id:"cylco",kind:"coord",name:"Cylindrical",dims:"r from the z axis, θ around it, z along it",note:"",pos:[["x",d=>(d.r*Math.cos(d.theta))],["y",d=>(d.r*Math.sin(d.theta))],["z",d=>d.z]],rows:[],show:[["Position",["<math><mi>x</mi><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>","<math><mi>y</mi><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>","<math><mi>z</mi><mo>=</mo><mi>z</mi></math>"]],["Velocity",["<math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></math>","<math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></math>","<math><msub><mi>v</mi><mi>z</mi></msub><mo>=</mo><mover><mi>z</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></math>"]],["Acceleration",["<math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><msup><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover><mn>2</mn></msup></mrow></mrow></math>","<math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></mrow></math>","<math><msub><mi>a</mi><mi>z</mi></msub><mo>=</mo><mover><mi>z</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover></math>"]],["Small piece",["<math><mrow><mi mathvariant=\"normal\">d</mi><mi>V</mi></mrow><mo>=</mo><mrow><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>r</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>z</mi></mrow></mrow></math>"]]]},
+{id:"sphco",kind:"coord",name:"Spherical",dims:"r from the origin, θ down from the z axis, φ around it",note:"Many math books swap \u03b8 and \u03c6. Check which one a book uses before you copy from it.",pos:[["x",d=>((d.r*Math.sin(d.theta))*Math.cos(d.phi))],["y",d=>((d.r*Math.sin(d.theta))*Math.sin(d.phi))],["z",d=>(d.r*Math.cos(d.theta))]],rows:[],show:[["Position",["<math><mi>x</mi><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>φ</mi></mrow></mrow></math>","<math><mi>y</mi><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>φ</mi></mrow></mrow></math>","<math><mi>z</mi><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>"]],["Velocity",["<math><msub><mi>v</mi><mi>r</mi></msub><mo>=</mo><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></math>","<math><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></math>","<math><msub><mi>v</mi><mi>φ</mi></msub><mo>=</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></math>"]],["Acceleration",["<math><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mrow><mrow><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover><mo>−</mo><mrow><mi>r</mi><mspace width=\"0.14em\"/><msup><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover><mn>2</mn></msup></mrow></mrow><mo>−</mo><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><msup><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></mrow></math>","<math><msub><mi>a</mi><mi>θ</mi></msub><mo>=</mo><mrow><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover></mrow><mo>+</mo><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow></mrow><mo>−</mo><mrow><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><msup><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover><mn>2</mn></msup></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></mrow></math>","<math><msub><mi>a</mi><mi>φ</mi></msub><mo>=</mo><mrow><mrow><mrow><mrow><mi>r</mi><mspace width=\"0.14em\"/><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">••</mo></mover></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow><mo>+</mo><mrow><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mover><mi>r</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></mrow><mo>+</mo><mrow><mrow><mrow><mrow><mn>2</mn><mspace width=\"0.14em\"/><mi>r</mi></mrow><mspace width=\"0.14em\"/><mover><mi>θ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mover><mi>φ</mi><mo class=\"dd\" stretchy=\"false\">•</mo></mover></mrow><mspace width=\"0.14em\"/><mrow><mi>cos</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow></mrow></math>"]],["Small piece",["<math><mrow><mi mathvariant=\"normal\">d</mi><mi>V</mi></mrow><mo>=</mo><mrow><mrow><mrow><mrow><msup><mi>r</mi><mn>2</mn></msup><mspace width=\"0.14em\"/><mrow><mi>sin</mi><mo>&#8289;</mo><mspace width=\"0.12em\"/><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>r</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>θ</mi></mrow></mrow><mspace width=\"0.14em\"/><mrow><mi mathvariant=\"normal\">d</mi><mi>φ</mi></mrow></mrow></math>"]]]}
+];
+/* ---------- the math with no drawing: test.js checks all of this on its own ---------- */
+const MATH={
+  dot:(a,b)=>a.reduce((t,x,i)=>t+x*b[i],0),
+  len:a=>Math.hypot(...a),
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  angle(a,b){const c=this.len(this.cross([...a,0].slice(0,3),[...b,0].slice(0,3)));return this.len(a)&&this.len(b)?Math.atan2(c,this.dot(a,b))*180/Math.PI:null},
+  along(a,b){const q=this.dot(a,a);return q?a.map(x=>x*this.dot(a,b)/q):a.map(()=>0)},   /* the part of b that lies along a */
+  det:m=>m[0]*m[3]-m[1]*m[2],
+  inv(m){const D=this.det(m);return Math.abs(D)<1e-9?null:[m[3]/D,-m[1]/D,-m[2]/D,m[0]/D]},
+  mul:(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3]],
+};
+/* ---------- numbers ---------- */
+const num=x=>{if(!isFinite(x))return'–';const a=Math.abs(x);if(a<5e-10)return'0';const t=a>=1e6||a<.001?x.toExponential(2):String(+x.toPrecision(a>=1000?6:4));
+  return t.replace(/e\+?(-?)(\d+)/,(m,s,k)=>' × 10'+(s+k).replace(/[-\d]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)])).replace('-','−')},par=x=>x<0?`(${num(x)})`:num(x),vec=a=>'('+a.map(num).join(', ')+')';
+const rgbOf=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const SUP=['','','²','³','⁴'],snap=(v,s)=>+(Math.round(v/s)*s).toFixed(4),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* ---------- a flat drawing with handles to drag ---------- */
+function plane(host,label){
+  let drawn=null,api={};const K=40;
+  api.draw=(view,body,handles)=>{                       /* handles: [{name, at:[x,y], put(x,y)}] */
+    const [x0,y0,x1,y1]=view,W=(x1-x0)*K,H=(y1-y0)*K,X=x=>(x-x0)*K,Y=y=>(y1-y)*K,f=v=>v.toFixed(1),pts=a=>a.map(q=>f(X(q[0]))+' '+f(Y(q[1]))).join('L');
+    const p={poly:(a,c)=>`<path class="${c}" d="M${pts(a)}Z"/>`,polys:(as,c)=>`<path class="${c}" fill-rule="evenodd" d="${as.map(a=>'M'+pts(a)+'Z').join('')}"/>`,line:(a,b,c)=>`<path class="${c}" d="M${pts([a,b])}"/>`,dot:q=>`<circle class="c" cx="${f(X(q[0]))}" cy="${f(Y(q[1]))}" r="7"/>`,
+      text:(q,w,a='middle')=>`<text class="t" x="${f(X(q[0]))}" y="${f(Y(q[1])+6)}" text-anchor="${a}">${w}</text>`,
+      arrow(a,b,c){const u=X(b[0])-X(a[0]),v=Y(b[1])-Y(a[1]),l=Math.hypot(u,v);if(l<1)return'';const e=u/l,g=v/l,x=X(b[0]),y=Y(b[1]);return`<path class="${c} v" d="M${pts([a,b])}M${f(x-16*e+7*g)} ${f(y-16*g-7*e)}L${f(x)} ${f(y)}L${f(x-16*e-7*g)} ${f(y-16*g+7*e)}"/>`}};
+    const key=view+'|'+handles.map(h=>h.name);
+    if(drawn!==key){drawn=key;let g='';for(let x=Math.ceil(x0);x<=x1;x++)g+=`<path class="${x?'g':'ax'}" d="M${X(x)} 0V${H}"/>`;for(let y=Math.ceil(y0);y<=y1;y++)g+=`<path class="${y?'g':'ax'}" d="M0 ${Y(y)}H${W}"/>`;
+      host.innerHTML=`<svg class="plane" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${g}<g class="body"></g>${handles.map((h,i)=>`<g class="h" tabindex="0" role="button" aria-label="Move ${h.name}" data-i="${i}"><circle class="hit" r="32"/><circle class="knob" r="13"/></g>`).join('')}</svg>`;
+      const svg=host.firstChild;for(const el of svg.querySelectorAll('.h')){const go=(x,y)=>api.h[el.dataset.i].put(snap(clamp(x,x0+.5,x1-.5),.5),snap(clamp(y,y0+.5,y1-.5),.5),x,y);
+        el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);e.preventDefault();el.focus({preventScroll:true})};
+        el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId))return;const b=svg.getBoundingClientRect();go(x0+(e.clientX-b.left)/b.width*(x1-x0),y1-(e.clientY-b.top)/b.height*(y1-y0))};
+        el.onkeydown=e=>{const m={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,.5],ArrowDown:[0,-.5]}[e.key];if(m){e.preventDefault();const q=api.h[el.dataset.i].at;go(q[0]+m[0],q[1]+m[1])}}}}
+    api.h=handles;host.querySelector('.body').innerHTML=body(p);host.querySelectorAll('.h').forEach((el,i)=>el.setAttribute('transform',`translate(${f(X(handles[i].at[0]))} ${f(Y(handles[i].at[1]))})`))};
+  /* the tap area stays 44 px or more, however small the drawing is shown */
+  const fit=()=>{const g=host.firstChild;if(g&&g.clientWidth)for(const c of g.querySelectorAll('.hit'))c.setAttribute('r',Math.max(32,23*g.viewBox.baseVal.width/g.clientWidth))};new ResizeObserver(fit).observe(host);const draw=api.draw;api.draw=(...a)=>{draw(...a);fit()};
+  return api}
+/* ---------- a solid drawing that turns ---------- */
+function space(cv,tilt,out,view,redraw){
+  const go=()=>{view.tilt=clamp(view.tilt,-80,80);tilt.value=view.tilt;out.value=Math.round(view.tilt)+'°';redraw()};let last=null;
+  tilt.oninput=()=>{view.tilt=+tilt.value;go()};cv.onpointerdown=e=>{last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;
+  cv.onpointermove=e=>{if(!last)return;view.turn+=(e.clientX-last[0])*.6;view.tilt+=(e.clientY-last[1])*.4;last=[e.clientX,e.clientY];go()};
+  cv.onkeydown=e=>{const m={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(m){e.preventDefault();view.turn+=m[0];view.tilt+=m[1];go()}};
+  new ResizeObserver(()=>redraw()).observe(cv);
+  /* faces: [{p:[[x,y,z]…], n:[x,y,z] outward, edge}], marks: [{line:[a,b],c,dash,w,arrow}|{dot}|{text,at}] */
+  return{sync:go,paint(faces,marks,reach,mid=[0,0,0]){
+    const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const r=Math.min(3,window.devicePixelRatio||1);cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);
+    const a=view.turn*PI/180,t=view.tilt*PI/180,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(t),st=Math.sin(t),k=Math.min(w,h)*.43/reach;
+    const turn=([x,y,z])=>{const u=x*ca-y*sa,v=x*sa+y*ca;return[u,v*st+z*ct,v*ct-z*st]},P=q=>{const g=turn([q[0]-mid[0],q[1]-mid[1],q[2]-mid[2]]);return[w/2+k*g[0],h/2-k*g[1],g[2]]};
+    const mix=(p,q,s)=>{const A=rgbOf(p),B=rgbOf(q);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*s))})`},lo=css('--fill'),hi=css('--blue'),L=[-.45,.65,-.61];
+    faces.map(f=>({f,n:turn(f.n),q:f.p.map(P)})).filter(o=>o.n[2]<1e-6).map(o=>({...o,z:o.q.reduce((s,q)=>s+q[2],0)/o.q.length})).sort((x,y)=>y.z-x.z).forEach(({f,n,q})=>{
+      const m=Math.max(0,MATH.dot(n,L)),col=mix(hi,lo,.35+.65*m);c.beginPath();q.forEach((g,i)=>i?c.lineTo(g[0],g[1]):c.moveTo(g[0],g[1]));c.closePath();c.globalAlpha=f.alpha||1;c.fillStyle=col;c.fill();c.lineJoin='round';c.strokeStyle=f.edge?hi:col;c.lineWidth=f.edge?1.6:.8;c.stroke();c.globalAlpha=1});
+    for(const m of marks){c.strokeStyle=c.fillStyle=css(m.c||'--red');c.lineWidth=m.w||2;c.setLineDash(m.dash?[4,4]:[]);
+      if(m.line){const q=m.line.map(P);c.beginPath();q.forEach((g,i)=>i?c.lineTo(g[0],g[1]):c.moveTo(g[0],g[1]));c.stroke();
+        if(m.arrow){const[u,v]=q.slice(-2),l=Math.hypot(v[0]-u[0],v[1]-u[1]);if(l>8){const e=(v[0]-u[0])/l,g=(v[1]-u[1])/l;c.beginPath();c.moveTo(v[0],v[1]);c.lineTo(v[0]-12*e+5*g,v[1]-12*g-5*e);c.lineTo(v[0]-12*e-5*g,v[1]-12*g+5*e);c.closePath();c.fill()}}}
+      if(m.dot){const q=P(m.dot);c.beginPath();c.arc(q[0],q[1],5.5,0,7);c.fill()}
+      if(m.text){const q=P(m.at);c.setLineDash([]);c.font='italic 600 17px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle=css('--panel');c.strokeText(m.text,q[0]+(m.dx||0),q[1]+(m.dy||0));c.fillStyle=css('--ink');c.fillText(m.text,q[0]+(m.dx||0),q[1]+(m.dy||0))}}
+    c.setLineDash([])}}}
+/* ---------- how each entry is drawn and changed. d holds its sizes ---------- */
+const arc=(r,a,b,cx=0,cy=0,ry=r)=>Array.from({length:61},(_,i)=>{const t=a+(b-a)*i/60;return[cx+r*Math.cos(t),cy+ry*Math.sin(t)]}),pos=v=>Math.max(.5,v),far=(x,y)=>Math.max(.5,snap(Math.hypot(x,y),.5));
+const FLAT={
+  rect:{view:[-1,-1.6,11,8.6],d:{b:[6,10],h:[4,8]},draw:d=>[[[0,0],[d.b,0],[d.b,d.h],[0,d.h]]],drag:d=>[{name:'the corner',at:[d.b,d.h],put:(x,y)=>({b:pos(x),h:pos(y)})}],ask:'Keep the area the same, but make the shape tall instead of wide. What happens to Iₓ?'},
+  tri:{view:[-3,-1.6,11,8.6],d:{b:[8,10],h:[5,8],a:[3,10,-2]},draw:d=>[[[0,0],[d.b,0],[d.a,d.h]]],drag:d=>[{name:'the top corner',at:[d.a,d.h],put:(x,y)=>({a:clamp(x,-2,10),h:pos(y)})},{name:'the right end',at:[d.b,0],put:x=>({b:pos(x)})}],ask:'Slide the top corner sideways. Which rows change, and which stay put?'},
+  trap:{view:[-1,-1.6,11,8.6],d:{b:[8,10],a:[4,10],h:[4,8]},draw:d=>[[[0,0],[d.b,0],[(d.b+d.a)/2,d.h],[(d.b-d.a)/2,d.h]]],drag:d=>[{name:'the right end',at:[d.b,0],put:x=>({b:pos(x)})},{name:'the top right corner',at:[(d.b+d.a)/2,d.h],put:(x,y)=>({a:clamp(snap(2*x-d.b,.5),.5,10),h:pos(y)})}],ask:'Make the top as wide as the base. Which other shape do the formulas turn into?'},
+  circ:{view:[-6,-5.6,6,5.6],d:{r:[3,5]},draw:d=>[arc(d.r,0,2*PI)],drag:d=>[{name:'the edge',at:[d.r,0],put:(x,y,u,v)=>({r:far(u,v)})}],ask:'Double the radius. How many times bigger does each row get?'},
+  ring:{view:[-6,-5.6,6,5.6],d:{R:[4,5],r:[2.5,4.5]},draw:d=>[arc(d.R,0,2*PI),arc(d.r,0,2*PI)],fix:(d,k)=>{if(d.r>=d.R)k==='r'?d.r=d.R-.5:d.R>.5?d.r=d.R-.5:(d.R=1,d.r=.5)},drag:d=>[{name:'the outer edge',at:[d.R,0],put:(x,y,u,v)=>({R:Math.max(1,far(u,v))})},{name:'the inner edge',at:[0,d.r],put:(x,y,u,v)=>({r:far(u,v)})}],ask:'Make the hole bigger. The area drops fast. Does Iₓ drop as fast?'},
+  semi:{view:[-6,-1.6,6,6],d:{r:[4,5]},draw:d=>[arc(d.r,0,PI)],drag:d=>[{name:'the edge',at:[d.r,0],put:(x,y,u,v)=>({r:far(u,v)})}],ask:'Is the centroid above or below half the height? Why?'},
+  quart:{view:[-1,-1.6,11,8.6],d:{r:[6,8]},draw:d=>[[[0,0],...arc(d.r,0,PI/2)]],drag:d=>[{name:'the edge',at:[d.r,0],put:(x,y,u,v)=>({r:far(u,v)})}],ask:'Compare the centroid with the half circle. Which number is the same?'},
+  sect:{view:[-7,-6.6,7,6.6],d:{r:[5,6],al:[.7,3.1,.1,.05]},draw:d=>[[[0,0],...arc(d.r,-d.al,d.al)]],drag:d=>[{name:'the edge',at:[d.r*Math.cos(d.al),d.r*Math.sin(d.al)],put:(x,y,u,v)=>({r:Math.min(6,far(u,v)),al:clamp(snap(Math.abs(Math.atan2(v,u)),.05),.1,3.1)})}],ask:'Open the angle until the sector is almost a full circle. Where does the centroid go?'},
+  ell:{view:[-6,-5.6,6,5.6],d:{a:[4,5.5],b:[2.5,5]},draw:d=>[arc(d.a,0,2*PI,0,0,d.b)],drag:d=>[{name:'the side',at:[d.a,0],put:(x,y,u,v)=>({a:Math.min(5.5,pos(Math.abs(x)))})},{name:'the top',at:[0,d.b],put:(x,y,u,v)=>({b:Math.min(5,pos(Math.abs(y)))})}],ask:'Make a and b equal. Which shape do the formulas match now?'},
+};
+const NAME={al:'α',theta:'θ',phi:'φ'},N=40;
+const spin=prof=>{const o=[];for(let i=0;i+1<prof.length;i++){const[p,q]=[prof[i],prof[i+1]],dr=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dr,dz);if(l<1e-9)continue;for(let j=0;j<N;j++){const a=2*PI*j/N,b=2*PI*(j+1)/N,m=(a+b)/2,at=(r,t,z)=>[r*Math.cos(t),r*Math.sin(t),z],P=[at(p[0],a,p[1]),at(p[0],b,p[1]),at(q[0],b,q[1]),at(q[0],a,q[1])];
+  o.push({p:P,n:[dz/l*Math.cos(m),dz/l*Math.sin(m),-dr/l]})}}return o};
+const flatFaces=(pts,faces)=>{const c=[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);return faces.map(f=>{const p=f.map(i=>pts[i]),e=(i,j)=>p[i].map((v,k)=>v-p[j][k]);let n=MATH.cross(e(1,0),e(2,0));const l=MATH.len(n)||1;n=n.map(v=>v/l);if(MATH.dot(n,p[0].map((v,k)=>v-c[k]))<0)n=n.map(v=>-v);return{p,n,edge:1}})};
+const half=(r,z,a,b,k=r)=>Array.from({length:21},(_,i)=>{const t=a+(b-a)*i/20;return[Math.max(0,r*Math.cos(t)),z+k*Math.sin(t)]}),boxPts=(a,b,c)=>[0,1,2,3,4,5,6,7].map(i=>[(i&1?1:-1)*a/2,(i&2?1:-1)*b/2,i&4?c:0]),boxF=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
+const M=['m',2,10];   /* mass */
+const SOLID={
+  box:{d:{a:[4,6],b:[3,6],c:[2,6]},mesh:d=>flatFaces(boxPts(d.a,d.b,d.c),boxF),dim:d=>[['a',[-d.a/2,-d.b/2,0],[d.a/2,-d.b/2,0]],['b',[d.a/2,-d.b/2,0],[d.a/2,d.b/2,0]],['c',[-d.a/2,-d.b/2,0],[-d.a/2,-d.b/2,d.c]]],h:d=>d.c,ask:'Which side can you stretch without changing I_z?'},
+  cyl:{d:{r:[2,4],h:[4,6]},mesh:d=>spin([[0,0],[d.r,0],[d.r,d.h],[0,d.h]]),dim:d=>[['r',[0,0,d.h],[d.r,0,d.h]],['h',[-d.r,0,0],[-d.r,0,d.h]]],h:d=>d.h,ask:'Find a height and a radius that make Iₓ and I_z equal.'},
+  tube:{d:{R:[2.5,4],r:[1.5,3.5],h:[4,6]},fix:(d,k)=>{if(d.r>=d.R)k==='r'?d.r=d.R-.5:d.R>.5?d.r=d.R-.5:(d.R=1,d.r=.5)},mesh:d=>spin([[d.r,0],[d.R,0],[d.R,d.h],[d.r,d.h],[d.r,0]]),dim:d=>[['R',[0,0,d.h],[d.R,0,d.h]],['r',[0,0,d.h],[0,-d.r,d.h]],['h',[-d.R,0,0],[-d.R,0,d.h]]],h:d=>d.h,ask:'Keep the mass the same and thin the wall. Does I_z go up or down?'},
+  cone:{d:{r:[2.5,4],h:[5,6]},mesh:d=>spin([[0,0],[d.r,0],[0,d.h]]),dim:d=>[['r',[0,0,0],[d.r,0,0]],['h',[-d.r,0,0],[-d.r,0,d.h]]],h:d=>d.h,ask:'How many of these cones fill a cylinder of the same radius and height?'},
+  ball:{d:{r:[3,4]},mesh:d=>spin(half(d.r,d.r,-PI/2,PI/2)),dim:d=>[['r',[0,0,d.r],[d.r,0,d.r]]],h:d=>2*d.r,ask:'Double the radius. Why does the volume grow faster than the surface?'},
+  shell:{d:{r:[3,4]},mesh:d=>spin(half(d.r,d.r,-PI/2,PI/2)),dim:d=>[['r',[0,0,d.r],[d.r,0,d.r]]],h:d=>2*d.r,ask:'Compare it with the solid ball. Which one is harder to spin, for the same mass?'},
+  hemi:{d:{r:[3.5,4]},mesh:d=>spin([[0,0],...half(d.r,0,0,PI/2)]),dim:d=>[['r',[0,0,0],[d.r,0,0]]],h:d=>d.r,ask:'Is the center of mass above or below half the height? Why?'},
+  elld:{d:{a:[4,4],b:[2.5,4],c:[2,4]},mesh:d=>spin(half(1,1,-PI/2,PI/2)).map(f=>{const n=[f.n[0]/d.a,f.n[1]/d.b,f.n[2]/d.c],l=MATH.len(n);return{p:f.p.map(q=>[q[0]*d.a,q[1]*d.b,q[2]*d.c]),n:n.map(v=>v/l)}}),dim:d=>[['a',[0,0,d.c],[d.a,0,d.c]],['b',[0,0,d.c],[0,-d.b,d.c]],['c',[0,0,d.c],[0,0,2*d.c]]],h:d=>2*d.c,ask:'Make all three equal. Which solid do the formulas match now?'},
+  tor:{d:{R:[3,4],r:[1,2]},fix:(d,k)=>{if(d.r>=d.R)k==='r'?d.r=Math.max(.5,d.R-.5):d.R>.5?d.r=d.R-.5:(d.R=1,d.r=.5)},mesh:d=>spin(Array.from({length:25},(_,i)=>{const t=2*PI*i/24;return[d.R+d.r*Math.cos(t),d.r+d.r*Math.sin(t)]})),dim:d=>[['R',[0,0,d.r],[d.R,0,d.r]],['r',[d.R,0,d.r],[d.R,0,2*d.r]]],h:d=>2*d.r,ask:'The center of mass is in the hole, where there is no material. Is that a problem?'},
+  rod:{d:{L:[5,6]},mesh:d=>spin([[0,0],[.08,0],[.08,d.L],[0,d.L]]),dim:d=>[['L',[-.5,0,0],[-.5,0,d.L]]],h:d=>d.L,ask:'Which is harder: turning the rod about its middle, or about one end?'},
+};
+const REG={ask:{tetra:'Doubling the edge multiplies the volume by how much?',cube:'Which regular solid has faces that meet at a right angle?',octa:'Add its face angle to the tetrahedron’s. What do you get?',dodeca:'Compare the inner and outer radius. Is it rounder than a cube?',icosa:'Of the five, which one is closest to a ball?'}};
+const COORD={polar:{r:[4,5],theta:[40,360]},cylco:{r:[3,5],theta:[40,360],z:[3,5]},sphco:{r:[4.5,5],theta:[50,180],phi:[40,360]}};
+const COASK={polar:'Keep r the same and change θ. What path does the point follow?',cylco:'Which one of the three numbers moves the point straight up?',sphco:'Set θ to 0. Does φ still matter?'};
+/* ---------- state: tidied when it is read, so odd or old saved work still opens ---------- */
+const START={pick:'tri',unit:'',sizes:{},base:{},turn:-35,tilt:22,vop:'dot',A:[4,1],B:[1,3],v3:[3,0,0,1,3,1],vturn:-30,vtilt:24,m:[2,-.5,.5,1.5],n:[0,-1,1,0]};
+const defs=e=>e.kind==='flat'?FLAT[e.id].d:e.kind==='solid'?{...SOLID[e.id].d,m:[2,10]}:e.kind==='regular'?{a:[3,5]}:COORD[e.id];
+const lim=(k,def)=>({v:def[0],max:def[1],min:def[2]??(['theta','phi'].includes(k)?0:.5),step:def[3]??(['theta','phi'].includes(k)?5:.5)});
+const first=e=>Object.fromEntries(Object.entries(defs(e)).map(([k,v])=>[k,v[0]]));
+const S=clone(START);
+{const o=store.get(KEY+'work')||{},nums=(v,n,lo,hi)=>Array.isArray(v)&&v.length===n&&v.every(x=>typeof x==='number'&&isFinite(x))?v.map(x=>clamp(x,lo,hi)):null,one=(k,lo,hi)=>{if(typeof o[k]==='number'&&isFinite(o[k]))S[k]=clamp(o[k],lo,hi)};
+  if(TABLES.some(t=>t.id===o.pick))S.pick=o.pick;if(['','mm','cm','m','in','ft'].includes(o.unit))S.unit=o.unit;if(['add','sub','dot','cross'].includes(o.vop))S.vop=o.vop;one('turn',-1e5,1e5);one('tilt',-80,80);one('vturn',-1e5,1e5);one('vtilt',-80,80);
+  S.A=nums(o.A,2,-5.5,5.5)||S.A;S.B=nums(o.B,2,-5.5,5.5)||S.B;S.v3=nums(o.v3,6,-9,9)||S.v3;S.m=nums(o.m,4,-4.5,4.5)||S.m;S.n=nums(o.n,4,-9,9)||S.n;
+  for(const t of TABLES){const g=o.sizes&&o.sizes[t.id];if(!g)continue;const d=first(t);for(const k in d){const l=lim(k,defs(t)[k]);if(typeof g[k]==='number'&&isFinite(g[k]))d[k]=clamp(g[k],l.min,l.max)}const fx=(FLAT[t.id]||SOLID[t.id]||{}).fix;if(fx)fx(d,'r');S.sizes[t.id]=d}}
+let timer=0;const keep=()=>{clearTimeout(timer);timer=setTimeout(()=>store.set(KEY+'work',{...S,base:undefined}),250)};
+addEventListener('pagehide',()=>store.set(KEY+'work',{...S,base:undefined}));
+const cur=()=>TABLES.find(t=>t.id===S.pick),size=e=>S.sizes[e.id]||(S.sizes[e.id]=first(e)),pretty=t=>t.replace('Iₓ','I<sub>x</sub>').replace(/I_z/g,'I<sub>z</sub>');
+/* ---------- shapes, solids, and coordinates ---------- */
+const flatP=plane($('shPlane'),'The shape, with handles to drag'),V1={get turn(){return S.turn},set turn(v){S.turn=v},get tilt(){return S.tilt},set tilt(v){S.tilt=v}},sp1=space($('shCv'),$('shTilt'),$('shTiltOut'),V1,()=>{paintShape();keep()});
+$('shSel').innerHTML=[['flat','Flat Shapes'],['solid','Solids'],['regular','The Five Regular Solids'],['coord','Coordinate Systems']].map(([k,n])=>`<optgroup label="${n}">${TABLES.filter(t=>t.kind===k).map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</optgroup>`).join('');
+const axes=l=>[['x',[l,0,0]],['y',[0,l,0]],['z',[0,0,l]]].flatMap(([t,q])=>[{line:[[0,0,0],q],c:'--ink',w:1.3,arrow:1},{text:t,at:q.map(v=>v*1.09)}]);
+function paintShape(){const e=cur(),d=size(e);if(e.kind==='flat'){const F=FLAT[e.id];flatP.draw(F.view,p=>{const o=F.draw(d),v=k=>{const i=e.rows.findIndex(r=>r[0]===(k==='x'?XB:YB));return e.rows[i][2](d)},C=[v('x'),v('y')];return p.polys(o,'f')+p.dot(C)},F.drag(d).map(h=>({...h,put:(...a)=>setSize(h.put(...a))})));return}
+  if(e.kind==='coord'){const t=d.theta*PI/180,u=(d.phi||0)*PI/180,q={r:d.r,theta:t,phi:u,z:d.z},P=e.pos.map(([,f])=>f(q)),az=e.id==='sphco'?u:t;while(P.length<3)P.push(0);const flat=[P[0],P[1],0],bow=(f,n=30)=>Array.from({length:n+1},(_,i)=>f(i/n)),k=1.3;
+    const ms=[...axes(5).slice(0,e.id==='polar'?4:6),{line:[[0,0,0],flat],c:e.id==='sphco'?'--blue':'--red',dash:e.id==='sphco'},{line:bow(s=>[k*Math.cos(az*s),k*Math.sin(az*s),0])},{text:e.id==='sphco'?'φ':'θ',at:[1.9*Math.cos(az/2),1.9*Math.sin(az/2),0]}];
+    if(e.id==='cylco')ms.push({line:[flat,P]},{text:'z',at:[P[0],P[1],P[2]/2],dx:12},{text:'r',at:flat.map(v=>v/2),dy:-12});if(e.id==='polar')ms.push({text:'r',at:flat.map(v=>v*.6),dy:-14});
+    if(e.id==='sphco')ms.push({line:[[0,0,0],P]},{line:[flat,P],c:'--blue',dash:1},{line:bow(s=>[k*Math.sin(t*s)*Math.cos(u),k*Math.sin(t*s)*Math.sin(u),k*Math.cos(t*s)])},{text:'θ',at:[1.9*Math.sin(t/2)*Math.cos(u),1.9*Math.sin(t/2)*Math.sin(u),1.9*Math.cos(t/2)]},{text:'r',at:P.map(v=>v*.6),dy:-14});
+    ms.push({dot:P});sp1.paint([],ms,5.8,[0,0,e.id==='polar'?0:1]);return}
+  let faces,marks=[],mid;if(e.kind==='regular'){faces=flatFaces(e.pts.map(p=>p.map(v=>v*d.a)),e.faces);const a=S.turn*PI/180,t=S.tilt*PI/180,to=[-Math.sin(a)*Math.cos(t),-Math.cos(a)*Math.cos(t),Math.sin(t)],[f,g]=faces.reduce((x,y)=>MATH.dot(y.n,to)>MATH.dot(x.n,to)?y:x).p;   /* mark an edge of the face that looks at you */marks=[{line:[f,g],w:3},{text:'a',at:f.map((v,i)=>(v+g[i])/2*1.14)}];mid=[0,0,0]}
+  else{const G=SOLID[e.id],z=e.rows.find(r=>r[0]===ZB)[2](d);faces=G.mesh(d);mid=[0,0,G.h(d)/2];for(const[n,a,b]of G.dim(d)){const m=a.map((v,i)=>(v+b[i])/2);marks.push({line:[a,b]},{text:n,at:m,dx:n==='h'||n==='L'||n==='c'&&e.id==='box'?-14:0,dy:n==='h'||n==='L'?0:n==='c'?0:-13})}marks.push({dot:[0,0,z]})}
+  const need=Math.max(...faces.flatMap(f=>f.p.map(q=>MATH.len(q.map((v,i)=>v-mid[i])))));
+  sp1.paint(faces,marks,e.kind==='regular'?5.2*need/d.a:Math.max(4.2,need*1.05),mid)}
+const XB='<i class="obar">x</i>',YB='<i class="obar">y</i>',ZB='<i class="obar">z</i>';
+function fillShape(){const e=cur(),d=size(e),u=S.unit,b=S.base[e.id];
+  if(e.kind==='coord'){const q={...d,theta:d.theta*PI/180,phi:(d.phi||0)*PI/180};$('shTable').innerHTML=e.show.map(([l,a],i)=>i?`<tr><th>${l}</th><td colspan="2" style="text-align:left;font-weight:400">${a.join('<br>')}</td></tr>`:a.map((m,j)=>`<tr><th>${j?'':l}</th><td>${m}</td><td>${num(e.pos[j][1](q))}</td></tr>`).join('')).join('')}
+  else $('shTable').innerHTML=e.rows.map(([l,m,f,p,mass])=>{const v=f(d),w=b?f(b):v,un=u&&p>0?' '+(mass?(u==='in'||u==='ft'?'lbm·':'kg·'):'')+u+SUP[p]:'',k=v/w;return`<tr><th>${l}</th><td>${m}</td><td>${p<0?num(v*180/PI)+'°':num(v)+un}${b&&p>0&&isFinite(k)&&Math.abs(k-1)>1e-6?`<small>× ${num(k)}</small>`:''}</td></tr>`}).join('');
+  const w=$('shWrap');w.classList.remove('long');w.classList.toggle('long',w.scrollWidth>w.clientWidth+1);   /* too wide for this screen: each formula gets a line of its own */
+  for(const i of $('shSliders').querySelectorAll('input')){const k=i.dataset.k;i.value=d[k];i.parentNode.querySelector('output').value=num(d[k])+(['theta','phi'].includes(k)?'°':'')}
+  $('shCv').setAttribute('aria-label',`${e.name}: ${Object.entries(d).map(([k,v])=>`${NAME[k]||k} = ${num(v)}`).join(', ')}`)}
+function setSize(ch){const e=cur(),d=size(e),D=defs(e);let last;for(const k in ch){const l=lim(k,D[k]);d[k]=clamp(ch[k],l.min,l.max);last=k}const G=FLAT[e.id]||SOLID[e.id];if(G&&G.fix)G.fix(d,last);if(!S.base[e.id])S.base[e.id]=first(e);fillShape();paintShape();keep()}
+function choose(id,quiet){S.pick=id;const e=cur(),D=defs(e),flat=e.kind==='flat';$('shSel').value=id;$('shPlane').hidden=!flat;$('shSpace').hidden=flat;txt('shDims',(e.dims[1]===' '?e.dims:e.dims[0].toUpperCase()+e.dims.slice(1))+(e.kind==='solid'?', mass m':'')+(e.kind==='regular'?'. Every edge has length a.':'.'));
+  $('shNote').innerHTML=e.note||'';$('shNote').hidden=!e.note;$('shAsk').innerHTML=pretty(flat?FLAT[id].ask:e.kind==='solid'?SOLID[id].ask:e.kind==='regular'?REG.ask[id]:COASK[id]);$('shUnitRow').hidden=e.kind==='coord';$('shUnit').value=S.unit;$('shDouble').hidden=$('shBase').hidden=$('shTimes').hidden=e.kind==='coord';
+  $('shSliders').innerHTML=Object.entries(D).map(([k,v])=>{const l=lim(k,v);return`<div class="row"><label for="sz-${k}">${k==='m'?'Mass m':NAME[k]||k}</label><input type="range" id="sz-${k}" data-k="${k}" min="${l.min}" max="${l.max}" step="${l.step}"><output for="sz-${k}"></output></div>`}).join('');
+  for(const i of $('shSliders').querySelectorAll('input'))i.oninput=()=>setSize({[i.dataset.k]:+i.value});fillShape();paintShape();keep();if(!quiet)say(e.name)}
+$('shSel').onchange=()=>choose($('shSel').value);const step=n=>choose(TABLES[(TABLES.findIndex(t=>t.id===S.pick)+n+TABLES.length)%TABLES.length].id);$('shPrev').onclick=()=>step(-1);$('shNext').onclick=()=>step(1);$('shUnit').onchange=()=>{S.unit=$('shUnit').value;fillShape();keep()};
+$('shBase').onclick=()=>{S.base[S.pick]={...size(cur())};fillShape();say('The small × numbers now compare with this size.')};
+$('shDouble').onclick=()=>{const e=cur(),d=size(e),D=defs(e),L=Object.keys(d).filter(k=>k!=='m'&&k!=='al');let k=1;while(L.some(x=>d[x]*2*k>D[x][1]||d[x]*2*k<(D[x][2]??0)))k/=2;   /* too big to double: shrink first, so the doubled one fits */
+  for(const x of L)d[x]*=k;S.base[e.id]={...d};for(const x of L)d[x]*=2;fillShape();paintShape();keep();say('Every length is doubled. The small × numbers show how much each value grew.')};
+$('shReset').onclick=()=>{const e=cur();S.sizes[e.id]=first(e);delete S.base[e.id];fillShape();paintShape();keep()};
+/* ---------- vectors in 2D ---------- */
+const vp=plane($('vecPlane'),'Vectors A and B, with tips to drag');
+const VASK={add:'Swap A and B. Does the sum move?',sub:'A − B points from one tip to the other. Which way?',dot:'Make the dot product zero. What is the angle?',cross:'Make the cross product zero, then negative. What did B have to do?'};
+function drawVec(){const{A,B}=S,op=S.vop,sum=[A[0]+B[0],A[1]+B[1]],dif=[A[0]-B[0],A[1]-B[1]],dot=MATH.dot(A,B),cr=MATH.cross([...A,0],[...B,0])[2],on=MATH.along(A,B),an=MATH.angle(A,B),tag=(q,t)=>{const l=MATH.len(q)||1;return[[q[0]+q[0]/l*.7,q[1]+q[1]/l*.7],t]};
+  for(const b of $('vecOp').children)b.setAttribute('aria-pressed',b.dataset.v===op);
+  vp.draw(op==='add'?[-9,-7,9,7]:[-6,-5.6,6,5.6],p=>(op==='cross'?p.poly([[0,0],A,sum,B],'f'):'')+(op==='add'?p.line(A,sum,'k')+p.line(B,sum,'k')+p.arrow([0,0],sum,'s'):'')+(op==='sub'?p.arrow(B,A,'s'):'')+(op==='dot'?p.line(B,on,'k')+p.arrow([0,0],on,'s'):'')+p.arrow([0,0],A,'e')+p.arrow([0,0],B,'d')+p.text(...tag(A,'A'))+p.text(...tag(B,'B')),
+    [{name:'the tip of A',at:A,put:(x,y)=>{S.A=[clamp(x,-5,5),clamp(y,-5,5)];drawVec();keep()}},{name:'the tip of B',at:B,put:(x,y)=>{S.B=[clamp(x,-5,5),clamp(y,-5,5)];drawVec();keep()}}]);
+  const sx=i=>'<sub>'+'xy'[i]+'</sub>',rows={add:[['A + B',`(A${sx(0)} + B${sx(0)}, A${sx(1)} + B${sx(1)})`,`(${par(A[0])} + ${par(B[0])}, ${par(A[1])} + ${par(B[1])})`,vec(sum)],['Length','√(x² + y²)','',num(MATH.len(sum))]],
+    sub:[['A − B',`(A${sx(0)} − B${sx(0)}, A${sx(1)} − B${sx(1)})`,`(${par(A[0])} − ${par(B[0])}, ${par(A[1])} − ${par(B[1])})`,vec(dif)],['Length','the distance between the tips','',num(MATH.len(dif))]],
+    dot:[['A · B',`A${sx(0)}B${sx(0)} + A${sx(1)}B${sx(1)}`,`${par(A[0])} × ${par(B[0])} + ${par(A[1])} × ${par(B[1])}`,num(dot)],['Along A','the part of B along A','(A · B / A · A) A',vec(on)]],
+    cross:[['A × B',`A${sx(0)}B${sx(1)} − A${sx(1)}B${sx(0)}, along z`,`${par(A[0])} × ${par(B[1])} − ${par(A[1])} × ${par(B[0])}`,num(cr)],['Shaded area','the size of A × B','',num(Math.abs(cr))]]}[op];
+  $('vecTable').innerHTML=[['A, B','','',vec(A)+', '+vec(B)],...rows,['Angle','cos θ = A · B / (|A| |B|)','',an===null?'none':num(an)+'°']].map(([a,b,c,v])=>`<tr><th>${a}</th><td>${b}${c?`<small>${c}</small>`:''}</td><td>${v}</td></tr>`).join('');txt('vecAsk',VASK[op])}
+$('vecOp').onclick=e=>{const b=e.target.closest('button');if(b){S.vop=b.dataset.v;drawVec();keep()}};$('vecReset').onclick=()=>{S.A=clone(START.A);S.B=clone(START.B);drawVec();keep()};
+/* ---------- vectors in 3D ---------- */
+const field=(id,label,v)=>`<input type="number" step="0.5" id="${id}" aria-label="${label}" value="${v}">`,typed=(i,lo,hi,put)=>{i.oninput=()=>{const v=parseFloat(i.value);if(isFinite(v)){put(clamp(v,lo,hi));keep()}};};
+$('v3In').innerHTML=['A','B'].map((n,i)=>`<div><span>${n}</span>${['x','y','z'].map((c,j)=>field('v3'+n+c,`${n} ${c}`,S.v3[i*3+j])).join('')}</div>`).join('');
+const V2={get turn(){return S.vturn},set turn(v){S.vturn=v},get tilt(){return S.vtilt},set tilt(v){S.vtilt=v}},sp2=space($('v3Cv'),$('v3Tilt'),$('v3TiltOut'),V2,()=>{draw3();keep()});
+function draw3(){const A=S.v3.slice(0,3),B=S.v3.slice(3),C=MATH.cross(A,B),big=Math.max(1,MATH.len(A),MATH.len(B),MATH.len(A.map((v,i)=>v+B[i]))),l=MATH.len(C),q=l>big?C.map(v=>v*big/l):C,sum=A.map((v,i)=>v+B[i]),an=MATH.angle(A,B),ar=(v,t,c)=>MATH.len(v)?[{line:[[0,0,0],v],c,w:3.5,arrow:1},{text:t,at:v.map(x=>x*1.12)}]:[];
+  const n=l?C.map(v=>v/l):[0,0,1],pg={p:[[0,0,0],A,sum,B],edge:1,alpha:.55};sp2.paint(l?[{...pg,n},{...pg,n:n.map(v=>-v)}]:[],[...axes(big),...ar(A,'A','--blue'),...ar(B,'B','--red'),...ar(q,'A × B','--ink')],big*1.25);
+  $('v3Cv').setAttribute('aria-label',`A is ${vec(A)}, B is ${vec(B)}, and A cross B is ${vec(C)}`);
+  const s=(a,b)=>`A<sub>${a}</sub>B<sub>${b}</sub>`;$('v3Table').innerHTML=[['A × B',`(${s('y','z')} − ${s('z','y')}, ${s('z','x')} − ${s('x','z')}, ${s('x','y')} − ${s('y','x')})`,vec(C)],['|A × B|','area of the shaded shape',num(l)],['A · B',`${s('x','x')} + ${s('y','y')} + ${s('z','z')}`,num(MATH.dot(A,B))],['Angle','cos θ = A · B / (|A| |B|)',an===null?'none':num(an)+'°'],['Lengths','|A|, |B|',num(MATH.len(A))+', '+num(MATH.len(B))]].map(([a,b,v])=>`<tr><th>${a}</th><td>${b}</td><td>${v}</td></tr>`).join('')}
+[...$('v3In').querySelectorAll('input')].forEach((i,j)=>{typed(i,-9,9,v=>{S.v3[j]=v;draw3()});i.onblur=()=>i.value=S.v3[j]});
+/* ---------- matrices ---------- */
+const mp=plane($('matPlane'),'What the matrix does to a square'),PRE={'Do Nothing':[1,0,0,1],'Turn 30°':[.866,-.5,.5,.866],'Turn 90°':[0,-1,1,0],Stretch:[2.5,0,0,1],Shear:[1,1.5,0,1],Mirror:[-1.5,0,0,1.5],Flatten:[2,1,1,.5]};
+$('matPre').innerHTML=Object.keys(PRE).map(k=>`<button type="button" class="btn sm">${k}</button>`).join('');$('matPre').onclick=e=>{const b=e.target.closest('button');if(b){S.m=[...PRE[b.textContent]];drawMat();keep();say(b.textContent)}};
+const cells=(id,name,m)=>['a','b','c','d'].map((c,i)=>field(id+c,`${name}, row ${i<2?1:2}, column ${i%2+1}`,m[i])).join('');$('matIn').innerHTML=cells('mA','Matrix A',S.m);let lit=0;
+$('mul').innerHTML=`<p><span>A</span><span class="oft-m" id="mulA"></span></p><p><span>× B</span><span class="oft-m" id="mulB">${cells('mB','Matrix B',S.n)}</span></p><p><span>=</span><span class="oft-m" id="mulC">${[0,1,2,3].map(i=>`<button type="button" class="btn" data-i="${i}"></button>`).join('')}</span></p>`;
+const F2=[[.2,.15],[.4,.15],[.4,.45],[.65,.45],[.65,.6],[.4,.6],[.4,.75],[.8,.75],[.8,.9],[.2,.9]];
+function drawMat(){const m=S.m,n=S.n,at=q=>[m[0]*q[0]+m[1]*q[1],m[2]*q[0]+m[3]*q[1]],D=MATH.det(m),I=MATH.inv(m),row=a=>`${num(a[0])}, ${num(a[1])}<br>${num(a[2])}, ${num(a[3])}`;
+  mp.draw([-5,-4.6,5,4.6],p=>p.poly([[0,0],[1,0],[1,1],[0,1]],'k')+p.poly([[0,0],[1,0],[1,1],[0,1]].map(at),'f')+p.poly(F2.map(at),'ff')+p.arrow([0,0],[m[0],m[2]],'e')+p.arrow([0,0],[m[1],m[3]],'d'),[{name:'the first column',at:[m[0],m[2]],put:(x,y)=>{S.m[0]=x;S.m[2]=y;drawMat();keep()}},{name:'the second column',at:[m[1],m[3]],put:(x,y)=>{S.m[1]=x;S.m[3]=y;drawMat();keep()}}]);
+  [...$('matIn').children].forEach((i,j)=>{if(document.activeElement!==i)i.value=+m[j].toFixed(3)});
+  $('matTable').innerHTML=[['Determinant','a d − b c',`${par(m[0])} × ${par(m[3])} − ${par(m[1])} × ${par(m[2])}`,num(D)],['Area','grows by |det|','',num(Math.abs(D))+' times'],['Flipped?','when det is below 0','',D<-1e-9?'yes':'no'],['Transpose','swap rows and columns','',row([m[0],m[2],m[1],m[3]])],['Inverse','(1 / det) × (d, −b; −c, a)','',I?row(I):'none']].map(([a,b,c,v])=>`<tr><th>${a}</th><td>${b}${c?`<small>${c}</small>`:''}</td><td>${v}</td></tr>`).join('');
+  const C=MATH.mul(m,n),E=MATH.mul(n,m),r=lit>>1,k=lit%2;$('mulA').innerHTML=m.map((v,i)=>`<span class="${i>>1===r?'lit':''}">${num(v)}</span>`).join('');[...$('mulB').children].forEach((i,j)=>i.classList.toggle('lit',j%2===k));
+  [...$('mulC').children].forEach((b,i)=>{b.textContent=num(C[i]);b.setAttribute('aria-pressed',i===lit);b.setAttribute('aria-label',`Answer row ${(i>>1)+1}, column ${i%2+1}: ${num(C[i])}`)});
+  txt('mulWhy',`Row ${r+1} of A times column ${k+1} of B: ${par(m[2*r])} × ${par(n[k])} + ${par(m[2*r+1])} × ${par(n[2+k])} = ${num(C[lit])}`);const same=C.every((v,i)=>Math.abs(v-E[i])<1e-9);txt('mulSwap',same?'Here, B times A gives the same answer. That is not usual.':`B times A is different: ${num(E[0])}, ${num(E[1])} on top, and ${num(E[2])}, ${num(E[3])} below. The order matters.`)}
+[...$('matIn').children].forEach((i,j)=>{typed(i,-4.5,4.5,v=>{S.m[j]=v;drawMat()});i.onblur=()=>drawMat()});[...$('mulB').children].forEach((i,j)=>{typed(i,-9,9,v=>{S.n[j]=v;drawMat()});i.onblur=()=>i.value=S.n[j]});
+$('mulC').onclick=e=>{const b=e.target.closest('button');if(b){lit=+b.dataset.i;drawMat()}};
+/* ---------- the printed tables ---------- */
+const arts=[...$('allGroup').querySelectorAll('article')];$('find').oninput=()=>{const w=$('find').value.toLowerCase().trim().split(/\s+/);for(const a of arts)a.hidden=!w.every(x=>a.dataset.k.includes(x));for(const s of $('allGroup').querySelectorAll('section'))s.hidden=![...s.querySelectorAll('article')].some(a=>!a.hidden);$('findNone').hidden=arts.some(a=>!a.hidden)};
+$('allGroup').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(b){choose(b.dataset.try);$('shapeGroup').open=true;$('shapeGroup').scrollIntoView({block:'start'});$('shSel').focus({preventScroll:true})}});
+addEventListener('resize',fillShape);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paintShape();draw3()});new MutationObserver(()=>{paintShape();draw3()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+choose(S.pick,true);drawVec();sp1.sync();sp2.sync();drawMat();
+
+/* ==== APP CODE END ==== */
+
+start();
+})();
+</script>
+</body>
+</html>

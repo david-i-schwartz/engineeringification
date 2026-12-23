@@ -48,6 +48,13 @@
       "code": "MOLE",
       "name": "Mechanics Overlay Lab, Engines Edition",
       "tagline": "The same lab with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB."
+    },
+    {
+      "file": "src/formula-tables.html",
+      "folder": "formula-tables",
+      "code": "OFT",
+      "name": "Open Formula Tables",
+      "tagline": "Formulas for shapes, solids, coordinates, vectors, and matrices that you can change and watch. The tables are free for any use (CC0)."
     }
   ]
 }
