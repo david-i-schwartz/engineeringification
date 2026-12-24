@@ -498,6 +498,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.19</b> (24 Dec 2026): Four new scenes. Pipes, Jets, and Drones: a pipe that narrows or widens, a bend and the force that holds it, a jet on a vane or a water wheel, and a drone that hovers. Ten examples. Rockets, Chains, and Leaky Tanks: a rocket that burns its fuel, a chain lifted off the floor or dropped on a scale, a rail car filling with sand, and a tank that drains. Ten examples. Two That Swing Together: two masses on springs, two pendulums tied by a spring, and a small mass that holds a shaking machine still, with the two modes that make up every motion. Eight examples. Belts and Band Brakes: flat belts, V-belts, and crossed belts, when they slip, and a band brake that helps itself. Seven examples. Long runs now play faster and very short ones slower, and the clock says so. The glossary has five new entries to go with them.</li>
             <li><b>1.18</b> (24 Dec 2026): A new name. Mechanics Overlay Lab is now Mechanics Overlay Tutorial. The web address is the same, and everything you saved is still here. The Lab edition is now the Standard edition, and the Lab solver is now the built-in solver. Nothing else changed.</li>
             <li><b>1.17</b> (23 Dec 2026): Four new scenes. Seen from Something That Turns: a puck on a turntable, a bead in a spinning tube or on a spinning hoop, a long throw over the turning Earth, and a ball dropped from a tower, with the same motion seen from the ground and from the moving view. Nine examples. Hits That Move and Spin: a bar pushed off center, a bat and its sweet spot, a ball that hits a bar, and a bullet that stops in a hanging rod. Eight examples. Spinning Things That Won’t Fall, in 3D: a wheel held at one end, a leaning top, a motorcycle wheel in a turn, and a throw that wobbles. Seven examples. Give It a Tiny Nudge: a scissor lift, a toggle press, a post held up by a spring, two legs and a spring, and a block on a round log, solved by virtual work and by the shape of the energy curve. Eight examples. The glossary has three new entries to go with them.</li>
             <li><b>1.16</b> (23 Dec 2026): Three new scenes. Slide, Skid, or Tip Over: a block on a ramp, a crate on a truck, a car on a curve, a bicycle or a car stopping hard, and a forklift, with which comes first and the limit for each. Eleven examples. Gears, Trains, and Planets: two gears, an idler, a two-step reducer, planetary gears with any part held, and a motor speeding up a geared load, all turning with their teeth in mesh. Eight examples. Cranks, Rockers, and Sliders: a slider and crank, a four-bar linkage, and a crank in a slotted arm, with positions, speeds, and accelerations as they turn, and where a linkage locks. Nine examples. The glossary has three new entries to go with them.</li>
@@ -931,12 +932,12 @@ function segDist(px, py, ax, ay, bx, by) {
 const Units = (() => {
   const FT = 0.3048, IN = 0.0254, LBM = 0.45359237, LBF = LBM * 9.80665, SLUG = LBF / FT;
   const SI = { m: 1, mm: 1e-3, cm: 1e-2, km: 1e3, kg: 1, g: 1e-3, N: 1, kN: 1e3, 'N·m': 1, 'kN·m': 1e3, 'N/m': 1, 'kN/m': 1e3, J: 1, kJ: 1e3, W: 1, kW: 1e3, Pa: 1, kPa: 1e3, MPa: 1e6,
-    'm/s': 1, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3 };
+    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3 };
   const US = { ft: FT, in: IN, mi: 5280 * FT, slug: SLUG, lbm: LBM, lbf: LBF, kip: 1e3 * LBF, 'lbf·ft': LBF * FT, 'kip·ft': 1e3 * LBF * FT, 'lbf/ft': LBF / FT, 'kip/ft': 1e3 * LBF / FT, 'ft·lbf': LBF * FT, 'ft·lbf/s': LBF * FT, hp: 550 * LBF * FT,
-    psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
-    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2 };
+    psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, 'in/s': IN, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
+    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'gal/min': 231 * IN ** 3 / 60 };
   const TO = { m: 'ft', mm: 'in', cm: 'in', km: 'mi', kg: 'slug', g: 'lbm', N: 'lbf', kN: 'kip', 'N·m': 'lbf·ft', 'kN·m': 'kip·ft', 'N/m': 'lbf/ft', 'kN/m': 'kip/ft', J: 'ft·lbf', kJ: 'ft·lbf', W: 'ft·lbf/s', kW: 'hp', Pa: 'psi', kPa: 'psi', MPa: 'psi',
-    'm/s': 'ft/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²' };
+    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min' };
   const LIST = Object.keys(SI), esc1 = s => s.replace(/[/]/g, '\\/'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
   const END = '(?![A-Za-z0-9_·/²³⁴⁵′Α-Ωα-ω])';
   const key = 'mol:units', S0 = '\uE000', S1 = '\uE001', OFF = 0xE100;
@@ -1349,7 +1350,7 @@ function sampleHistory(S, force) {
 
 /* ===== Main loop ===== */
 function advance(S, simDt) {
-  const h = S.def.h || 1 / 600;
+  const h = (typeof S.def.h === 'function' ? S.def.h(S) : S.def.h) || 1 / 600; // a scene whose runs can be very long or very short gives a function
   S.acc += simDt;
   let n = 0;
   while (S.acc >= h && n < 200000) {
@@ -1426,7 +1427,7 @@ function draw() {
     }
   }
   drawScaleBar();
-  $('#clock').textContent = `t = ${S.t.toFixed(3)} s${S.warp && S.warp !== 1 ? `  (slow ×${Math.round(1 / S.warp)})` : ''}`;
+  $('#clock').textContent = `t = ${S.t.toFixed(3)} s${!S.warp || S.warp === 1 ? '' : S.warp < 1 ? `  (slow ×${+(1 / S.warp).toPrecision(2)})` : `  (fast ×${+S.warp.toPrecision(2)})`}`;
   const b = S.banner;
   const hb = $('#hud-banner');
   if (b) { hb.hidden = false; const say = Units.text(b.text); if (hb.dataset.k !== say) { hb.innerHTML = `<div class="banner ${b.kind || ''}">${esc(say)}</div>`; hb.dataset.k = say; } }
@@ -4552,11 +4553,15 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   spin: ['Drums, Pulleys, and Swinging Bars', 'rotation rigid body torque moment angular acceleration inertia newton'],
   roll: ['Roll Down a Ramp', 'rotation rigid body friction wheel ball slip inertia energy'],
   gyro: ['Spinning Things That Won\'t Fall', 'gyroscope precession top wheel angular momentum torque-free wobble spin 3d rigid body nutation'],
+  belt: ['Belts and Band Brakes', 'belt drive pulley v-belt vee groove tension friction slip power torque capstan euler brake drum clutch machine transmission'],
   gears: ['Gears, Trains, and Planets', 'gear ratio torque teeth planetary epicyclic idler compound machine transmission inertia power'],
   linkage: ['Cranks, Rockers, and Sliders', 'linkage mechanism four-bar slider-crank piston engine instant center coriolis relative velocity rigid body kinematics grashof'],
   vibe: ['Mass, Spring, and Damper', 'vibration oscillation resonance frequency harmonic springs'],
+  pair: ['Two That Swing Together', 'coupled vibration oscillation mode modes normal two degrees of freedom beats resonance pendulum springs tuned mass damper absorber eigenvalue matrix'],
   power: ['Hoists, Hills, and Top Speed', 'work energy power efficiency conservation resistance'],
   springs: ['Slider Into Springs', 'work energy conservation potential spring friction'],
+  flow: ['Pipes, Jets, and Drones', 'steady flow conservation of mass continuity control volume momentum bernoulli pressure water hydraulics pipe bend elbow nozzle jet vane blade turbine pelton wheel propeller rotor thrust fluid'],
+  rocket: ['Rockets, Chains, and Leaky Tanks', 'variable mass conservation of mass momentum thrust fuel burn exhaust chain rope scale conveyor hopper sand rail car tank drain hole torricelli hydraulics'],
   collision: ['Two-Cart Collision', 'impulse conservation linear momentum energy restitution impact game physics engine contact'],
   cradle: ['Newton\'s Cradle', 'impulse conservation linear momentum energy contact impact collision game physics engine'],
   ballistic: ['Ballistic Pendulum', 'impulse conservation linear momentum energy impact collision bullet'],
@@ -4567,10 +4572,10 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
 const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
   ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'mass']]]],
-  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel', 'ride']], ['Machines That Turn', ['linkage', 'gears']]]],
+  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'rel', 'ride']], ['Machines That Turn', ['linkage', 'gears', 'belt']]]],
   ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge']], ['Fluids at Rest', ['fluid']]]],
-  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn']], ['Turning and Rolling', ['spin', 'roll', 'gyro']], ['Springs and Vibrations', ['vibe']]]],
-  ['Conservation Laws', 'What stays the same?', [['Mass', []], ['Energy, Work, and Power', ['power', 'springs']], ['Linear Momentum', ['collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit', 'offhit']]]],
+  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn']], ['Turning and Rolling', ['spin', 'roll', 'gyro']], ['Springs and Vibrations', ['vibe', 'pair']]]],
+  ['Conservation Laws', 'What stays the same?', [['Mass in Motion', ['flow', 'rocket']], ['Energy, Work, and Power', ['power', 'springs']], ['Linear Momentum', ['collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit', 'offhit']]]],
   ['Game Physics', 'How does an engine fake it?', []],
 ];
 const COURSES = { // textbook order
@@ -4579,8 +4584,8 @@ const COURSES = { // textbook order
     ['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
     ['Beams and Cables', ['beam', 'girder', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'mass', 'fluid']], ['Virtual Work and Stability', ['nudge']]],
   dynamics: [
-    ['Motion of a Particle', ['line', 'path', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'power', 'springs']], ['Impulse and Momentum', ['collision', 'cradle', 'ballistic', 'hit', 'orbit', 'offhit']],
-    ['Rigid Bodies in Motion', ['linkage', 'gears', 'ride', 'spin', 'roll', 'gyro']], ['Vibrations', ['vibe']]],
+    ['Motion of a Particle', ['line', 'path', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'power', 'springs']], ['Impulse and Momentum', ['collision', 'cradle', 'ballistic', 'hit', 'orbit', 'offhit', 'flow', 'rocket']],
+    ['Rigid Bodies in Motion', ['linkage', 'gears', 'belt', 'ride', 'spin', 'roll', 'gyro']], ['Vibrations', ['vibe', 'pair']]],
 };
 const FIND_VIEWS = { ideas: 'Big Ideas', statics: 'Statics Course', dynamics: 'Dynamics Course' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
@@ -4663,7 +4668,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["The 32.174 Factor", "g_c", "The number that ties the two pounds together: 1 lbf = 32.174 lbm·ft/s². Example: pushing a 10 lbm book at 5 ft/s² takes 10 × 5 ÷ 32.174 = 1.55 lbf. Some books write the factor as g with a small c.", [], "gc conversion english imperial pound slug lbm lbf"],
     ["Newton", "N", "The metric unit of force: 1 N = 1 kg·m/s². A small apple weighs about 1 N. A kilonewton (kN) is 1,000 N.", ["cable", "build"], "force kilonewton kn"],
     ["Kip", "kip", "A thousand pounds-force, about 4.448 kN. Bridge and building problems use it.", [], "pound force english imperial"],
-    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", ["incline", "build"], "gravity pound kilogram"],
+    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", ["incline", "build", "rocket"], "gravity pound kilogram"],
     ["Consistent Units", "", "A set of units that fit together with no extra factors. Kilograms, meters, seconds, and newtons are one set. Slugs, feet, seconds, and pounds-force are another. Convert into one set before you start.", [], "system convert slug pound"],
     ["Unit Conversion", "", "Multiplying by a fraction equal to one, such as 0.3048 m over 1 ft, so the old unit cancels and the new one stays.", [], "convert change factor"],
     ["Dimension", "", "The kind of thing being measured, such as length, mass, or time, whatever the unit. Feet and meters are different units of the same dimension.", [], "dimensional analysis"],
@@ -4726,7 +4731,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Angular Acceleration", "α", "How fast the turning speeds up or slows down, in radians per second squared.", ["spin", "roll"], "rotation spin alpha"],
     ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll", "linkage", "offhit"], "instantaneous center rotation"],
     ["Dependent Motion", "", "Motion linked by a rope or a rod of fixed length. If one end of a rope over a fixed pulley goes down 1 m, the other end comes up 1 m.", ["link", "build"], "constraint pulley rope"],
-    ["Degree of Freedom", "", "One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.", [], "dof constraint"],
+    ["Degree of Freedom", "", "One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.", ["pair"], "dof constraint"],
     ["Coriolis Effect", "2 u ω", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round. Its size is twice the sliding speed times the turning rate.", ["linkage", "ride"], "rotating frame acceleration slot"],
     ["Centrifugal Effect", "ω² r", "In a turning frame, things seem to be pushed outward. Seen from the ground, nothing pushes them: they only try to keep going straight. Its size is the turning rate squared times the distance from the center.", ["ride"], "rotating frame force outward"],
   ]],
@@ -4753,12 +4758,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Bending Moment", "M", "The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.", ["beam", "girder"], "beam diagram"],
     ["Catenary", "", "The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.", ["hang"], "cable parabola sag"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["incline", "turn"], "contact"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "tip"], "static kinetic slip"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "tip", "belt"], "static kinetic slip"],
     ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["incline", "grip"], "mu static kinetic"],
-    ["Belt Friction", "T₂ = T₁ e^(μβ)", "Why a rope wrapped around a post holds so much: the tension it can hold grows with every bit of wrap, whatever the size of the post. The angle β is in radians.", ["grip"], "capstan rope wrap"],
+    ["Belt Friction", "T₂ = T₁ e^(μβ)", "Why a rope wrapped around a post holds so much: the tension it can hold grows with every bit of wrap, whatever the size of the post. The angle β is in radians.", ["grip", "belt"], "capstan rope wrap"],
     ["Tipping", "tan θ = b / h", "A body tips when its support would have to push from outside the base. A block on a ramp tips when its weight points past the lower corner. It slides first if that takes less.", ["tip", "grip"], "rollover overturn stability topple base"],
-    ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["fluid"], "fluid pascal psi hydrostatic"],
-    ["Density", "ρ", "Mass per volume. Fresh water is about 1,000 kg/m³, 62.4 lbm/ft³, or 1.94 slug/ft³.", ["fluid"], "mass volume rho"],
+    ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["fluid", "flow"], "fluid pascal psi hydrostatic"],
+    ["Density", "ρ", "Mass per volume. Fresh water is about 1,000 kg/m³, 62.4 lbm/ft³, or 1.94 slug/ft³.", ["fluid", "flow"], "mass volume rho"],
     ["Specific Weight", "γ", "Weight per volume: ρ g. Fresh water is about 9.81 kN/m³, or 62.4 lbf/ft³.", ["fluid"], "gamma density"],
     ["Center of Pressure", "", "The point where the whole push of a fluid on a surface seems to act. On an upright gate it is below the centroid, because deeper water pushes harder.", ["fluid"], "centre hydrostatic gate"],
     ["Buoyancy", "", "The upward push of a fluid on a body in it, equal to the weight of the fluid pushed aside.", [], "float archimedes"],
@@ -4781,25 +4786,30 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Linkage", "", "Stiff bars joined by pins or sliders that turn one motion into another, such as a crank that pushes a piston.", ["linkage"], "mechanism four-bar crank rocker slider piston"],
     ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["vibe", "springs"], "hooke constant spring"],
     ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["vibe"], "damper dashpot ratio critical"],
-    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["vibe"], "vibration oscillation period"],
+    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["vibe", "pair"], "vibration oscillation period"],
     ["Frequency and Period", "f and T", "Frequency is the number of swings in a second (Hz), and period is the time for one swing. Each is one over the other, and ω = 2π f.", ["vibe"], "hertz cycle"],
-    ["Resonance", "", "Large swings that build up when a push comes at close to the natural frequency. Damping keeps them down.", ["vibe"], "vibration forced"],
+    ["Resonance", "", "Large swings that build up when a push comes at close to the natural frequency. Damping keeps them down.", ["vibe", "pair"], "vibration forced"],
+    ["Normal Mode", "", "A way for several connected things to swing so that all of them keep one rhythm. Two things tied together have two modes, and any free swing of theirs is a mix of the two.", ["pair"], "mode shape coupled vibration degrees of freedom"],
+    ["Beats", "", "What you get when two rhythms that are almost the same add up. They drift in and out of step, so the motion slowly grows and fades, or passes back and forth.", ["pair"], "beat frequency coupled"],
     ["Terminal Speed", "", "The steady speed of a falling body once air drag has grown as large as its weight.", [], "drag velocity air"],
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", ["collision", "orbit"], "conserved"],
-    ["System and Boundary", "", "The part of the world you choose to study, and the line around it. Forces between things inside cancel in pairs. Only what crosses the line can change the totals.", ["collision", "cable"], "control volume free body"],
-    ["Conservation of Mass", "", "Mass in, minus mass out, is the change in mass inside. In a full pipe, narrowing the pipe to half the area doubles the speed.", [], "continuity flow pipe rocket"],
-    ["Flow Rate", "Q = A v", "The volume that passes each second: the area times the average speed. Multiply by the density to get mass per second.", [], "pipe continuity hydraulics"],
+    ["System and Boundary", "", "The part of the world you choose to study, and the line around it. Forces between things inside cancel in pairs. Only what crosses the line can change the totals.", ["collision", "cable", "flow", "rocket"], "control volume free body"],
+    ["Conservation of Mass", "", "Mass in, minus mass out, is the change in mass inside. In a full pipe, narrowing the pipe to half the area doubles the speed.", ["flow", "rocket"], "continuity flow pipe rocket"],
+    ["Flow Rate", "Q = A v", "The volume that passes each second: the area times the average speed. Multiply by the density to get mass per second.", ["flow", "rocket"], "pipe continuity hydraulics"],
+    ["Steady Flow", "", "Flow that looks the same at every moment. The water changes, but at any one spot the speed and pressure stay the same, so as much mass comes out each second as goes in.", ["flow"], "fluid pipe continuity"],
+    ["Bernoulli’s Equation", "", "Along a steady flow with no friction, the pressure, the energy of motion, and the energy of height in each cubic metre add up to the same total. Where the flow speeds up on the level, its pressure drops.", ["flow"], "pressure fluid speed energy"],
+    ["Thrust", "", "The push you get by throwing mass the other way. A rocket’s is the mass it burns each second times the speed of its gas. A propeller’s is the air it moves each second times the speed it gives that air.", ["rocket", "flow"], "rocket propeller jet drone momentum"],
     ["Work", "U", "Force times the distance moved along it. Units: J (N·m) or ft·lbf. A force at right angles to the motion does no work.", ["power", "springs"], "energy joule"],
     ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["springs", "power"], "joule"],
     ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["springs", "roll"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["springs", "path", "nudge"], "gravity spring stored elastic"],
     ["Work-Energy Principle", "", "The total work done on a particle equals its change in kinetic energy. Use it when a problem gives distances and asks for speeds.", ["springs", "power"], "theorem"],
     ["Conservative Force", "", "A force whose work depends only on where you start and end, such as gravity or a spring. Friction isn’t one: the longer the path, the more it takes.", ["springs", "path"], "energy friction"],
-    ["Power", "P = F v", "How fast work is done, in watts (J/s) or horsepower. One horsepower is 550 ft·lbf/s, or about 746 W.", ["power"], "watt horsepower hp"],
-    ["Efficiency", "η", "Useful power out, divided by power in. In a real machine it is always less than 1.", ["power", "screw"], "loss"],
-    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["collision", "ballistic", "hit"], "conservation"],
+    ["Power", "P = F v", "How fast work is done, in watts (J/s) or horsepower. One horsepower is 550 ft·lbf/s, or about 746 W.", ["power", "belt", "flow"], "watt horsepower hp"],
+    ["Efficiency", "η", "Useful power out, divided by power in. In a real machine it is always less than 1.", ["power", "screw", "flow"], "loss"],
+    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["collision", "ballistic", "hit", "flow", "rocket"], "conservation"],
     ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["collision", "hit", "offhit"], "momentum"],
     ["Center of Percussion", "2 L / 3", "The point where a hit gives the pivot no jolt, often called the sweet spot of a bat. For a thin, even rod held at one end, it is two thirds of the way along.", ["offhit"], "sweet spot bat pivot hit off center"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", ["collision", "cradle"], "impact bounce"],
@@ -9153,7 +9163,7 @@ defineScenario({
 });
 /* ===== What the scenes that come in kinds share =====
    Each one is a picture you change by dragging points or typing values. It moves only if its solver has at(q, t), which says where
-   everything is at time t; q.T is when the run ends.
+   everything is at time t; q.T is when the run ends, and q.warp, if it has one, plays it faster or slower.
    kindScene fills in the parts that are the same: the store, the banner, the fix-first message, and what the tutor and the spec are told. */
 function kindScene(o) {
   const St = o.store, moves = !!o.solver.at;
@@ -9164,7 +9174,7 @@ function kindScene(o) {
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
     solve(S) {
       const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
-      const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; }
+      const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; }
        S.banner = r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
     },
     ...(moves ? { h: 1 / 240, step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; } } : {}),
@@ -10700,6 +10710,588 @@ kindScene({
     ['Write every position with one angle.', 'Forces at fixed pins do no work, so leave them out.'],
     ['Take the derivative of each position to get the tiny moves.', 'For stability, look at how the slope of V changes.'],
     ['Check with forces at one joint.', 'A ball on the energy curve rolls the way the machine will move.'],
+  ],
+});
+/* ===== Steady flow: the solver =====
+   The same mass goes in and comes out every second. The push on the water is that mass flow times the change in its velocity.
+   Units: mm for pipes and jets, L/s, kPa above the air's own pressure, kg/m³, m/s, degrees, N, W. Nothing here draws. */
+const FLOW_G = 9.81, FLOW_D = Math.PI / 180, FLOW_AIR = 101325; // the air's own pressure, in Pa: a pressure can't be lower than minus this
+const Stream = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v, T: 6 }, n4 = (x, u) => num(x, 4, u), area = d => Math.PI * (d / 1000) ** 2 / 4;
+    if (k === 'pipe' || k === 'bend') {
+      const th = (k === 'bend' ? v.th : 0) * FLOW_D; q.Q = v.Q / 1000; q.A1 = area(v.d1); q.A2 = area(v.d2); q.v1 = q.Q / q.A1; q.v2 = q.Q / q.A2; q.mdot = v.rho * q.Q;
+      q.p1 = v.p1 * 1000; q.p2 = q.p1 + v.rho * (q.v1 * q.v1 - q.v2 * q.v2) / 2;
+      if (q.p2 <= -FLOW_AIR) { bad.push('The outlet is too fast: the pressure there would have to drop below zero, and the water would boil first. Use less flow, a wider outlet, or more pressure at the inlet.'); return q; }
+      /* the force that holds the pipe, on the water inside: pressure at both ends, and the change in momentum */
+      q.Fx = q.mdot * (q.v2 * Math.cos(th) - q.v1) - q.p1 * q.A1 + q.p2 * q.A2 * Math.cos(th); q.Fy = q.mdot * q.v2 * Math.sin(th) + q.p2 * q.A2 * Math.sin(th); q.F = Math.hypot(q.Fx, q.Fy); q.dir = Math.atan2(q.Fy, q.Fx) / FLOW_D; q.th = th; q.warn = q.p2 < 0;
+      const same = v.d1 === v.d2;
+      q.say = k === 'pipe' ? (same ? `The pipe keeps its width, so the water keeps its speed of ${n4(q.v1)} m/s and its pressure.` : `${q.A2 < q.A1 ? 'Narrower means faster' : 'Wider means slower'}: from ${n4(q.v1)} m/s to ${n4(q.v2)} m/s. The pressure ${q.p2 < q.p1 ? 'drops' : 'rises'} to ${n4(q.p2 / 1000)} kPa.`)
+        : `The bend needs ${n4(q.F)} N to hold it still. ${q.p1 * q.A1 + q.p2 * q.A2 > q.mdot * (q.v1 + q.v2) ? 'Most of that comes from the pressure, and the rest from turning the water.' : 'Most of that comes from turning the water.'}`;
+    } else if (k === 'vane' || k === 'wheel') {
+      if (v.u >= v.v) { bad.push(`The ${k === 'vane' ? 'vane' : 'wheel\'s rim'} moves as fast as the jet, so the water never catches it. Make it slower than the jet.`); return q; }
+      const th = v.th * FLOW_D, r = v.v - v.u, series = k === 'wheel'; q.A = area(v.d); q.rel = r; q.jet = v.rho * q.A * v.v; q.mdot = series ? q.jet : v.rho * q.A * r;
+      q.F = q.mdot * r * (1 - Math.cos(th)); q.side = series ? 0 : q.mdot * r * Math.sin(th); q.all = Math.hypot(q.F, q.side); q.out = [v.u + r * Math.cos(th), r * Math.sin(th)]; q.vout = Math.hypot(...q.out); q.th = th;
+      q.P = q.F * v.u; q.Pjet = q.jet * v.v * v.v / 2; q.eff = q.P / q.Pjet; q.best = series ? v.v / 2 : v.v / 3; q.Pbest = (series ? q.jet * (v.v - q.best) : v.rho * q.A * (v.v - q.best) ** 2) * (1 - Math.cos(th)) * q.best;
+      if (series) { q.om = v.u / v.R; q.rpm = q.om * 30 / Math.PI; q.M = q.F * v.R; }
+      q.say = series ? (v.u === 0 ? `The jet pushes with ${n4(q.F)} N on a wheel held still. No motion, so no power.` : `The wheel turns ${n4(q.P / 1000)} kW out of the ${n4(q.Pjet / 1000)} kW in the jet, which is ${n4(100 * q.eff)}%. It does best when its rim moves at half the jet's speed.`)
+        : v.u === 0 ? `The water pushes the vane with ${n4(q.F)} N along the jet${q.side > 1e-9 * q.F ? ` and ${n4(q.side)} N to the side` : ''}.` : `The vane runs away from the jet, so the water meets it at only ${n4(r)} m/s. The push along the jet is ${n4(q.F)} N, and it does work at ${n4(q.P / 1000)} kW.`;
+    } else {
+      if (v.N !== Math.round(v.N)) { bad.push('A drone has a whole number of rotors. Type a whole number.'); return q; }
+      q.W = v.m * FLOW_G; q.each = q.W / v.N; q.A = area(v.d) * v.N; q.vi = Math.sqrt(q.W / (2 * v.rho * q.A)); q.vw = 2 * q.vi; q.mdot = v.rho * q.A * q.vi; q.P = q.W * q.vi; q.dw = v.d / Math.SQRT2; q.F = q.W;
+      q.say = `To hover, it pushes ${n4(q.mdot)} kg of air down every second. The air ends up moving at ${n4(q.vw)} m/s. That takes at least ${n4(q.P)} W, and real rotors need more.`;
+    }
+    q.ok = true; return q;
+  },
+  /* the flow is steady, so only the totals grow: the mass that has gone by, and how far a moving vane has gone */
+  at(q, t) { const tt = Math.min(Math.max(t, 0), q.T); return { t: tt, m: q.mdot * tt, x: q.kind === 'vane' ? q.v.u * tt : 0, A: q.kind === 'wheel' ? q.om * tt : 0 }; },
+};
+const FLOW_KEY = 'mol:flow';
+const FLOW_KINDS = { pipe: 'A pipe that changes width', bend: 'A bend in a pipe', vane: 'A jet on one vane', wheel: 'A jet on a water wheel', drone: 'A drone that hovers' };
+const FLOW_RHO = (l, lo) => ['rho', l, lo, 20000, 'kg/m³'], FLOW_PIPE = [['Q', 'Flow, Q', 0.001, 100000, 'L/s'], ['d1', 'Inside width at the inlet', 1, 10000, 'mm'], ['d2', 'Inside width at the outlet', 1, 10000, 'mm'], ['p1', 'Pressure at the inlet, above the air\'s', -100, 100000, 'kPa']];
+const FLOW_JET = [['d', 'Width of the jet', 0.1, 5000, 'mm'], ['v', 'Speed of the jet, v', 0.1, 1000, 'm/s']], FLOW_TURN = ['th', 'Turns the water by, θ', 5, 180, '°'];
+const FLOW_FIELDS = {
+  pipe: [...FLOW_PIPE, FLOW_RHO('Density of the liquid', 100)],
+  bend: [...FLOW_PIPE, ['th', 'Angle of the bend, θ', 5, 180, '°'], FLOW_RHO('Density of the liquid', 100)],
+  vane: [...FLOW_JET, FLOW_TURN, ['u', 'Speed of the vane, u (0 is held still)', 0, 1000, 'm/s'], FLOW_RHO('Density of the liquid', 100)],
+  wheel: [...FLOW_JET, FLOW_TURN, ['u', 'Speed of the buckets, u', 0, 1000, 'm/s'], ['R', 'Radius of the wheel, to the buckets', 0.01, 100, 'm'], FLOW_RHO('Density of the liquid', 100)],
+  drone: [['m', 'Mass of the drone', 0.001, 100000, 'kg'], ['N', 'Rotors', 1, 12, ''], ['d', 'Width of each rotor', 10, 30000, 'mm'], FLOW_RHO('Density of the air', 0.001)],
+};
+const FLOW_STARTS = {
+  pipe: ['A pipe that narrows', () => kindState('pipe', { Q: 20, d1: 100, d2: 50, p1: 200, rho: 1000 })],
+  wide: ['A pipe that widens', () => kindState('pipe', { Q: 20, d1: 50, d2: 100, p1: 50, rho: 1000 })],
+  bend: ['A water main turns a corner', () => kindState('bend', { Q: 80, d1: 200, d2: 200, p1: 300, th: 90, rho: 1000 })],
+  nozzle: ['A bend that also narrows', () => kindState('bend', { Q: 40, d1: 150, d2: 100, p1: 150, th: 45, rho: 1000 })],
+  plate: ['A jet turned by 90°', () => kindState('vane', { d: 50, v: 20, th: 90, u: 0, rho: 1000 })],
+  cup: ['A jet turned right around', () => kindState('vane', { d: 50, v: 20, th: 180, u: 0, rho: 1000 })],
+  run: ['A vane that runs from the jet', () => kindState('vane', { d: 50, v: 30, th: 120, u: 10, rho: 1000 })],
+  wheel: ['A water wheel with cups', () => kindState('wheel', { d: 60, v: 40, th: 165, u: 19, R: 0.5, rho: 1000 })],
+  drone: ['A small drone', () => kindState('drone', { m: 1.2, N: 4, d: 240, rho: 1.225 })],
+  thin: ['The same drone, high in the mountains', () => kindState('drone', { m: 1.2, N: 4, d: 240, rho: 0.82 })],
+};
+/* ===== Steady flow: the scene ===== */
+const Plumber = kindStore(FLOW_KEY, FLOW_STARTS, FLOW_FIELDS, 'pipe', 'flow');
+kindScene({
+  id: 'flow', topic: 'Steady Flow', title: 'Pipes, jets, and drones', short: 'Steady Flow', specName: 'steady_flow', noGrid: true, noScale: true,
+  store: Plumber, solver: Stream, pre: 'fw', starts: FLOW_STARTS, fields: FLOW_FIELDS, kinds: FLOW_KINDS, toolTips: { move: 'Change a value below, then press Play' },
+  family: 'steady flow: a pipe that changes width, a bend, a jet on a fixed or moving vane, a jet on a water wheel, and a hovering drone', signs: 'x along the incoming flow, y toward the side the flow turns to; pressures are above the air\'s own; each force named F_on_water is on the water, and the pipe or vane feels the opposite',
+  questions: ['Why does water speed up where a pipe narrows?', 'How can water push on something it only flows past?', 'Why is it easier for a drone to hover with bigger rotors?'],
+  look: {
+    pipe: ['Press Play. Where are the dots farther apart?', 'How much mass passes each end in one second?', 'Where would you expect the higher pressure?'],
+    bend: ['Does the water\'s speed change in the bend? Does its velocity?', 'Which way must the pipe push on the water?', 'What happens to that push if the flow doubles?'],
+    vane: ['Which way does the water leave?', 'If the vane runs away from the jet, does more or less water hit it each second?', 'Which angle gives the biggest push?'],
+    wheel: ['Why are there many buckets?', 'What is the push when the buckets move as fast as the jet?', 'What does the water do after it leaves a bucket?'],
+    drone: ['What pushes the drone up?', 'Where does the air move faster, above the rotors or below?', 'Would it be easier or harder to hover in thin air?'],
+  },
+  idea: {
+    pipe: 'The same mass passes every spot each second, so where the pipe is narrower, the water has to go faster. Something has to speed it up: a higher pressure behind it than in front. That is why the pressure is lower where the water is faster.',
+    bend: 'Draw a boundary around the water in the bend. Each second, some mass comes in with one velocity and leaves with another. The change in momentum each second equals all the force on the water: the pressure at both ends, and the push from the pipe.',
+    vane: 'The water keeps its speed along a smooth vane and only changes direction. If the vane moves, ride along with it: the water arrives at v − u, and only that much of it catches the vane each second.',
+    wheel: 'With many buckets, one after another, all of the water hits something. Each bucket turns the water back, seen from the bucket. The wheel gets the most power when the water is left almost standing still.',
+    drone: 'The rotors pull still air from above and throw it down. The push up equals the mass of air each second times the speed it ends up with. Half of that speed is gained above the rotors, and half below.',
+  },
+  pad: narrow => ({ l: narrow ? 14 : 40, r: narrow ? 14 : 40, t: narrow ? 116 : 100, b: narrow ? 128 : 92 }),
+  bounds(S) {
+    const k = S.w.kind; if (!S.r.ok) return { x0: -1, x1: 1, y0: -1, y1: 1 }; if (k === 'pipe') return { x0: -4.4, x1: 4.4, y0: -2.3, y1: 2.3 };
+    if (k === 'bend') { const t = S.r.th, e = this._turn(t), x = [-3.9, e.end[0] + 1.3 * Math.cos(t), 1.9], y = [-1.5, e.end[1] + 1.3 * Math.sin(t), 1.2]; return { x0: Math.min(...x) - 0.7, x1: Math.max(...x) + 0.7, y0: Math.min(...y) - 0.2, y1: Math.max(...y) + 0.4 }; }
+    if (k === 'vane') return { x0: -4.4, x1: 3.7, y0: -2.1, y1: 3.4 }; if (k === 'wheel') return { x0: -4.3, x1: 3.4, y0: -3.2, y1: 2.7 }; return { x0: -3.6, x1: 3.6, y0: -2.6, y1: 3.2 };
+  },
+  handles() { return []; },
+  engine() { return 'Built-in solver · mass in = mass out, ΣF = ṁ (v₂ − v₁) · exact'; },
+  /* the middle line of a bend: straight in, around by t, and straight out */
+  _turn(t) { const R = 1.6, P = []; P.push([-3.2, 0]); for (let i = 0; i <= 40; i++) { const a = t * i / 40; P.push([R * Math.sin(a), R * (1 - Math.cos(a))]); } const e = P[P.length - 1], end = [e[0] + 2 * Math.cos(t), e[1] + 2 * Math.sin(t)]; P.push(end); return { P, end, R }; },
+  /* dots carried along a line of points; sp is how fast they go at each point, so they spread out where the flow is faster */
+  _dots(D, P, sp, phase, gap, r = 3) {
+    const T = [0]; for (let i = 1; i < P.length; i++) T.push(T[i - 1] + 2 * Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / (sp[i] + sp[i - 1])); const end = T[T.length - 1]; let j = 1;
+    for (let t = ((phase % gap) + gap) % gap; t < end; t += gap) { while (T[j] < t) j++; const f = (t - T[j - 1]) / (T[j] - T[j - 1] || 1); D.dotPx(View.X(P[j - 1][0] + f * (P[j][0] - P[j - 1][0])), View.Y(P[j - 1][1] + f * (P[j][1] - P[j - 1][1])), r, C.react); }
+  },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), show = st >= 1 || o.layers.forces; if (!r.ok) return; const go = st >= 3, water = alpha(C.react, 0.2);
+    const say = (x, y, t, col = C.ink, al = 'center', dx = 0, dy = 0) => { if (lab) D.textPx(View.X(x) + dx, View.Y(y) + dy, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); }, push = (x, y, dx, dy, px, col, t, more = {}) => { const L = Math.hypot(dx, dy); if (L > 1e-12) D.force(x, y, dx / L, dy / L, { scale: px, min: 14, max: 90, color: col, w: 3, lsize: 13, label: lab ? t : null, ...more }); };
+    const corner = t => { if (lab) D.textPx(16, View.w < 500 ? 96 : View.h - 84, t, { font: FONT.ui(11.5, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) }); };
+    if (k === 'pipe' || k === 'bend') {
+      const big = Math.max(v.d1, v.d2), full = k === 'pipe' ? 2.2 : 1.3, h1 = Math.max(0.16, full * v.d1 / big), h2 = Math.max(0.16, full * v.d2 / big), e = k === 'bend' ? this._turn(r.th) : { P: [[-3.6, 0], ...Array.from({ length: 21 }, (_, i) => [-0.9 + 1.8 * i / 20, 0]), [3.6, 0]] }, P = e.P, N = P.length, H = P.map((q, i) => (i === 0 ? h1 : i === N - 1 ? h2 : h1 + (h2 - h1) * (1 - Math.cos(Math.PI * (i - 1) / (N - 3))) / 2));
+      const dir = P.map((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; }); dir[1] = [1, 0]; if (k === 'bend') dir[N - 2] = dir[N - 1]; const off = f => P.map((q, i) => [q[0] - dir[i][1] * f * H[i] / 2, q[1] + dir[i][0] * f * H[i] / 2]), up = off(1), dn = off(-1);
+      D.poly([...up, ...dn.slice().reverse()], { fill: water }); D.poly(up, { close: false, stroke: C.ink, w: 4 }); D.poly(dn, { close: false, stroke: C.ink, w: 4 }); const sp = H.map(h => { const z = (h1 / h) ** 2; return Math.min(6, Math.max(1 / 6, z)) * (v.d1 <= v.d2 ? 2.2 : Math.max(0.35, 2.4 * (h2 / h1) ** 2)); }); for (const [f, z] of [[0, 0], [0.55, 0.13], [-0.55, 0.26]]) this._dots(D, off(f), sp, p.t + z, 0.4);
+      const t = k === 'bend' ? r.th : 0, E = P[N - 1], A = P[0], u = [Math.cos(t), Math.sin(t)];
+      if (k === 'pipe') { for (const [x, h, i] of [[-2.4, h1, 1], [2.4, h2, 2]]) { if (show) { D.line(x, -h / 2, x, h / 2, C.mom, 1.8, [5, 4]); say(x, h / 2, `v${i === 1 ? '₁' : '₂'}${go ? ` = ${n(i === 1 ? r.v1 : r.v2)} m/s` : ''}`, C.pe, 'center', 0, -18); say(x, -h / 2, `p${i === 1 ? '₁' : '₂'}${go ? ` = ${n((i === 1 ? r.p1 : r.p2) / 1000)} kPa` : ''}`, C.load, 'center', 0, 18); } } }
+      else { if (show) { push(A[0], A[1], 1, 0, 40, C.pe, go ? null : 'p_1 A_1', { mode: 'head' }); push(E[0], E[1], -u[0], -u[1], 40, C.pe, null, { mode: 'head' }); if (go) say(A[0], A[1], `${n(r.p1 * r.A1)} N`, C.pe, 'left', -30, 0.65 * View.s + 16); if (lab) { const X = View.X(E[0] + 0.9 * u[0]), Y = View.Y(E[1] + 0.9 * u[1]); D.textPx(X + (Math.abs(u[0]) > 0.7 ? 0 : 14), Y + (Math.abs(u[0]) > 0.7 ? -16 : 0), go ? `${n(r.p2 * r.A2)} N` : 'p₂ A₂', { font: FONT.ui(12, 750), align: Math.abs(u[0]) > 0.7 ? 'center' : 'left', color: C.pe, bg: alpha(C.paper, 0.85) }); } const m = P[21]; push(m[0], m[1], r.Fx, r.Fy, 74, C.load, go ? `F = ${n(r.F)} N` : 'F'); } }
+      corner(k === 'bend' && show ? 'red: the pipe\'s push on the water' : 'each dot stands for the same mass');
+    } else if (k === 'vane') {
+      const c = Math.min(1.8 / v.v, v.u ? 2.4 / (6 * v.u) : Infinity), x0 = -0.9 + v.u * c * p.t, R = 1.15, j = 0.18, P = [[-4.1, 0], [x0, 0]], t = r.th; for (let i = 1; i <= 36; i++) { const a = t * i / 36; P.push([x0 + R * Math.sin(a), R * (1 - Math.cos(a))]); } const e = P[P.length - 1]; P.push([e[0] + 1.5 * Math.cos(t), e[1] + 1.5 * Math.sin(t)]);
+      const side = f => P.map((q, i) => { const a = i < 2 ? 0 : i > 37 ? t : t * (i - 1) / 36; return [q[0] - Math.sin(a) * f, q[1] + Math.cos(a) * f]; }), vane = side(-j).slice(1, 38); D.poly([...side(j), ...side(-j).reverse()], { fill: alpha(C.react, 0.28) }); D.poly(vane, { close: false, stroke: C.ink, w: 7 }); D.poly(vane, { close: false, stroke: C.ke, w: 3.5 }); D.rect(-4.4, -0.34, 0.5, 0.68, { fill: C['ink-2'], stroke: C.ink, w: 1.6 }); for (const f of [0.09, -0.09]) this._dots(D, side(f), P.map(() => v.v * c), p.t + (f > 0 ? 0 : 0.2), 0.42, 2.6);
+      const mid = vane[18]; if (v.u) { D.line(x0 + 0.5, -1.45, x0 + 0.5, -0.12, C.ink, 2); D.rect(x0 + 0.05, -1.65, 0.9, 0.2, { fill: alpha(C.ink, 0.25), stroke: C.ink, w: 1.4 }); D.ground(-4.2, -1.76, 3.5); push(x0 + 0.95, -1.55, 1, 0, 34, C.pe, go ? `u = ${n(v.u)} m/s` : 'u'); }
+      say(-2.6, 0, go ? `v = ${n(v.v)} m/s` : 'v', C.react, 'center', 0, -26); if (show) { push(mid[0] + 0.1, mid[1], 1, 0, 62, C.load, go ? `${n(r.F)} N` : 'F_x'); if (r.side > 1e-9 * r.F) push(mid[0] + 0.1, mid[1], 0, -1, Math.max(22, (v.u ? 34 : 62) * Math.min(1.1, r.side / r.F)), C.load, View.w < 500 && go ? 'F_y' : go ? `${n(r.side)} N` : 'F_y', { align: 'left' }); }
+      if (st >= 2) say(P[38][0] - 0.4 * Math.cos(t), P[38][1] - 0.4 * Math.sin(t), go ? `θ = ${n(v.th)}°` : 'θ', C.ink, t > 2.6 ? 'center' : 'left', t > 2.6 ? 0 : 20, t > 2.6 ? -22 : 0); corner('speeds are not drawn to scale');
+    } else if (k === 'wheel') {
+      const c = 1.6 / v.v, R = 2.1, A = v.u * c * p.t / R, N = 14, y = -R; D.line(0, 0, -0.9, -2.9, C['ink-2'], 5); D.line(0, 0, 0.9, -2.9, C['ink-2'], 5); D.ground(-1.6, -2.95, 1.6);
+      D.poly([[-4, y - 0.12], [-0.14, y - 0.12], [-0.14, y + 0.12], [-4, y + 0.12]], { fill: alpha(C.react, 0.32) }); this._dots(D, [[-4, y], [-0.15, y]], [1.6, 1.6], p.t, 0.3, 2.8); D.rect(-4.3, y - 0.26, 0.5, 0.52, { fill: C['ink-2'], stroke: C.ink, w: 1.6 });
+      D.circle(0, 0, R - 0.28, { fill: alpha(C.ke, 0.18), stroke: C.ink, w: 2.4 }); for (let i = 0; i < N; i++) { const a = A - Math.PI / 2 + i * 2 * Math.PI / N, at = (d, g) => [(R + d) * Math.cos(a) - g * Math.sin(a), (R + d) * Math.sin(a) + g * Math.cos(a)], cup = []; for (let q = 0; q <= 10; q++) { const b = Math.PI * q / 10; cup.push(at(0.26 * Math.cos(b), 0.24 * Math.sin(b))); } D.poly(cup, { fill: alpha(C.ke, 0.5), stroke: C.ink, w: 1.8 }); if (i % 2 === 0) D.line(0, 0, (R - 0.28) * Math.cos(a), (R - 0.28) * Math.sin(a), alpha(C.ink, 0.25), 1.4); }
+      D.dotPx(View.X(0), View.Y(0), 6, C.ink); { const b = A - Math.PI / 2; D.dotPx(View.X(1.45 * Math.cos(b)), View.Y(1.45 * Math.sin(b)), 5, C.load); } for (let i = 0; i < 6; i++) { const q = ((p.t * 0.9 + i / 6) % 1), x = 0.2 + r.out[0] * c * q; D.dotPx(View.X(x + 0.1 * (i % 2)), View.Y(y - 0.2 - 0.75 * q * q), 2.2, alpha(C.react, 1 - q)); }
+      say(-2.95, y, go ? `v = ${n(v.v)} m/s` : 'v', C.react, 'center', 0, -20); if (show) push(0.3, y, 1, 0, 60, C.load, go ? `F = ${n(r.F)} N` : 'F'); if (v.u) { D.momentPx(View.X(0), View.Y(0), Math.min(46, 0.8 * View.s), true, C.mom, ''); if (st >= 2) say(0, 0.95, go ? `${n(r.rpm)} rpm` : 'turns', C.mom, 'center', 0, -6); } corner('speeds are not drawn to scale');
+    } else {
+      const two = v.N > 1, w = two ? 1.15 : 1.9, X = two ? [-1.75, 1.75] : [0], y = 1.25; for (const x of X) { const s = q => (q > y ? 1 + 0.55 * Math.min(1, (q - y) / 1.6) : 1 - 0.293 * Math.min(1, (y - q) / 1.5)), ys = Array.from({ length: 41 }, (_, i) => 3 - 5.4 * i / 40), edge = f => ys.map(q => [x + f * w * s(q), q]); D.poly([...edge(1), ...edge(-1).reverse()], { fill: water }); for (const [f, z] of [[0, 0], [0.6, 0.15], [-0.6, 0.3]]) this._dots(D, edge(f), ys.map(q => 1.5 / s(q) ** 2), p.t + z, 0.42); }
+      D.rect(-0.55, y - 0.62, 1.1, 0.42, { fill: C.paper, stroke: C.ink, w: 2 }); D.rect(-0.55, y - 0.62, 1.1, 0.42, { fill: alpha(C.ke, 0.5) }); for (const x of X) { if (two) D.line(Math.sign(x) * 0.5, y - 0.4, x, y - 0.3, C.ink, 4); D.line(x, y - 0.35, x, y, C.ink, 4); D.line(x - w, y, x + w, y, C.ink, 4); D.dotPx(View.X(x), View.Y(y), 5, C.load); }
+      if (show) { for (const x of X) push(x, y, 0, 1, 48, C.pe, go ? `${n(r.each)} N` : 'T', { align: 'center' }); push(0, y - 0.62, 0, -1, View.w < 500 ? 38 : 56, C.load, go ? `m g = ${n(r.W)} N` : 'm g', { align: 'center' }); } if (st >= 2) say(X[X.length - 1], -2.15, go ? `${n(r.vw)} m/s` : 'v below', C.react, 'center'); corner(v.N > 2 ? `seen from the side: ${v.N} rotors in all` : 'speeds are not drawn to scale');
+    }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind, pipe = `${n(v.Q)} L/s of liquid (${n(v.rho)} kg/m³) flows`, press = `At the inlet the pressure is ${v.p1 < 0 ? `${n(-v.p1)} kPa below` : `${n(v.p1)} kPa above`} the air's.`;
+    return k === 'pipe' ? `${pipe} through a level pipe. Its inside width goes from ${n(v.d1)} mm to ${n(v.d2)} mm. ${press}` : k === 'bend' ? `${pipe} through a level bend that turns it by ${n(v.th)}°. The inside width goes from ${n(v.d1)} mm to ${n(v.d2)} mm. ${press}`
+      : k === 'vane' ? `A jet ${n(v.d)} mm wide leaves a nozzle at ${n(v.v)} m/s. A smooth vane turns the water by ${n(v.th)}°. ${v.u ? `The vane moves away from the nozzle at ${n(v.u)} m/s.` : 'The vane is held still.'} The liquid's density is ${n(v.rho)} kg/m³.` : k === 'wheel' ? `A jet ${n(v.d)} mm wide hits the cups of a water wheel at ${n(v.v)} m/s. The cups are ${n(v.R)} m from the axle and move at ${n(v.u)} m/s. Each cup splits the jet and turns both halves by ${n(v.th)}°. The liquid's density is ${n(v.rho)} kg/m³.`
+      : `A ${n(v.m)} kg drone hovers on ${v.N === 1 ? 'one rotor' : `${v.N} rotors`}, each ${n(v.d)} mm across. The air's density is ${n(v.rho)} kg/m³.`; },
+  _ask: k => ({ pipe: { given: 'The flow, the two widths, and the pressure at the inlet', find: 'The speed and the pressure at the outlet', assume: 'A full pipe, no friction, and the same speed all across it' }, bend: { given: 'The flow, the bend, and the pressure at the inlet', find: 'The force that holds the bend still', assume: 'A full pipe, no friction, and a level bend, so weight plays no part' }, vane: { given: 'The jet, the vane\'s angle, and the vane\'s speed', find: 'The push on the vane', assume: 'A smooth vane, and no change in height' }, wheel: { given: 'The jet, the cups, and the wheel\'s speed', find: 'The push, the moment, and the power', assume: 'Smooth cups, and some cup always in the jet' }, drone: { given: 'The drone\'s mass, its rotors, and the air', find: 'How fast it must blow the air down, and the least power', assume: 'Still air, no swirl, and no drag on the blades' } }[k]),
+  _now(S) { return `${num(S.now.m, 4)} kg ${S.w.kind === 'drone' ? 'of air has gone through the rotors' : S.w.kind === 'pipe' || S.w.kind === 'bend' ? 'has gone through' : 'of water has hit it'}${S.w.kind === 'vane' && S.w.v.u ? `, and the vane has gone ${num(S.now.x, 4)} m` : ''}.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u);
+    if (k === 'pipe' || k === 'bend') { const c = Math.cos(r.th), E = r.p1 * r.Q + r.mdot * r.v1 * r.v1 / 2 - r.p2 * r.Q - r.mdot * r.v2 * r.v2 / 2, scale = Math.abs(r.p1 * r.Q) + r.mdot * (r.v1 * r.v1 + r.v2 * r.v2);
+      const flow = eqRow('ṁ = ρ Q', go ? `= ${n(r.mdot)} kg/s` : 'mass each second', 'the same all along the pipe') + eqRow('Q = A_1 v_1 = A_2 v_2', go ? `v_1 = ${n(r.v1)} m/s` : 'mass in = mass out', go ? `v_2 = ${n(r.v2)} m/s` : 'continuity') + eqRow('p_1 + ½ ρ v_1² = p_2 + ½ ρ v_2²', go ? `p_2 = ${n(r.p2 / 1000)} kPa` : 'Bernoulli\'s equation', 'energy, for a level pipe with no friction');
+      const rows = [['v_{1}', n(r.v1), 'm/s at the inlet'], ['v_{2}', n(r.v2), 'm/s at the outlet'], ['p_{2}', n(r.p2 / 1000), `kPa ${r.p2 < 0 ? '(less than the air\'s pressure)' : 'above the air\'s'}`], ['ṁ', n(r.mdot), 'kg/s']], hold = eqRow('along: p_1 A_1 − p_2 A_2 cos θ + F_x = ṁ (v_2 cos θ − v_1)', go ? `F_x = ${n(r.Fx)} N` : 'ΣF = change in momentum', 'on the water in the bend') + eqRow('across: F_y − p_2 A_2 sin θ = ṁ v_2 sin θ', go ? `F_y = ${n(r.Fy)} N` : 'the other direction', '');
+      if (k === 'pipe') return { rows: [...rows, ['F', n(Math.abs(r.Fx)), 'N to hold the pipe']], eqs: flow + eqRow('p_1 A_1 − p_2 A_2 + F_x = ṁ (v_2 − v_1)', go ? `F_x = ${n(r.Fx)} N` : 'the pipe\'s push on the water', r.Fx < 0 ? 'minus: it pushes back, against the flow' : 'plus: it pushes with the flow'), check: checkRow('power in − power out', E, 1e-9 * scale, 'pressure and motion, at both ends') + checkRow('A_1 v_1 − A_2 v_2', r.A1 * r.v1 - r.A2 * r.v2, 1e-12 * Math.max(r.Q, 1e-9), 'the same flow at both ends') };
+      const a = r.p1 * r.A1 + r.mdot * r.v1, b = r.p2 * r.A2 + r.mdot * r.v2; return { rows: [['F', n(r.F), 'N to hold the bend'], ['F_{x}', n(r.Fx), 'N along the inlet'], ['F_{y}', n(r.Fy), 'N across it'], ['points', n(r.dir), '° from the inlet\'s direction'], ...rows], eqs: flow + hold, check: checkRow('F² − (a² + b² − 2 a b cos θ)', r.F * r.F - (a * a + b * b - 2 * a * b * c), 1e-9 * (a * a + b * b), 'a triangle of a = p_1 A_1 + ṁ v_1 and b = p_2 A_2 + ṁ v_2') + checkRow('power in − power out', E, 1e-9 * scale, 'pressure and motion, at both ends') }; }
+    if (k === 'vane') { const Kin = r.mdot * v.v * v.v / 2, Kout = r.mdot * r.vout * r.vout / 2; return { rows: [['F_{x}', n(r.F), 'N along the jet'], ...(r.side > 1e-9 * r.F ? [['F_{y}', n(r.side), 'N to the side'], ['F', n(r.all), 'N in all']] : []), ['v − u', n(r.rel), 'm/s, as the vane sees it'], ['ṁ', n(r.mdot), 'kg/s that hits the vane'], ...(v.u ? [['P', n(r.P), 'W of work on the vane'], ['v_{out}', n(r.vout), 'm/s, seen from the ground'], ['best u', n(r.best), 'm/s for the most power']] : [])],
+      eqs: eqRow('A = π d² / 4', go ? `= ${n(1e6 * r.A)} mm²` : 'the jet', '') + eqRow('ṁ = ρ A (v − u)', go ? `= ${n(r.mdot)} kg/s` : 'what catches the vane', v.u ? 'the rest only fills the longer jet' : 'u = 0: all of it') + eqRow('F_x = ṁ (v − u)(1 − cos θ)', go ? `= ${n(r.F)} N` : 'along the jet', 'the water loses this much momentum each second') + eqRow('F_y = ṁ (v − u) sin θ', go ? `= ${n(r.side)} N` : 'to the side', 'the vane is pushed away from the side the water goes') + (v.u ? eqRow('P = F_x u', go ? `= ${n(r.P)} W` : 'power', 'most when u = v / 3') : ''),
+      check: checkRow('energy the water loses − work on the vane, each second', Kin - Kout - r.P, 1e-9 * Kin, 'a second way to the same power') + checkRow('F² − 2 (ṁ (v − u))² (1 − cos θ)', r.all ** 2 - 2 * (r.mdot * r.rel) ** 2 * (1 - Math.cos(r.th)), 1e-9 * (r.mdot * r.rel) ** 2, 'the triangle of momentum in and out') }; }
+    if (k === 'wheel') { const Kout = r.jet * r.vout * r.vout / 2; return { rows: [['F', n(r.F), 'N on the wheel'], ['M', n(r.M), 'N·m on the axle'], ['speed', n(r.rpm), 'rpm'], ['P', n(r.P), 'W of work on the wheel'], ['in the jet', n(r.Pjet), 'W'], ['share', n(100 * r.eff), '% of the jet\'s power'], ['best u', n(r.best), 'm/s, half the jet\'s speed'], ['v_{out}', n(r.vout), 'm/s as the water leaves']],
+      eqs: eqRow('ṁ = ρ A v', go ? `= ${n(r.jet)} kg/s` : 'all of the jet', 'some cup is always there to catch it') + eqRow('F = ṁ (v − u)(1 − cos θ)', go ? `= ${n(r.F)} N` : 'along the jet', 'the two halves push sideways equally, so that cancels') + eqRow('M = F R', go ? `= ${n(r.M)} N·m` : 'about the axle', '') + eqRow('P = F u', go ? `= ${n(r.P)} W` : 'power', 'most when u = v / 2') + eqRow('share = P / (½ ṁ v²)', go ? `= ${n(100 * r.eff)}%` : 'efficiency', 'smooth cups; a real wheel loses some more'),
+      check: checkRow('jet\'s energy − what the water keeps − work, each second', r.Pjet - Kout - r.P, 1e-9 * r.Pjet, 'a second way to the same power') + checkRow('M ω − F u', r.M * r.om - r.F * v.u, 1e-9 * Math.max(1, r.P), 'turning power and straight-line power') }; }
+    return { rows: [['each rotor', n(r.each), 'N of thrust'], ['v_{below}', n(r.vw), 'm/s, once the air has sped up'], ['v_{rotor}', n(r.vi), 'm/s through the rotors'], ['ṁ', n(r.mdot), 'kg/s of air'], ['P', n(r.P), 'W at least'], ['narrows to', n(r.dw), 'mm below each rotor']],
+      eqs: eqRow('T = m g', go ? `= ${n(r.W)} N` : 'it hovers', 'thrust of all the rotors') + eqRow('T = ṁ v_{below}', 'momentum each second', 'the air starts out still') + eqRow('ṁ = ρ A v_{rotor},  v_{below} = 2 v_{rotor}', go ? `A = ${n(r.A)} m²` : 'mass, then energy', 'half the speed is gained above the rotor') + eqRow('v_{rotor} = √(m g / (2 ρ A))', go ? `= ${n(r.vi)} m/s` : 'put them together', '') + eqRow('P = T v_{rotor}', go ? `= ${n(r.P)} W` : 'the least power', 'bigger rotors need less'),
+      check: checkRow('ṁ v_{below} − m g', r.mdot * r.vw - r.W, 1e-9 * r.W, 'the air gains just the momentum the weight needs') + checkRow('½ ṁ v_{below}² − P', r.mdot * r.vw * r.vw / 2 - r.P, 1e-9 * r.P, 'the energy given to the air each second') };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7), k = r.kind; return k === 'pipe' || k === 'bend' ? { inlet_speed_m_s: f(r.v1), outlet_speed_m_s: f(r.v2), outlet_pressure_kPa: f(r.p2 / 1000), mass_flow_kg_s: f(r.mdot), F_on_water_x_N: f(r.Fx), F_on_water_y_N: f(r.Fy), holding_force_N: f(r.F) } : k === 'drone' ? { air_speed_through_rotors_m_s: f(r.vi), air_speed_below_m_s: f(r.vw), air_moved_kg_s: f(r.mdot), least_power_W: f(r.P) }
+    : { force_along_jet_N: f(r.F), force_to_the_side_N: f(r.side), mass_flow_kg_s: f(r.mdot), power_W: f(r.P), water_leaves_at_m_s: f(r.vout), ...(k === 'wheel' ? { moment_Nm: f(r.M), wheel_rpm: f(r.rpm), efficiency: f(r.eff) } : {}) }; },
+  hints: [
+    ['Pick a boundary. What goes in, and what comes out?', 'In a steady flow, the mass inside never changes.'],
+    ['Find the mass each second first. Then compare the velocity going in with the one going out.', 'A change of direction is a change of velocity, even at the same speed.'],
+    ['ΣF on the water = ṁ (v_out − v_in), one direction at a time.', 'If the vane moves, use speeds as seen from the vane.'],
+    ['Check with energy: what the water loses, something else gains.', 'Double the speed, and the push should be four times as big.'],
+  ],
+});
+/* ===== Variable mass: the solver =====
+   The mass of the thing you follow changes as it moves. Each answer adds up the momentum, or the volume, exactly.
+   Units: kg, kg/s, kg/m, m, m/s, N, s; a tank's hole is in mm and its inflow in L/s. Up is positive. Nothing here draws. */
+const VARM_G = 9.81;
+const Thrust = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), g = VARM_G;
+    if (k === 'rocket') {
+      if (v.mf >= v.m0) { bad.push('The fuel is part of the mass at the start, so it has to be less. Make the fuel lighter, or the rocket heavier.'); return q; }
+      q.F = v.b * v.ve; q.W0 = v.m0 * v.g; q.tb = v.mf / v.b; q.me = v.m0 - v.mf; q.tl = Math.max(0, (v.m0 - (v.g ? q.F / v.g : Infinity)) / v.b);
+      if (q.tl >= q.tb) { bad.push(`The push is only ${n4(q.F)} N, less than the rocket's weight even with the fuel gone, so it never leaves the ground. Burn faster, or throw the gas out faster.`); return q; }
+      q.m1 = v.m0 - v.b * q.tl; q.dv = v.ve * Math.log(q.m1 / q.me); q.lost = v.g * (q.tb - q.tl); q.vb = q.dv - q.lost; const b = this.at({ ...q, T: Infinity }, q.tb); q.yb = b.y; q.a0 = q.F / q.m1 - v.g; q.ab = q.F / q.me - v.g;
+      q.tc = v.g ? q.vb / v.g : 0; q.top = v.g ? q.yb + q.vb * q.vb / (2 * v.g) : null; q.T = v.g ? Math.min(q.tb + q.tc, 20 * q.tb) : 1.25 * q.tb; q.warn = q.tl > 0;
+      q.say = v.g === 0 ? `Burning all its fuel, it gains ${n4(q.vb)} m/s. Only the gas speed and the mass ratio matter, not how fast it burns.`
+        : `${q.tl > 0 ? `Too heavy at first, it sits and burns for ${n4(q.tl, 's')} s before it lifts. ` : ''}When the fuel is gone it moves at ${n4(q.vb)} m/s, ${n4(q.yb)} m up. Then it coasts to ${n4(q.top)} m.`;
+    } else if (k === 'lift') {
+      q.T = v.L / v.v; q.Fs = v.lam * v.v * v.v; q.We = v.lam * g * v.L; q.Fe = q.We + q.Fs; q.work = v.lam * g * v.L * v.L / 2 + q.Fs * v.L; q.KE = q.Fs * v.L / 2; q.PE = v.lam * g * v.L * v.L / 2; q.lost = q.work - q.KE - q.PE;
+      q.say = `The pull grows from ${n4(q.Fs)} N to ${n4(q.Fe)} N. Besides the weight in the air, it needs a steady ${n4(q.Fs)} N to get each new link moving.`;
+    } else if (k === 'drop') {
+      q.tf = Math.sqrt(2 * v.L / g); q.T = 1.25 * q.tf; q.W = v.lam * g * v.L; q.max = 3 * q.W;
+      q.say = `Just as the last link lands, the scale reads ${n4(q.max)} N: three times the chain's weight. A moment later it reads ${n4(q.W)} N.`;
+    } else if (k === 'car') {
+      if (v.v0 === 0 && v.F === 0) { bad.push('Nothing moves. Give the car some speed, or pull on it.'); return q; }
+      q.T = v.tf; q.me = v.m0 + v.b * v.tf; const e = this.at(q, v.tf); q.ve = e.v; q.xe = e.x; q.hold = v.b * v.v0; q.vlim = v.F / v.b;
+      q.say = v.F === 0 ? `Sand that drops in has to be brought up to speed, so the car slows from ${n4(v.v0)} m/s to ${n4(q.ve)} m/s. Its momentum stays the same.`
+        : Math.abs(v.F - q.hold) <= 1e-9 * v.F ? `The pull just matches what the new sand needs, so the car keeps a steady ${n4(v.v0)} m/s.` : `The car ${q.ve > v.v0 ? 'speeds up' : 'slows'} from ${n4(v.v0)} m/s to ${n4(q.ve)} m/s. However long you pull, it heads toward ${n4(q.vlim)} m/s.`;
+    } else {
+      if (v.d >= 1000 * v.D) { bad.push('The hole has to be smaller than the tank. Make the hole smaller, or the tank wider.'); return q; }
+      if (v.h0 > v.H) { bad.push('The water starts above the top of the tank. Lower it, or make the tank taller.'); return q; }
+      if (v.h0 === 0 && v.Q === 0) { bad.push('The tank is empty and nothing flows in. Add some water, or some flow.'); return q; }
+      q.A = Math.PI * v.D * v.D / 4; q.a = Math.PI * (v.d / 1000) ** 2 / 4; q.c = v.C * q.a * Math.sqrt(2 * g); q.Q = v.Q / 1000; q.heq = (q.Q / q.c) ** 2; q.s0 = Math.sqrt(v.h0); q.se = q.Q / q.c;
+      q.even = Math.abs(q.heq - v.h0) <= 1e-9 * Math.max(q.heq, v.h0); q.full = !q.even && q.heq > v.H; q.rise = q.heq > v.h0;
+      /* it runs until the tank is empty, or full, or within 1% of its final level */
+      const end = q.full ? Math.sqrt(v.H) : q.Q === 0 ? 0 : Math.sqrt(q.heq + 0.01 * (v.h0 - q.heq)); q.send = end; q.T = q.even ? 10 : this.fill(q, end); q.out0 = q.c * q.s0;
+      q.say = q.even ? `Water leaves as fast as it comes in, so the level stays at ${n4(v.h0)} m.` : q.Q === 0 ? `The tank empties in ${n4(q.T, 's')} s. It slows down as the level drops, because the water leaves more slowly.`
+        : q.full ? `Water comes in faster than the hole can let it out, even with a full tank. It overflows after ${n4(q.T, 's')} s.` : `The level ${q.rise ? 'rises' : 'falls'} toward ${n4(q.heq)} m, where water leaves as fast as it comes in. It is nearly there after ${n4(q.T, 's')} s.`; q.warn = q.full;
+    }
+    /* long runs play faster, and short ones slower */
+    q.ok = true; q.warp = q.T > 15 ? q.T / 10 : q.T < 2.5 ? q.T / 3 : 1; return q;
+  },
+  /* the time for the square root of the depth to go from s0 to s */
+  fill(q, s) { const c = q.c, Q = q.Q; if (Q === 0) return 2 * q.A * (q.s0 - s) / c; return -2 * q.A / (c * c) * (c * (s - q.s0) + Q * Math.log((Q - c * s) / (Q - c * q.s0))); },
+  at(q, t) {
+    const v = q.v, g = VARM_G, tt = Math.min(Math.max(t, 0), q.T);
+    if (q.kind === 'rocket') {
+      const m = Math.max(q.me, v.m0 - v.b * tt), on = tt < q.tb, s = Math.min(tt, q.tb) - q.tl; if (s <= 0) return { t: tt, m, y: 0, v: 0, a: 0, F: q.F, W: m * v.g, N: m * v.g - q.F, on, sits: true };
+      const z = v.b * s / q.m1, ln = -Math.log1p(-z), mm = q.m1 / v.b; let u = v.ve * ln - v.g * s, y = (z < 1e-3 ? v.ve * mm * z * z * (1 / 2 + z / 6 + z * z / 12 + z ** 3 / 20) : v.ve * (s - mm * (1 - z) * ln)) - v.g * s * s / 2;
+      const c = tt - q.tb; if (c > 0) { y += u * c - v.g * c * c / 2; u -= v.g * c; } return { t: tt, m, y, v: u, a: (on ? q.F / m : 0) - v.g, F: on ? q.F : 0, W: m * v.g, N: 0, on, sits: false };
+    }
+    if (q.kind === 'lift') { const y = v.v * tt, W = v.lam * g * y, F = W + q.Fs; return { t: tt, y, m: v.lam * y, W, F, P: F * v.v, N: v.lam * g * (v.L - y) }; }
+    if (q.kind === 'drop') { const y = Math.min(v.L, g * tt * tt / 2), down = tt >= q.tf, u = down ? 0 : g * tt; return { t: tt, y, v: u, W: v.lam * g * y, hit: v.lam * u * u, N: v.lam * g * y + v.lam * u * u, m: v.lam * y, down }; }
+    if (q.kind === 'car') {
+      const m = v.m0 + v.b * tt, u = (v.m0 * v.v0 + v.F * tt) / m, z = v.b * tt / v.m0, f = s => (v.m0 * v.v0 + v.F * s) / (v.m0 + v.b * s); let x;
+      if (z > 1e-2) x = v.F * tt / v.b + (v.m0 / v.b) * (v.v0 - v.F / v.b) * Math.log1p(z); else { const N = 8, h = tt / N; x = 0; for (let i = 0; i < N; i++) x += h / 6 * (f(i * h) + 4 * f((i + 0.5) * h) + f((i + 1) * h)); }
+      return { t: tt, m, v: u, x, p: m * u, a: (v.F - v.b * u) / m, K: m * u * u / 2 };
+    }
+    let s = q.s0; if (!q.even) { if (q.Q === 0) s = Math.max(0, q.s0 - q.c * tt / (2 * q.A)); else { let lo = q.s0, hi = q.send; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; this.fill(q, m) < tt ? lo = m : hi = m; } s = (lo + hi) / 2; } }
+    return { t: tt, h: s * s, v: Math.sqrt(2 * g) * s, out: q.c * s, up: (q.Q - q.c * s) / q.A, V: q.A * s * s, m: 1000 * q.A * s * s };
+  },
+};
+const VARM_KEY = 'mol:rocket';
+const VARM_KINDS = { rocket: 'A rocket that burns its fuel', lift: 'A chain lifted off the floor', drop: 'A chain dropped on a scale', car: 'A rail car that fills with sand', tank: 'A tank that drains' };
+const VARM_LAM = ['lam', 'Mass of each metre of chain', 0.0001, 10000, 'kg/m'];
+const VARM_FIELDS = {
+  rocket: [['m0', 'Mass at the start, with fuel', 0.001, 10000000, 'kg'], ['mf', 'Fuel in that', 0.0001, 10000000, 'kg'], ['b', 'Burns each second', 0.0001, 100000, 'kg/s'], ['ve', 'Speed of the gas, from the rocket', 1, 10000, 'm/s'], ['g', 'Gravity, g (0 is deep space)', 0, 50, 'm/s²']],
+  lift: [VARM_LAM, ['L', 'Length of the chain', 0.01, 1000, 'm'], ['v', 'Lifting speed, steady', 0.001, 100, 'm/s']],
+  drop: [VARM_LAM, ['L', 'Length of the chain', 0.01, 1000, 'm']],
+  car: [['m0', 'Mass of the empty car', 0.1, 1000000, 'kg'], ['v0', 'Speed at the start', 0, 100, 'm/s'], ['b', 'Sand each second', 0.0001, 100000, 'kg/s'], ['F', 'Steady pull on the car', 0, 10000000, 'N'], ['tf', 'Time under the sand', 0.1, 3600, 's']],
+  tank: [['D', 'Width of the tank', 0.01, 100, 'm'], ['H', 'Height of the tank', 0.01, 100, 'm'], ['h0', 'Water at the start', 0, 100, 'm'], ['d', 'Width of the hole', 0.5, 10000, 'mm'], ['C', 'How well the hole flows (1 is ideal)', 0.3, 1, ''], ['Q', 'Water flowing in', 0, 100000, 'L/s']],
+};
+const VARM_STARTS = {
+  rocket: ['A small rocket lifts off', () => kindState('rocket', { m0: 500, mf: 350, b: 5, ve: 2200, g: 9.81 })],
+  heavy: ['Too heavy at first', () => kindState('rocket', { m0: 500, mf: 350, b: 2, ve: 2200, g: 9.81 })],
+  space: ['The same rocket in deep space', () => kindState('rocket', { m0: 500, mf: 350, b: 5, ve: 2200, g: 0 })],
+  bottle: ['A water rocket', () => kindState('rocket', { m0: 0.75, mf: 0.6, b: 3, ve: 22, g: 9.81 })],
+  lift: ['A chain lifted off the floor', () => kindState('lift', { lam: 2, L: 3, v: 1.5 })],
+  drop: ['A chain dropped on a scale', () => kindState('drop', { lam: 2, L: 1.5 })],
+  car: ['A coasting car under a hopper', () => kindState('car', { m0: 2000, v0: 3, b: 250, F: 0, tf: 8 })],
+  pull: ['The pull that keeps it steady', () => kindState('car', { m0: 2000, v0: 3, b: 250, F: 750, tf: 8 })],
+  tank: ['A tank that drains', () => kindState('tank', { D: 0.6, H: 1.2, h0: 1, d: 25, C: 0.61, Q: 0 })],
+  tap: ['A tank with the tap left on', () => kindState('tank', { D: 0.6, H: 1.2, h0: 0.2, d: 25, C: 0.61, Q: 1.2 })],
+};
+/* ===== Variable mass: the scene ===== */
+const Pilot = kindStore(VARM_KEY, VARM_STARTS, VARM_FIELDS, 'rocket', 'variable_mass');
+const VARM_GRAPHS = { vel: 'Speed', pos: 'Position', mass: 'Mass', force: 'Forces' };
+kindScene({
+  id: 'rocket', topic: 'Variable Mass', title: 'Rockets, chains, and leaky tanks', short: 'Variable Mass', specName: 'variable_mass', noGrid: true, noScale: true, tall: true, graphs: () => VARM_GRAPHS,
+  store: Pilot, solver: Thrust, pre: 'rk', starts: VARM_STARTS, fields: VARM_FIELDS, kinds: VARM_KINDS, toolTips: { move: 'Change a value below, then press Play' }, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  family: 'variable mass: a rocket, a chain lifted off the floor, a chain dropped on a scale, a rail car that fills with sand, and a tank that drains', signs: 'up is positive for the rocket and the chains; along the track is positive for the car; the tank\'s level is measured from the hole',
+  questions: ['What does a rocket push against in empty space?', 'Why isn\'t F = m a enough when the mass changes?', 'Why does a tank drain more and more slowly?'],
+  look: {
+    rocket: ['Press Play. When does it speed up the most, early or late?', 'What pushes the rocket forward?', 'What does it do after the fuel is gone?'],
+    lift: ['Does the pull stay the same?', 'What has to happen to each link as it leaves the floor?', 'Where does the extra work go?'],
+    drop: ['Does the scale read only the weight that has landed?', 'When does it read the most?', 'What stops each link?'],
+    car: ['The sand has no speed along the track. What gives it some?', 'Does the car slow down with no brakes?', 'What pull would keep it steady?'],
+    tank: ['Watch the jet as the level drops. What changes?', 'Does half the water take half the time?', 'With the tap on, where does the level settle?'],
+  },
+  idea: {
+    rocket: 'Follow the rocket and its gas together. In a short time, a little gas goes backward and the rocket gains just as much momentum forward. That push is the burn rate times the gas speed. As the fuel goes, the same push has less mass to move, so the rocket speeds up more and more.',
+    lift: 'The pull does two jobs. It holds up the links already in the air, and it gives each new link its speed. The second part is mass per second, λ v, times the speed v.',
+    drop: 'Each link falls freely until it lands. The scale holds up the links that have landed, and it also stops the ones landing now: λ v each second, at speed v. Since v² = 2 g y, that second part is always twice the weight that has landed.',
+    car: 'Take the car and all its sand as one system. The sand drops straight down, so it brings no momentum along the track. Only your pull can change the total. The same momentum in more mass means less speed.',
+    tank: 'Mass in, minus mass out, is the change in mass inside. The water leaves as fast as if it had fallen from the surface to the hole: v = √(2 g h). A lower level means a slower jet.',
+  },
+  pad: narrow => ({ l: narrow ? 20 : 40, r: narrow ? 20 : 40, t: narrow ? 100 : 104, b: narrow ? 128 : 92 }),
+  bounds(S) { const k = S.w.kind; return k === 'rocket' ? { x0: -0.6, x1: 0.6, y0: -0.06, y1: 1.2 } : k === 'lift' || k === 'drop' ? { x0: -0.7, x1: 0.7, y0: k === 'drop' ? -0.3 : -0.06, y1: 1.2 } : k === 'car' ? { x0: -1.3, x1: 5.3, y0: -0.5, y1: 3.1 } : { x0: -1.2, x1: 2.4, y0: -0.95, y1: 1.4 }; },
+  handles() { return []; },
+  engine() { return 'Built-in solver · momentum and mass, added up over time · exact'; },
+  _links(D, x, y0, y1, step) { const r = step * 0.36 * View.s, c = D.ctx; c.save(); c.strokeStyle = C.ink; c.lineWidth = 2; let i = 0; for (let y = y1 - step / 2; y > y0; y -= step, i++) { c.beginPath(); c.ellipse(View.X(x), View.Y(y), i % 2 ? Math.max(1, r * 0.16) : r * 0.6, step * 0.64 * View.s, 0, 0, 2 * Math.PI); c.stroke(); } c.restore(); },
+  _pile(D, x, y, f) { if (f <= 1e-6) return; const n = Math.max(1, Math.round(26 * f)), c = D.ctx; c.save(); c.strokeStyle = C.ink; c.lineWidth = 1.8; for (let i = 0; i < n; i++) { const row = Math.floor(i / 9), k = i % 9, w = 9 - row; c.beginPath(); c.ellipse(View.X(x) + ((k % 2 ? 1 : -1) * Math.ceil(k / 2)) * 9 * w / 9, View.Y(y) - 5 - 7 * row, 7, 4, (i % 3 - 1) * 0.4, 0, 2 * Math.PI); c.stroke(); } c.restore(); },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), show = st >= 1 || o.layers.forces, go = st >= 3, small = View.w < 500; if (!r.ok) return;
+    const say = (X, Y, t, col = C.ink, al = 'center') => { if (lab) D.textPx(X, Y, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); }, push = (x, y, dx, dy, px, col, t, more = {}) => D.force(x, y, dx, dy, { scale: px, min: 12, max: 110, color: col, w: 3, lsize: 13, label: lab ? t : null, ...more });
+    if (k === 'rocket') {
+      const top = Thrust.at(r, r.T).y, Y = p.y / top, X0 = View.X(0), Yp = View.Y(Y), c = D.ctx, L = 58, W = 11, f = (p.m - r.me) / v.mf; if (v.g) D.ground(-0.55, 0, 0.55); else D.line(0, -0.02, 0, 1.12, alpha(C.ink, 0.25), 1.2, [4, 6]); D.line(0, 0, 0, Y, alpha(C.load, 0.5), 1.6, [3, 5]);
+      if (v.g && r.yb / top > 0.03) { const q = View.Y(r.yb / top); D.linePx(X0 - 92, q, X0 + 110, q, alpha(C.ink, 0.35), 1.2, [6, 5]); say(X0 - 98, q, 'fuel gone', C['ink-2'], 'right'); }
+      if (p.on) { const j = 1 + 0.12 * Math.sin(p.t / r.T * 900); c.save(); c.fillStyle = alpha(C.load, 0.75); c.beginPath(); c.moveTo(X0 - 7, Yp); c.lineTo(X0, Yp + 26 * j); c.lineTo(X0 + 7, Yp); c.closePath(); c.fill(); c.restore(); }
+      c.save(); c.beginPath(); c.moveTo(X0 - W, Yp); c.lineTo(X0 - W, Yp - L * 0.68); c.quadraticCurveTo(X0 - W, Yp - L * 0.9, X0, Yp - L); c.quadraticCurveTo(X0 + W, Yp - L * 0.9, X0 + W, Yp - L * 0.68); c.lineTo(X0 + W, Yp); c.closePath(); c.fillStyle = C.paper; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 2.2; c.stroke(); c.fillStyle = alpha(C.mom, 0.6); const hf = 34 * Math.max(0, f); c.fillRect(X0 - W + 2, Yp - 3 - hf, 2 * W - 4, hf); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(X0 + s * W, Yp - 14); c.lineTo(X0 + s * (W + 9), Yp + 3); c.lineTo(X0 + s * W, Yp); c.closePath(); c.fillStyle = C.ke; c.fill(); c.stroke(); } c.restore();
+      if (show) { const big = Math.max(r.F, r.W0), sc = 62 / big, x = q => View.wx(X0 + q); if (p.on) push(x(34), View.wy(Yp - 18), 0, p.F, sc, C.pe, go ? `${n(p.F)} N` : 'ṁ v_e', { align: 'left' }); if (v.g) push(x(small ? 50 : 60), View.wy(Yp - 52), 0, -Math.max(1e-6, p.W), sc, C.load, go ? `${n(p.W)} N` : 'm g', { align: 'left' }); }
+      if (go) { say(X0 - 26, Yp - 40, `${n(p.v)} m/s`, C.react, 'right'); say(X0 - 26, Yp - 20, `${n(p.m)} kg`, C.mom, 'right'); } else say(X0 - 24, Yp - 28, 'v, m', C.react, 'right');
+    } else if (k === 'lift') {
+      const Y = p.y / v.L; D.ground(-0.6, 0, 0.6); this._pile(D, 0, 0, 1 - Y); this._links(D, 0, 0, Y, 1 / 26); D.dotPx(View.X(0), View.Y(Y), 6, C.load); if (show) { push(0, Y, 0, p.F, 74 / r.Fe, C.pe, go ? `F = ${n(p.F)} N` : 'F', { align: 'left', min: 30 }); if (p.y > 0) push(0, Y / 2, 0, -p.W, 60 / r.Fe, C.load, go ? `${n(p.W)} N` : 'λ g y', { align: 'left' }); }
+      if (Y > 0.12) { const X = View.X(0) - 52; D.arrowPx(X, View.Y(0), X, View.Y(Y), C.mom, 1.8, 8); say(X - 8, View.Y(Y / 2), go ? `y = ${n(p.y)} m` : 'y', C.mom, 'right'); }
+    } else if (k === 'drop') {
+      const Y = 1 - p.y / v.L, w = 0.34; D.ground(-0.62, -0.26, 0.62); D.rect(-w, -0.24, 2 * w, 0.2, { fill: alpha(C.ke, 0.35), stroke: C.ink, w: 2 }); D.rect(-w - 0.04, -0.04, 2 * w + 0.08, 0.04, { fill: C.ink }); say(View.X(0), View.Y(-0.14), go ? `${n(p.N)} N` : 'reading N', C.ink); this._pile(D, 0, 0, 1 - Y); if (Y > 0) this._links(D, 0, 0, Y, 1 / 26); if (p.t === 0) { D.dotPx(View.X(0), View.Y(1), 6, C.load); say(View.X(0) + 14, View.Y(1), 'let go here', C.load, 'left'); }
+      if (show && p.N > 0) { const sc = 100 / r.max, X = View.wx(View.X(0) + 46), y0 = 0.02; if (p.W > 0) push(X, y0, 0, p.W, sc, C.load, null); say(View.X(X) + 12, View.Y(y0) - 8, go ? `holds ${n(p.W)} N` : 'holds λ g y', C.load, 'left'); if (p.hit > 0) { const X2 = View.wx(View.X(0) - 46); push(X2, y0, 0, p.hit, sc, C.pe, null); say(View.X(X2) - 12, View.Y(y0) - 8, go ? `stops ${n(p.hit)} N` : 'stops λ v²', C.pe, 'right'); } }
+    } else if (k === 'car') {
+      const X = r.xe ? 4 * p.x / r.xe : 0, f = p.m === v.m0 ? 0 : (p.m - v.m0) / (r.me - v.m0), y0 = 0.32, H = 0.95; D.ground(-1.25, 0, 5.25); D.poly([[-1.1, 2.95], [5.1, 2.95], [4.7, 2.45], [-0.7, 2.45]], { fill: alpha(C.mom, 0.35), stroke: C.ink, w: 1.8 }); say(View.X(2), View.Y(2.7), 'sand', C.ink);
+      const gone = p.t >= r.T, rnd = i => Math.abs(Math.sin(i * 12.9898 + 1) * 43758.5453) % 1; if (!gone) for (let i = 0; i < 26; i++) { const q = (rnd(i) + p.t / r.warp * 0.9) % 1; D.dotPx(View.X(X - 0.5 + rnd(i + 40)), View.Y(2.42 - (2.42 - y0 - 0.1) * q), 1.8, C.mom); }
+      D.poly([[X - 0.7, y0], [X + 0.7, y0], [X + 0.7, y0 + 0.82 * H * f], [X + 0.2, y0 + 0.95 * H * f], [X - 0.2, y0 + 0.95 * H * f], [X - 0.7, y0 + 0.82 * H * f]], { fill: alpha(C.mom, 0.7) }); D.poly([[X - 0.72, y0 + H], [X - 0.72, y0], [X + 0.72, y0], [X + 0.72, y0 + H]], { close: false, stroke: C.ink, w: 4 }); for (const s of [-0.42, 0.42]) { D.circle(X + s, 0.17, 0.17, { fill: C.paper, stroke: C.ink, w: 3 }); const a = -p.x / Math.max(1e-9, r.xe) * 4 / 0.17; D.line(X + s, 0.17, X + s + 0.14 * Math.cos(a), 0.17 + 0.14 * Math.sin(a), C.ink, 1.6); }
+      if (show) { if (v.F) push(X + 0.72, y0 + 0.3, 1, 0, 50, C.pe, go && !small ? `F = ${n(v.F)} N` : 'F', X > 2.6 && !small ? { align: 'left' } : {}); } D.arrowPx(View.X(X) - 26, View.Y(1.62), View.X(X) - 26 + 16 + 40 * p.v / Math.max(v.v0, r.ve), View.Y(1.62), C.react, 2.6); say(View.X(X), View.Y(1.62) - 15, go ? `${n(p.v)} m/s` : 'v', C.react); say(View.X(X), View.Y(0) + 20, go ? `${n(p.m)} kg` : 'm', C.ink);
+    } else {
+      const a = Math.min(1.5, Math.max(0.4, v.D / v.H)), x0 = -a / 2 - 0.2, x1 = x0 + a, h = p.h / v.H, y0 = 0, fl = -0.8, w = C.react; D.ground(-1.15, fl, 2.35); for (const x of [x0 + 0.1, x1 - 0.1]) D.line(x, y0, x, fl, C['ink-2'], 5);
+      D.rect(x0, y0, a, h, { fill: alpha(w, 0.35) }); D.line(x0, h, x1, h, w, 2.4); D.poly([[x0, 1], [x0, y0], [x1, y0], [x1, 1]], { close: false, stroke: C.ink, w: 4 }); D.line(x1, 0.045, x1, 0.0, C.paper, 5); if (p.v > 1e-6) { const J = []; for (let i = 0; i <= 24; i++) { const d = (0.02 - fl) * (i / 24) ** 2; J.push([x1 + 2 * Math.sqrt(h * d), 0.02 - d]); } D.poly(J, { close: false, stroke: alpha(w, 0.75), w: 5 }); say(View.X(J[14][0]) + 12, View.Y(J[14][1]) - 8, go ? `v = ${n(p.v)} m/s` : 'v', w, 'left'); }
+      if (v.Q) { const x = x0 + 0.18; D.line(x0 - 0.3, 1.2, x, 1.2, C.ink, 7); D.line(x, 1.2, x, 1.12, C.ink, 7); D.line(x, 1.1, x, h, alpha(w, 0.8), 4); say(View.X(x) + 14, View.Y(1.2), go ? `${n(v.Q)} L/s in` : 'Q in', C.ink, 'left'); }
+      if (show) { const X = View.X(x0) - 16; if (h > 0.03) { D.arrowPx(X, View.Y(0), X, View.Y(h), C.mom, 1.8, 8); say(X - 6, View.Y(Math.max(0.12, h / 2)), go ? `${n(p.h)} m` : 'h', C.mom, 'right'); } if (v.Q && r.heq <= v.H) { D.line(x0, r.heq / v.H, x1, r.heq / v.H, C.load, 1.6, [6, 5]); say(View.X(x1) + 8, View.Y(r.heq / v.H), 'settles here', C.load, 'left'); } }
+    }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind;
+    return k === 'rocket' ? `A rocket has a mass of ${n(v.m0)} kg, and ${n(v.mf)} kg of that is fuel. It burns ${n(v.b)} kg/s and throws the gas out at ${n(v.ve)} m/s, seen from the rocket. It starts from rest ${v.g ? `on the ground and goes straight up, where g is ${n(v.g)} m/s²` : 'in deep space, far from any gravity'}.` : k === 'lift' ? `A chain ${n(v.L)} m long, with ${n(v.lam)} kg/m of mass, lies in a pile on the floor. A hand lifts one end straight up at a steady ${n(v.v)} m/s.`
+      : k === 'drop' ? `A chain ${n(v.L)} m long, with ${n(v.lam)} kg/m of mass, hangs so that its lowest link just touches a scale. It is let go.` : k === 'car' ? `An open rail car with a mass of ${n(v.m0)} kg rolls at ${n(v.v0)} m/s under a long hopper. Sand falls straight down into it, ${n(v.b)} kg/s, for ${n(v.tf, 's')} s. ${v.F ? `A steady pull of ${n(v.F)} N acts along the track.` : 'Nothing pulls it.'}`
+      : `A round tank ${n(v.D)} m wide and ${n(v.H)} m tall holds water ${n(v.h0)} m deep. It drains through a hole ${n(v.d)} mm wide at the bottom, which passes ${n(v.C, '1')} of the ideal flow. ${v.Q ? `A tap adds ${n(v.Q)} L/s.` : 'Nothing flows in.'}`; },
+  _ask: k => ({ rocket: { given: 'The masses, the burn rate, and the gas speed', find: 'The speed when the fuel is gone, and how high it gets', assume: 'No air drag, a steady burn, and the same g all the way up' }, lift: { given: 'The chain and the lifting speed', find: 'The pull, as the chain comes up', assume: 'Links start one at a time, and the pile doesn\'t push back' }, drop: { given: 'The chain', find: 'What the scale reads as it lands', assume: 'Links fall freely and don\'t bounce' }, car: { given: 'The car, the sand, and the pull', find: 'The speed as it fills', assume: 'No friction, and sand that falls straight down' }, tank: { given: 'The tank, the hole, and the tap', find: 'The level over time', assume: 'Slow water in the tank, a fast jet, and open air above' } }[k]),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u), k = S.w.kind; return k === 'rocket' ? (p.sits ? `it still sits on the ground, with a mass of ${n(p.m)} kg.` : `it is ${n(p.y)} m along, at ${n(p.v)} m/s, with a mass of ${n(p.m)} kg.`) : k === 'lift' ? `${n(p.y)} m is off the floor, and the pull is ${n(p.F)} N.` : k === 'drop' ? `${n(p.y)} m has landed, and the scale reads ${n(p.N)} N.` : k === 'car' ? `the car has a mass of ${n(p.m)} kg and moves at ${n(p.v)} m/s.` : `the water is ${n(p.h)} m deep and leaves at ${n(1000 * p.out)} L/s.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, p = S.now, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), g = VARM_G, mid = f => { let s = 0; const N = 400; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N; s += (f(a) + 4 * f((a + b) / 2) + f(b)) / (6 * N); } return s; };
+    if (k === 'rocket') { const span = r.tb - r.tl, dv = span * mid(z => r.F / (r.m1 - v.b * span * z) - v.g), yb = span * mid(z => Thrust.at(r, r.tl + span * z * (1 - 1e-12)).v);
+      return { rows: [['v_{end}', n(r.vb), 'm/s when the fuel is gone'], ['thrust', n(r.F), 'N'], ...(v.g ? [['weight', n(r.W0), 'N at the start'], ['waits', n(r.tl, 's'), 's on the ground']] : []), ['burns for', n(r.tb, 's'), 's'], ['a at first', n(r.a0), 'm/s²'], ['a at the end', n(r.ab), 'm/s²'], ['y_{end}', n(r.yb), 'm when the fuel is gone'], ...(v.g ? [['top', n(r.top), 'm']] : [])],
+        eqs: eqRow('thrust = ṁ v_e', go ? `= ${n(r.F)} N` : 'the gas pushes back', 'burn rate times gas speed') + eqRow('m dv/dt = ṁ v_e − m g', 'the rocket now', 'm = m_0 − ṁ t') + eqRow('v = v_e ln(m_1 / m) − g t', go ? `= ${n(r.dv)} − ${n(r.lost)} m/s` : 'add it up', r.tl ? 'm_1 is the mass as it lifts, and t starts then' : 'm_1 is the mass at the start') + eqRow('y = v_e (t − (m / ṁ) ln(m_1 / m)) − ½ g t²', go ? `= ${n(r.yb)} m` : 'add it up again', 'when the fuel is gone') + (v.g ? eqRow('top = y + v² / (2 g)', go ? `= ${n(r.top)} m` : 'then it coasts', '') : ''),
+        check: checkRow('v at the end of the burn − small steps added up', r.vb - dv, 1e-6 * r.dv, 'thrust / mass − g, in 400 steps') + checkRow('y at the end of the burn − small steps added up', r.yb - yb, 1e-5 * Math.max(1e-9, r.dv * span), 'the speed, in 400 steps') }; }
+    if (k === 'lift') return { rows: [['F', n(p.F), 'N now'], ['at first', n(r.Fs), 'N'], ['at the end', n(r.Fe), 'N, with the last link up'], ['work', n(r.work), 'J in all'], ['height', n(r.PE), 'J of it lifts the chain'], ['motion', n(r.KE), 'J of it is speed'], ['lost', n(r.lost), 'J as links are jerked up']],
+      eqs: eqRow('m = λ y', go ? `= ${n(p.m)} kg` : 'the part in the air', 'λ is the mass of each metre') + eqRow('F − λ y g = d(m v)/dt', 'momentum, not only m a', 'the mass grows') + eqRow('d(m v)/dt = λ v × v', go ? `= ${n(r.Fs)} N` : 'new links, up to speed', 'v is steady') + eqRow('F = λ g y + λ v²', go ? `= ${n(p.F)} N` : 'the pull', ''),
+      check: checkRow('work − height − motion − lost', r.v.L * mid(z => v.lam * g * v.L * z + r.Fs) - r.PE - r.KE - r.lost, 1e-9 * r.work, 'the work, added up in small steps') + checkRow('lost − ½ λ v² L', r.lost - v.lam * v.v ** 2 * v.L / 2, 1e-9 * r.work, 'each link that joins loses half of what it is given') };
+    if (k === 'drop') return { rows: [['N', n(p.N), 'N on the scale now'], ['holds up', n(p.W), 'N of chain that has landed'], ['stops', n(p.hit), 'N for the links landing now'], ['most', n(r.max), 'N, as the last link lands'], ['weight', n(r.W), 'N, the whole chain'], ['lasts', n(r.tf, 's'), 's']],
+      eqs: eqRow('y = ½ g t²', go ? `= ${n(p.y)} m` : 'how much has landed', 'the rest falls freely') + eqRow('v² = 2 g y', go ? `v = ${n(p.v)} m/s` : 'the links landing now', '') + eqRow('N − λ y g = λ v × v', 'momentum stopped each second', 'mass λ v each second, at speed v') + eqRow('N = λ g y + 2 λ g y = 3 λ g y', go ? `= ${n(p.N)} N` : 'while it lands', 'afterward, only λ g L'),
+      check: (() => { const P = t => { const y = g * t * t / 2; return -v.lam * (v.L - y) * g * t; }, t = p.down ? r.tf * 0.7 : Math.max(p.t, 1e-3 * r.tf) * 0.999, h = 1e-4 * r.tf, dP = (P(t + h) - P(t - h)) / (2 * h); return checkRow('N − weight of all of it − d(momentum)/dt', 3 * v.lam * g * g * t * t / 2 - r.W - dP, 1e-6 * r.W, `the whole chain as one system, at t = ${n(t, 's')} s`); })() + checkRow('N × time, added up − weight × time', r.tf * mid(z => 3 * v.lam * g * g * (z * r.tf) ** 2 / 2) - r.W * r.tf, 1e-9 * r.W * r.tf, 'it starts at rest and ends at rest') };
+    if (k === 'car') { const K0 = v.m0 * v.v0 * v.v0 / 2, W = v.F * p.x; return { rows: [['v', n(p.v), 'm/s now'], ['m', n(p.m), 'kg now'], ['v at the end', n(r.ve), 'm/s'], ['a', n(p.a), 'm/s² now'], ['steady pull', n(r.hold), 'N would keep the starting speed'], ['goes', n(p.x), 'm so far'], ['lost', n(Math.max(0, K0 + W - p.K)), 'J as sand is brought up to speed']],
+      eqs: eqRow('m = m_0 + ṁ t', go ? `= ${n(p.m)} kg` : 'the car and its sand', '') + eqRow('F = d(m v)/dt', 'the whole system', 'the sand brings no momentum along the track') + eqRow('m v = m_0 v_0 + F t', go ? `= ${n(p.p)} kg·m/s` : 'momentum now', '') + eqRow('v = (m_0 v_0 + F t) / (m_0 + ṁ t)', go ? `= ${n(p.v)} m/s` : 'the speed', '') + eqRow('m a = F − ṁ v', go ? `a = ${n(p.a)} m/s²` : 'the car alone', 'the new sand drags it back by ṁ v'),
+      check: checkRow('m a + ṁ v − F', p.m * p.a + v.b * p.v - v.F, 1e-9 * Math.max(1e-9, v.F + v.b * p.v), 'the two ways to write it agree') + checkRow('m v − m_0 v_0 − F t', p.m * p.v - v.m0 * v.v0 - v.F * p.t, 1e-9 * Math.max(1e-9, p.p), 'only the pull changes the momentum') }; }
+    const time = r.even ? '' : n(r.T, 's'), V0 = r.A * v.h0, dV = p.V - V0, out = (() => { const a = p.t; return a * mid(z => Thrust.at(r, a * z).out); })();
+    return { rows: [['h', n(p.h), 'm deep now'], ['jet', n(p.v), 'm/s'], ['out', n(1000 * p.out), 'L/s now'], ...(v.Q ? [['in', n(v.Q), 'L/s'], [r.full ? 'would settle' : 'settles at', n(r.heq), `m deep${r.full ? ', above the top' : ''}`]] : []), ...(r.even ? [] : [[r.Q === 0 ? 'empty' : r.full ? 'overflows' : 'nearly there', time, r.Q === 0 || r.full ? 's' : 's, within 1% of the way']]), ['level', n(1000 * p.up), 'mm/s now']],
+      eqs: eqRow('v = √(2 g h)', go ? `= ${n(p.v)} m/s` : 'the jet', 'as if it fell from the surface') + eqRow('Q_{out} = C a v', go ? `= ${n(1000 * p.out)} L/s` : 'through the hole', 'a is the hole\'s area; the jet narrows, so C is less than 1') + eqRow('A dh/dt = Q_{in} − Q_{out}', go ? `dh/dt = ${n(1000 * p.up)} mm/s` : 'conservation of mass', 'A is the tank\'s area') + (v.Q ? eqRow('settles: Q_{in} = C a √(2 g h)', go ? `h = ${n(r.heq)} m` : 'in = out', '') : eqRow('√h = √h_0 − (C a / A) √(g / 2) t', go ? `= ${n(Math.sqrt(p.h), '1')}` : 'add it up', 'empty when this reaches zero')),
+      check: checkRow('in − out − change inside', r.Q * p.t - out - dV, 1e-5 * Math.max(r.Q * p.t, V0, 1e-12), 'volume, with the outflow added up in small steps') };
+  },
+  series(S) { const mode = App.graph && VARM_GRAPHS[App.graph] ? App.graph : 'vel', on = k => (mode === k ? 1 : 2), p = S.now, k = S.w.kind; if (!p) return []; const L = (label, value, color, unit, m) => ({ label, value, color, unit, axis: on(m) });
+    return k === 'rocket' ? [L('Speed', p.v, C.react, 'm/s', 'vel'), L('Height', p.y, C.handle, 'm', 'pos'), L('Mass', p.m, C.mom, 'kg', 'mass'), L('Thrust', p.F, C.pe, 'N', 'force'), L('Weight', p.W, C.load, 'N', 'force')] : k === 'lift' ? [L('Speed', S.w.v.v, C.react, 'm/s', 'vel'), L('Off the floor', p.y, C.handle, 'm', 'pos'), L('Mass in the air', p.m, C.mom, 'kg', 'mass'), L('Pull', p.F, C.pe, 'N', 'force'), L('Weight in the air', p.W, C.load, 'N', 'force')]
+      : k === 'drop' ? [L('Speed', p.v, C.react, 'm/s', 'vel'), L('Landed', p.y, C.handle, 'm', 'pos'), L('Mass landed', p.m, C.mom, 'kg', 'mass'), L('Scale', p.N, C.pe, 'N', 'force'), L('Weight landed', p.W, C.load, 'N', 'force')] : k === 'car' ? [L('Speed', p.v, C.react, 'm/s', 'vel'), L('Along the track', p.x, C.handle, 'm', 'pos'), L('Mass', p.m, C.mom, 'kg', 'mass'), L('Pull', S.w.v.F, C.pe, 'N', 'force'), L('For the new sand', S.w.v.b * p.v, C.load, 'N', 'force')]
+      : [L('Jet', p.v, C.react, 'm/s', 'vel'), L('Level', p.h, C.handle, 'm', 'pos'), L('Water inside', p.m, C.mom, 'kg', 'mass'), L('Push on the bottom', VARM_G * p.m, C.load, 'N', 'force')]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), k = r.kind; return k === 'rocket' ? { thrust_N: f(r.F), waits_on_ground_s: f(r.tl), burn_time_s: f(r.tb), speed_at_burnout_m_s: f(r.vb), height_at_burnout_m: f(r.yb), top_height_m: r.top === null ? null : f(r.top) } : k === 'lift' ? { pull_at_start_N: f(r.Fs), pull_at_end_N: f(r.Fe), work_J: f(r.work), energy_lost_J: f(r.lost) } : k === 'drop' ? { largest_reading_N: f(r.max), chain_weight_N: f(r.W), fall_time_s: f(r.tf) }
+    : k === 'car' ? { final_speed_m_s: f(r.ve), final_mass_kg: f(r.me), distance_m: f(r.xe), pull_to_keep_speed_N: f(r.hold) } : { outflow_at_start_L_s: f(1000 * r.out0), level_settles_at_m: f(r.heq), overflows: r.full, ...(r.even ? { stays_level: true } : { [r.Q === 0 ? 'time_to_empty_s' : r.full ? 'time_to_overflow_s' : 'time_to_settle_within_1_percent_s']: f(r.T) }) }; },
+  hints: [
+    ['Decide what your system is, and what joins it or leaves it.', 'Press Play and watch the mass as well as the motion.'],
+    ['Write the momentum a moment before and a moment after, with the bit of mass that moved.', 'For the tank, count mass instead: in, minus out.'],
+    ['The force equals the change in all of the momentum each second, not only m a.', 'Mass per second times a speed is a force.'],
+    ['Turn the mass flow down to almost nothing. Do you get plain F = m a back?', 'Watch the units: kg/s × m/s is a newton.'],
+  ],
+});
+/* ===== Coupled vibrations: the solver =====
+   Two things that swing, tied together. Any motion is a mix of two special ones, the modes, and in each mode both keep one rhythm.
+   Units: kg, N/m, mm, m, degrees, rad/s, N, s. The start is always from rest. Nothing here draws. */
+const DUET_G = 9.81, DUET_D = Math.PI / 180;
+const Duet = {
+  /* A1 x1'' + K11 x1 − K12 x2 = 0 and A2 x2'' + K22 x2 − K12 x1 = 0: scale each by √A, then turn to the axes where they come apart */
+  modes(A1, A2, K11, K22, K12) {
+    const p = K11 / A1, r = K22 / A2, s = K12 / Math.sqrt(A1 * A2), half = Math.hypot((p - r) / 2, s), hi = (p + r) / 2 + half, lo = Math.max(0, (K11 * K22 - K12 * K12) / (A1 * A2)) / hi, f = Math.atan2(2 * s, r - p) / 2; // f is in 0 to 90°, so the slow mode has both on the same side
+    const e = [[Math.cos(f), Math.sin(f)], [-Math.sin(f), Math.cos(f)]]; return [lo, hi].map((z, i) => { const u = [e[i][0] / Math.sqrt(A1), e[i][1] / Math.sqrt(A2)]; return { w: Math.sqrt(z), u, ratio: u[1] / u[0] }; });
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u);
+    if (k === 'springs') Object.assign(q, { A1: v.m1, A2: v.m2, K11: v.k1 + v.k2, K22: v.k2 + v.k3, K12: v.k2, z0: [v.x1 / 1000, v.x2 / 1000] });
+    else if (k === 'swings') { if (v.a > Math.min(v.L1, v.L2)) { bad.push('The spring has to tie the two rods together. Put it no lower than the shorter rod\'s end.'); return q; }
+      const c = v.k * v.a * v.a; Object.assign(q, { A1: v.m1 * v.L1 * v.L1, A2: v.m2 * v.L2 * v.L2, K11: v.m1 * DUET_G * v.L1 + c, K22: v.m2 * DUET_G * v.L2 + c, K12: c, z0: [v.t1 * DUET_D, v.t2 * DUET_D] }); }
+    else Object.assign(q, { A1: v.m1, A2: v.m2, K11: v.k1 + v.k2, K22: v.k2, K12: v.k2 });
+    if (q.z0 && q.z0[0] === 0 && q.z0[1] === 0) { bad.push('Nothing starts it moving. Pull at least one of them to the side.'); return q; }
+    q.mode = this.modes(q.A1, q.A2, q.K11, q.K22, q.K12); const [a, b] = q.mode; q.free = a.w < 1e-7 * b.w;
+    if (k === 'absorb') {
+      const o2 = v.w * v.w, d1 = q.K11 - q.A1 * o2, d2 = q.K22 - q.A2 * o2, det = d1 * d2 - q.K12 * q.K12, size = (Math.abs(q.K11) + q.A1 * o2) * (Math.abs(q.K22) + q.A2 * o2);
+      if (Math.abs(det) < 1e-6 * size) { bad.push(`The push matches one of the pair's own rhythms (${n4(a.w)} and ${n4(b.w)} rad/s), so the swings would grow without limit. Change the push a little.`); return q; }
+      q.X = [v.F0 * d2 / det, v.F0 * q.K12 / det]; q.alone = v.k1 - v.m1 * o2; q.reson = Math.abs(q.alone) < 1e-9 * v.k1; q.X0 = q.reson ? null : v.F0 / q.alone; q.wa = Math.sqrt(v.k2 / v.m2); q.tuned = Math.abs(d2) < 1e-9 * q.K22; if (q.tuned) q.X[0] = 0; q.Fs = q.K12 * Math.abs(q.X[1] - q.X[0]); q.Tw = 2 * Math.PI / v.w; q.T = 8 * q.Tw; q.warp = q.Tw < 0.5 || q.Tw > 5 ? q.Tw / 1.5 : 1; q.zmax = [Math.abs(q.X[0]), Math.abs(q.X[1])];
+      const mm = x => n4(1000 * Math.abs(x)); q.say = q.tuned ? `The machine stands still. The small mass swings ±${mm(q.X[1])} mm, and its spring always pushes back exactly as hard as the machine is pushed.` : `The machine swings ±${mm(q.X[0])} mm. ${q.reson ? 'Alone, at this push, its swings would grow without limit.' : `Alone, it would swing ±${mm(q.X0)} mm.`} To stop it, tune the small mass to the push: √(k₂/m₂) = ${n4(v.w)} rad/s.`; q.warn = !q.reson && Math.abs(q.X[0]) > Math.abs(q.X0);
+      q.ok = true; return q;
+    }
+    q.amt = q.mode.map(m => q.A1 * m.u[0] * q.z0[0] + q.A2 * m.u[1] * q.z0[1]); const P = q.mode.map((m, i) => m.u.map(u => q.amt[i] * u)); q.part = P; q.zmax = [Math.abs(P[0][0]) + Math.abs(P[1][0]), Math.abs(P[0][1]) + Math.abs(P[1][1])]; // the farthest each could ever go
+    const e = q.mode.map((m, i) => (q.amt[i] * (q.free && i === 0 ? 0 : m.w)) ** 2); q.pure = e[0] < 1e-9 * e[1] ? 1 : e[1] < 1e-9 * e[0] ? 0 : null; q.E = (e[0] + e[1]) / 2; if (q.free) q.pure = Math.abs(q.amt[1]) < 1e-9 * Math.abs(q.amt[0]) ? 0 : Math.abs(q.amt[0]) < 1e-9 * Math.abs(q.amt[1]) ? 1 : null;
+    q.beat = q.free ? null : 2 * Math.PI / (b.w - a.w); const Ts = 2 * Math.PI / (q.free ? b.w : a.w); q.Ts = Ts; q.beats = !q.free && q.pure === null && q.beat > 5 * Ts; q.T = q.beats ? Math.min(q.beat * 1.05, 60 * Ts) : 6 * Ts; q.warp = Ts < 0.4 || Ts > 5 ? Ts / 1.5 : 1;
+    if (q.free && q.pure === 0) { bad.push('With no spring to a wall, and both pulled the same way, nothing pushes on them. Pull only one, or add a spring to a wall.'); return q; }
+    const who = k === 'swings' ? 'pendulums' : 'masses'; q.say = q.pure === 0 ? `This is the slow mode. Both ${who} go the same way, at one rhythm of ${n4(a.w)} rad/s.` : q.pure === 1 ? `This is the fast mode. The ${who} go opposite ways, at one rhythm of ${n4(b.w)} rad/s.`
+      : q.beats ? `The motion passes over and back every ${n4(q.beat, 's')} s, as two modes, at ${n4(a.w)} and ${n4(b.w)} rad/s, drift in and out of step.` : q.free ? `With no spring to a wall, they swing against each other at ${n4(b.w)} rad/s about a center of mass that stays put.` : `It looks messy, but it is only two simple swings added together: one at ${n4(a.w)} rad/s, and one at ${n4(b.w)} rad/s.`;
+    q.ok = true; return q;
+  },
+  at(q, t) {
+    const tt = Math.min(Math.max(t, 0), q.T);
+    if (q.kind === 'absorb') { const w = q.v.w, s = Math.sin(w * tt), c = Math.cos(w * tt); return { t: tt, z: q.X.map(x => x * s), v: q.X.map(x => x * w * c), a: q.X.map(x => -x * w * w * s), F: q.v.F0 * s, m: [0, 0] }; }
+    const z = [0, 0], v = [0, 0], a = [0, 0], m = [0, 0]; q.mode.forEach((e, i) => { const w = q.free && i === 0 ? 0 : e.w, c = q.amt[i] * Math.cos(w * tt), s = q.amt[i] * Math.sin(w * tt); m[i] = q.amt[i] ? c / q.amt[i] : 0; for (const j of [0, 1]) { z[j] += e.u[j] * c; v[j] -= e.u[j] * w * s; a[j] -= e.u[j] * w * w * c; } });
+    return { t: tt, z, v, a, m, F: 0, E: this.energy(q, z, v) };
+  },
+  /* energy of motion for each, and energy stored: at each one's own wall or in its height, and in the spring between */
+  energy(q, z, v) { const own1 = q.K11 - q.K12, own2 = q.K22 - q.K12; return [q.A1 * v[0] * v[0] / 2 + own1 * z[0] * z[0] / 2, q.A2 * v[1] * v[1] / 2 + own2 * z[1] * z[1] / 2, q.K12 * (z[1] - z[0]) ** 2 / 2]; },
+};
+const DUET_KEY = 'mol:pair';
+const DUET_KINDS = { springs: 'Two masses and three springs', swings: 'Two pendulums and a spring', absorb: 'A machine with a small mass added' };
+const DUET_K = (f, l, lo) => [f, l, lo, 1000000000, 'N/m'];
+const DUET_FIELDS = {
+  springs: [['m1', 'Left mass, m₁', 0.001, 1000000, 'kg'], ['m2', 'Right mass, m₂', 0.001, 1000000, 'kg'], DUET_K('k1', 'Left spring, k₁ (0 is no spring)', 0), DUET_K('k2', 'Middle spring, k₂', 0.001), DUET_K('k3', 'Right spring, k₃ (0 is no spring)', 0), ['x1', 'Pull on the left one, x₁', -1000, 1000, 'mm'], ['x2', 'Pull on the right one, x₂', -1000, 1000, 'mm']],
+  swings: [['m1', 'Left mass, m₁', 0.001, 100000, 'kg'], ['m2', 'Right mass, m₂', 0.001, 100000, 'kg'], ['L1', 'Left length, L₁', 0.01, 100, 'm'], ['L2', 'Right length, L₂', 0.01, 100, 'm'], DUET_K('k', 'Spring between them, k', 0.001), ['a', 'Spring is below the pivots by', 0.001, 100, 'm'], ['t1', 'Left angle at the start', -15, 15, '°'], ['t2', 'Right angle at the start', -15, 15, '°']],
+  absorb: [['m1', 'Machine, m₁', 0.001, 1000000, 'kg'], DUET_K('k1', 'Its spring, k₁', 0.001), ['m2', 'Small mass, m₂', 0.0001, 1000000, 'kg'], DUET_K('k2', 'Its spring, k₂', 0.001), ['F0', 'Size of the push, F₀', 0.001, 10000000, 'N'], ['w', 'How fast the push swings, ω', 0.01, 10000, 'rad/s']],
+};
+const DUET_STARTS = {
+  mix: ['Pull one mass and let go', () => kindState('springs', { m1: 2, m2: 2, k1: 80, k2: 60, k3: 80, x1: 80, x2: 0 })],
+  same: ['The slow mode: pull both the same way', () => kindState('springs', { m1: 2, m2: 2, k1: 80, k2: 60, k3: 80, x1: 60, x2: 60 })],
+  apart: ['The fast mode: pull them apart', () => kindState('springs', { m1: 2, m2: 2, k1: 80, k2: 60, k3: 80, x1: -60, x2: 60 })],
+  carts: ['Two carts joined by a spring', () => kindState('springs', { m1: 1, m2: 3, k1: 0, k2: 30, k3: 0, x1: -80, x2: 0 })],
+  beats: ['Two pendulums trade their motion', () => kindState('swings', { m1: 1, m2: 1, L1: 1, L2: 1, k: 6, a: 0.4, t1: 10, t2: 0 })],
+  uneven: ['Two pendulums of different lengths', () => kindState('swings', { m1: 1, m2: 1, L1: 1, L2: 0.7, k: 6, a: 0.4, t1: 10, t2: 0 })],
+  tuned: ['A machine held still by a small mass', () => kindState('absorb', { m1: 100, k1: 90000, m2: 10, k2: 9000, F0: 500, w: 30 })],
+  off: ['The same machine, but it runs faster', () => kindState('absorb', { m1: 100, k1: 90000, m2: 10, k2: 9000, F0: 500, w: 36 })],
+};
+/* ===== Coupled vibrations: the scene ===== */
+const Tuner = kindStore(DUET_KEY, DUET_STARTS, DUET_FIELDS, 'mix', 'coupled_vibration');
+const DUET_GRAPHS = { pos: 'Position', vel: 'Speed', acc: 'Acceleration', energy: 'Energy' };
+kindScene({
+  id: 'pair', topic: 'Coupled Vibrations', title: 'Two that swing together', short: 'Coupled Vibrations', specName: 'coupled_vibration', noGrid: true, noScale: true, tall: true, graphs: () => DUET_GRAPHS,
+  store: Tuner, solver: Duet, pre: 'dt', starts: DUET_STARTS, fields: DUET_FIELDS, kinds: DUET_KINDS, toolTips: { move: 'Change a value below, then press Play' }, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  family: 'two coupled vibrations (two degrees of freedom, no damping): two masses and three springs, two pendulums joined by a spring, and a machine with a small tuned mass', signs: 'right is positive, each from its own rest position; pendulum angles are positive to the right, for small swings; for the machine, only the settled motion is shown',
+  questions: ['Why do two pendulums trade their motion back and forth?', 'What is a mode?', 'How can a small mass keep a big machine still?'],
+  look: {
+    springs: ['Press Play. Does either mass keep one steady rhythm?', 'Pull both the same way, equally. What changes?', 'Then pull them opposite ways. Which is faster?'],
+    swings: ['Let one go. What happens to the other?', 'Where is the energy when the first one stops?', 'Make the spring stiffer. Do they trade faster or slower?'],
+    absorb: ['The push is on the machine. Which one moves?', 'What force does the small spring put on the machine?', 'Change how fast the push swings. Does the trick still work?'],
+  },
+  idea: {
+    springs: 'Each mass feels its own spring and the one in the middle, so each one\'s motion depends on the other. But there are two special ways to start them, the modes, where both keep one rhythm and hold their shape. Any other motion is those two added together.',
+    swings: 'When both swing together, the spring hardly stretches, and the rhythm is a pendulum\'s own. When they swing apart, the spring pushes too, and the rhythm is a little faster. Start one alone and you get half of each. As the two rhythms drift out of step, the motion moves from one pendulum to the other.',
+    absorb: 'The small mass swings until its spring pushes the machine back. If √(k₂/m₂) matches the push, that force cancels the push exactly, and the machine has no reason to move. The price is two rhythms, one on each side, where both would swing a lot.',
+  },
+  pad: narrow => ({ l: narrow ? 14 : 40, r: narrow ? 14 : 40, t: narrow ? 72 : 104, b: narrow ? 112 : 92 }),
+  bounds(S) { return S.w.kind === 'absorb' ? { x0: -0.3, x1: 6.5, y0: -1, y1: 2.6 } : S.w.kind === 'springs' ? { x0: -0.3, x1: 6.3, y0: -2.2, y1: 1.7 } : { x0: -2.1, x1: 2.1, y0: -2.35, y1: 0.2 }; },
+  handles() { return []; },
+  engine() { return 'Built-in solver · two modes added together · exact'; },
+  _coil(D, a, b, y, col = C.ink, m = 9, amp = 7) { const L = b - a, g = amp / View.s, P = [[a, y]]; for (let i = 0; i <= m; i++) P.push([a + L * (0.1 + 0.8 * i / m), y + (i === 0 || i === m ? 0 : i % 2 ? g : -g)]); P.push([b, y]); D.poly(P, { close: false, stroke: col, w: 2.2 }); },
+  /* one row for each mode: its shape, moving at its own rhythm, and how much of it is in the motion */
+  _rows(S, D, o, X, Y, gap, reach) {
+    const r = S.r, p = S.now, lab = o.layers.labels, go = o.stage >= 3, n = (x, u) => num(x, 3, u), most = Math.max(...r.part.flat().map(Math.abs)); r.mode.forEach((m, i) => {
+      const y = Y - i * Math.max(gap, 42 / View.s), col = i ? C.load : C.react; if (lab) D.textPx(View.X((X[0] + X[1]) / 2), View.Y(y) - 21, `${i ? 'fast' : 'slow'} mode${go ? `: ${r.free && !i ? 'no rhythm, they drift' : `${n(m.w)} rad/s`}` : ''}`, { font: FONT.ui(11.5, 750), align: 'center', color: col, bg: alpha(C.paper, 0.85) });
+      D.line(X[0] - reach, y, X[1] + reach, y, alpha(C.ink, 0.2), 1.2); for (const j of [0, 1]) { const A = r.part[i][j] / most * reach; D.line(X[j], y - 5 / View.s, X[j], y + 5 / View.s, C['ink-2'], 1.4); if (Math.abs(A) > 1e-6 * reach) D.line(X[j], y, X[j] + A * p.m[i], y, alpha(col, 0.5), 5); D.dotPx(View.X(X[j] + A * p.m[i]), View.Y(y), 6, col); } });
+  },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), go = st >= 3, show = st >= 1 || o.layers.forces; if (!r.ok) return;
+    const say = (X, Y, t, col = C.ink, al = 'center') => { if (lab) D.textPx(X, Y, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    if (k === 'swings') {
+      const big = Math.max(v.L1, v.L2), X = [-0.75, 0.75], L = [v.L1 / big, v.L2 / big].map(z => 1.15 * z), P = [0, 1].map(i => [X[i] + L[i] * Math.sin(p.z[i]), -L[i] * Math.cos(p.z[i])]), q = [0, 1].map(i => { const a = 1.15 * v.a / big; return [X[i] + a * Math.sin(p.z[i]), -a * Math.cos(p.z[i])]; }), col = [C.ke, C.pe];
+      D.line(-1.4, 0, 1.4, 0, C.ink, 4); for (const i of [0, 1]) D.line(X[i], 0, X[i], -1.02 * L[i], alpha(C.ink, 0.3), 1.2, [5, 5]);
+      { const a = q[0], b = q[1], d = [b[0] - a[0], b[1] - a[1]], len = Math.hypot(...d), u = [d[0] / len, d[1] / len], g = 6 / View.s, Q = [a]; for (let i = 0; i <= 11; i++) { const f = 0.1 + 0.8 * i / 11, s = i === 0 || i === 11 ? 0 : i % 2 ? g : -g; Q.push([a[0] + f * d[0] - s * u[1], a[1] + f * d[1] + s * u[0]]); } Q.push(b); D.poly(Q, { close: false, stroke: C.mom, w: 2.2 }); }
+      for (const i of [0, 1]) { D.line(X[i], 0, P[i][0], P[i][1], C.ink, 3); D.dotPx(View.X(X[i]), View.Y(0), 4.5, C.ink); D.dotPx(View.X(P[i][0]), View.Y(P[i][1]), 12, C.ink); D.dotPx(View.X(P[i][0]), View.Y(P[i][1]), 9.5, col[i]); if (show) say(View.X(P[i][0]) + (i ? 20 : -20), View.Y(P[i][1]) + 2, go ? `${n(+(p.z[i] / DUET_D).toFixed(9))}°` : i ? 'θ₂' : 'θ₁', C.ink, i ? 'left' : 'right'); }
+      if (st >= 2) this._rows(S, D, o, X, -1.7, 0.5, 0.5); return;
+    }
+    const absorb = k === 'absorb', X0 = absorb ? [2.2, 4.8] : [2, 4], s = (absorb ? 0.7 : 0.62) / Math.max(...r.zmax), x = X0.map((q, i) => q + s * p.z[i]), w = absorb ? [0.6, 0.32] : [0.36, 0.36], hh = absorb ? [1.1, 0.6] : [0.72, 0.72], y = 0.36, col = [C.ke, C.pe];
+    D.ground(-0.1, 0, absorb ? 6.4 : 6.1); const wall = a => D.poly([[a, 0], [a + 0.14, 0], [a + 0.14, 1.15], [a, 1.15]], { fill: alpha(C.ink, 0.3), stroke: C.ink, w: 1.6 }); if (absorb || v.k1) { wall(-0.14); this._coil(D, 0, x[0] - w[0], y); } this._coil(D, x[0] + w[0], x[1] - w[1], y, C.mom); if (!absorb && v.k3) { wall(6); this._coil(D, x[1] + w[1], 6, y); }
+    for (const i of [0, 1]) { D.line(X0[i], -0.08, X0[i], hh[i] + 0.4, C['ink-2'], 1, [5, 4]); D.rect(x[i] - w[i], 0.02, 2 * w[i], hh[i], { fill: C.paper, stroke: C.ink, w: 2 }); D.rect(x[i] - w[i], 0.02, 2 * w[i], hh[i], { fill: alpha(col[i], 0.45) }); say(View.X(x[i]), View.Y(hh[i] / 2 + 0.02), i ? 'm₂' : 'm₁', C.ink);
+      const X = View.X(X0[i]), Y = View.Y(hh[i] + 0.22); if (show && Math.abs(p.z[i]) * s > 0.02) D.arrowPx(X, Y, View.X(x[i]), Y, C.handle, 2.4, 8); if (show) say(X, Y - 15, go ? `${n(1000 * p.z[i])} mm` : i ? 'x₂' : 'x₁', C.handle); }
+    if (absorb) { if (show) { const f = p.F / v.F0; if (Math.abs(f) > 0.02) D.force(x[0], hh[0] + 0.85, f, 0, { scale: 60, min: 8, max: 62, color: C.load, w: 3, lsize: 13, label: null }); say(View.X(X0[0]), View.Y(hh[0] + 0.85) - 16, go ? `push ${n(p.F)} N` : 'push F', C.load); const g = r.K12 * (p.z[1] - p.z[0]) / Math.max(v.F0, r.Fs); if (Math.abs(g) > 0.02) D.force(x[0], -0.5, g, 0, { scale: 60, min: 8, max: 62, color: C.mom, w: 3, lsize: 13, label: null }); say(View.X(X0[0]), View.Y(-0.5) + 17, go ? `small spring ${n(r.K12 * (p.z[1] - p.z[0]))} N` : 'small spring', C.mom); } }
+    else if (st >= 2) this._rows(S, D, o, X0, -0.98, 0.78, 0.7);
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind, side = (x, u) => (x === 0 ? 'left at rest' : `pulled ${n(Math.abs(x))}${u === '°' ? '°' : ` ${u}`} to the ${x > 0 ? 'right' : 'left'}`);
+    return k === 'springs' ? `Two masses, ${n(v.m1)} kg and ${n(v.m2)} kg, slide on a smooth floor. A spring of ${n(v.k2)} N/m joins them. ${v.k1 && v.k3 ? `Springs of ${n(v.k1)} N/m and ${n(v.k3)} N/m tie them to walls on the left and right.` : v.k1 ? `A spring of ${n(v.k1)} N/m ties the left one to a wall.` : v.k3 ? `A spring of ${n(v.k3)} N/m ties the right one to a wall.` : 'Nothing ties them to a wall.'} The left one is ${side(v.x1, 'mm')}, the right one is ${side(v.x2, 'mm')}, and they are let go together.`
+      : k === 'swings' ? `Two pendulums hang side by side: ${n(v.m1)} kg on ${n(v.L1)} m, and ${n(v.m2)} kg on ${n(v.L2)} m. A spring of ${n(v.k)} N/m joins their light rods, ${n(v.a)} m below the pivots. The left one is ${side(v.t1, '°')}, the right one is ${side(v.t2, '°')}, and they are let go together.` : `A ${n(v.m1)} kg machine sits on a spring of ${n(v.k1)} N/m. A force of ${n(v.F0)} sin(${n(v.w)} t) N pushes it back and forth. A small mass of ${n(v.m2)} kg is joined to it by a spring of ${n(v.k2)} N/m.`; },
+  _ask: k => ({ springs: { given: 'The masses, the springs, and how they start', find: 'The two modes, and the motion they add up to', assume: 'No friction, and springs that stay linear' }, swings: { given: 'The pendulums, the spring, and how they start', find: 'The two modes, and how long they take to trade', assume: 'Small swings, light rods, and no friction' }, absorb: { given: 'The machine, the push, and the small mass', find: 'How far each one swings once it settles', assume: 'A touch of friction has worn away the start, but is too small to matter now' } }[k]),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u), k = S.w.kind; return k === 'swings' ? `the angles are ${n(p.z[0] / DUET_D)}° and ${n(p.z[1] / DUET_D)}°.` : `x₁ = ${n(1000 * p.z[0])} mm and x₂ = ${n(1000 * p.z[1])} mm.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, p = S.now, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), [a, b] = r.mode, res = [r.A1 * p.a[0] + r.K11 * p.z[0] - r.K12 * p.z[1] - p.F, r.A2 * p.a[1] + r.K22 * p.z[1] - r.K12 * p.z[0]], size = r.K11 * r.zmax[0] + r.K22 * r.zmax[1] + r.K12 * (r.zmax[0] + r.zmax[1]) + Math.abs(p.F);
+    const both = checkRow('left one: ΣF − m a', res[0], 1e-9 * size, 'its position and acceleration, now') + checkRow('right one: ΣF − m a', res[1], 1e-9 * size, '');
+    if (k === 'absorb') return { rows: [['machine', n(1000 * Math.abs(r.X[0])), 'mm each side'], ['small mass', n(1000 * Math.abs(r.X[1])), 'mm each side'], ['alone', r.reson ? 'no limit' : n(1000 * Math.abs(r.X0)), r.reson ? 'the push matches the machine\'s own rhythm' : 'mm, the machine with no small mass'], ['small spring', n(r.Fs), 'N at most'], ['√(k₂/m₂)', n(r.wa), 'rad/s; tune this to the push'], ['avoid', n(a.w), 'rad/s, where both swing without limit'], ['and', n(b.w), 'rad/s']],
+      eqs: eqRow('m_1 ẍ_1 = F − k_1 x_1 + k_2 (x_2 − x_1)', 'the machine', '') + eqRow('m_2 ẍ_2 = −k_2 (x_2 − x_1)', 'the small mass', '') + eqRow('try x = X sin ω t for both', 'the settled motion', 'then ẍ = −ω² x') + eqRow('(k_1 + k_2 − m_1 ω²) X_1 − k_2 X_2 = F_0', go ? `X_1 = ${n(1000 * r.X[0])} mm` : 'two equations', '') + eqRow('(k_2 − m_2 ω²) X_2 = k_2 X_1', go ? `X_2 = ${n(1000 * r.X[1])} mm` : 'for X_1 and X_2', 'if ω² = k_2 / m_2, the left side is zero, so X_1 is too'), check: both };
+    const swing = k === 'swings', E = p.E[0] + p.E[1] + p.E[2], par = (m, i) => (r.free && !i ? 'together, with no rhythm' : `rad/s: ${m.ratio > 0 ? 'the same way' : 'opposite ways'}`), sh = m => `1 : ${n(m.ratio, '1')}`;
+    return { rows: [['ω_{1}', n(r.free ? 0 : a.w), par(a, 0)], ['shape 1', sh(a), swing ? 'left angle to right angle' : 'left to right'], ['ω_{2}', n(b.w), par(b, 1)], ['shape 2', sh(b), swing ? 'left angle to right angle' : 'left to right'], ...(r.pure === null && r.beat ? [['back in step', n(r.beat, 's'), 's']] : []), ['energy', n(E), 'J, and it stays the same'], ['left has', n(p.E[0]), 'J now'], ['right has', n(p.E[1]), 'J now']],
+      eqs: (swing ? eqRow('m_1 L_1² θ̈_1 = −m_1 g L_1 θ_1 − k a² (θ_1 − θ_2)', 'the left one', 'moments about its pivot; sin θ ≈ θ') + eqRow('m_2 L_2² θ̈_2 = −m_2 g L_2 θ_2 + k a² (θ_1 − θ_2)', 'the right one', '') : eqRow('m_1 ẍ_1 = −k_1 x_1 + k_2 (x_2 − x_1)', 'the left one', '') + eqRow('m_2 ẍ_2 = −k_3 x_2 − k_2 (x_2 − x_1)', 'the right one', ''))
+        + eqRow('try a shape that keeps one rhythm ω', 'both at once', `then ${swing ? 'θ̈ = −ω² θ' : 'ẍ = −ω² x'} for both`) + eqRow(swing ? '(K_1 − I_1 ω²)(K_2 − I_2 ω²) = (k a²)²' : '(k_1 + k_2 − m_1 ω²)(k_2 + k_3 − m_2 ω²) = k_2²', go ? `ω = ${n(r.free ? 0 : a.w)}, ${n(b.w)} rad/s` : 'two answers for ω²', swing ? 'I = m L² and K = m g L + k a²' : 'only these two rhythms work') + eqRow(swing ? 'θ_2 / θ_1 = (K_1 − I_1 ω²) / (k a²)' : 'x_2 / x_1 = (k_1 + k_2 − m_1 ω²) / k_2', go ? `= ${n(a.ratio, '1')}, ${n(b.ratio, '1')}` : 'the two shapes', '') + (r.pure === null && r.beat ? eqRow('back in step after 2π / (ω_2 − ω_1)', go ? `= ${n(r.beat, 's')} s` : 'the beat', '') : ''),
+      check: both + checkRow('energy now − at the start', E - r.E, 1e-9 * r.E, 'motion, springs' + (swing ? ', and height' : '')) + checkRow('the two shapes: m_1 a_1 b_1 + m_2 a_2 b_2', r.A1 * a.u[0] * b.u[0] + r.A2 * a.u[1] * b.u[1], 1e-9, swing ? 'with m L² for m; zero means neither one feeds the other' : 'zero means neither one feeds the other') };
+  },
+  series(S) { const mode = App.graph && DUET_GRAPHS[App.graph] ? App.graph : 'pos', on = k => (mode === k ? 1 : 2), p = S.now, k = S.w.kind; if (!p) return []; const w = k === 'swings', f = w ? 1 / DUET_D : 1000, u = w ? '°' : 'mm', N = k === 'absorb' ? ['Machine', 'Small mass'] : ['Left', 'Right'], q = w ? [S.w.v.L1, S.w.v.L2] : [1, 1], out = [];
+    for (const i of [0, 1]) out.push({ label: N[i], value: p.z[i] * f, color: i ? C.pe : C.ke, unit: u, axis: on('pos') }, { label: `${N[i]}, speed`, value: p.v[i] * q[i], color: i ? C.pe : C.ke, unit: 'm/s', axis: on('vel') }, { label: `${N[i]}, acceleration`, value: p.a[i] * q[i], color: i ? C.pe : C.ke, unit: 'm/s²', axis: on('acc') });
+    const E = p.E || Duet.energy(S.r, p.z, p.v); for (const i of [0, 1]) out.push({ label: `${N[i]}, energy`, value: E[i], color: i ? C.pe : C.ke, unit: 'J', axis: on('energy') }); out.push({ label: 'Spring between', value: E[2], color: C.mom, unit: 'J', axis: on('energy') }); return out; },
+  _answers(r) { const f = x => +(+x).toPrecision(7); return r.kind === 'absorb' ? { machine_swing_mm: f(1000 * Math.abs(r.X[0])), small_mass_swing_mm: f(1000 * Math.abs(r.X[1])), machine_alone_mm: r.reson ? 'no limit' : f(1000 * Math.abs(r.X0)), tuned_frequency_rad_s: f(r.wa), own_frequencies_rad_s: r.mode.map(m => f(m.w)) } : { mode_frequencies_rad_s: r.mode.map((m, i) => (r.free && !i ? 0 : f(m.w))), mode_shapes_right_over_left: r.mode.map(m => f(m.ratio)), ...(r.beat ? { back_in_step_every_s: f(r.beat) } : {}), energy_J: f(r.E) }; },
+  hints: [
+    ['Give each one its own position, measured from where it rests.', 'The middle spring depends on both: it stretches by x₂ − x₁.'],
+    ['Write ΣF = m a for each one alone. You get two equations, and each has both positions in it.', 'For a pendulum, use moments about its pivot.'],
+    ['Look for a motion where both keep one rhythm.', 'Two equations with no push only work for two values of ω².'],
+    ['With equal masses and springs, guess the modes: same way, and opposite ways.', 'Energy may move from one to the other, but the total stays the same.'],
+  ],
+});
+/* ===== Belts: the solver =====
+   A belt goes at one speed all the way around, and friction lets its two sides pull differently.
+   Units: mm, m, rpm, degrees, N, kW, kg/m, kg·m². Counterclockwise is positive. Nothing here draws. */
+const BELT_D = Math.PI / 180, BELT_W = Math.PI / 30;
+const Strap = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v, T: 6 }, n4 = (x, u) => num(x, 4, u);
+    if (k !== 'brake') {
+      const r1 = q.r1 = v.d1 / 2000, r2 = q.r2 = v.d2 / 2000, C = q.C = v.C / 1000; if (v.n === 0) { bad.push('The motor doesn\'t turn. Give it some speed.'); return q; }
+      if (C <= r1 + r2) { bad.push(`The pulleys would touch. Put their centers more than ${n4(1000 * (r1 + r2))} mm apart.`); return q; }
+      const s = k === 'cross' ? 1 : -1; q.a = Math.asin((r2 + s * r1) / C); q.w1 = Math.PI + (k === 'cross' ? 2 : -2) * q.a; q.w2 = Math.PI + 2 * q.a; q.span = C * Math.cos(q.a); q.L = 2 * q.span + r1 * q.w1 + r2 * q.w2; // q.a: how far the straight parts lean from the line of centers
+      q.om1 = v.n * BELT_W; q.s = Math.abs(q.om1) * r1; q.om2 = -s * q.om1 * r1 / r2; q.n2 = q.om2 / BELT_W; q.Tc = v.lam * q.s * q.s;
+      if (q.Tc >= v.Tm) { bad.push(`At this speed the belt pulls itself off the pulleys: turning its own mass takes ${n4(q.Tc)} N, all that it can stand. Run it slower, or use a lighter or stronger belt.`); return q; }
+      q.groove = k === 'open' ? v.b : 180; q.mue = v.mu / Math.sin(q.groove / 2 * BELT_D); q.wrap = Math.min(q.w1, q.w2); q.first = q.w1 <= q.w2 * (1 + 1e-12) ? (Math.abs(q.w1 - q.w2) < 1e-12 ? 0 : 1) : 2; q.E = Math.exp(q.mue * q.wrap);
+      q.Pull = v.P * 1000 / q.s; q.least1 = q.Tc + q.Pull * q.E / (q.E - 1); q.least2 = q.least1 - q.Pull; q.Pmax = (v.Tm - q.Tc) * (1 - 1 / q.E) * q.s; q.slips = q.least1 > v.Tm * (1 + 1e-12); q.T1 = v.Tm; q.T2 = v.Tm - q.Pull; q.M1 = q.Pull * r1; q.M2 = q.Pull * r2; q.warn = q.slips; q.T2low = q.Tc + (v.Tm - q.Tc) / q.E;
+      q.say = q.slips ? `The belt slips. At its strongest pull of ${n4(v.Tm)} N it can carry only ${n4(q.Pmax / 1000)} kW, not ${n4(v.P)} kW.` : `The second pulley turns at ${n4(Math.abs(q.n2))} rpm, ${k === 'cross' ? 'the other way' : 'the same way'}. The belt can carry up to ${n4(q.Pmax / 1000)} kW before it slips, so ${n4(v.P)} kW is safe.`;
+    } else {
+      if (v.b >= v.L) { bad.push('The hand has to push farther from the pivot than the band pulls. Make the lever longer.'); return q; }
+      if (v.n === 0) { bad.push('The drum isn\'t turning, so there is nothing to stop. Give it some speed.'); return q; }
+      const r = q.r = v.d / 2000; q.om = v.n * BELT_W; q.wrap = v.th * BELT_D; q.E = Math.exp(v.mu * q.wrap); const T = v.P * v.L / v.b; q.pull = T; q.helps = v.n < 0; // the band end on the lever is the loose one when the drum turns clockwise
+      q.T1 = q.helps ? T * q.E : T; q.T2 = q.helps ? T : T / q.E; q.M = (q.T1 - q.T2) * r; q.al = q.M / v.I; q.T = Math.abs(q.om) / q.al; q.turns = q.om * q.om / (2 * q.al) / (2 * Math.PI); q.heat = v.I * q.om * q.om / 2; q.other = q.helps ? q.M / q.E : q.M * q.E; q.pmax = q.T1 / r; q.stop = q.T; q.warp = q.T > 15 ? q.T / 10 : q.T < 1.5 ? q.T / 2 : 1;
+      q.say = `The band stops the drum in ${n4(q.stop, 's')} s, after ${n4(q.turns, '1')} turns. ${q.helps ? `The drum helps pull the band tight. Turning the other way, the same push would brake only ${n4(1 / q.E, '1')} times as hard.` : `The drum works against your hand. Turning the other way, the same push would brake ${n4(q.E, '1')} times as hard.`}`;
+    }
+    q.ok = true; return q;
+  },
+  at(q, t) {
+    const tt = Math.min(Math.max(t, 0), q.T); if (q.kind === 'brake') { const s = Math.sign(q.om), w = Math.max(0, Math.abs(q.om) - q.al * tt); return { t: tt, w: s * w, A: s * (Math.abs(q.om) * tt - q.al * tt * tt / 2), K: q.v.I * w * w / 2, P: q.M * w }; }
+    return { t: tt, x: q.s * tt, A1: q.om1 * tt, A2: q.om2 * tt };
+  },
+};
+const BELT_KEY = 'mol:belt';
+const BELT_KINDS = { open: 'A belt around two pulleys', cross: 'A crossed belt', brake: 'A band brake' };
+const BELT_MU = ['mu', 'Coefficient of friction, μ', 0.01, 2, ''], BELT_BASE = [['d1', 'Width of the motor\'s pulley, 1', 1, 10000, 'mm'], ['d2', 'Width of the other pulley, 2', 1, 10000, 'mm'], ['C', 'Between their centers, C', 1, 100000, 'mm'], ['n', 'Speed of the motor (minus is clockwise)', -50000, 50000, 'rpm']], BELT_PULL = [['P', 'Power to carry', 0.0001, 100000, 'kW'], ['Tm', 'Strongest pull the belt can take', 0.1, 10000000, 'N'], ['lam', 'Mass of each metre of belt', 0, 1000, 'kg/m']];
+const BELT_FIELDS = {
+  open: [...BELT_BASE, BELT_MU, ['b', 'Angle of the groove (180 is a flat belt)', 20, 180, '°'], ...BELT_PULL],
+  cross: [...BELT_BASE, BELT_MU, ...BELT_PULL],
+  brake: [['d', 'Width of the drum', 1, 20000, 'mm'], ['th', 'Band wraps around by, θ', 90, 270, '°'], BELT_MU, ['P', 'Push on the lever, P', 0.01, 1000000, 'N'], ['L', 'Pivot to the push, L', 1, 20000, 'mm'], ['b', 'Pivot to the band, b', 1, 20000, 'mm'], ['n', 'Speed of the drum (minus is clockwise)', -50000, 50000, 'rpm'], ['I', 'Moment of inertia of the drum', 0.0001, 1000000, 'kg·m²']],
+};
+const BELT_STARTS = {
+  flat: ['A flat belt slows a motor down', () => kindState('open', { d1: 100, d2: 250, C: 500, n: 1450, mu: 0.3, b: 180, P: 1.5, Tm: 500, lam: 0.12 })],
+  vee: ['The same drive with a V-belt', () => kindState('open', { d1: 100, d2: 250, C: 500, n: 1450, mu: 0.3, b: 38, P: 1.5, Tm: 500, lam: 0.12 })],
+  slip: ['Too much power: the belt slips', () => kindState('open', { d1: 100, d2: 250, C: 500, n: 1450, mu: 0.3, b: 180, P: 3, Tm: 500, lam: 0.12 })],
+  fast: ['So fast that the belt nearly lifts off', () => kindState('open', { d1: 200, d2: 200, C: 600, n: 5500, mu: 0.3, b: 180, P: 3, Tm: 500, lam: 0.12 })],
+  cross: ['A crossed belt turns it the other way', () => kindState('cross', { d1: 120, d2: 200, C: 500, n: 900, mu: 0.3, P: 1, Tm: 500, lam: 0.12 })],
+  brake: ['A band brake that helps itself', () => kindState('brake', { d: 300, th: 210, mu: 0.3, P: 100, L: 450, b: 90, n: -300, I: 4 })],
+  against: ['The same brake, turning the other way', () => kindState('brake', { d: 300, th: 210, mu: 0.3, P: 100, L: 450, b: 90, n: 300, I: 4 })],
+};
+/* ===== Belts: the scene ===== */
+const Drive = kindStore(BELT_KEY, BELT_STARTS, BELT_FIELDS, 'flat', 'belt');
+const BELT_GRAPHS = { vel: 'Speed', pos: 'Turned' };
+kindScene({
+  id: 'belt', topic: 'Belts', title: 'Belts and band brakes', short: 'Belts', specName: 'belt', noGrid: true, tall: true, graphs: () => BELT_GRAPHS,
+  store: Drive, solver: Strap, pre: 'bl', starts: BELT_STARTS, fields: BELT_FIELDS, kinds: BELT_KINDS, toolTips: { move: 'Change a value below, then press Play' }, h: S => (S.r && S.r.ok && S.r.warp ? S.r.warp / 240 : 1 / 240),
+  family: 'belts: an open or crossed belt drive, flat or in a V groove, with the belt\'s own mass, and a band brake on a drum', signs: 'counterclockwise is positive; T1 is always the tight side and T2 the loose side',
+  questions: ['Why does one side of a belt pull harder than the other?', 'Why does a V-belt grip better than a flat one?', 'How can a brake help itself?'],
+  look: {
+    open: ['Which pulley turns faster?', 'Which side of the belt is tighter?', 'If it slips, which pulley slips first?'],
+    cross: ['Which way does the second pulley turn?', 'Does the belt touch more or less of each pulley than an open one?', 'Where would a crossed belt wear out?'],
+    brake: ['Which end of the band is tight?', 'Turn the drum the other way. Does the same push still stop it as fast?', 'Where does the energy go?'],
+  },
+  idea: {
+    open: 'The belt goes at one speed, so both rims do too, and the bigger pulley turns slower. The motor pulls one side tight. The difference between the two sides, times the belt\'s speed, is the power. Friction allows only so much difference: each bit of wrap multiplies the tension by a little.',
+    cross: 'Crossing the belt makes it wrap farther around both pulleys, so it grips better, and the second pulley turns the other way. The rest works just like an open belt.',
+    brake: 'Friction drags the band along with the drum. The end the drum pulls away from gets tight, and the other end gets loose. If the lever holds the loose end, friction does most of the pulling for you.',
+  },
+  pad: narrow => ({ l: narrow ? 18 : 40, r: narrow ? 18 : 40, t: narrow ? 100 : 104, b: narrow ? 132 : 92 }),
+  _lever(S) { const r = S.r.r, b = S.w.v.b / 1000, L = Math.min(S.w.v.L / 1000, b + 5 * r); return { y: -1.95 * r, x0: r - b, x1: r - b + L }; },
+  bounds(S) { const r = S.r; if (!r.ok) return { x0: -1, x1: 1, y0: -1, y1: 1 }; if (S.w.kind === 'brake') { const l = this._lever(S), R = r.r; return { x0: Math.min(-1.75 * R, l.x0 - 0.3 * R), x1: Math.max(1.5 * R, l.x1 + 0.4 * R), y0: -2.7 * R, y1: 1.5 * R }; } const m = Math.max(r.r1, r.r2); return { x0: -r.r1 - 0.1 * m, x1: r.C + r.r2 + 0.1 * m, y0: -1.45 * m, y1: 1.45 * m }; },
+  handles() { return []; },
+  engine() { return 'Built-in solver · T₁ / T₂ = e^(μθ) at the edge of slipping · exact'; },
+  /* the belt as one closed line: from the top of pulley 1 to pulley 2, around it, back, and around pulley 1 */
+  _path(r, cross) {
+    const a = r.a, up = cross ? [Math.sin(a), Math.cos(a)] : [-Math.sin(a), Math.cos(a)], dn = [up[0], -up[1]], s = cross ? -1 : 1, on = (c, R, n) => [c + R * n[0], R * n[1]], A = on(0, r.r1, up), B = on(r.C, s * r.r2, up), E = on(r.C, s * r.r2, dn), F = on(0, r.r1, dn), arc = (c, R, p, q, dir) => { let i = Math.atan2(p[1], p[0] - c), j = Math.atan2(q[1], q[0] - c); while ((j - i) * dir <= 1e-9) j += dir * 2 * Math.PI; return Array.from({ length: 49 }, (_, z) => { const g = i + (j - i) * z / 48; return [c + R * Math.cos(g), R * Math.sin(g)]; }); };
+    return { top: [A, B], low: [E, F], P: [A, ...arc(r.C, r.r2, B, E, cross ? 1 : -1), ...arc(0, r.r1, F, A, -1)] };
+  },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), show = st >= 1 || o.layers.forces, go = st >= 3, small = View.w < 500; if (!r.ok) return;
+    const say = (X, Y, t, col = C.ink, al = 'center') => { if (lab) D.textPx(X, Y, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); }, wheel = (x, R, a, col) => { D.circle(x, 0, R, { fill: C.paper, stroke: C.ink, w: 2 }); D.circle(x, 0, R, { fill: alpha(col, 0.28) }); for (let i = 0; i < 3; i++) { const g = a + i * 2 * Math.PI / 3; D.line(x + 0.18 * R * Math.cos(g), 0.18 * R * Math.sin(g), x + 0.86 * R * Math.cos(g), 0.86 * R * Math.sin(g), alpha(C.ink, i ? 0.3 : 0.75), i ? 2 : 3); } D.dotPx(View.X(x), View.Y(0), 4.5, C.ink); };
+    if (k !== 'brake') {
+      const slow = Math.min(1, 2.4 / Math.abs(r.om1)), t = p.t * slow, W = this._path(r, k === 'cross'), P = W.P, tight = v.n > 0 ? W.top : W.low, loose = v.n > 0 ? W.low : W.top; wheel(0, r.r1, r.om1 * t, C.ke); wheel(r.C, r.r2, r.om2 * t, C.pe); D.poly(P, { stroke: C.ink, w: 6 }); D.poly(P, { stroke: C.paper, w: 2.4 }); if (show) { D.line(...tight[0], ...tight[1], C.load, 5); D.line(...loose[0], ...loose[1], C.react, 3.5); }
+      const T = [0]; for (let i = 1; i <= P.length; i++) { const a = P[i - 1], b = P[i % P.length]; T.push(T[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const N = Math.max(8, Math.round(r.L * View.s / 46)), dir = v.n > 0 ? -1 : 1; for (let i = 0; i < N; i++) { const q = (((dir * r.s * t + i * r.L / N) % r.L) + r.L) % r.L * T[P.length] / r.L; let j = 1; while (j < P.length && T[j] < q) j++; const f = (q - T[j - 1]) / (T[j] - T[j - 1] || 1), a = P[j - 1], b = P[j % P.length]; D.dotPx(View.X(a[0] + f * (b[0] - a[0])), View.Y(a[1] + f * (b[1] - a[1])), 4.2, C.ink); }
+      const put = (l, t1, col) => { const f = k === 'cross' ? 0.2 : 0.5, i = l === W.top ? f : 1 - f, x = l[0][0] + (l[1][0] - l[0][0]) * i, y = l[0][1] + (l[1][1] - l[0][1]) * i; say(View.X(x), View.Y(y) + (y > 0 ? -17 : 17), t1, col); }; if (show) { put(tight, go ? `tight ${n(r.T1)} N` : 'T₁, tight', C.load); put(loose, go ? (r.slips ? 'loose: it slips' : `loose ${n(r.T2)} N`) : 'T₂, loose', C.react); }
+      if (show) for (const [x, R, om, q] of [[0, r.r1, r.om1, v.n], [r.C, r.r2, r.om2, r.n2]]) { const px = Math.min(0.55 * R * View.s, 44); if (px > 13) D.momentPx(View.X(x), View.Y(0), px, om > 0, C.mom, ''); if (st >= 2) say(View.X(x), View.Y(-R) + 24, go ? `${n(Math.abs(q))} rpm` : x ? '2' : '1, motor', C.mom); }
+      if (lab && slow < 1) D.textPx(16, small ? 100 : View.h - 84, 'drawn slower than it turns', { font: FONT.ui(11.5, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) });
+    } else {
+      const R = r.r, l = this._lever(S), th = r.wrap, A = [R * Math.cos(th), R * Math.sin(th)], t = [-Math.sin(th), Math.cos(th)], Z = [A[0] + 0.62 * R * t[0], A[1] + 0.62 * R * t[1]], slow = Math.min(1, 5 / Math.abs(r.om)), top = this._spin(r, p.t, slow), arc = Array.from({ length: 61 }, (_, i) => [1.02 * R * Math.cos(th * i / 60), 1.02 * R * Math.sin(th * i / 60)]); wheel(0, R, top, C.ke); D.poly([[1.02 * R, l.y], ...arc, Z], { close: false, stroke: C.ink, w: 6 });
+      const c1 = r.helps ? C.react : C.load, c2 = r.helps ? C.load : C.react; if (show) { D.line(1.02 * R, l.y, 1.02 * R, 0, c1, 4); D.line(1.02 * A[0], 1.02 * A[1], Z[0], Z[1], c2, 4); } D.dotPx(View.X(Z[0]), View.Y(Z[1]), 6, C.ink); { const g = 0.12 * R; D.rect(Z[0] - g, Z[1] - g, 2 * g, 2 * g, { stroke: C.ink, w: 1.6 }); }
+      D.line(l.x0, l.y, l.x1, l.y, C.ink, 8); D.line(l.x0, l.y, l.x1, l.y, C.ke, 4); D.pin(l.x0, l.y); D.dotPx(View.X(1.02 * R), View.Y(l.y), 5, C.ink); if (show) { D.force(l.x1, l.y, 0, -1, { scale: 40, mode: 'head', color: C.pe, w: 3, lsize: 13, align: 'center', label: lab ? (go ? `${n(v.P)} N` : 'P') : null }); say(View.X(1.02 * R) + 10, View.Y(0.5 * l.y - 0.5 * R), go ? `${n(r.pull)} N` : r.helps ? 'T₂, loose' : 'T₁, tight', c1, 'left'); say(View.X(Z[0]) + (Z[0] < 0 ? -14 : 14), View.Y(Z[1]), go ? `${n(r.helps ? r.T1 : r.T2)} N` : r.helps ? 'T₁, tight' : 'T₂, loose', c2, View.X(Z[0]) < 70 ? 'left' : Z[0] < 0 ? 'right' : 'left'); }
+      if (Math.abs(p.w) > 1e-9 * Math.abs(r.om)) D.momentPx(View.X(0), View.Y(0), Math.min(0.5 * R * View.s, 44), r.om > 0, C.mom, ''); if (st >= 2) say(View.X(0), View.Y(0) - Math.min(0.5 * R * View.s, 44) - 2, go ? `${n(Math.abs(p.w) / BELT_W)} rpm` : 'ω', C.mom); if (lab && slow < 1) D.textPx(16, small ? 100 : View.h - 84, 'drawn slower than it turns', { font: FONT.ui(11.5, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) });
+    }
+  },
+  _spin: (r, t, slow) => Strap.at(r, t).A * slow,
+  _describe(S) { const v = S.w.v, n = (x, u) => num(x, 4, u), k = S.w.kind, way = v.n > 0 ? 'counterclockwise' : 'clockwise';
+    return k === 'brake' ? `A drum ${n(v.d)} mm wide turns ${way} at ${n(Math.abs(v.n))} rpm. Its moment of inertia is ${n(v.I)} kg·m². A band wraps around ${n(v.th)}° of it, with a friction coefficient of ${n(v.mu)}. One end of the band is fixed. The other pulls straight up on a lever, ${n(v.b)} mm from its pivot. A hand pushes down with ${n(v.P)} N, ${n(v.L)} mm from the pivot.`
+      : `A motor turns a pulley ${n(v.d1)} mm wide ${way} at ${n(Math.abs(v.n))} rpm. A ${k === 'cross' ? 'crossed belt' : v.b < 180 ? `V-belt, in a ${n(v.b)}° groove,` : 'flat belt'} drives a second pulley ${n(v.d2)} mm wide, ${n(v.C)} mm away. The friction coefficient is ${n(v.mu)}. The belt has ${n(v.lam)} kg/m of mass, and it can take a pull of ${n(v.Tm)} N. It has to carry ${n(v.P)} kW.`; },
+  _ask: k => (k === 'brake' ? { given: 'The drum, the band, and the push on the lever', find: 'The braking moment, and how long the drum takes to stop', assume: 'The band slips all along, and one value of friction' } : { given: 'The pulleys, the belt, and the power', find: 'The second pulley\'s speed, the pull in the belt, and the most power it can carry', assume: 'A belt that doesn\'t stretch, set so its tight side is at its strongest pull' }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u); return S.w.kind === 'brake' ? `the drum turns at ${n(Math.abs(p.w) / BELT_W)} rpm and has made ${n(Math.abs(p.A) / (2 * Math.PI), '1')} turns.` : `${n(p.x)} m of belt has gone by.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), step = (mu, th) => { let T = 1; const N = 2000, h = mu * th / N; for (let i = 0; i < N; i++) T *= (1 + h / 2) / (1 - h / 2); return T; };
+    if (k === 'brake') return { rows: [['M', n(r.M), 'N·m of braking'], ['T_{1}', n(r.T1), 'N on the tight side'], ['T_{2}', n(r.T2), 'N on the loose side'], ['T₁ / T₂', n(r.E, '1'), 'from friction'], ['stops in', n(r.stop, 's'), 's'], ['turns', n(r.turns, '1'), 'before it stops'], ['heat', n(r.heat), 'J in all'], ['other way', n(r.other), 'N·m, with the same push']],
+      eqs: eqRow(`P L = T_{${r.helps ? '2' : '1'}} b`, go ? `T_${r.helps ? '2' : '1'} = ${n(r.pull)} N` : 'moments on the lever', r.helps ? 'the lever holds the loose end' : 'the lever holds the tight end') + eqRow('T_1 = T_2 e^{μ θ}', go ? `T_${r.helps ? '1' : '2'} = ${n(r.helps ? r.T1 : r.T2)} N` : 'the band slips', 'θ in radians') + eqRow('M = (T_1 − T_2) r', go ? `= ${n(r.M)} N·m` : 'on the drum', '') + eqRow('α = M / I', go ? `= ${n(r.al)} rad/s²` : 'it slows steadily', '') + eqRow('t = ω_0 / α', go ? `= ${n(r.stop, 's')} s` : 'until it stops', '') + eqRow('ω_0² = 2 α φ', go ? `φ = ${n(2 * Math.PI * r.turns, '1')} rad` : 'how far it turns', ''),
+      check: checkRow('½ I ω_0² − M φ', r.heat - r.M * 2 * Math.PI * r.turns, 1e-9 * r.heat, 'the energy the drum had, and the work of the brake') + checkRow('T_1 / T_2 − small steps around the drum', r.T1 / r.T2 - step(v.mu, r.wrap), 1e-5 * r.E, '2000 little pieces of band, each held by friction') };
+    const cross = k === 'cross', path = (() => { const P = this._path(r, cross).P; let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; })();
+    return { rows: [['n_{2}', n(Math.abs(r.n2)), `rpm, ${cross ? 'the other way' : 'the same way'}`], ['belt speed', n(r.s), 'm/s'], ['wrap 1', n(r.w1 / BELT_D), '°'], ['wrap 2', n(r.w2 / BELT_D), '°'], ['length', n(r.L), 'm of belt'], ['most', n(r.Pmax), 'W before it slips'], ...(r.slips ? [] : [['T_{1}', n(r.T1), 'N on the tight side'], ['T_{2}', n(r.T2), 'N on the loose side'], ['M_{2}', n(r.M2), 'N·m on pulley 2']]), ['T_{c}', n(r.Tc), 'N only to turn the belt\'s own mass'], ['needs', n(r.least1), 'N or more on the tight side, for this power']],
+      eqs: eqRow('v = ω_1 r_1 = ω_2 r_2', go ? `= ${n(r.s)} m/s` : 'one belt speed', go ? `n_2 = ${n(Math.abs(r.n2))} rpm` : 'the bigger pulley turns slower') + eqRow(cross ? 'sin α = (r_2 + r_1) / C' : 'sin α = (r_2 − r_1) / C', go ? `α = ${n(r.a / BELT_D)}°` : 'the lean of the straight parts', '') + eqRow(cross ? 'θ_1 = θ_2 = 180° + 2 α' : 'θ_1 = 180° − 2 α,  θ_2 = 180° + 2 α', go ? `${n(r.w1 / BELT_D)}°, ${n(r.w2 / BELT_D)}°` : 'the wrap', cross ? 'the same on both' : 'the smaller pulley has less, so it slips first') + eqRow('T_c = λ v²', go ? `= ${n(r.Tc)} N` : 'the belt\'s own mass', 'this part of the pull presses on nothing')
+        + eqRow(r.groove < 180 ? '(T_1 − T_c) / (T_2 − T_c) = e^{μ θ / sin(β/2)}' : '(T_1 − T_c) / (T_2 − T_c) = e^{μ θ}', go ? `= ${n(r.E, '1')}` : 'about to slip', r.groove < 180 ? 'the groove wedges the belt, so it grips harder' : 'the smaller wrap, in radians') + eqRow('P = (T_1 − T_2) v', go ? `${n(r.Pmax / 1000)} kW at most` : 'the power', go && !r.slips ? `T_1 − T_2 = ${n(r.Pull)} N for ${n(v.P)} kW` : 'only the difference counts'),
+      check: checkRow('length − small steps along the belt', r.L - path, 1e-3 * r.L, 'the belt as drawn, piece by piece') + checkRow('grip − small steps around the pulley', r.E - step(r.mue, r.wrap), 1e-3 * r.E, '2000 little pieces of belt') + checkRow('M_1 ω_1 − M_2 ω_2', r.M1 * Math.abs(r.om1) - r.M2 * Math.abs(r.om2), 1e-9 * v.P * 1000, 'the same power at both pulleys') };
+  },
+  series(S) { const mode = App.graph && BELT_GRAPHS[App.graph] ? App.graph : 'vel', on = k => (mode === k ? 1 : 2), p = S.now, r = S.r, t = 2 * Math.PI; if (!p) return []; return S.w.kind === 'brake' ? [{ label: 'Speed', value: p.w / BELT_W, color: C.react, unit: 'rpm', axis: on('vel') }, { label: 'Turned', value: p.A / t, color: C.handle, unit: 'turns', axis: on('pos') }] : [{ label: 'Pulley 1', value: S.w.v.n, color: C.ke, unit: 'rpm', axis: on('vel') }, { label: 'Pulley 2', value: r.n2, color: C.pe, unit: 'rpm', axis: on('vel') }, { label: 'Pulley 1 turned', value: p.A1 / t, color: C.ke, unit: 'turns', axis: on('pos') }, { label: 'Pulley 2 turned', value: p.A2 / t, color: C.pe, unit: 'turns', axis: on('pos') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7); return r.kind === 'brake' ? { braking_moment_Nm: f(r.M), tight_side_N: f(r.T1), loose_side_N: f(r.T2), stops_in_s: f(r.stop), turns_to_stop: f(r.turns), helps_itself: r.helps } : { second_pulley_rpm: f(r.n2), belt_speed_m_s: f(r.s), wrap_1_deg: f(r.w1 / BELT_D), wrap_2_deg: f(r.w2 / BELT_D), belt_length_m: f(r.L), most_power_kW: f(r.Pmax / 1000), slips: r.slips, ...(r.slips ? {} : { tight_side_N: f(r.T1), loose_side_N: f(r.T2) }), least_tight_side_N: f(r.least1) }; },
+  hints: [
+    ['Every bit of the belt goes at one speed. What does that say about the two rims?', 'Ask which side the motor pulls toward itself.'],
+    ['Find how far the belt wraps around each pulley. The smaller wrap slips first.', 'For the brake, start with moments on the lever.'],
+    ['At the edge of slipping, T₁ / T₂ = e^(μθ), with θ in radians.', 'Power is the difference between the two pulls, times the speed.'],
+    ['With no friction, both sides would pull the same. Try a tiny μ.', 'Turn it the other way. The tight and loose sides should trade places.'],
   ],
 });
 /* ===== Course notes: the retrieval corpus the tutor cites (open textbooks + key references) ===== */
