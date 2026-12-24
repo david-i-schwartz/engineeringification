@@ -50,6 +50,13 @@
       "tagline": "The same tutorial with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB."
     },
     {
+      "file": "src/game-physics.html",
+      "folder": "game-physics",
+      "code": "GPHYS",
+      "name": "Game Physics Tutorial",
+      "tagline": "See what a game engine does between frames: time steps, collisions, and bounces, each with its algorithm, formulas, and C++."
+    },
+    {
       "file": "src/formula-tables.html",
       "folder": "formula-tables",
       "code": "OFT",

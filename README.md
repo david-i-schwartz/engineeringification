@@ -5,6 +5,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 
 - [`mechanics-lab/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab/): MOT, Mechanics Overlay Tutorial
 - [`mechanics-lab-engines/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/): MOTE, Mechanics Overlay Tutorial, Engines Edition
+- [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
 - [`formula-tables/`](https://david-i-schwartz.github.io/engineeringification/formula-tables/): OFT, Open Formula Tables
 
 ## How it works

@@ -1,0 +1,28 @@
+{
+  "name": "GPHYS: Game Physics Tutorial",
+  "short_name": "GPHYS",
+  "description": "See what a game engine does between frames: time steps, collisions, and bounces, each with its algorithm, formulas, and C++.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#0E7C7B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
