@@ -38,16 +38,16 @@
     {
       "file": "src/mechanics-lab.html",
       "folder": "mechanics-lab",
-      "code": "MOL",
-      "name": "Mechanics Overlay Lab",
+      "code": "MOT",
+      "name": "Mechanics Overlay Tutorial",
       "tagline": "Statics and dynamics on a deterministic physics core, with a Build mode and an optional AI tutor you set up yourself."
     },
     {
       "file": "src/mechanics-lab-engines.html",
       "folder": "mechanics-lab-engines",
-      "code": "MOLE",
-      "name": "Mechanics Overlay Lab, Engines Edition",
-      "tagline": "The same lab with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB."
+      "code": "MOTE",
+      "name": "Mechanics Overlay Tutorial, Engines Edition",
+      "tagline": "The same tutorial with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB."
     },
     {
       "file": "src/formula-tables.html",

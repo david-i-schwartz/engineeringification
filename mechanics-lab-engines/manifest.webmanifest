@@ -1,7 +1,7 @@
 {
-  "name": "MOLE: Mechanics Overlay Lab, Engines Edition",
-  "short_name": "MOLE",
-  "description": "The same lab with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB.",
+  "name": "MOTE: Mechanics Overlay Tutorial, Engines Edition",
+  "short_name": "MOTE",
+  "description": "The same tutorial with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

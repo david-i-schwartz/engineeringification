@@ -1,6 +1,6 @@
 {
-  "name": "MOL: Mechanics Overlay Lab",
-  "short_name": "MOL",
+  "name": "MOT: Mechanics Overlay Tutorial",
+  "short_name": "MOT",
   "description": "Statics and dynamics on a deterministic physics core, with a Build mode and an optional AI tutor you set up yourself.",
   "start_url": "./",
   "scope": "./",

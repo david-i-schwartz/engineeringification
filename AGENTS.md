@@ -28,7 +28,7 @@ This site is public, and so is this repository. Only finished, shareable materia
 3. **Save the file** as `src/<folder>.html`.
 4. **Add it to `site.json`**, inside `"apps"`:
    ```json
-   {"file": "src/mechanics-lab.html", "folder": "mechanics-lab", "code": "MOL", "name": "Mechanics Overlay Lab",
+   {"file": "src/mechanics-lab.html", "folder": "mechanics-lab", "code": "MOT", "name": "Mechanics Overlay Tutorial",
     "tagline": "One plain sentence about what it does.", "accent": "#B4532A"}
    ```
    - `code`: 2 to 6 capital letters or digits. It's drawn as beads on the Home Screen icon.
@@ -38,7 +38,7 @@ This site is public, and so is this repository. Only finished, shareable materia
    node tools/cli.js site site.json .
    ```
 6. **Check it.** Run `python3 tests/site.py .`. It must end with "All checks passed." Without Playwright, serve the folder (`python3 -m http.server 8000`) and open `http://localhost:8000/<folder>/` at a phone size (390 px wide) and a desktop size, with no console errors. Don't ask the owner to test on an iPhone, iPad or Safari, and don't list those checks as waiting on the owner. Write anything not yet tried on Apple devices in the app's links-and-notes file on Drive; the owner finds those problems while using the apps.
-7. **Commit and push to `main`**: the `src/` file, `site.json`, the new folder, `index.html` and `README.md`. Use a short message, such as "Add MOL: Mechanics Overlay Lab". Push straight to `main` once every check passes; no pull request is needed. The site updates in a minute or two.
+7. **Commit and push to `main`**: the `src/` file, `site.json`, the new folder, `index.html` and `README.md`. Use a short message, such as "Add MOT: Mechanics Overlay Tutorial". Push straight to `main` once every check passes; no pull request is needed. The site updates in a minute or two.
 8. **File it, then tell the owner.** If you can reach the owner's RIT Drive and Apps Registry, do the filing yourself in the same sitting: save the same file in `Claude Apps / <tool's folder>` (the older version goes to its Archive), and set the tool's row in the Apps Registry to Live, with both versions filled in and this site named in its Site column. If you can't reach them, tell the owner exactly which file to save and where. Then give the owner the new address.
 
 ## Update a tool
@@ -47,7 +47,7 @@ Replace `src/<folder>.html` with the new version. Then build, check, commit and 
 
 ## Settings files next to a tool
 
-Most tool folders hold only what the build makes. The exception is `mechanics-lab/ai-config.json`, the settings file for Mechanics Overlay Lab's optional AI tutor (house rule 1). It's kept by hand: the build doesn't touch it. Keep `baseUrl` empty, and never put an API key in it.
+Most tool folders hold only what the build makes. The exception is `mechanics-lab/ai-config.json`, the settings file for Mechanics Overlay Tutorial's optional AI tutor (house rule 1). It's kept by hand: the build doesn't touch it. Keep `baseUrl` empty, and never put an API key in it.
 
 ## Keep src/, tools/ and the site in step
 

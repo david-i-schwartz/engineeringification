@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="MOL">
+<meta name="apple-mobile-web-app-title" content="MOT">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png" sizes="192x192">
 <script>window.HOME_HUB={"name":"Engineeringification","short":"ENG","url":"../","back":"../","how":"../install/","flag":"eng:in"};</script>
 </head><body>
-<title>Mechanics Overlay Lab</title>
+<title>Mechanics Overlay Tutorial</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Browser prototype of a game-engine overlay for statics and dynamics problems.">
 <style>
@@ -392,14 +392,14 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <path d="M17 17 L17 30" stroke="currentColor" stroke-width="2"/><path d="M17 30 l-1.9 -3.4 h3.8 z" fill="currentColor"/>
       </svg>
       <div class="brand-text">
-        <h1>Mechanics Overlay Lab</h1>
+        <h1>Mechanics Overlay Tutorial</h1>
         <p>Statics and dynamics on a deterministic physics core</p>
       </div>
     </div>
     <nav class="scn-nav" aria-label="Problems">
       <div class="menu"><button type="button" class="menu-btn on" id="menu-find-btn" aria-expanded="false" aria-controls="menu-find">Find a Scene</button><div class="menu-panel" id="menu-find" hidden></div></div>
       <div class="menu"><button type="button" class="menu-btn" id="menu-gloss-btn" aria-expanded="false" aria-controls="menu-gloss">Glossary</button><div class="menu-panel" id="menu-gloss" hidden></div></div>
-      <div class="menu"><button type="button" class="menu-btn menu-eng" id="menu-engine-btn" aria-expanded="false" aria-controls="menu-engine">Engine: <span id="eng-now">Lab Solver</span></button><div class="menu-panel" id="menu-engine" hidden></div></div>
+      <div class="menu"><button type="button" class="menu-btn menu-eng" id="menu-engine-btn" aria-expanded="false" aria-controls="menu-engine">Engine: <span id="eng-now">Built-In Solver</span></button><div class="menu-panel" id="menu-engine" hidden></div></div>
       <p class="scn-now" id="scn-now"></p>
     </nav>
     <button class="btn btn-primary" id="btn-intake" type="button">Bring a problem</button>
@@ -498,6 +498,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.18</b> (24 Dec 2026): A new name. Mechanics Overlay Lab is now Mechanics Overlay Tutorial. The web address is the same, and everything you saved is still here. The Lab edition is now the Standard edition, and the Lab solver is now the built-in solver. Nothing else changed.</li>
             <li><b>1.17</b> (23 Dec 2026): Four new scenes. Seen from Something That Turns: a puck on a turntable, a bead in a spinning tube or on a spinning hoop, a long throw over the turning Earth, and a ball dropped from a tower, with the same motion seen from the ground and from the moving view. Nine examples. Hits That Move and Spin: a bar pushed off center, a bat and its sweet spot, a ball that hits a bar, and a bullet that stops in a hanging rod. Eight examples. Spinning Things That Won’t Fall, in 3D: a wheel held at one end, a leaning top, a motorcycle wheel in a turn, and a throw that wobbles. Seven examples. Give It a Tiny Nudge: a scissor lift, a toggle press, a post held up by a spring, two legs and a spring, and a block on a round log, solved by virtual work and by the shape of the energy curve. Eight examples. The glossary has three new entries to go with them.</li>
             <li><b>1.16</b> (23 Dec 2026): Three new scenes. Slide, Skid, or Tip Over: a block on a ramp, a crate on a truck, a car on a curve, a bicycle or a car stopping hard, and a forklift, with which comes first and the limit for each. Eleven examples. Gears, Trains, and Planets: two gears, an idler, a two-step reducer, planetary gears with any part held, and a motor speeding up a geared load, all turning with their teeth in mesh. Eight examples. Cranks, Rockers, and Sliders: a slider and crank, a four-bar linkage, and a crank in a slotted arm, with positions, speeds, and accelerations as they turn, and where a linkage locks. Nine examples. The glossary has three new entries to go with them.</li>
             <li><b>1.15</b> (23 Dec 2026): Math Tools. Five new scenes you change by dragging points or typing values. Points and Turned Axes: polar coordinates, moved and turned axes, and a force split along a slope. Cylindrical and Spherical Coordinates: one point in 3D, named three ways. Lines, Rays, and Closest Points: the nearest point on a line, where two lines cross, and whether a ray hits a circle. Planes and Distances: a plane's normal, the distance to a point, and where a line goes through. Four Centers of a Triangle: the centroid, incenter, circumcenter, and orthocenter. The glossary has six new entries to go with them.</li>
@@ -512,7 +513,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li><b>1.7</b> (22 Dec 2026): Build a beam. Place supports, point loads, spread loads, and couples on a beam. The Lab solver finds the support forces and draws the shear and bending moment diagrams, with the largest values marked and a cut you can slide along the beam. Eight examples.</li>
             <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
             <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
-            <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Lab edition, with only the Lab solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 13 MB.</li>
+            <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Standard edition, with only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 13 MB.</li>
             <li><b>1.3</b> (22 Dec 2026): Build your own. Place blocks, tracks, pulleys, ropes, and springs, and one shared solver finds the forces and the motion. It starts with straight-line problems, and ten examples to change.</li>
             <li><b>1.2</b> (22 Dec 2026): checks on the AI. Bring a problem shows your original beside its reading, says where each value came from, and asks you to check anything it assumed or worked out. A value the scene can't show is now a warning; it used to be changed without a word. The tutor's numbers are checked against the solver. Reset now keeps the cable angles of a problem you brought.</li>
             <li><b>1.1</b> (22 Dec 2026): a new Dynamics scene, Slider into springs: friction, springs side by side, and the trip back. Bring a problem can use it too.</li>
@@ -575,20 +576,20 @@ const APP = {
   start: 'cradle', // the scene a new visitor sees first
   tryFind: 'spring or 3D', tryGloss: 'slug or moment', glossMore: '<p class="menu-key">For areas, volumes, centroids, and moments of inertia, see <a href="https://david-i-schwartz.github.io/engineeringification/formula-tables/" rel="noopener">Open Formula Tables</a>.</p>', // the examples in the two search boxes
   engines: {
-    own: { name: 'Lab Solver', kind: 'This app\'s own solver. It is the reference the others are checked against.',
+    own: { name: 'Built-In Solver', kind: 'This app\'s own solver. It is the reference the others are checked against.',
       good: ['Exact: it solves the textbook equations, so its numbers are the answers.', 'Both friction values, μs for holding and μk for sliding.', 'Every part Build has, and every scene in the app.'],
       limits: ['Only the ideal textbook models: blocks don\'t tip, and ropes don\'t stretch.'] },
     scene: 'build', name: 'Blocks, Ropes, and Springs', where: 'Forces in Motion', // the scene the outside engines can run
-    none: 'This is the Lab edition, which has only the Lab Solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/" rel="noopener">Engines Edition</a> adds MuJoCo, Rapier, and Box2D, and is about 13 MB.',
+    none: 'This is the Standard edition, which has only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/" rel="noopener">Engines Edition</a> adds MuJoCo, Rapier, and Box2D, and is about 13 MB.',
     want: () => Bench.engine, pick: id => Engines.pick(id),
   },
   tutor: {
-    intro: `You are the tutor inside "Mechanics Overlay Lab", an interactive statics and dynamics simulator used in an engineering course.`,
+    intro: `You are the tutor inside "Mechanics Overlay Tutorial", an interactive statics and dynamics simulator used in an engineering course.`,
     ties: `- Tie every explanation to a governing principle (ΣF = 0 and ΣM = 0, impulse and momentum, work and energy, restitution, Coulomb friction) and to something visible in the scene, using its labels (members such as U1L2, joints such as L0, balls 1 to N, cables AC and BC, supports A and B, carts A and B).`,
     notes: 'Engineering Statics: Open & Interactive; Mechanics Map; a few cited references',
   },
   intake: {
-    count: 'eight', settings: ['model', 'iters'], // settings of the lab, which a problem never gives
+    count: 'eight', settings: ['model', 'iters'], // settings of the app, which a problem never gives
     prompt: () => INTAKE_PROMPT, examples: () => INTAKE_EXAMPLES,
     build: 'build', instead: "If it's blocks, ramps, ropes, pulleys, or springs moving in straight lines, you can build it yourself.",
   },
@@ -597,8 +598,10 @@ const APP = {
     kindStore, kindPanel, Space, Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS, Truss3, Rig3, SPACE_STARTS, Tie3, Web, TIE_STARTS, Mom3, Torq, MOM_STARTS, Body3, Slab, BODY_STARTS, Fly3, Flyer, FLY_STARTS, Frame2, Works, FRAME_STARTS, Grip, Rub, GRIP_STARTS, Area2, Shop, AREA_STARTS, Hydro, Tank, FLUID_STARTS, FLUID_FIELDS, Rope, Line, HANG_STARTS, HANG_FIELDS, Inert, Forge, MASS_STARTS, MASS_FIELDS, Sum2, Tally, SUM_STARTS, SUM_FIELDS, Straight, Track, LINE_STARTS, LINE_FIELDS, Linked, Tackle, LINK_STARTS, LINK_FIELDS, Relative, Drift, RELM_STARTS, RELM_FIELDS, Watts, Hoist, POWR_STARTS, POWR_FIELDS, Kepler, Whirl, AMOM_STARTS, AMOM_FIELDS, Vib, Shaker, VIBE_STARTS, VIBE_FIELDS, Spin, Axle, SPIN_STARTS, SPIN_FIELDS, Hit, Bump, HIT_STARTS, HIT_FIELDS, Roll, Hill, ROLL_STARTS, ROLL_FIELDS, Turn, Bend, TURN_STARTS, TURN_FIELDS, Mach, Lathe, MACH_STARTS, MACH_FIELDS,
   }),
 };
+/* Until 1.18 the site kept this edition's offline copy under its old short name. Clear that copy, or a weak connection could bring the old version back. */
+try { caches.keys().then(ks => ks.filter(k => k.startsWith('mol-')).forEach(k => caches.delete(k))).catch(() => {}); } catch (e) { /* no offline copies here */ }
 /* =====================================================================
-   Mechanics Overlay Lab — core
+   Mechanics Overlay Tutorial — core
    Engine-agnostic problem spec  ->  deterministic solver  ->  overlay renderer
    ===================================================================== */
 const DEG = Math.PI / 180, G = 9.81;
@@ -3711,7 +3714,7 @@ const Lab = {
 
 /* ===== Outside physics engines for Build mode =====
    Each adapter turns a Build world into that engine's own bodies, joints, and contacts, then steps it.
-   The Lab's own solver stays the reference: its exact answer is drawn beside the engine's.
+   The app's own solver stays the reference: its exact answer is drawn beside the engine's.
    An adapter gives: check(w) -> reasons it can't run this world; make(lib, w) -> a running simulation with
    step(h), poses() -> [{x, y, a, vx, vy, w}] per block, tensions() -> {rope id: N} or null, springs() -> J, free(). */
 const BOX_I = 0.06; // a 0.6 m square block: I = m (0.6² + 0.6²) / 12
@@ -3816,7 +3819,7 @@ const EngineAdapters = {
     name: 'Box2D', version: 'Planck.js 1.5.1', by: 'Erin Catto and Ali Shakiba', method: 'body coordinates · sequential impulses · h = 1 ms',
     kind: 'Game physics engine, the kind behind many 2D games', size: 'About 0.3 MB of this file',
     good: ['Collisions: speeds after a bounce match the exact answer closely.', 'Ropes over fixed pulleys, and it reports the rope tension.', 'Plain JavaScript, so it starts at once.'],
-    limits: ['No moving pulleys.', 'A rope over a pulley can never go slack.', 'One friction value for each surface.', 'Made for game-size objects, so the Lab tightens two of its settings.'],
+    limits: ['No moving pulleys.', 'A rope over a pulley can never go slack.', 'One friction value for each surface.', 'Made for game-size objects, so the app tightens two of its settings.'],
     _plan(w) { // each rope as Box2D parts: a rope joint, or a pulley joint when it runs over fixed pulleys
       return w.ropes.map(r => { const k = r.path.map(id => Lab.part(w, id).kind), n = k.length, mid = k.slice(1, -1);
         if (mid.some(x => x !== 'pulleys')) return { no: 'Box2D has no moving pulley, so it can\'t run a rope that lifts a block from the middle.' };
@@ -3859,7 +3862,7 @@ const EngineAdapters = {
     },
   },
 };
-/* What a running engine reports, in the Lab's own terms. */
+/* What a running engine reports, in the app's own terms. */
 const EngineRead = {
   along(w, poses) { return w.blocks.map((b, i) => { const u = Lab.line(w, b).u; return poses[i].vx * u[0] + poses[i].vy * u[1]; }); },
   energy(w, sim) { const P = sim.poses(); let KE = 0, PE = 0; w.blocks.forEach((b, i) => { KE += 0.5 * b.m * (P[i].vx ** 2 + P[i].vy ** 2) + 0.5 * BOX_I * b.m * P[i].w ** 2; PE += b.m * 9.81 * P[i].y; }); return { KE, PE, SE: sim.springs() }; },
@@ -3998,7 +4001,7 @@ const Engines = {
   lib: {}, state: {}, sim: null, key: '', dirty: false, probes: {},
   has(id) { return !!(window.__engineLoaders && window.__engineLoaders[id]); },
   ids() { return Object.keys(EngineAdapters).filter(k => this.has(k)); },
-  name(id) { return id === 'lab' ? 'Lab solver' : EngineAdapters[id].name; },
+  name(id) { return id === 'lab' ? 'Built-in solver' : EngineAdapters[id].name; },
   load(id) {
     if (this.state[id] === 'ready') return Promise.resolve(true);
     if (!this.loading) this.loading = {};
@@ -4018,7 +4021,7 @@ const Engines = {
     const done = () => { Bench.engine = id; try { localStorage.setItem(ENGINE_KEY, id); } catch (e) { /* not kept */ } if (App.cur.id === 'build') Bench.refresh(); Nav.label(); if (Nav.open === 'engine') EngineMenu.draw(); };
     if (id === 'lab') { this.drop(); done(); return; }
     toast(`Starting ${this.name(id)}…`, 1500);
-    this.load(id).then(ok => { if (ok) done(); else { toast(`${this.name(id)} couldn't start in this viewer. Staying with the Lab solver.`, 4500); if (App.cur.id === 'build') buildParamsUI(); } });
+    this.load(id).then(ok => { if (ok) done(); else { toast(`${this.name(id)} couldn't start in this viewer. Staying with the built-in solver.`, 4500); if (App.cur.id === 'build') buildParamsUI(); } });
   },
 };
 const BLOCK_COLORS = () => [C.ke, C.react, C.mom, C.pe, C.heat, C.load, C.tension, C.bound];
@@ -4051,7 +4054,7 @@ defineScenario({
     const st = S.st, e = st.end, eng = S.eng, exact = eng ? ' in the exact solution' : '';
     if (Bench.link) S.banner = { text: `${Bench.link.join(' → ')} → tap the next part`, kind: '' };
     else if (!S.ok) S.banner = { text: S.sys.bad[0], kind: 'warn' };
-    else if (S.engNo && S.t === 0) S.banner = { text: `${S.engNo} Showing the Lab solver.`, kind: 'warn' };
+    else if (S.engNo && S.t === 0) S.banner = { text: `${S.engNo} Showing the built-in solver.`, kind: 'warn' };
     else if (eng && eng.left) S.banner = { text: `${eng.left} has left the scene (${eng.ad.name})`, kind: 'ok' };
     else if (eng && S.over) S.banner = { text: `Everything has come to rest (${eng.ad.name})`, kind: 'ok' };
     else if (e) S.banner = { text: e.hang ? `${e.id} reaches ${e.lo ? 'the floor' : 'what it hangs from'} at ${num(Math.abs(e.v), 4)} m/s${exact}` : `${e.id} reaches the end of its track at ${num(Math.abs(e.v), 4)} m/s${exact}`, kind: 'ok' };
@@ -4063,7 +4066,7 @@ defineScenario({
     const st = S.st, eng = S.eng, was = !!(st.end || st.rest);
     if (!was) { Lab.step(S.sys, st, h); if (st.note) { S.note = st.note; S.noteT = st.t; } }
     if (!eng) { if (st.end || st.rest) { S.over = true; S.stop = true; } }
-    else { // the engine moves the blocks; the Lab's exact solution runs beside it until it ends
+    else { // the engine moves the blocks; the built-in solver's exact solution runs beside it until it ends
       const sim = Engines.sim; sim.step(h); Engines.dirty = true;
       if (S.steps % 4 === 0) { const T = sim.tensions(); if (T) { eng.T = eng.T || {}; for (const k in T) eng.T[k] = eng.T[k] === undefined ? T[k] : eng.T[k] + (T[k] - eng.T[k]) * 0.08; } } // rope force, smoothed over about 50 ms
       if (eng.F === undefined) eng.F = EnginePrep.blocks(S.w).map(b => b.F);
@@ -4073,7 +4076,7 @@ defineScenario({
     }
     if (S.stop || S.steps % 16 === 0 || was !== !!(st.end || st.rest)) this.solve(S);
   },
-  /* The Lab's own numbers over the same window the engine is probed in. */
+  /* The built-in solver's own numbers over the same window the engine is probed in. */
   _labProbe(S) { const st = Lab.start(S.sys, S.w); return EngineRead.window(() => { if (!st.end && !st.rest) Lab.step(S.sys, st, 0.001); }, () => st.v.slice(), () => Lab.forces(S.sys, Lab.mode(S.sys, st.q, st.v), st.q).T); },
   _c(S, b) { const i = S.w.blocks.indexOf(b), P = S.P; return P && P[i] ? [P[i].x, P[i].y] : this._at(S, b); },
   _at(S, b) { const i = S.w.blocks.indexOf(b); return Lab.pos(S.w, b, S.st ? S.st.q[i] : b.q); },
@@ -4130,7 +4133,7 @@ defineScenario({
     if (k === 'pulleys' && tool === 'rope') { Bench.link = path; return true; }
     Bench.link = null; Bench.connect(tool, path); return true;
   },
-  engine(S) { return S.eng ? `${S.eng.ad.name} ${S.eng.ad.version} · ${S.eng.ad.method}` : 'Lab solver · forces solved exactly · RK4 between events · h = 1 ms'; },
+  engine(S) { return S.eng ? `${S.eng.ad.name} ${S.eng.ad.version} · ${S.eng.ad.method}` : 'Built-in solver · forces solved exactly · RK4 between events · h = 1 ms'; },
   _coil(D, a, b, col) {
     const c = D.ctx, X0 = View.X(a[0]), Y0 = View.Y(a[1]), X1 = View.X(b[0]), Y1 = View.Y(b[1]), L = hyp(X1 - X0, Y1 - Y0) || 1, ux = (X1 - X0) / L, uy = (Y1 - Y0) / L, r = Math.min(8, 0.11 * View.s), N = 10;
     c.save(); c.strokeStyle = col; c.lineWidth = 1.8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(X0, Y0);
@@ -4224,7 +4227,7 @@ defineScenario({
     for (const c of S.sys.C) if (c.kind === 'rope' || f.T[c.id] > 1e-9) rows.push([`${c.kind === 'rope' ? 'T' : 'N'}_{${c.id}}`, num(f.T[c.id], 4), `N${c.kind === 'rope' && f.T[c.id] <= 1e-9 ? ' (slack)' : ''}${many(c.id)}`]);
     for (const k of S.sys.K) rows.push([`F_{${k.id}}`, num(Math.abs(f.Fs[k.id]), 4), `N${f.Fs[k.id] > 1e-9 ? ' (pulling)' : f.Fs[k.id] < -1e-9 ? ' (pushing)' : ''}`]);
     const e = Lab.energy(S.sys, S.st), er = e.total - S.E0, tol = 1e-6 * Math.max(1, Math.abs(S.E0), e.KE);
-    return `${S.eng ? this._versus(S) + '<h5 class="vs-h">Exact solution, from the Lab solver</h5>' : ''}${resRows(rows)}${f.open.length ? '<p class="eq-note">* Nothing is moving, and there are more unknown forces than equations. This is one possible split, not the only one.</p>' : ''}<div class="eqs" style="margin-top:10px">${eqs}${eqRow('energy now + losses - work in = E_0', okTag(er, tol), '', Math.abs(er) <= tol)}</div>${sign}`;
+    return `${S.eng ? this._versus(S) + '<h5 class="vs-h">Exact solution, from the built-in solver</h5>' : ''}${resRows(rows)}${f.open.length ? '<p class="eq-note">* Nothing is moving, and there are more unknown forces than equations. This is one possible split, not the only one.</p>' : ''}<div class="eqs" style="margin-top:10px">${eqs}${eqRow('energy now + losses - work in = E_0', okTag(er, tol), '', Math.abs(er) <= tol)}</div>${sign}`;
   },
   _versus(S) {
     const eng = S.eng, name = esc(eng.ad.name), p = eng.probe, ref = eng.ref, pct = (a, b, u) => { const d = Math.abs(a - b), big = Math.max(Math.abs(b), 1e-9); return d < 5e-4 * Math.max(1, big) ? 'same' : Math.abs(b) < 1e-6 ? `${num(d, 2, u)} off` : `${num(100 * d / big, 2)}% off`; };
@@ -4251,7 +4254,7 @@ defineScenario({
     return S.w.blocks.flatMap((b, i) => [{ label: `v of ${b.id}`, value: v[i] || 0, color: col[i], unit: 'm/s', axis: on('vel') }, { label: `Distance moved by ${b.id}`, value: live ? S.st.q[i] - S.sys.q0[i] : 0, color: col[i], unit: 'm', axis: on('pos') }, { label: `a of ${b.id}`, value: live && S.f && !(S.st.end || S.st.rest) ? S.f.a[i] : 0, color: col[i], unit: 'm/s²', axis: on('acc') }]);
   },
   _results(S) { if (!S.ok) return { cannot_solve_yet: S.sys.bad }; const f = S.f, r = {}; S.sys.B.forEach((b, i) => { r[b.id] = { a_m_s2: +f.a[i].toFixed(5), v_m_s: +S.st.v[i].toFixed(5), weight_N: +b.W.toFixed(4), ...(b.t ? { normal_N: +b.N.toFixed(4), friction_N: +f.fr[i].toFixed(4), max_static_friction_N: +(b.mus * b.N).toFixed(4) } : {}) }; }); return { blocks: r, rope_tensions_and_contact_forces_N: Object.fromEntries(Object.entries(f.T).map(([k, v]) => [k, +v.toFixed(4)])), spring_forces_N_tension_positive: Object.fromEntries(Object.entries(f.Fs).map(([k, v]) => [k, +v.toFixed(4)])), ...(f.open.length ? { not_unique: f.open } : {}) }; },
-  spec(S) { return { build: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { build: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { const e = S.ok ? Lab.energy(S.sys, S.st) : null; return { family: 'a build made by the student from blocks, tracks, pulleys, ropes, and springs', build: S.w, selected: Bench.sel, ...(S.eng ? { motion_on_screen_comes_from: `${S.eng.ad.name} physics engine; the results below are the exact solution` } : {}), sign_convention: 'positive is toward the right end of a track, or up for a hanging block', results: this._results(S), ...(e ? { energy_J: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, +v.toFixed(4)])) } : {}), labels: S.w.blocks.map(b => 'block ' + b.id) }; },
   targets(S) { const o = {}; for (const k of Object.keys(PART_NAMES)) for (const p of S.w[k]) { o[p.id] = p.id; o[`${PART_NAMES[k].toLowerCase()} ${p.id}`] = p.id; } return o; },
   hints: [
@@ -4273,7 +4276,7 @@ defineScenario({
       return `<fieldset><legend>${PART_NAMES[kind]} ${p.id}${kind === 'ropes' ? `: ${p.path.join(' → ')}` : kind === 'springs' ? `: ${p.a} to ${p.b}` : ''}</legend>${more}${nums}<button class="btn" type="button" id="b-del">Remove ${p.id}</button></fieldset>`;
     };
     wrap.innerHTML = `
-      ${Engines.ids().length ? `<div class="b-row b-eng"><label for="b-engine">Physics engine</label><select id="b-engine">${opt('lab', 'Lab solver (exact)', Bench.engine === 'lab')}${Engines.ids().map(k => opt(k, `${EngineAdapters[k].name} ${EngineAdapters[k].version}`, Bench.engine === k)).join('')}</select><button class="btn" type="button" id="b-engine-help" data-opens-menu>Compare engines</button></div>` : ''}
+      ${Engines.ids().length ? `<div class="b-row b-eng"><label for="b-engine">Physics engine</label><select id="b-engine">${opt('lab', 'Built-in solver (exact)', Bench.engine === 'lab')}${Engines.ids().map(k => opt(k, `${EngineAdapters[k].name} ${EngineAdapters[k].version}`, Bench.engine === k)).join('')}</select><button class="btn" type="button" id="b-engine-help" data-opens-menu>Compare engines</button></div>` : ''}
       <div class="b-row"><label for="b-start">Start from</label><select id="b-start">${opt('', 'Choose an example', true)}${Object.entries(BENCH_STARTS).map(([k, v]) => opt(k, v[0])).join('')}</select>
         <span class="b-add" role="group" aria-label="Add a part">${['blocks', 'tracks', 'pulleys', 'anchors'].map(k => `<button class="btn" type="button" data-add="${k}">+ ${PART_NAMES[k]}</button>`).join('')}</span>
         <button class="btn" type="button" id="b-undo"${Bench.undo.length ? '' : ' disabled'}>Undo</button></div>
@@ -4603,7 +4606,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Escape Speed", "", "The speed needed to coast away from a planet for good. From the Earth’s surface, ignoring air, it is about 11.2 km/s.", ["orbit"], "velocity orbit satellite"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Physics Engine", "", "Software that moves bodies in small steps and picks answers that are fast and look right. This app’s own Lab Solver finds the exact textbook answer instead.", ["build"], "mujoco rapier box2d simulation"],
+    ["Physics Engine", "", "Software that moves bodies in small steps and picks answers that are fast and look right. This app’s own built-in solver finds the exact textbook answer instead.", ["build"], "mujoco rapier box2d simulation"],
     ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["build"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", [], "euler verlet"],
     ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["hit"], "inverse static wall"],
@@ -4911,7 +4914,7 @@ defineScenario({
   _hit(S, wx, wy) { if (!S.sys) return null; let best = null, bd = 14 / View.s; for (const o of S.sys.P) for (const p of this._pts(S, o, 0.1)) { const d = hyp(p[0] - wx, p[1] - wy); if (d < bd) { bd = d; best = o.id; } } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Course.sel) return false; Course.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · forces solved exactly · RK4 on the path, exact parabola in the air · h = 1 ms'; },
+  engine() { return 'Built-in solver · forces solved exactly · RK4 on the path, exact parabola in the air · h = 1 ms'; },
   draw(S, D, o) {
     const c = D.ctx, vb = S._bounds; D.ground(vb.x0, 0, vb.x1); if (!S.sys) return;
     const sys = S.sys, swing = sys.type === 'string' || sys.type === 'rod', hot = id => Course.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id);
@@ -4978,7 +4981,7 @@ defineScenario({
     return { time_s: r(st.t), in_the_air: !!f.air, x_m: r(f.x), y_m: r(f.y), speed_m_s: r(f.speed), ...(f.air ? {} : { piece: f.piece, accel_along_path_m_s2: r(f.at), accel_toward_center_m_s2: r(f.an), [S.sys.type === 'string' || S.sys.type === 'rod' ? 'tension_N' : 'normal_force_N']: r(f.N, 4), friction_N: r(f.f, 4), radius_of_curve_m: f.k ? r(f.rho) : 'straight' }), weight_N: r(f.W, 4), energy_J: { kinetic: r(e.KE, 4), height: r(e.PE, 4), friction_heat: r(e.heat, 4) },
       events: st.log.map(l => ({ t_s: r(l.t), what: l.text, x_m: r(l.x), y_m: r(l.y), speed_m_s: r(l.speed) })), ...(st.end && !st.end.stop ? { flight: { time_in_air_s: r(st.end.air), range_m: r(st.end.range), highest_point_m: r(st.end.top), landing_speed_m_s: r(st.end.speed), landing_angle_deg: r(st.end.ang, 3) } } : {}) };
   },
-  spec(S) { return { course: S.c, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { course: S.c, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'one ball on a path the student built from straight and curved pieces, which can leave the path and fly', course: S.c, sign_convention: 'forward along the path is positive; across the path, the left of travel is positive', results: this._results(S) }; },
   targets(S) { const o = {}; for (const p of S.c.pieces) { o[p.id] = p.id; o[`piece ${p.id}`] = p.id; } return o; },
   hints: [
@@ -5182,7 +5185,7 @@ defineScenario({
     if (!Rig.link) { Rig.link = id; solveCur(); return true; }
     const a = Rig.link; Rig.link = null; if (a !== id) Rig.connect(a, id); solveCur(); return true;
   },
-  engine() { return 'Lab solver · joint equilibrium, one exact linear solve · forces in kN'; },
+  engine() { return 'Built-in solver · joint equilibrium, one exact linear solve · forces in kN'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, at = id => Rig.part(id).p, hot = id => Rig.sel === id || o.hl === id || Rig.link === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id);
     const scale = r.ok ? Math.max(1e-9, ...Object.values(r.T).map(Math.abs), ...w.joints.map(j => hyp(j.Fx, j.Fy)), ...Object.values(r.R).map(R => hyp(R.x, R.y))) : Math.max(1, ...w.joints.map(j => hyp(j.Fx, j.Fy))), base = { scale: 70 / scale, lsize: 13, min: 22, max: 80 };
@@ -5243,7 +5246,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r; if (!r.ok) return { cannot_solve_yet: r.bad, count: r.count }; const f = x => +(+x).toFixed(4); return { reactions_kN: Object.fromEntries(Object.entries(r.R).map(([k, R]) => [k, { x: f(R.x), y: f(R.y) }])), member_forces_kN_tension_positive: Object.fromEntries(S.w.members.map(m => [m.a + m.b, f(r.T[m.id])])), zero_force_members: r.zero.map(id => { const q = Rig.part(id).p; return q.a + q.b; }), count: r.count, ...(this._cut(S) ? (c => ({ section_through_selected_member: { cut_members: c.cuts.map(q => q.name), kept_joints: c.body, moment_point_m: c.pivot ? [f(c.pivot[0]), f(c.pivot[1])] : null, force_from_section_kN: c.direct === null ? null : f(c.direct) } }))(this._cut(S)) : {}) }; },
-  spec(S) { return { truss: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { truss: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a plane truss the student built from joints, members, supports, and loads', truss: S.w, selected: Rig.sel, sign_convention: 'right and up positive; member forces positive in tension', results: this._results(S) }; },
   targets(S) { const o = {}; for (const j of S.w.joints) { o[j.id] = j.id; o[`joint ${j.id}`] = j.id; } for (const m of S.w.members) { o[m.a + m.b] = m.id; o[m.b + m.a] = m.id; o[`member ${m.a}${m.b}`] = m.id; } return o; },
   hints: [
@@ -5411,7 +5414,7 @@ defineScenario({
     for (const s of w.sups) if (wy < 0.1) tryIt(s.id, s.x); for (const p of w.loads) if (wy > -0.1) { if (p.kind === 'dist') { if (wx > p.x1 - lim && wx < p.x2 + lim) { bd = 0; best = p.id; } } else tryIt(p.id, p.x); } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Span.sel) return false; Span.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · reactions from ΣF and ΣM · V and M exact at every cut · ' + Units.pick('kN and m', 'kip and ft'); },
+  engine() { return 'Built-in solver · reactions from ΣF and ΣM · V and M exact at every cut · ' + Units.pick('kN and m', 'kip and ft'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, c = D.ctx, L = w.L, th = 7, Y0 = View.Y(0), up = S._up = 70 / View.s, hot = id => Span.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), lab = o.layers.labels;
     for (const s of w.sups) { const col = hot(s.id) ? C.handle : C.ink; if (s.kind === 'pin') D.pin(s.x, 0, { color: col }); else if (s.kind === 'roller') D.roller(s.x, 0, { color: col }); else { const X = View.X(s.x), dir = s.x > L / 2 ? 1 : -1; D.linePx(X, Y0 - 34, X, Y0 + 34, col, 3); for (let y = -30; y <= 30; y += 10) D.linePx(X, Y0 + y, X + dir * 9, Y0 + y + 8, col, 1.2); }
@@ -5471,7 +5474,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, w = S.w; if (!r.ok) return { cannot_solve_yet: r.bad }; const f = x => +(+x).toFixed(4), e = r.ext; return { reactions_up_kN: Object.fromEntries(w.sups.map(s => [s.id, f(r.R[s.id])])), fixed_end_couple_clockwise_kNm: Object.fromEntries(Object.entries(r.Mr).map(([k, v]) => [k, f(v)])), at_the_cut: { x_m: f(w.cut), shear_kN: f(S.c.V), moment_kNm: f(S.c.M) }, largest_shear: { x_m: f(e.Vabs.x), kN: f(e.Vabs.V) }, largest_sagging_moment: { x_m: f(e.Mmax.x), kNm: f(e.Mmax.M) }, largest_hogging_moment: { x_m: f(e.Mmin.x), kNm: f(e.Mmin.M) }, total_load_down_kN: f(r.load.F) }; },
-  spec(S) { return { beam: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { beam: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a beam the student built with supports, point loads, spread loads, and couples', beam: S.w, selected: Span.sel, sign_convention: 'loads positive down; reactions positive up; shear positive when the left part pushes up on the cut; moment positive sagging; couples positive clockwise', results: this._results(S) }; },
   targets(S) { const o = {}; for (const s of S.w.sups) { o[s.id] = s.id; o[`support ${s.id}`] = s.id; } for (const p of S.w.loads) { o[p.id] = p.id; o[`load ${p.id}`] = p.id; } return o; },
   hints: [
@@ -5695,7 +5698,7 @@ defineScenario({
     if (!Rig3.link) { Rig3.link = id; solveCur(); return true; }
     const a = Rig3.link; Rig3.link = null; if (a !== id) Rig3.connect(a, id); solveCur(); return true;
   },
-  engine() { return 'Lab solver · joint equilibrium in three directions, one exact linear solve · forces in kN'; },
+  engine() { return 'Built-in solver · joint equilibrium in three directions, one exact linear solve · forces in kN'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, at = id => Rig3.part(id).p, hot = id => Rig3.sel === id || o.hl === id || Rig3.link === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), mag = (a, b, c) => Math.hypot(a, b, c || 0);
     const big = r.ok ? Math.max(1e-9, ...Object.values(r.T).map(Math.abs), ...w.joints.map(j => mag(j.Fx, j.Fy, j.Fz)), ...Object.values(r.R).map(R => mag(R.x, R.y, R.z))) : Math.max(1, ...w.joints.map(j => mag(j.Fx, j.Fy, j.Fz)));
@@ -5752,7 +5755,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r; if (!r.ok) return { cannot_solve_yet: r.bad, count: r.count }; const f = x => +(+x).toFixed(4); return { reactions_kN: Object.fromEntries(Object.entries(r.R).map(([k, R]) => [k, { x: f(R.x), y: f(R.y), z: f(R.z) }])), member_forces_kN_tension_positive: Object.fromEntries(S.w.members.map(m => [m.a + m.b, f(r.T[m.id])])), zero_force_members: r.zero.map(id => { const q = Rig3.part(id).p; return q.a + q.b; }), count: r.count }; },
-  spec(S) { return { space_truss: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { space_truss: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a space truss the student built from joints, members, supports, and loads', truss: S.w, selected: Rig3.sel, view: Space.describe(), sign_convention: 'x, y, z with z up; member forces positive in tension', results: this._results(S) }; },
   targets(S) { const o = {}; for (const j of S.w.joints) { o[j.id] = j.id; o[`joint ${j.id}`] = j.id; } for (const m of S.w.members) { o[m.a + m.b] = m.id; o[m.b + m.a] = m.id; o[`member ${m.a}${m.b}`] = m.id; } return o; },
   hints: [
@@ -5872,7 +5875,7 @@ defineScenario({
     if (best) return best; bd = 10 / View.s; const P = Space.proj([S.w.P.x, S.w.P.y, S.w.P.z], v); for (const t of S.w.ties) { const a = Space.proj([t.x, t.y, t.z], v), d = segDist(wx, wy, a[0], a[1], P[0], P[1]); if (d < bd) { bd = d; best = t.id; } } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Web.sel) return false; Web.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · one particle, three equations, solved exactly · forces in kN'; },
+  engine() { return 'Built-in solver · one particle, three equations, solved exactly · forces in kN'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, hot = id => Web.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), Tv = r.ok ? r.T : r.would || null, P3 = [w.P.x, w.P.y, w.P.z];
     const big = Math.max(1e-9, Math.hypot(...r.F), ...(Tv ? Object.values(Tv).map(Math.abs) : [])), panes = Space.panes(), floor = this._floor(S);
@@ -5908,7 +5911,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toFixed(4); if (!r.ok) return { cannot_solve_yet: r.bad }; return { tie_forces_kN_tension_positive: Object.fromEntries(S.w.ties.map(t => ['P' + t.id, f(r.T[t.id])])), unit_vectors_from_P: Object.fromEntries(S.w.ties.map(t => ['P' + t.id, r.u[t.id].map(f)])), load_kN: r.F.map(f) }; },
-  spec(S) { return { cables_3d: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { cables_3d: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'one point held in 3D by cables or struts to fixed anchors, which the student placed', scene: S.w, selected: Web.sel, view: Space.describe(), sign_convention: 'x, y, z with z up; tie forces positive in tension; a weight acts along −z', results: this._results(S) }; },
   targets(S) { const o = { P: 'P', 'point P': 'P' }; for (const t of S.w.ties) { o[t.id] = t.id; o['P' + t.id] = t.id; o[`cable P${t.id}`] = t.id; o[`anchor ${t.id}`] = t.id; } return o; },
   hints: [
@@ -6015,7 +6018,7 @@ defineScenario({
   _hit(S, wx, wy) { const v = Space.paneAt(wx, wy); let best = null, bd = 20 / View.s; for (const [id, j] of this._pts(S)) { const p = Space.proj([j.x, j.y, j.z], v), d = hyp(wx - p[0], wy - p[1]); if (d < bd) { bd = d; best = id; } } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Torq.sel) return false; Torq.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · M = r × F, added up exactly · ' + Units.pick('N, m, and N·m', 'lbf, ft, and lbf·ft'); },
+  engine() { return 'Built-in solver · M = r × F, added up exactly · ' + Units.pick('N, m, and N·m', 'lbf, ft, and lbf·ft'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, hot = id => Torq.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), O3 = [w.O.x, w.O.y, w.O.z], panes = Space.panes(), floor = this._floor(S);
     const bigF = Math.max(1e-9, ...w.forces.map(f => r.each[f.id].Fm)), bigM = Math.max(1e-9, r.Mm || 0, ...Object.values(r.each).map(e => e.Mm));
@@ -6055,7 +6058,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toFixed(4); if (!r.ok) return { cannot_solve_yet: r.bad }; return { moment_about_O_Nm: r.M.map(f), size_Nm: f(r.Mm), resultant_force_N: r.R.map(f), moment_about_axis_OQ_Nm: r.axis ? f(r.axis.m) : null, each: Object.fromEntries(Object.entries(r.each).map(([k, e]) => [k, { moment_Nm: e.M.map(f), ...(e.r ? { r_m: e.r.map(f), distance_from_O_to_its_line_m: f(e.d) } : {}) }])) }; },
-  spec(S) { return { moments_3d: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { moments_3d: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'forces and couples on a rigid body in 3D, placed by the student, with moments taken about point O and optionally about the axis OQ', scene: S.w, selected: Torq.sel, view: Space.describe(), sign_convention: 'x, y, z with z up; right-hand rule for moments', results: this._results(S) }; },
   targets(S) { const o = { O: 'O', 'point O': 'O' }; if (S.w.axis.on) { o.Q = 'Q'; o['axis OQ'] = 'Q'; } for (const f of S.w.forces) { o[f.id] = f.id; o[`force ${f.id}`] = f.id; } return o; },
   hints: [
@@ -6188,7 +6191,7 @@ defineScenario({
   _hit(S, wx, wy) { const v = Space.paneAt(wx, wy); let best = null, bd = 20 / View.s; for (const [id, j] of this._pts(S)) { const p = Space.proj([j.x, j.y, j.z], v), d = hyp(wx - p[0], wy - p[1]); if (d < bd) { bd = d; best = id; } } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Slab.sel) return false; Slab.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · one rigid body, six equations, solved exactly · ' + Units.pick('N, m, and N·m', 'lbf, ft, and lbf·ft'); },
+  engine() { return 'Built-in solver · one rigid body, six equations, solved exactly · ' + Units.pick('N, m, and N·m', 'lbf, ft, and lbf·ft'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, hot = id => Slab.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), panes = Space.panes(), floor = this._floor(S), at = id => { const p = w.pts.find(q => q.id === id); return [p.x, p.y, p.z]; }, known = !!r.x, c = D.ctx;
     const bigF = Math.max(1e-9, ...r.loads.map(l => Math.hypot(...l.F)), ...(known ? [...Object.values(r.R).map(R => Math.hypot(...R)), ...Object.values(r.T).map(Math.abs)] : [])), bigM = Math.max(1e-9, Math.hypot(w.C.Mx, w.C.My, w.C.Mz), ...Object.values(r.M).map(M => Math.hypot(...M)));
@@ -6237,7 +6240,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toFixed(4); if (!r.ok) return { cannot_solve_yet: r.bad }; return { unknowns: Object.fromEntries(r.cols.map((c, q) => [c.name.replace(/[{}]/g, ''), f(r.x[q])])), units: 'forces in N, moments in N·m; a positive cable or link force is tension', only_partly_held: r.partial, moments_taken_about: r.about }; },
-  spec(S) { return { rigid_body_3d: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { rigid_body_3d: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'equilibrium of one rigid body in 3D, built by the student from points, supports, cables, links, forces, a weight, and a couple', scene: S.w, selected: Slab.sel, view: Space.describe(), sign_convention: 'x, y, z with z up; right-hand rule for moments; support forces are positive along +x, +y, +z', results: this._results(S) }; },
   targets(S) { const o = {}; for (const p of S.w.pts) { o[p.id] = p.id; o[`point ${p.id}`] = p.id; } for (const t of S.w.ties) { o[t.id] = t.id; o[`cable ${t.id}`] = t.id; } if (S.w.G.W) o.G = 'G'; return o; },
   hints: [
@@ -6370,7 +6373,7 @@ defineScenario({
         end: () => { if (Flyer.undo[Flyer.undo.length - 1] === JSON.stringify(Flyer.w)) Flyer.undo.pop(); Flyer.refresh(); } }); }
     return H;
   },
-  engine() { return 'Lab solver · exact formulas in t, nothing stepped · SI units'; },
+  engine() { return 'Built-in solver · exact formulas in t, nothing stepped · SI units'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, panes = Space.panes(), floor = this._floor(S), c = D.ctx; if (!S.ok) { for (const v of panes) Space.backdrop(D, v, { floor }); return; }
     const n = S.now, path = this._path(S), k = Math.round((path.length - 1) * Math.min(1, n.t / r.T)), bigV = Math.max(1e-9, ...[0, 0.25, 0.5, 0.75, 1].map(f => Math.hypot(...Fly3.raw(w, r.T * f).v))), bigA = Math.max(1e-9, ...[0, 0.5, 1].map(f => Math.hypot(...Fly3.raw(w, r.T * f).a))), bigF = Math.max(1e-9, w.m * G0, Math.hypot(...n.other), Math.hypot(...n.Fnet));
@@ -6419,7 +6422,7 @@ defineScenario({
     const o = { now: { t_s: f(n.t), position_m: n.r.map(f), velocity_m_s: n.v.map(f), speed_m_s: f(n.speed), acceleration_m_s2: n.a.map(f), along_path_m_s2: f(n.at), across_path_m_s2: f(n.an), radius_of_curve_m: isFinite(n.rho) ? f(n.rho) : null, force_other_than_weight_N: n.other.map(f) }, run_time_s: f(r.T) };
     if (w.kind === 'throw') { o.lands = r.lands; if (r.top) o.top = { t_s: f(r.top.t), height_m: f(r.top.r[2]) }; if (r.lands) o.landing = { t_s: f(r.T), point_m: [f(r.end.r[0]), f(r.end.r[1]), 0], ground_distance_m: f(r.range), speed_m_s: f(r.end.speed) }; } else { if (r.period) o.time_for_one_turn_s = f(r.period); if (r.cone) o.conical_pendulum = { tension_N: f(r.cone.T), string_length_m: f(r.cone.L), angle_from_axis_deg: f(r.cone.ang * 180 / Math.PI) }; }
     return o; },
-  spec(S) { return { motion_3d: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { motion_3d: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: S.w.kind === 'throw' ? 'one particle in 3D under gravity and a steady extra force (constant acceleration)' : 'one particle going around a vertical axis at a fixed radius, in cylindrical coordinates', scene: S.w, view: Space.describe(), sign_convention: 'x, y, z with z up; turning is positive counterclockwise seen from above', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -6550,7 +6553,7 @@ defineScenario({
     if (best) return best; bd = 12 / View.s; for (const m of S.w.members) for (let i = 0; i + 1 < m.pts.length; i++) { const a = Works.part(m.pts[i]), b = Works.part(m.pts[i + 1]), s = sh[m.id], d = segDist(wx, wy, a.x + s[0], a.y + s[1], b.x + s[0], b.y + s[1]); if (d < bd) { bd = d; best = m.id; } } return best; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Works.sel) return false; Works.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · members and pins in equilibrium, solved exactly · ' + Units.pick('N and m', 'lbf and ft'); },
+  engine() { return 'Built-in solver · members and pins in equilibrium, solved exactly · ' + Units.pick('N and m', 'lbf and ft'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, at = id => Works.part(id), hot = id => Works.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), sh = this._shift(S), apart = Object.values(sh).some(v => v[0] || v[1]), c = D.ctx;
     const loads = w.pts.map(p => hyp(p.Fx, p.Fy)), scale = Math.max(1e-9, ...loads, ...(r.ok ? [...Object.values(r.R).map(R => hyp(R[0], R[1])), ...Object.values(r.on).flat().map(e => hyp(e.v[0], e.v[1]))] : [])), base = { scale: 62 / scale, lsize: 12, min: 18, max: 70 };
@@ -6584,7 +6587,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toFixed(4); if (!r.ok) return { cannot_solve_yet: r.bad }; return { support_forces_N: Object.fromEntries(Object.entries(r.R).map(([k, v]) => [k, v.map(f)])), forces_on_each_member_N: Object.fromEntries(S.w.members.map(m => [m.id, r.on[m.id].map(e => ({ at: e.pt, from: e.kind, xy: e.v.map(f) }))])), two_force_members_N: Object.fromEntries(Object.entries(r.two).filter(([, t]) => !t.idle).map(([k, t]) => [k, { force: f(Math.abs(t.T)), sense: t.T > 0 ? 'tension' : t.T < 0 ? 'compression' : 'none' }])) }; },
-  spec(S) { return { frame: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { frame: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a pin-connected frame or machine in a plane, built by the student from points, multi-point members, supports, and point loads', scene: S.w, selected: Works.sel, sign_convention: 'x to the right, y up, counterclockwise moments positive; forces listed are those acting on each member', results: this._results(S) }; },
   targets(S) { const o = {}; for (const p of S.w.pts) { o[p.id] = p.id; o[`point ${p.id}`] = p.id; o[`pin ${p.id}`] = p.id; } for (const m of S.w.members) { o[m.id] = m.id; o[`member ${m.id}`] = m.id; } return o; },
   hints: [
@@ -6695,7 +6698,7 @@ defineScenario({
     return { x0: -1.2, x1: 3.4, y0: -1.25, y1: 2.6 }; },
   bounds(S) { return this._geo(S); },
   handles() { return []; },
-  engine() { return 'Lab solver · closed-form statics with the friction limit F ≤ μ N · ' + Units.pick('N and m', 'lbf and ft'); },
+  engine() { return 'Built-in solver · closed-form statics with the friction limit F ≤ μ N · ' + Units.pick('N and m', 'lbf and ft'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, c = D.ctx, g = this._geo(S), lab = o.layers.labels, showF = o.stage >= 1 && o.layers.forces !== false, val = (name, v) => lab ? (o.stage >= 3 ? `${name} = ${num(Math.abs(v), 3)} N` : name) : null;
     if (!r.ok) { D.ground(g.x0, 0, g.x1); return; }
@@ -6753,7 +6756,7 @@ defineScenario({
     if (w.kind === 'tip') Object.assign(o, { push_to_slide_N: f(r.Pslide), push_to_tip_N: f(r.Ptip), first: r.first, normal_force_offset_m: f(r.e) }); else if (w.kind === 'ladder') Object.assign(o, { wall_normal_N: f(r.Nw), floor_normal_N: f(r.Nf), floor_friction_needed_N: f(r.Ff), friction_coefficient_needed: f(r.need), shallowest_angle_deg: f(r.angMin) });
     else if (w.kind === 'belt') Object.assign(o, { ratio: f(r.k), smallest_pull_that_holds_N: f(r.hold), pull_that_lifts_N: f(r.raise) }); else Object.assign(o, { push_to_drive_in_N: f(r.Pin), force_to_take_out_N: f(r.Pout), self_locking: !!r.lock });
     return o; },
-  spec(S) { return { friction: Object.fromEntries([['kind', S.w.kind], ...GRIP_FIELDS[S.w.kind].map(f => [f[0], S.w[f[0]]])]), solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { friction: Object.fromEntries([['kind', S.w.kind], ...GRIP_FIELDS[S.w.kind].map(f => [f[0], S.w[f[0]]])]), solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: `dry friction: ${GRIP_KINDS[S.w.kind].toLowerCase()}`, values: Object.fromEntries(GRIP_FIELDS[S.w.kind].map(f => [f[1], S.w[f[0]]])), results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -6865,7 +6868,7 @@ defineScenario({
   _hit(S, wx, wy) { for (let i = S.w.parts.length - 1; i >= 0; i--) { const p = S.w.parts[i], o = Area2.outline(p, 24); let inside = false; for (let a = 0, b = o.length - 1; a < o.length; b = a++) if ((o[a][1] > wy) !== (o[b][1] > wy) && wx < (o[b][0] - o[a][0]) * (wy - o[a][1]) / (o[b][1] - o[a][1]) + o[a][0]) inside = !inside; if (inside) return p.id; } return null; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Shop.sel) return false; Shop.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · composite parts, parallel-axis theorem, exact · ' + Units.name('mm'); },
+  engine() { return 'Built-in solver · composite parts, parallel-axis theorem, exact · ' + Units.name('mm'); },
   draw(S, D, o) {
     const w = S.w, r = S.r, b = S._bounds, hot = id => Shop.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), c = D.ctx;
     D.line(b.x0, 0, b.x1, 0, alpha(C.ink, 0.5), 1.2); D.line(0, b.y0, 0, b.y1, alpha(C.ink, 0.5), 1.2); if (o.layers.labels) { D.textPx(View.X(b.x1) - 8, View.Y(0) - 6, 'x', { font: FONT.ui(12, 700), align: 'right' }); D.textPx(View.X(0) + 6, View.Y(b.y1) + 14, 'y', { font: FONT.ui(12, 700), align: 'left' }); }
@@ -6897,7 +6900,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toPrecision(7); if (!r.ok) return { cannot_solve_yet: r.bad }; return { area_mm2: f(r.A), centroid_mm: [f(r.cx), f(r.cy)], Ix_about_centroid_mm4: f(r.Ix), Iy_about_centroid_mm4: f(r.Iy), Ixy_about_centroid_mm4: f(r.Ixy), polar_mm4: f(r.J), radii_of_gyration_mm: [f(r.kx), f(r.ky)], principal_mm4: [f(r.Imax), f(r.Imin)], principal_angle_deg: f(r.theta), ...(r.rot ? { axes_turned_by_deg: f(r.rot), Iu_mm4: f(r.Iu), Iv_mm4: f(r.Iv), Iuv_mm4: f(r.Iuv) } : {}), parts: r.rows.map(g => ({ id: g.id, hole: g.s < 0, area_mm2: f(g.A), centroid_mm: [f(g.cx), f(g.cy)], own_Ix_mm4: f(g.Ix), own_Iy_mm4: f(g.Iy) })) }; },
-  spec(S) { return { cross_section: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { cross_section: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'centroid and second moments of area of a composite flat shape built by the student', scene: S.w, selected: Shop.sel, units: 'mm', results: this._results(S) }; },
   targets(S) { const o = { C: 'C', centroid: 'C' }; for (const p of S.w.parts) { o[p.id] = p.id; o[`part ${p.id}`] = p.id; } return o; },
   hints: [
@@ -7036,7 +7039,7 @@ defineScenario({
     if (w.kind === 'gate') return [mk(b.x0 * 0.55, 0, 'd', (x, y) => d0 + y)];
     if (w.kind === 'dam') return [mk(-0.3 * Math.max(v.H, v.B), v.h, 'h', (x, y) => Math.min(y, v.H))];
     return [mk(-v.r - 0.4 * (v.r + v.d), v.d, 'd', (x, y) => y)]; },
-  engine() { return 'Lab solver · pressure grows with depth, p = ρ g y · exact'; },
+  engine() { return 'Built-in solver · pressure grows with depth, p = ρ g y · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, b = S._bounds, water = alpha(C.react, 0.2), lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), kN = (s, x) => st >= 3 ? `${s} = ${n(x)} kN` : s;
     const F = (x, y, fx, fy, big, col, label, mode = 'head') => D.force(x, y, fx, fy, { scale: 70 / big, min: 20, max: 90, lsize: 12, mode, color: col, label });
@@ -7098,7 +7101,7 @@ defineScenario({
     return k === 'gate' ? { force_on_gate_kN: f(r.F), distance_down_gate_from_hinge_m: f(r.s), depth_of_force_m: f(r.ycp), stop_force_kN: f(r.FB), hinge_force_kN: f(r.FA), pressure_at_hinge_kPa: f(r.pA), pressure_at_stop_kPa: f(r.pB) }
       : k === 'dam' ? { water_force_kN_per_m: f(r.P), weight_kN_per_m: f(r.W), safety_factor_tipping: f(r.fsTip), safety_factor_sliding: f(r.fsSlide), friction_needed: f(r.need), ground_force_from_heel_m: f(r.xr), inside_middle_third: r.third, verdict: r.verdict }
       : { horizontal_kN: f(r.FH), vertical_up_kN: f(r.FV), resultant_kN: f(r.R), angle_above_level_deg: f(r.ang), depth_of_horizontal_part_m: f(r.yH), vertical_part_left_of_pin_m: f(r.xV) }; },
-  spec(S) { return { fluid_pressure: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { fluid_pressure: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'fluid pressure on a flat gate, a gravity dam, or a quarter-circle gate, set up by the student', scene: S.w, units: 'm, kg/m³, kN, kPa', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -7179,7 +7182,7 @@ defineScenario({
     if (w.kind === 'points') { h.x = v.x1; h.y = -v.y1; h.drag = (x, y) => { Line.nudge('y1', g(-y)); const lim = v.P2 > 0 ? v.x2 - 0.1 : v.L - 0.1; Line.nudge('x1', clamp(g(x), 0.1, lim)); }; }
     else h.drag = (x, y) => Line.nudge('h', g(-y));
     return [h]; },
-  engine() { return 'Lab solver · the sideways pull is the same all along a cable · exact'; },
+  engine() { return 'Built-in solver · the sideways pull is the same all along a cable · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, b = S._bounds, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), span = b.x1 - b.x0;
     const post = (x, y) => { D.line(x, y, x, b.y0 + (b.y1 - b.y0) * 0.16, alpha(C.ink, 0.45), 6); D.pin(x, y); };
@@ -7228,7 +7231,7 @@ defineScenario({
     return k === 'points' ? { sideways_pull_kN: f(r.H), up_at_A_kN: f(r.Ay), up_at_B_kN: f(r.By), largest_tension_kN: f(r.Tmax), pieces: r.seg.map(s => ({ tension_kN: f(s.T), angle_deg: f(s.ang), length_m: f(s.len) })), load_points_m: r.pts.slice(1, -1).map(p => [f(p[0]), f(p[1])]), cable_length_m: f(r.len) }
       : k === 'para' ? { tension_at_lowest_point_kN: f(r.T0), tension_at_A_kN: f(r.TA), tension_at_B_kN: f(r.TB), lowest_point_from_A_m: f(r.a), cable_length_m: f(r.len) }
       : { tension_at_lowest_point_kN: f(r.T0), tension_at_supports_kN: f(r.Tmax), cable_length_m: f(r.len), cable_weight_kN: f(r.W), catenary_c_m: f(r.c) }; },
-  spec(S) { return { cable: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { cable: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a hanging cable with point loads, a load spread along the span, or its own weight, set up by the student', scene: S.w, units: 'm, kN', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -7329,7 +7332,7 @@ defineScenario({
       else if (Math.hypot(wx - p.x, wy - p.y) <= Math.max(p.r, tol * 1.5)) return p.id; } return null; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy) { const id = this._hit(S, wx, wy); if (id === Forge.sel) return false; Forge.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · parallel-axis theorem · exact'; },
+  engine() { return 'Built-in solver · parallel-axis theorem · exact'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, hot = id => Forge.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), c = D.ctx, lab = o.layers.labels, px = v => Math.abs(View.X(v) - View.X(0));
     const circ = (p, fill, stroke, lw) => { c.beginPath(); c.arc(View.X(p.x), View.Y(p.y), Math.max(px(p.r), p.kind === 'point' ? 5 : 2), 0, Math.PI * 2); if (fill) { c.fillStyle = fill; c.fill(); } c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); };
@@ -7359,7 +7362,7 @@ defineScenario({
   },
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toPrecision(7); if (!r.ok) return { cannot_solve_yet: r.bad }; return { mass_kg: f(r.M), mass_center_m: [f(r.gx), f(r.gy)], I_about_pivot_kgm2: f(r.IO), I_about_mass_center_kgm2: f(r.IG), mass_center_to_pivot_m: f(r.d), radius_of_gyration_about_pivot_m: f(r.kO), radius_of_gyration_about_mass_center_m: f(r.kG), parts: r.rows.map(g => ({ id: g.id, hole: g.s < 0, mass_kg: f(g.m), own_I_kgm2: f(g.I), I_about_pivot_kgm2: f(g.IO) })) }; },
-  spec(S) { return { body: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { body: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'mass moment of inertia of a flat composite body about an axis at right angles to its plane, built by the student', scene: S.w, selected: Forge.sel, units: 'm, kg, kg·m²', results: this._results(S) }; },
   targets(S) { const o = { G: 'G', O: 'O' }; for (const p of S.w.parts) { o[p.id] = p.id; o[`part ${p.id}`] = p.id; } return o; },
   hints: [
@@ -7467,7 +7470,7 @@ defineScenario({
       if (p.kind === 'couple') { if (Math.hypot(px - ax, py - ay) < 30) return p.id; continue; } const [bx, by] = this._tip(S, p), L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2, 0, 1); if (Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)) < 12) return p.id; } return null; },
   hoverPick(S, wx, wy) { return this._hit(S, wx, wy); },
   pick(S, wx, wy, tool, px, py) { const id = this._hit(S, wx, wy, px, py); if (id === Tally.sel) return false; Tally.sel = id; buildParamsUI(); renderWork(); return true; },
-  engine() { return 'Lab solver · ΣF and ΣM about O · exact'; },
+  engine() { return 'Built-in solver · ΣF and ΣM about O · exact'; },
   draw(S, D, o) {
     const w = S.w, r = S.r, b = S._bounds, hot = id => Tally.sel === id || o.hl === id || (o.hover && o.hover.kind === 'pick' && o.hover.id === id), c = D.ctx, lab = o.layers.labels, st = o.stage, n = (v, u) => num(v, 4, u);
     const pts = w.parts.filter(p => p.kind === 'force').map(p => [p.x, p.y]).concat([w.O]); if (pts.length) { const x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1])), m = Math.max(x1 - x0, y1 - y0, 0.5) * 0.1; D.poly([[x0 - m, y0 - m], [x1 + m, y0 - m], [x1 + m, y1 + m], [x0 - m, y1 + m]], { fill: alpha(C.ink, 0.07), stroke: alpha(C.ink, 0.45), w: 1.4 }); }
@@ -7498,7 +7501,7 @@ defineScenario({
   ledger() { return null; },
   _results(S) { const r = S.r, f = x => +(+x).toPrecision(7); if (!r.ok) return { cannot_solve_yet: r.bad }; const o = { reduces_to: r.type === 'force' ? 'a single force' : r.type === 'couple' ? 'a couple' : 'nothing (equilibrium)', resultant_N: f(r.R), components_N: [f(r.Rx), f(r.Ry)], angle_from_x_deg: f(r.ang), moment_about_O_Nm: f(r.MO) };
     if (r.type === 'force') { o.distance_from_O_to_line_of_action_m = f(Math.abs(r.d)); o.point_on_line_of_action_m = [f(r.P[0]), f(r.P[1])]; if (r.xi !== null) o.crosses_level_line_through_O_at_x_m = f(r.xi); if (r.yi !== null) o.crosses_upright_line_through_O_at_y_m = f(r.yi); } return o; },
-  spec(S) { return { force_system: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { force_system: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'reducing forces and couples in a plane to a single resultant, set up by the student', scene: S.w, selected: Tally.sel, units: 'N, m, N·m, counterclockwise positive', results: this._results(S) }; },
   targets(S) { const o = { O: 'O' }; for (const p of S.w.parts) o[p.id] = p.id; return o; },
   hints: [
@@ -7604,7 +7607,7 @@ defineScenario({
   step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t, k = Math.max(1, S.r.T / 10); S.t = t + h * k; this.solve(S); S.t = t + h * (k - 1); if (S.over) { S.t = S.r.T - h; S.stop = true; } },
   bounds() { return { x0: 0, x1: 10, y0: 0, y1: 6.4 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · constant-acceleration formulas, stretch by stretch · exact'; },
+  engine() { return 'Built-in solver · constant-acceleration formulas, stretch by stretch · exact'; },
   draw(S, D, o) {
     const r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx; if (!r.ok) return;
     const now = S.now, two = r.bodies.length > 1, cols = [C.ke, C.mom], span = Math.max(r.xhi - r.xlo, 1e-9), X = x => 0.9 + 8.2 * (x - r.xlo) / span, yT = two ? [5.55, 4.75] : [5.2];
@@ -7668,7 +7671,7 @@ defineScenario({
       : k === 'trip' ? { trip_time_s: f(r.T), reaches_cruising_speed: r.reaches, top_speed_m_s: f(r.vtop), time_speeding_up_s: f(r.t1), time_cruising_s: f(r.t2), time_braking_s: f(r.t3), average_speed_m_s: f(r.vavg) }
       : { catch_time_s: f(r.T), catch_position_m: f(r.xc), speed_of_B_at_catch_m_s: f(r.vB), B_still_speeding_up_at_catch: r.ramp, widest_gap_m: f(r.gap), time_of_widest_gap_s: f(r.tg) };
     return { ...o, now: { t_s: f(n.t), position_m: f(n.x), speed_m_s: f(n.v) } }; },
-  spec(S) { return { line_motion: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { line_motion: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'rectilinear motion of a particle in stretches of constant acceleration (kinematics; motion graphs)', scene: S.w, units: 'm, s, m/s, m/s²', sign_convention: 'forward along the line is positive', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -7745,7 +7748,7 @@ defineScenario({
     return { hang, n, U, rp, bw, c: hang ? 0 : c, s: hang ? 1 : s, dA0, dB0, L, xB: n > 1 ? 2 * rp : rp, deep: U / n + 0.55 * U + 2.2 * bw }; },
   bounds(S) { if (!S.r || !S.r.ok) return { x0: 0, x1: 1, y0: 0, y1: 1 }; const g = this._geo(S), m = 0.25 * g.U; return { x0: -g.L * g.c - (g.hang ? 2.2 * g.bw : 0) - m, x1: 3.6 * g.rp + g.bw + m, y0: -Math.max(g.L * g.s, g.deep) - m, y1: 2.2 * g.rp + m }; },
   handles() { return []; },
-  engine() { return 'Lab solver · ΣF = m a for each body, tied by the rope · exact'; },
+  engine() { return 'Built-in solver · ΣF = m a for each body, tied by the rope · exact'; },
   draw(S, D, o) {
     const r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx; if (!r.ok) return;
     const g = this._geo(S), now = S.now, rp = g.rp, bw = g.bw, px = q => Math.abs(View.X(q) - View.X(0)), rope = C.tension, dot = (x, y, R, fill) => { c.beginPath(); c.arc(View.X(x), View.Y(y), px(R), 0, Math.PI * 2); c.fillStyle = fill; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.stroke(); };
@@ -7798,7 +7801,7 @@ defineScenario({
     return [{ label: 'Speed of A', value: n.vA, color: C.ke, unit: 'm/s', axis: on('vel') }, { label: 'Speed of B', value: n.vB, color: C.mom, unit: 'm/s', axis: on('vel') }, { label: 'Distance A has moved', value: n.sA, color: C.ke, unit: 'm', axis: on('pos') }, { label: 'Distance B has moved', value: n.sB, color: C.mom, unit: 'm', axis: on('pos') }]; },
   _results(S) { const r = S.r, f = x => +(+x).toPrecision(7), n = S.now; if (!r.ok) return { cannot_solve_yet: r.bad };
     return { motion: r.dir === 1 ? 'A moves down its surface (or sinks) and B rises' : r.dir === -1 ? 'B sinks and A is pulled up' : 'nothing moves', A_moves_this_many_times_as_far_as_B: r.n, acceleration_of_A_m_s2: f(r.aA), acceleration_of_B_m_s2: f(r.aB), rope_tension_N: f(r.T), friction_force_N: f(r.f), most_static_friction_N: f(r.fmax), normal_force_N: f(r.N), time_s: f(r.tEnd), speed_of_A_at_end_m_s: f(r.vA), speed_of_B_at_end_m_s: f(r.vB), energy_lost_to_friction_J: f(r.heat), now: { t_s: f(n.t), A_moved_m: f(n.sA), B_moved_m: f(n.sB) } }; },
-  spec(S) { return { linked_bodies: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { linked_bodies: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'two particles joined by one inextensible rope over ideal pulleys (dependent motion; Newton\'s second law for each body)', scene: S.w, units: 'kg, m, degrees, s, N; g = 9.81 m/s²', sign_convention: 'accelerations are given as sizes, with the direction in words', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -7871,7 +7874,7 @@ defineScenario({
   bounds(S) { if (!S.r || !S.r.ok) return { x0: 0, x1: 1, y0: 0, y1: 1 }; const p = this._pts(S), xs = [0, p.P[0], p.Q[0]], ys = [0, p.P[1], p.Q[1]], size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-9), m = 0.3 * size, cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2, hf = size / 2 + m;
     return { x0: cx - hf, x1: cx + hf, y0: cy - hf, y1: cy + hf }; },
   handles() { return []; },
-  engine() { return 'Lab solver · v seen from the ground = v seen from the mover + v of the mover · exact'; },
+  engine() { return 'Built-in solver · v seen from the ground = v seen from the mover + v of the mover · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u); if (!r.ok) return;
     const p = this._pts(S), b = this.bounds(S), ppu = Math.abs(View.X(1) - View.X(0)), k = r.kind, size = b.x1 - b.x0;
@@ -7914,7 +7917,7 @@ defineScenario({
     return k === 'boat' ? { crossing_time_s: f(r.T), drift_downstream_m: f(r.drift), ground_speed_m_s: f(r.speed), track_deg_downstream_of_straight_across: f(r.track), path_length_m: f(r.path), can_go_straight_across: r.can, heading_upstream_to_go_straight_deg: f(r.aim), time_going_straight_s: f(r.Taim), quickest_crossing_s: f(r.Tmin) }
       : k === 'wind' ? { ground_speed_m_s: f(r.speed), track_deg: f(r.track), track_right_of_heading_deg: f(r.off), headwind_m_s: f(r.head), crosswind_from_left_m_s: f(r.cross) }
       : { speed_of_B_seen_from_A_m_s: f(r.speed), direction_deg_ccw_from_east: f(r.dir), east_part_m_s: f(r.b[0]), north_part_m_s: f(r.b[1]) }; },
-  spec(S) { return { relative_motion: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { relative_motion: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'relative motion of two particles with translating axes: v_B = v_A + v_B/A (kinematics)', scene: S.w, units: 'm/s, m, degrees, s', sign_convention: S.w.kind === 'two' ? 'directions are counterclockwise from east' : S.w.kind === 'wind' ? 'compass angles: 0 north, 90 east; a wind is named by where it blows from' : 'x is downstream, y is straight across; heading is positive upstream', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -7978,7 +7981,7 @@ defineScenario({
   solve(S) { const w = S.w = Hoist.w, r = S.r = Watts.solve(w); S.ok = r.ok; S.banner = !r.ok ? { text: r.bad[0], kind: 'warn' } : { text: r.say, kind: r.drive ? 'ok' : 'warn' }; },
   bounds() { return { x0: 0, x1: 10, y0: 0, y1: 6.4 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · P = F v and output = efficiency × input · exact'; },
+  engine() { return 'Built-in solver · P = F v and output = efficiency × input · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, k = r.kind; if (!r.ok) return;
     const txt = (x, y, s, al = 'center', col = C['ink-2'], sz = 11) => D.textPx(View.X(x), View.Y(y) + 4, s, { font: FONT.ui(sz, 700), align: al, color: col });
@@ -8030,7 +8033,7 @@ defineScenario({
     return k === 'hoist' ? { rope_tension_N: f(r.F), power_to_load_W: f(r.Pout), power_into_motor_W: f(r.Pin), power_lost_W: f(r.lost) }
       : k === 'grade' ? { push_at_wheels_N: f(r.F), power_at_wheels_W: f(r.Pout), engine_needed: r.drive, engine_power_W: f(r.Pin), power_lost_W: f(r.lost), power_to_speed_up_W: f(r.Pacc), power_to_climb_W: f(r.Pclimb), power_against_resistance_W: f(r.Pres) }
       : { top_speed_m_s: f(r.vtop), power_at_wheels_W: f(r.Pout), power_lost_W: f(r.lost), push_at_given_speed_N: f(r.F), acceleration_at_given_speed_m_s2: f(r.a1) }; },
-  spec(S) { return { power: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { power: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'power and efficiency of a particle: P = F v, efficiency = power out / power in (kinetics; work and energy)', scene: S.w, units: 'kg, m/s, degrees, N, W; engine power is given in kW; g = 9.81 m/s²', sign_convention: 'forces along the road are positive in the direction of travel; an uphill slope is positive', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8105,7 +8108,7 @@ defineScenario({
     let x0 = -AMOM_RE, x1 = r.r1, y0 = -AMOM_RE, y1 = AMOM_RE; const th = this._span(r); for (let i = 0; i <= 120; i++) { const t = -th + 2 * th * i / 120, d = Kepler.r(r, t), x = d * Math.cos(t), y = d * Math.sin(t); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const m = 0.14 * Math.max(x1 - x0, y1 - y0); return { x0: x0 - m, x1: x1 + m, y0: y0 - m, y1: y1 + m }; },
   handles() { return []; },
-  engine() { return 'Lab solver · angular momentum stays the same · exact'; },
+  engine() { return 'Built-in solver · angular momentum stays the same · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, k = r.kind, px = q => Math.abs(View.X(q) - View.X(0)); if (!r.ok) return;
     const txt = (x, y, s, al = 'center', col = C['ink-2'], sz = 11) => D.textPx(View.X(x), View.Y(y) + 4, s, { font: FONT.ui(sz, 700), align: al, color: col });
@@ -8154,7 +8157,7 @@ defineScenario({
       : k === 'skater' ? { spin_after_rad_s: f(r.w2), angular_momentum_kg_m2_s: f(r.H), energy_before_J: f(r.KE1), energy_after_J: f(r.KE2), energy_change_J: f(r.work) }
       : r.open ? { path: 'open: it escapes', escape_speed_here_km_s: f(r.vesc), speed_far_away_km_s: f(r.vinf), round_orbit_speed_here_km_s: f(r.vc), eccentricity: f(r.e) }
       : { path: r.crash ? 'it comes down: the path dips below the ground' : r.round ? 'a round orbit' : 'an ellipse', far_side_distance_from_center_km: f(r.r2), far_side_height_km: f(r.r2 - AMOM_RE), far_side_speed_km_s: f(r.v2), time_for_one_trip_s: f(r.T), eccentricity: f(r.ecc), round_orbit_speed_here_km_s: f(r.vc), escape_speed_here_km_s: f(r.vesc) }; },
-  spec(S) { return { angular_momentum: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { angular_momentum: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'conservation of angular momentum: a particle under a central force, a body that changes its moment of inertia, and a satellite orbit (central-force motion)', scene: S.w, units: S.w.kind === 'sat' ? 'km, km/s, s; Earth radius 6371 km, GM = 398600.4418 km³/s²' : 'kg, m, m/s, rad/s, N, J', sign_convention: 'sizes only; the turning direction never changes', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8246,7 +8249,7 @@ defineScenario({
   step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; },
   bounds() { return { x0: -0.25, x1: 3.3, y0: -0.5, y1: 1.8 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · exact solution of m ẍ + c ẋ + k x = F'; },
+  engine() { return 'Built-in solver · exact solution of m ẍ + c ẋ + k x = F'; },
   draw(S, D, o) {
     const r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx; if (!r.ok) return;
     const now = S.now, s = 0.35 / r.xmax, bx = 2 + now.x * s, L = bx - 0.3, K = C.ink;
@@ -8303,7 +8306,7 @@ defineScenario({
     else { o.damping_ratio = f(r.zeta); o.critical_damping_Ns_m = f(r.cc); o.damping = r.type === 'none' ? 'none' : r.type === 'under' ? 'underdamped' : r.type === 'critical' ? 'critically damped' : 'overdamped'; if (r.type === 'under') Object.assign(o, { damped_frequency_rad_s: f(r.wd), damped_period_s: f(r.Td), log_decrement: f(r.dec) }); }
     if (r.forced) { o.frequency_ratio = f(r.rr); if (r.resonant) o.resonance_without_damping = true; else Object.assign(o, { steady_amplitude_mm: f(r.X * 1000), lag_deg: f(r.phi * 180 / Math.PI), magnification: f(r.MF), force_passed_to_wall_N: f(r.FT), transmissibility: f(r.TR) }); }
     return o; },
-  spec(S) { return { vibration: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { vibration: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'one mass on a spring, with or without a viscous damper, free or driven by a sinusoidal force (single degree of freedom vibration)', scene: S.w, units: 'kg, N/m, N·s/m, N, rad/s; x0 in mm', sign_convention: 'x is measured from the rest position, positive away from the wall', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8385,7 +8388,7 @@ defineScenario({
   step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; },
   bounds(S) { return S.w.kind === 'bar' ? { x0: -1.6, x1: 2.2, y0: -2.3, y1: 0.9 } : { x0: -2.1, x1: 2.1, y0: -3.3, y1: 0.95 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · ΣM about the axle = I α · exact'; },
+  engine() { return 'Built-in solver · ΣM about the axle = I α · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, now = S.now, px = q => Math.abs(View.X(q) - View.X(0)), g = SPIN_G; if (!r.ok) return;
     const F = (x, y, fx, fy, big, col, label, mode = 'tail') => { if (Math.hypot(fx, fy) > 1e-9 * big) D.force(x, y, fx, fy, { scale: 66 / big, min: 18, max: 80, lsize: 12, mode, color: col, label: (o.layers.forces || st >= 1) && lab ? label : null }); };
@@ -8440,7 +8443,7 @@ defineScenario({
     return k === 'bar' ? { inertia_about_pin_kg_m2: f(r.IO), angular_acceleration_at_release_rad_s2: f(r.al0), pin_force_at_release_N: f(r.Oy0), spin_straight_down_rad_s: f(r.wbot), pin_force_straight_down_N: f(r.Oybot), time_to_swing_down_s: f(r.T) }
       : k === 'drum' ? { moves: !r.stuck, acceleration_m_s2: f(r.a), angular_acceleration_rad_s2: f(r.al), rope_tension_N: f(r.T1), inertia_kg_m2: f(r.I), speed_after_drop_m_s: f(r.vend), time_to_drop_s: r.stuck ? null : f(r.T) }
       : { moves: !r.stuck, side_going_down: r.stuck ? null : r.dir > 0 ? 'right' : 'left', acceleration_m_s2: f(r.a), tension_left_N: f(r.T1), tension_right_N: f(r.T2), inertia_kg_m2: f(r.I), acceleration_with_a_massless_pulley_m_s2: f(r.a0), speed_at_end_m_s: f(r.vend) }; },
-  spec(S) { return { fixed_axle: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { fixed_axle: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a rigid body turning about a fixed axle: a drum unwound by a hanging block, two blocks over a pulley with mass, or a slender bar pinned off center and released from level', scene: S.w, units: 'kg, m, s, N, N·m; g = 9.81 m/s²', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8506,7 +8509,7 @@ defineScenario({
   solve(S) { const w = S.w = Bump.w, r = S.r = Hit.solve(w); S.ok = r.ok; S.banner = { text: r.ok ? r.say : r.bad[0], kind: r.ok ? 'ok' : 'warn' }; },
   bounds(S) { const k = S.w.kind; return k === 'wall' ? { x0: -2.2, x1: 2.2, y0: -0.6, y1: 2.6 } : k === 'two' ? { x0: -2.6, x1: 2.6, y0: -1.9, y1: 1.9 } : { x0: -0.6, x1: 3.6, y0: -0.5, y1: 2.6 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · momentum and restitution along the line of impact · exact'; },
+  engine() { return 'Built-in solver · momentum and restitution along the line of impact · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, px = q => Math.abs(View.X(q) - View.X(0)); if (!r.ok) return;
     const ball = (x, y, R, col) => { c.beginPath(); c.arc(View.X(x), View.Y(y), px(R), 0, Math.PI * 2); c.fillStyle = alpha(col, 0.4); c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.8; c.stroke(); };
@@ -8555,7 +8558,7 @@ defineScenario({
     return k === 'wall' ? { speed_after_m_s: f(r.v2), angle_after_from_normal_deg: f(r.th2), impulse_Ns: f(r.J), energy_lost_J: f(r.lost) }
       : k === 'two' ? { left_disc_after: { speed_m_s: f(r.s1), direction_deg: f(r.b1), along_n_m_s: f(r.v1n), across_m_s: f(r.u1t) }, right_disc_after: { speed_m_s: f(r.s2), direction_deg: f(r.b2), along_n_m_s: f(r.v2n), across_m_s: f(r.u2t) }, impulse_Ns: f(r.J), energy_lost_J: f(r.lost) }
       : { speed_at_floor_m_s: f(r.v0), first_bounce_height_m: f(r.h1), bounce_heights_m: r.hs.slice(1, 4).map(f), total_distance_m: r.forever ? null : f(r.total), total_time_s: r.forever ? null : f(r.time), bounces_forever: r.forever, first_impulse_Ns: f(r.J) }; },
-  spec(S) { return { impact: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { impact: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'impact with a coefficient of restitution: a ball off a smooth fixed surface, oblique central impact of two smooth discs, or a dropped ball bouncing', scene: S.w, units: 'kg, m, m/s, degrees, N·s, J; g = 9.81 m/s²', sign_convention: 'for two discs, n runs from the left disc\'s center to the right one\'s, and angles are counterclockwise from n', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8621,7 +8624,7 @@ defineScenario({
   _geo(S) { const r = S.r, d = r.d, c = Math.cos(r.th), s = Math.sin(r.th), Rd = Math.min(Math.max(r.R, 0.045 * d), 0.16 * d); return { d, c, s, Rd, at: z => [z * c, (d - z) * s], n: [s, c] }; },
   bounds(S) { if (!S.r || !S.r.ok) return { x0: 0, x1: 1, y0: 0, y1: 1 }; const g = this._geo(S), W = g.d * g.c, H = g.d * g.s, m = 0.12 * g.d + 2.2 * g.Rd; return { x0: -m, x1: W + m, y0: -0.22 * g.d, y1: H + m }; },
   handles() { return []; },
-  engine() { return 'Lab solver · ΣF = m a and ΣM = I α · exact'; },
+  engine() { return 'Built-in solver · ΣF = m a and ΣM = I α · exact'; },
   draw(S, D, o) {
     const r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx; if (!r.ok) return;
     const g = this._geo(S), now = S.now, W = g.d * g.c, H = g.d * g.s, P = g.at(now.s), cx = P[0] + g.n[0] * g.Rd, cy = P[1] + g.n[1] * g.Rd, px = q => Math.abs(View.X(q) - View.X(0));
@@ -8655,7 +8658,7 @@ defineScenario({
     return [{ label: 'Speed of the center', value: n.v, color: C.ke, unit: 'm/s', axis: on('vel') }, { label: 'Rim speed, R ω', value: n.rim, color: C.mom, unit: 'm/s', axis: on('vel') }, { label: 'Distance', value: n.s, color: C.handle, unit: 'm', axis: on('pos') }]; },
   _results(S) { const r = S.r, f = x => +(+x).toPrecision(7), n = S.now; if (!r.ok) return { cannot_solve_yet: r.bad };
     return { rolls_without_slipping: !r.slips, acceleration_m_s2: f(r.a), angular_acceleration_rad_s2: f(r.al), friction_force_N: f(r.f), normal_force_N: f(r.N), least_static_friction_for_clean_rolling: f(r.need), inertia_over_mR2: f(r.kap), time_to_bottom_s: f(r.T), speed_at_bottom_m_s: f(r.vend), spin_at_bottom_rad_s: f(r.wend), energy_lost_to_sliding_J: f(r.lost), now: { t_s: f(n.t), distance_m: f(n.s), speed_m_s: f(n.v), spin_rad_s: f(n.om) } }; },
-  spec(S) { return { rolling: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { rolling: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a round rigid body released from rest on a ramp: rolling without slipping, or rolling with slipping (plane motion of a rigid body)', scene: S.w, units: 'kg, m, degrees, s, N; g = 9.81 m/s²', sign_convention: 'x points down the ramp; friction on the body points up the ramp', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8728,7 +8731,7 @@ defineScenario({
   solve(S) { const w = S.w = Bend.w, r = S.r = Turn.solve(w); S.ok = r.ok; S.banner = !r.ok ? { text: r.bad[0], kind: 'warn' } : { text: r.say, kind: (w.kind === 'banked' && !r.holds) || r.off || (w.kind === 'loop' && !r.full && !r.swing) ? 'warn' : 'ok' }; },
   bounds(S) { const k = S.w.kind; return k === 'banked' ? { x0: -2.6, x1: 2.6, y0: -1.2, y1: 2.6 } : k === 'loop' ? { x0: -1.9, x1: 1.9, y0: -1.7, y1: 1.7 } : k === 'crest' ? { x0: -2.4, x1: 2.4, y0: -0.6, y1: 2.9 } : { x0: -2.4, x1: 2.4, y0: -1.3, y1: 2.2 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · ΣF toward the center = m v² / R · exact'; },
+  engine() { return 'Built-in solver · ΣF toward the center = m v² / R · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, px = q => Math.abs(View.X(q) - View.X(0)); if (!r.ok) return;
     const F = (x, y, fx, fy, big, col, label, mode = 'tail') => { if (Math.hypot(fx, fy) > 1e-9 * big) D.force(x, y, fx, fy, { scale: 74 / big, min: 22, max: 88, lsize: 12, mode, color: col, label: st >= 1 && lab ? label : null }); };
@@ -8789,7 +8792,7 @@ defineScenario({
     return k === 'banked' ? { normal_force_N: f(r.N), friction_needed_N_positive_down_slope: f(r.f), most_friction_available_N: f(r.fmax), holds: r.holds, speed_needing_no_friction_m_s: f(r.videal), lowest_safe_speed_m_s: f(r.vmin), highest_safe_speed_m_s: isFinite(r.vmax) ? f(r.vmax) : null, acceleration_toward_center_m_s2: f(r.an) }
       : k === 'loop' ? { speed_at_angle_m_s: f(r.vb), tension_at_angle_N: f(r.T), tension_at_bottom_N: f(r.Tbot), tension_at_top_N: r.full ? f(r.Ttop) : null, goes_all_the_way_around: r.full, least_speed_at_bottom_for_full_circles_m_s: f(r.vneed), string_goes_slack_at_deg: r.slack === null ? null : f(r.slack), swings_back_at_deg: r.stop === null ? null : f(r.stop) }
       : { normal_force_N: f(r.N), normal_over_weight: f(r.feel), acceleration_toward_center_m_s2: f(r.an), ...(k === 'crest' ? { leaves_the_road: r.off, speed_at_which_it_leaves_m_s: f(r.vlift) } : {}) }; },
-  spec(S) { return { circular_motion: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { circular_motion: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'a particle on a circular path at one instant, in normal and tangential coordinates: a banked curve, a hilltop, a dip, or a ball on a string in a vertical circle', scene: S.w, units: 'kg, m, m/s, degrees, N; g = 9.81 m/s²', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8864,7 +8867,7 @@ defineScenario({
     else { x0 = -2.1 * v.r; x1 = 2.6 * v.r; y0 = -2.3 * v.r; y1 = 1.9 * v.r; }
     return { x0, x1, y0, y1 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · friction angle φ, tan φ = μ · exact'; },
+  engine() { return 'Built-in solver · friction angle φ, tan φ = μ · exact'; },
   draw(S, D, o) {
     const w = S.w, v = w.v, r = S.r, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 4, u), c = D.ctx, px = q => Math.abs(View.X(q) - View.X(0));
     const txt = (x, y, s, col, al = 'left') => { if (lab) D.textPx(View.X(x) + (al === 'left' ? 8 : al === 'right' ? -8 : 0), View.Y(y) - 8, s, { font: FONT.ui(12, 700), align: al, color: col || C.ink }); };
@@ -8934,7 +8937,7 @@ defineScenario({
       : k === 'collar' ? { moment_to_turn_Nm: f(r.M), contact_pressure_MPa: f(r.p), effective_radius_mm: f(r.Reff) }
       : k === 'journal' ? { pull_to_raise_N: f(r.up), smallest_pull_to_hold_N: f(r.hold), friction_circle_radius_mm: f(r.rf) }
       : { push_to_roll_N: f(r.P), force_to_drag_N: f(r.slides), rolls_without_skidding: r.rolls }; },
-  spec(S) { return { machine: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+  spec(S) { return { machine: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
   context(S) { return { family: 'friction in a machine: a square-threaded screw, a collar bearing, a journal bearing, or rolling resistance, set up by the student', scene: S.w, units: 'mm, N, N·m', results: this._results(S) }; },
   targets() { return {}; },
   hints: [
@@ -8963,7 +8966,7 @@ function kindScene(o) {
     },
     ...(moves ? { h: 1 / 240, step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; } } : {}),
     ledger() { return null; }, targets() { return {}; },
-    spec(S) { return { [o.specName]: S.w, solver: 'Lab solver (exact)', results: this._results(S) }; },
+    spec(S) { return { [o.specName]: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
     context(S) { return { family: o.family, scene: S.w, ...(o.space ? { view: Space.describe() } : {}), sign_convention: o.signs, results: this._results(S) }; },
     _results(S) { return S.r.ok ? this._answers(S.r, S.w) : { cannot_solve_yet: S.r.bad }; },
     statement(S) { const t = this._describe(S), q = this._ask(S.w.kind); return { text: esc(t), plain: t, ...q }; },
@@ -9069,7 +9072,7 @@ kindScene({
   },
   bounds(S) { const v = S.w.v, k = S.w.kind; if (k === 'polar') { const R = Math.max(0.5, Math.hypot(v.x, v.y)); return { x0: -1.15 * R, x1: 1.15 * R, y0: -1.15 * R, y1: 1.15 * R }; } if (k === 'axes') { const L = Math.max(1, Math.hypot(v.x - v.a, v.y - v.b)); return flatFrame([[0, 0], [v.x, v.y], [v.a - 0.6 * L, v.b - 0.6 * L], [v.a + 0.6 * L, v.b + 0.6 * L]]); } return { x0: -1.25, x1: 1.25, y0: -1.25, y1: 1.25 }; },
   handles(S) { const k = S.w.kind; return k === 'polar' ? [pointHandle(Compass, S, 'x', 'y')] : k === 'axes' ? [pointHandle(Compass, S, 'x', 'y'), pointHandle(Compass, S, 'a', 'b')] : []; },
-  engine() { return 'Lab solver · sines and cosines, no steps · exact'; },
+  engine() { return 'Built-in solver · sines and cosines, no steps · exact'; },
   draw(S, D, o) {
     const v = S.w.v, r = S.r, k = S.w.kind, lab = o.layers.labels, st = o.stage, n = (x, u) => num(x, 3, u);
     if (k === 'parts') { this._parts(S, D, o); return; } axes2(D, lab); if (!r.ok) { dot2(D, [v.x, v.y], 'P', { lab }); return; }
@@ -9172,7 +9175,7 @@ kindScene({
   },
   bounds(S) { if (!S.ok) return Space.frame([[-1, -1, 0], [1, 1, 1]]); const [x, y, z] = S.r.p, R = S.r.R, r = S.r.r, ring = S.w.kind === 'box' ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map(i => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4), z]); return Space.frame([...ring, [0, 0, 0], [x, y, z], [x, y, 0], [0, 0, z], [0.35 * R, 0, 0], [0, 0.35 * R, 0], [0, 0, 0.35 * R]], 0.02, 0.05 * R); },
   handles(S) { return S.ok && S.w.kind === 'box' ? pointHandles3(Atlas3, ['x', 'y', 'z']) : []; },
-  engine() { return 'Lab solver · two right triangles · exact'; },
+  engine() { return 'Built-in solver · two right triangles · exact'; },
   draw(S, D, o) {
     const r = S.r, k = S.w.kind, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u);
     if (!S.ok) { for (const v of Space.panes()) Space.backdrop(D, v, {}); return; }
@@ -9282,7 +9285,7 @@ kindScene({
   bounds(S) { const v = S.w.v, k = S.w.kind, p = [[v.ax, v.ay], [v.bx, v.by]]; if (k === 'near') p.push([v.qx, v.qy]); else if (k === 'cross') p.push([v.cx, v.cy], [v.dx, v.dy]); else p.push([v.cx - v.R, v.cy - v.R], [v.cx + v.R, v.cy + v.R]);
     const b = flatFrame(p), size = Math.max(b.x1 - b.x0, b.y1 - b.y0), q = S.r && S.r.ok && !S.r.par && k !== 'circle' ? S.r.p : null; return q && Math.hypot(q[0] - (b.x0 + b.x1) / 2, q[1] - (b.y0 + b.y1) / 2) < 1.5 * size ? flatFrame([...p, q]) : b; },
   handles(S) { const k = S.w.kind, H = [pointHandle(Beamer, S, 'ax', 'ay'), pointHandle(Beamer, S, 'bx', 'by')]; if (k === 'near') H.push(pointHandle(Beamer, S, 'qx', 'qy')); else H.push(pointHandle(Beamer, S, 'cx', 'cy')); if (k === 'cross') H.push(pointHandle(Beamer, S, 'dx', 'dy')); return H; },
-  engine() { return 'Lab solver · P = A + t (B − A) · exact'; },
+  engine() { return 'Built-in solver · P = A + t (B − A) · exact'; },
   draw(S, D, o) {
     const v = S.w.v, r = S.r, k = S.w.kind, lab = o.layers.labels, st = o.stage, A = [v.ax, v.ay], B = [v.bx, v.by], far = 3 * (View.w + View.h) / View.s, at3 = st >= 3; axes2(D, lab);
     const full = (p, q, col, back = true) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1e-6) return; const u = [(q[0] - p[0]) / L * far, (q[1] - p[1]) / L * far]; D.line(back ? p[0] - u[0] : p[0], back ? p[1] - u[1] : p[1], p[0] + u[0], p[1] + u[1], alpha(col, 0.5), 1.4, [7, 5]); };
@@ -9368,7 +9371,7 @@ kindScene({
   pad: narrow => ({ l: 34, r: narrow ? 128 : 150, t: narrow ? 96 : 100, b: narrow ? 112 : 92 }), // room on the right for the names
   bounds(S) { const v = S.w.v, p = [[v.ax, v.ay], [v.bx, v.by], [v.cx, v.cy]], b = flatFrame(p, 0.05), size = Math.max(b.x1 - b.x0, b.y1 - b.y0), q = S.r; if (!q || !q.ok) return b; for (const c of [q.O, q.H]) if (Math.hypot(c[0] - q.G[0], c[1] - q.G[1]) < size) p.push(c); return flatFrame(p, 0.05); },
   handles(S) { return ['a', 'b', 'c'].map(k => pointHandle(Surveyor, S, k + 'x', k + 'y')); },
-  engine() { return 'Lab solver · each center from its own definition · exact'; },
+  engine() { return 'Built-in solver · each center from its own definition · exact'; },
   draw(S, D, o) {
     const v = S.w.v, r = S.r, lab = o.layers.labels, st = o.stage, P = [[v.ax, v.ay], [v.bx, v.by], [v.cx, v.cy]], mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; axes2(D, lab);
     D.poly(P, { fill: alpha(C.ink, 0.07), stroke: C.ink, w: 2.4 });
@@ -9467,7 +9470,7 @@ kindScene({
   _far(S) { const r = S.r; return !r.par && Math.abs(r.t) * r.M > 12 * Math.max(r.M, Math.abs(r.h), 0.2 * Math.hypot(...r.A.map((x, i) => x - r.P0[i]))); },
   bounds(S) { if (!S.ok) return Space.frame([[-1, -1, 0], [1, 1, 1]]); const r = S.r, near = S.w.kind === 'near'; return Space.frame([...this._patch(S), ...(near ? [r.Q] : [r.A, r.A.map((x, i) => x + r.d[i]), ...(r.par || this._far(S) ? [] : [r.X])])], 0.02, 0); },
   handles(S) { return S.ok ? pointHandles3(Drafter, S.w.kind === 'near' ? ['qx', 'qy', 'qz'] : ['ax', 'ay', 'az']) : []; },
-  engine() { return 'Lab solver · cross and dot products · exact'; },
+  engine() { return 'Built-in solver · cross and dot products · exact'; },
   draw(S, D, o) {
     const r = S.r, near = S.w.kind === 'near', st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u); if (!S.ok) { for (const v of Space.panes()) Space.backdrop(D, v, {}); return; }
     const patch = this._patch(S), size = Math.hypot(...patch[2].map((x, i) => x - patch[0][i]));
@@ -9587,7 +9590,7 @@ kindScene({
   },
   pad: narrow => ({ l: 30, r: 30, t: narrow ? 92 : 100, b: narrow ? 128 : 92 }),
   bounds(S) { return S.w.kind === 'ramp' ? { x0: -2, x1: 2, y0: -0.35, y1: 3.1 } : { x0: -2.3, x1: 2.3, y0: -0.6, y1: 2.5 }; },
-  engine() { return 'Lab solver · ΣF and ΣM · exact'; },
+  engine() { return 'Built-in solver · ΣF and ΣM · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, show = o.layers.forces || st >= 1, n = x => num(x, 3); if (!r.ok) return;
     const big = Math.max(r.W, r.Nf || 0, r.Nout || 0, r.P || 0), F = (x, y, fx, fy, col, name, val, mode = 'tail', more = {}) => { if (show && Math.hypot(fx, fy) > 1e-6 * big) D.force(x, y, fx, fy, { scale: 84 / big, min: 18, max: 92, lsize: 13, mode, color: col, label: lab ? (st >= 3 ? `${name} = ${n(val)} N` : name) : null, ...more }); };
@@ -9742,7 +9745,7 @@ kindScene({
   },
   bounds(S) { const r = S.r, v = S.w.v, m = 1.2 * v.md / 1000; if (!r.ok) return { x0: -1, x1: 1, y0: -1, y1: 1 }; if (S.w.kind === 'planet') { const R = r.rr + 5 * m; return { x0: -R, x1: R, y0: -R, y1: R }; } const last = S.w.kind === 'idler' ? r.r3 : S.w.kind === 'compound' ? r.r4 : r.r2, top = Math.max(r.r1, r.r2, last) + m; return { x0: -r.r1 - m, x1: r.C + Math.max(last, S.w.kind === 'compound' ? r.r2 - r.r3 - r.r4 : 0) + m, y0: -top, y1: top }; },
   handles() { return []; },
-  engine() { return 'Lab solver · tooth speeds match · exact'; },
+  engine() { return 'Built-in solver · tooth speeds match · exact'; },
   /* straight-sided teeth: the right count, size, and spacing, but not the true curved shape */
   _teeth(D, g, ring) { const m = S => S * 2 * g.r / g.N, p = 2 * Math.PI / g.N, top = ring ? g.r - m(1) : g.r + m(1), foot = ring ? g.r + m(1.15) : g.r - m(1.15), P = []; for (let i = 0; i < g.N; i++) { const a = g.a + i * p; for (const [R, d] of [[foot, -0.36], [top, -0.13], [top, 0.13], [foot, 0.36]]) P.push([g.x + R * Math.cos(a + d * p), g.y + R * Math.sin(a + d * p)]); } return P; },
   draw(S, D, o) {
@@ -9886,7 +9889,7 @@ kindScene({
     const P = [[0, 0]], N = 48; for (let i = 0; i <= N; i++) { const p = Chain.pose(k, v, r.free ? i * 360 / N : v.th + Math.sign(v.n) * (r.lock - 0.5) * i / N, 1); P.push(p.A, p.B); if (p.E) P.push(p.E); } if (k === 'four') P.push([v.d * m, 0]);
     const x = P.map(p => p[0]), y = P.map(p => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), g = 0.09 * Math.max(x1 - x0, y1 - y0); return { x0: x0 - g, x1: x1 + g * (k === 'slider' ? 2.4 : View.w < 500 ? 3 : 1), y0: y0 - g, y1: y1 + g }; },
   handles(S) { const p = S.ok && S.now; if (!p) return []; return [{ id: 'th', x: p.A[0], y: p.A[1], start: () => Tinker.mark(), end: () => Tinker.endDrag(), drag: (x, y) => { if (Math.hypot(x, y) > 1e-9) Tinker.nudge('th', Math.round(Math.atan2(y, x) / LINK_D)); } }]; },
-  engine() { return 'Lab solver · the links\' triangle, differentiated · exact'; },
+  engine() { return 'Built-in solver · the links\' triangle, differentiated · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u), m = 1 / 1000; if (!r.ok) return;
     const bar = (a, b, col, w = 7) => { D.line(a[0], a[1], b[0], b[1], C.ink, w + 3); D.line(a[0], a[1], b[0], b[1], col, w); }, dot = q => { D.dotPx(View.X(q[0]), View.Y(q[1]), 5.5, C.ink); D.dotPx(View.X(q[0]), View.Y(q[1]), 2.4, C.paper); }, name = (q, t, dx = 0, dy = -17) => { if (lab) D.textPx(View.X(q[0]) + dx, View.Y(q[1]) + dy, t, { font: FONT.ui(13, 800), align: 'center', color: C.ink, bg: alpha(C.paper, 0.8) }); };
@@ -10033,7 +10036,7 @@ kindScene({
   },
   bounds(S) { const v = S.w.v, k = S.w.kind; if (k === 'table') { const R = 1.12 * v.R; return { x0: -R, x1: R, y0: -R, y1: R }; } if (k === 'tube') { const R = 1.14 * v.L; return { x0: -R, x1: R, y0: -R, y1: R }; } if (k === 'hoop') return { x0: -1.5 * v.R, x1: 1.5 * v.R, y0: -1.3 * v.R, y1: 1.35 * v.R }; return k === 'shot' ? { x0: -0.7, x1: 0.7, y0: -0.05, y1: 1.12 } : { x0: -0.7, x1: 0.7, y0: -0.12, y1: 1.15 }; },
   handles() { return []; },
-  engine() { return 'Lab solver · exact on the ground, then turned · exact'; },
+  engine() { return 'Built-in solver · exact on the ground, then turned · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u); if (!r.ok) return; const tag = (x, y, t, col = C.ink, al = 'left', dx = 10, dy = -10) => { if (lab) D.textPx(View.X(x) + dx, View.Y(y) + dy, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
     const ar = (q, d, px, col, t) => { const L = Math.hypot(d[0], d[1]); if (L < 1e-12) return; D.force(q[0], q[1], d[0], d[1], { scale: px / L, min: 16, max: 90, color: col, lsize: 13, label: lab ? t : null }); };
@@ -10186,7 +10189,7 @@ kindScene({
   bounds(S) { const v = S.w.v, k = S.w.kind, L = v.L, r = S.r; if (!r.ok) return { x0: -L, x1: L, y0: -L, y1: L }; if (k === 'bat') return { x0: -1.12 * L, x1: 1.12 * L, y0: -1.12 * L, y1: 1.12 * L }; if (k === 'rod') return { x0: -1.2 * L, x1: 1.2 * L, y0: -1.15 * L, y1: (r.over ? 1.1 : r.top > 80 ? 0.9 : 0.3) * L };
     const e = Whack.at(r, r.T), up = Math.max(0.6 * L, e.y + 0.5 * L), dn = k === 'ball' ? Math.max(0.55 * L, v.v * r.t0 + 0.1 * L, -(e.b || 0) + 0.1 * L) : (View.w < 500 ? 1.15 : 0.6) * L; return { x0: -0.62 * L, x1: 0.62 * L, y0: -dn, y1: up }; },
   handles(S) { if (!S.r.ok) return []; const v = S.w.v, k = S.w.kind, hang = k === 'rod', free = k === 'bar' || k === 'ball', hi = free ? v.L / 2 : v.L, lo = free ? -hi : 0.05 * v.L, g = gridStep(2 * v.L); if (S.t > 0) return []; return [{ id: 'd', x: hang ? 0 : v.d, y: hang ? -v.d : 0, start: () => Batter.mark(), end: () => Batter.endDrag(), drag: (x, y) => Batter.nudge('d', Math.min(hi, Math.max(lo, Units.snap(hang ? -y : x, g)))) }]; },
-  engine() { return 'Lab solver · momentum and angular momentum · exact'; },
+  engine() { return 'Built-in solver · momentum and angular momentum · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u); if (!r.ok) return; const say = (x, y, t, col, al = 'left', dx = 10, dy = -12) => { if (lab) D.textPx(View.X(x) + dx, View.Y(y) + dy, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
     const bar = (a, b, col, w = 11) => { D.line(a[0], a[1], b[0], b[1], C.ink, w + 3); D.line(a[0], a[1], b[0], b[1], col, w); }, hit = (x, y, dx, dy, t) => D.force(x, y, dx, dy, { scale: 54, color: C.load, mode: 'head', lsize: 13, w: 3, label: lab ? t : null });
@@ -10305,7 +10308,7 @@ kindScene({
   _size(S) { const v = S.w.v, k = S.w.kind; return k === 'lean' ? Math.hypot(v.d, v.R) : k === 'turn' ? Math.max(v.R, v.b * 0.62) : Math.hypot(v.L / 2, v.R); },
   bounds(S) { const s = this._size(S), k = S.w.kind, v = S.w.v; if (k === 'lean') { const c = v.d * Math.cos(v.th * GYRO_D), lo = Math.min(-0.75 * s, c - 0.9 * s), hi = Math.max(0.6 * s, c + 0.9 * s); const m = (lo + hi) / 2, g = 0.35 * (hi - lo); return Space.frame([[-0.6 * s, -0.6 * s, m - g], [0.6 * s, 0.6 * s, m + g]], 1e-3, 0); } const g = (k === 'cone' ? 0.66 : 0.6) * s; return Space.frame([[-g, -g, -g], [g, g, g]], 1e-3, 0); },
   handles() { return []; },
-  engine() { return 'Lab solver · moment equals the change of angular momentum · exact'; },
+  engine() { return 'Built-in solver · moment equals the change of angular momentum · exact'; },
   draw(S, D, o) {
     const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, n = (x, u) => num(x, 3, u); if (!r.ok) { for (const q of Space.panes()) Space.backdrop(D, q, { floor: { x0: 0, x1: 0, y0: 0, y1: 0 } }); return; }
     const p = { ...S.now, phi: S.now.phi * r.show }, s = this._size(S), e = p.e, at = (a, b, c = 0, d = [0, 0, 0]) => e.map((x, i) => x * a + d[i] * b + (i === 2 ? c : 0)), len = Math.hypot, foot = k === 'lean' ? Math.min(0, v.d * Math.cos(v.th * GYRO_D) - 0.9 * s) - 0.1 * s : -s;
@@ -10438,7 +10441,7 @@ kindScene({
     if (k === 'lift') return h(r.x / 2, r.y, (x, y) => set(Math.asin(Math.min(1, Math.max(0, y / (v.N * v.L)))))); if (k === 'toggle') return h(r.x / 2, r.y, (x, y) => set(Math.asin(Math.min(1, Math.max(0, y / v.L))))); if (k === 'post') return h(v.L * Math.sin(t), v.L * Math.cos(t), (x, y) => set(Math.atan2(x, Math.max(0, y))));
     const X = a => (v.R + v.h) * Math.sin(a) - v.R * a * Math.cos(a), top = this._log(v, t).top; return h(top[0], top[1], x => { let lo = -80 * NDG_D, hi = -lo; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; X(m) < x ? lo = m : hi = m; } set((lo + hi) / 2); }); },
   _log(v, t) { const n = [Math.sin(t), Math.cos(t)], e = [n[1], -n[0]], at = (a, b) => [(v.R + b) * n[0] + (a - v.R * t) * e[0], (v.R + b) * n[1] + (a - v.R * t) * e[1]], w = Math.max(v.h, 0.9 * v.R) * 0.75; return { box: [at(-w, 0), at(w, 0), at(w, v.h), at(-w, v.h)], G: at(0, v.h / 2), top: at(0, v.h), touch: [v.R * n[0], v.R * n[1]] }; },
-  engine() { return 'Lab solver · work of a tiny move · exact'; },
+  engine() { return 'Built-in solver · work of a tiny move · exact'; },
   /* the energy curve, with a ball where the machine is now */
   _curve(S, D) {
     const v = S.w.v, r = S.r, k = S.w.kind, narrow = View.w < 560, w = narrow ? 126 : 250, h = narrow ? 84 : 150, x0 = View.w - w - (narrow ? 14 : 28), y0 = narrow ? 74 : 120, tent = k === 'tent', hi = tent ? 88 : Math.min(80, Math.max(30, 1.6 * (r.edge || 0), 1.15 * Math.abs(v.th))), lo = tent ? 2 : -hi, now = tent ? r.th : v.th, P = [];
@@ -10521,7 +10524,7 @@ const NOTES = [
   { id: 'cradle', title: "Newton's cradle: why conservation laws are not enough", tags: 'newton cradle balls one out two out rigid block conservation enough unknowns sequential impacts unison', text: 'With N balls there are N unknown final velocities but only two conservation equations (momentum, and energy when e = 1), so many outcomes satisfy both. The observed "k in, k out" result follows when the impact passes along the row as a sequence of two-ball collisions. A simultaneous rigid-contact (LCP) solution treats the touching balls as one block and gets it wrong. Real cradles lose a little energy at each impact and end up swinging in unison.', sources: [{ title: "Gauld (2006), Newton's Cradle in Physics Education, Science & Education 15(6)", url: 'https://doi.org/10.1007/s11191-005-4785-3' }, { title: "Hutzler, Delaney, Weaire & MacLeod (2004), Rocking Newton's cradle, Am. J. Phys. 72(12)", url: 'https://doi.org/10.1119/1.1783898' }, { title: 'Smith, Kaufman, Vouga, Tamstorf & Grinspun, Reflections on Simultaneous Impact', url: 'https://www.cs.columbia.edu/cg/rosi/rosi.pdf' }] },
   { id: 'ballistic', title: 'Ballistic pendulum: two stages, two laws', tags: 'ballistic pendulum bullet block embed plastic momentum energy rise height wrong', text: 'During the brief impact, bullet and block exchange large internal forces while external horizontal impulses are negligible, so momentum is conserved but kinetic energy is not: the impact is perfectly plastic. During the swing, cord tension does no work, so mechanical energy is conserved. Using energy conservation for the impact is the classic error.', sources: [MM_1D, MM_WE] },
   { id: 'game-contact', title: 'How game engines resolve contacts', tags: 'game engine physx unity box2d godot solver iterations gauss seidel sequential impulse restitution threshold bounce jitter rough', text: 'Most game physics engines resolve contacts with an iterative sequential-impulse (projected Gauss–Seidel) solver run for a fixed number of iterations per step, so results depend on iteration count, contact order and time step. Restitution is ignored below a bounce threshold (Unity\'s default project setting is 2 m/s) to suppress jitter. These choices favour stability over accuracy.', sources: [{ title: 'Unity Manual: Physics settings (Bounce Threshold, solver type)', url: 'https://docs.unity.com/en-us/engine/6000.3/manual/unity-editor/editor-settings-reference/comp-manager-group/class-physics-manager' }, { title: 'Box2D blog: Solver2D, a comparison of contact solvers', url: 'https://box2d.org/posts/2024/02/solver2d/' }] },
-  { id: 'stiffness', title: 'The direct stiffness method (what the solver does)', tags: 'stiffness matrix finite element ea ei indeterminate solver mechanism singular deflection', text: 'The lab assembles each member\'s axial stiffness (EA/L) or each beam element\'s bending stiffness (EI) into a global matrix K and solves K u = F for the joint displacements; member forces and reactions follow. For determinate structures the forces do not depend on EA or EI; for indeterminate ones they do. A singular K means a mechanism.', sources: [ES('5.6 Stability and Determinacy', 'https://engineeringstatics.org/Chapter_05-stability-and-determinacy.html')] },
+  { id: 'stiffness', title: 'The direct stiffness method (what the solver does)', tags: 'stiffness matrix finite element ea ei indeterminate solver mechanism singular deflection', text: 'The app assembles each member\'s axial stiffness (EA/L) or each beam element\'s bending stiffness (EI) into a global matrix K and solves K u = F for the joint displacements; member forces and reactions follow. For determinate structures the forces do not depend on EA or EI; for indeterminate ones they do. A singular K means a mechanism.', sources: [ES('5.6 Stability and Determinacy', 'https://engineeringstatics.org/Chapter_05-stability-and-determinacy.html')] },
 ];
 /* ===== Bring a Problem: what the AI is told about the problem families, and the worked imports ===== */
 const INTAKE_PROMPT = `You convert an engineering mechanics problem (statics or dynamics) into input for a simulator that supports exactly these problem families. Choose the single best family and fill its parameters in SI units, converting units where needed. If a needed value is missing, choose a typical value, mark it "assumed" in sources, and list it under assumptions.
@@ -10546,7 +10549,7 @@ Reply with JSON only, in exactly this shape:
 {"template": "cable|truss|beam|incline|collision|cradle|ballistic|springs|unsupported", "params": {}, "sources": {"<parameter>": {"from": "problem|converted|assumed", "quote": "exact words from the problem"}}, "title": "a short name for this problem", "statement": "the problem restated in one or two sentences", "find": ["what the problem asks for"], "assumptions": ["values you chose or approximations you made"], "mapping_notes": "one sentence on what was simplified to fit the family", "confidence": 0.0, "unsupported_reason": null}`;
 const INTAKE_EXAMPLES = [
   { label: 'Air track and springs', text: 'On an air track, a 0.5-kg glider moves at 1.6 m/s toward two identical springs mounted side by side on the end wall. The springs are 0.6 m long, have a stiffness of 15 N/m each, and are 3 m ahead of the glider. A constant 0.1-N friction force resists the motion. How fast is the glider moving when it passes its starting point again?', parse: { template: 'springs', params: { m: 0.5, v0: 1.6, d: 3, F: 0.1, k: 15, n: 2, Ls: 0.6 }, title: 'Glider, two springs and back', statement: 'A 0.5-kg glider at 1.6 m/s runs 3 m into two side-by-side 15-N/m springs against 0.1 N of friction. Find its speed when it returns to its starting point.', find: ['the speed on return'], assumptions: ['the friction force is the same in both directions'], mapping_notes: 'Direct fit.', confidence: 0.97, unsupported_reason: null } },
-  { label: 'Crate on a ramp', text: 'A 12-kg crate is placed on a ramp inclined at 28° to the horizontal. The coefficients of static and kinetic friction between the crate and the ramp are 0.45 and 0.32. Determine whether the crate stays at rest. If it slides, find its acceleration.', parse: { template: 'incline', params: { m: 12, theta: 28, mus: 0.45, muk: 0.32 }, title: 'Crate on a 28° ramp', statement: 'A 12-kg crate sits on a 28° ramp with μs = 0.45 and μk = 0.32. Does it stay at rest? If it slides, find its acceleration.', find: ['whether the crate slips', 'its acceleration if it slides'], assumptions: ['released from rest', 'the slide distance is the lab\'s default'], mapping_notes: 'Direct fit; the ramp length and starting point are the lab\'s defaults.', confidence: 0.95, unsupported_reason: null } },
+  { label: 'Crate on a ramp', text: 'A 12-kg crate is placed on a ramp inclined at 28° to the horizontal. The coefficients of static and kinetic friction between the crate and the ramp are 0.45 and 0.32. Determine whether the crate stays at rest. If it slides, find its acceleration.', parse: { template: 'incline', params: { m: 12, theta: 28, mus: 0.45, muk: 0.32 }, title: 'Crate on a 28° ramp', statement: 'A 12-kg crate sits on a 28° ramp with μs = 0.45 and μk = 0.32. Does it stay at rest? If it slides, find its acceleration.', find: ['whether the crate slips', 'its acceleration if it slides'], assumptions: ['released from rest', 'the slide distance is the app\'s default'], mapping_notes: 'Direct fit; the ramp length and starting point are the app\'s defaults.', confidence: 0.95, unsupported_reason: null } },
   { label: 'Two carts', text: 'A 2.0-kg cart moving at 1.5 m/s strikes a stationary 3.0-kg cart. The coefficient of restitution between them is 0.40. Find the velocity of each cart after the impact and the kinetic energy lost.', parse: { template: 'collision', params: { mA: 2, mB: 3, vA: 1.5, vB: 0, e: 0.4, model: 'exact' }, title: 'Cart strikes a stationary cart', statement: 'A 2.0-kg cart at 1.5 m/s strikes a stationary 3.0-kg cart, with e = 0.40. Find both velocities after the impact and the kinetic energy lost.', find: ['v′A and v′B', 'the kinetic energy lost'], assumptions: ['frictionless track', 'central, head-on impact'], mapping_notes: 'Direct fit: a two-cart collision.', confidence: 0.97, unsupported_reason: null } },
   { label: 'Howe truss', text: 'A Howe truss bridge has four 4-m panels and is 4 m deep. It is pinned at its left end and rests on rollers at its right end. A 90-kN load acts at the middle bottom joint. Find the force in each member.', parse: { template: 'truss', params: { type: 'howe', P: 90, xP: 8 }, title: 'Howe truss, 90 kN at midspan', statement: 'A four-panel Howe truss (4-m panels, 4 m deep) carries 90 kN at its middle bottom joint. Find every member force.', find: ['all member forces', 'the support reactions'], assumptions: ['pin at the left end, roller at the right end'], mapping_notes: 'Matches the built-in truss geometry exactly.', confidence: 0.92, unsupported_reason: null } },
 ];
@@ -10780,7 +10783,7 @@ function intakeFields(def) {
   for (const [k, label, unit, min, max, usual] of own.more || []) f.push({ k, label, unit, min, max, usual, geom: true });
   return f;
 }
-const SAY = { quoted: 'In your text', seen: 'Read from the image', worked: 'Worked out, not stated', assumed: 'Assumed: the problem doesn\'t give it', missing: 'Not given: the lab\'s usual value', lost: 'Not found in your text', hand: 'Checked by hand', you: 'Set by you' };
+const SAY = { quoted: 'In your text', seen: 'Read from the image', worked: 'Worked out, not stated', assumed: 'Assumed: the problem doesn\'t give it', missing: 'Not given: the app\'s usual value', lost: 'Not found in your text', hand: 'Checked by hand', you: 'Set by you' };
 const NEEDS_TICK = ['worked', 'assumed', 'missing', 'lost'];
 /* Compare an AI's reading with what the person supplied. Returns one row per value, with where it came from. */
 function readingRows(res, def, source, original, isExample) {
@@ -11095,7 +11098,7 @@ function setupSketch() {
 function showParse(res, source, original, isExample, image) {
   const box = $('#intake-result'); box.hidden = false;
   const def = res && App.defs[res.template] && !isBuild(App.defs[res.template]) && App.defs[res.template];
-  if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || `This problem does not fit the ${APP.intake.count} families in this version.`)}</p><p class="small">The lab won't squeeze it into a scene that doesn't fit. ${APP.intake.instead}</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario(APP.intake.build); }; return; }
+  if (!def) { Intake.review = null; box.innerHTML = `<h4>No matching problem family yet</h4><p>${esc((res && res.unsupported_reason) || `This problem does not fit the ${APP.intake.count} families in this version.`)}</p><p class="small">The app won't squeeze it into a scene that doesn't fit. ${APP.intake.instead}</p><p><button class="btn" type="button" id="to-build">Open Build</button></p>`; $('#to-build').onclick = () => { $('#intake').close ? $('#intake').close() : 0; loadScenario(APP.intake.build); }; return; }
   if (Intake.shot && Intake.shot !== (App.cur.imported && App.cur.imported.image)) URL.revokeObjectURL(Intake.shot);
   Intake.shot = image ? URL.createObjectURL(image) : null;
   const rows = readingRows(res, def, source, original, isExample), known = new Set(rows.map(r => r.k).concat(APP.intake.settings));
@@ -11119,7 +11122,7 @@ function showParse(res, source, original, isExample, image) {
     ${res.mapping_notes ? `<p class="small" style="margin:4px 0 0">${esc(res.mapping_notes)}</p>` : ''}
     ${extra.length ? `<p class="small warn" style="margin:4px 0 0">⚠ Read but not used by this scene: ${esc(extra.join(', '))}</p>` : ''}
     ${Intake.shot ? '<label class="rv-all"><input type="checkbox" id="rv-compared"> I compared every value with the image</label>' : ''}
-    <div class="examples" style="margin-top:10px"><button class="btn btn-primary" type="button" id="intake-open">Open in the lab</button><span class="small" id="rv-left" role="status"></span></div>`;
+    <div class="examples" style="margin-top:10px"><button class="btn btn-primary" type="button" id="intake-open">Open in the app</button><span class="small" id="rv-left" role="status"></span></div>`;
   for (const r of rows) {
     const el = $(`.rv-row[data-k="${r.k}"]`, box), inp = $(`#rv-${r.k}`);
     inp.oninput = inp.onchange = () => { r.value = r.options ? inp.value : (inp.value.trim() === '' ? NaN : +inp.value); if (r.value !== r.read) r.from = 'you'; syncReview(); };
@@ -11193,7 +11196,7 @@ async function runIntake() {
     }
     if (!res || typeof res !== 'object' || !res.template) throw { code: 'invalid_json' };
     showParse(res, source, text, false, images && images[0]);
-    intakeStatus('Check the reading against your problem, then open it in the lab.');
+    intakeStatus('Check the reading against your problem, then open it in the app.');
   } catch (e) {
     const code = e && e.code;
     if (AI.mode === 'endpoint' && !code) { intakeStatus(endpointError(e)); }
@@ -11468,7 +11471,7 @@ button.hh-s:not(.hh-w){padding:0;font-size:20px}
   return where;
 }
 
-homeHint({code:"MOL",name:"Mechanics Overlay Lab",url:"https://david-i-schwartz.github.io/engineeringification/mechanics-lab/",key:"mol:"});})();
+homeHint({code:"MOT",name:"Mechanics Overlay Tutorial",url:"https://david-i-schwartz.github.io/engineeringification/mechanics-lab/",key:"mot:"});})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body></html>
