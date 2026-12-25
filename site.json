@@ -5,9 +5,9 @@
     "name": "Engineeringification",
     "short": "ENG",
     "blurb": "every tool behind one icon",
-    "version": "0.4",
+    "version": "0.5",
     "date": "25 Dec 2026",
-    "changes": "Share, in the bar at the top, sends a link to this page or any tool by text or email. The tools have the same bar."
+    "changes": "Opened from the Home Screen, this page has a refresh button (↻) in the bar, as the tools do."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "share": true,
