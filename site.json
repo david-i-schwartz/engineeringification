@@ -5,7 +5,7 @@
     "name": "Engineeringification",
     "short": "ENG",
     "blurb": "every tool behind one icon",
-    "version": "0.5",
+    "version": "0.5.1",
     "date": "25 Dec 2026",
     "changes": "Opened from the Home Screen, this page has a refresh button (↻) in the bar, as the tools do."
   },
