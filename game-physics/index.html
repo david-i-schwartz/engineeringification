@@ -576,6 +576,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Time Steps: <code>physics.timestep</code> and <code>physics.integration</code></li>
             <li>Do They Touch?: <code>collision.circle-circle-2d</code> and <code>collision.aabb-aabb-2d</code></li>
             <li>Find the Gap: <code>collision.sat.2d-obb</code></li>
+            <li>Any Convex Shape: <code>collision.gjk-3d</code> and <code>collision.epa</code>, in 2D here</li>
             <li>Too Fast to Catch: <code>collision.ccd.swept-aabb-2d</code></li>
             <li>Push Apart and Bounce: <code>collision.resolve.linear-2d</code></li>
             <li>Boxes That Spin When They Hit: <code>collision.resolve.linear-angular-2d</code> and <code>collision.resolve.contact-point-convex-2d</code></li>
@@ -592,6 +593,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.5</b> (25 Dec 2026): An eleventh scene, Any Convex Shape. Triangles, boxes, pentagons, hexagons, and ellipses all use the same test: GJK finds whether they touch, and EPA finds how deep.</li>
             <li><b>1.4</b> (25 Dec 2026): A tenth scene, Resting and Stacking. Up to eight crates stand in a stack, and you choose how the engine holds them up: how many passes it takes, what it remembers, and how it fixes overlap.</li>
             <li><b>1.3</b> (25 Dec 2026): A ninth scene, Friction in a Hit. A crate grips the floor or slides on it, and friction changes how it bounces and spins.</li>
             <li><b>1.2</b> (25 Dec 2026): An eighth scene, Where They Touch. It finds the one or two points where two turned boxes meet, and how deep each point is.</li>
@@ -1735,6 +1737,7 @@ const SCENES = { // scene id -> [label, other words to find it by]
   steps: ['Time Steps', 'euler verlet runge kutta rk4 integrator integration spring orbit projectile energy drift game loop'],
   touch: ['Do They Touch?', 'collision detection overlap circle box aabb bounding'],
   gap: ['Find the Gap', 'collision detection separating axis theorem sat obb rotated oriented box projection dot product'],
+  convex: ['Any Convex Shape', 'collision detection gjk epa gilbert johnson keerthi expanding polytope minkowski difference support function simplex penetration depth triangle polygon pentagon hexagon ellipse origin'],
   fast: ['Too Fast to Catch', 'collision detection tunneling continuous ccd swept bullet wall time of impact'],
   bounce: ['Push Apart and Bounce', 'collision response resolution impulse restitution infinite inverse mass penetration contact'],
   spin: ['Boxes That Spin When They Hit', 'collision response resolution angular impulse rotation torque moment of inertia rigid body contact point corner tumble crate off center'],
@@ -1746,11 +1749,11 @@ const SCENES = { // scene id -> [label, other words to find it by]
 const IN_3D = new Set([]);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
-  ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
+  ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
   ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1839,8 +1842,8 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip"], "direction cosine"],
-    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points"], "scalar product angle"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip", "convex"], "direction cosine"],
+    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points", "convex"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
@@ -1887,7 +1890,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
     ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack"], "inverse static wall"],
-    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast"], "contact overlap"],
+    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex"], "contact overlap"],
     ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
@@ -1896,11 +1899,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack"], "collision normal"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "collision normal"],
     ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin", "stack"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip"], "sat gap projection obb"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip", "convex"], "sat gap projection obb"],
+    ["Convex Shape", "", "A shape with no dents: a straight line between any two of its points stays inside it. Circles, triangles, and boxes are convex, and a star is not.", ["convex"], "concave dent hull"],
+    ["Support Point", "", "The point of a shape that is farthest along a given direction. For a polygon, it is always a corner. GJK and EPA ask a shape for nothing else.", ["convex"], "support function farthest extreme"],
+    ["Minkowski Difference", "A − B", "The shape made by subtracting every point of B from every point of A. Two shapes touch exactly when their difference holds the origin.", ["convex"], "minkowski sum configuration space cso"],
+    ["GJK Algorithm", "GJK", "A way to tell if two convex shapes touch. It looks for a triangle of support points around the origin of their Minkowski difference. It is named for Gilbert, Johnson, and Keerthi.", ["convex"], "gilbert johnson keerthi simplex"],
+    ["EPA Algorithm", "EPA", "The expanding polytope algorithm. It starts from the last triangle of GJK, and pushes out the edge nearest the origin until it reaches the outline. That gives the depth and the direction of the overlap.", ["convex"], "expanding polytope penetration depth"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
     ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack"], "penetration resolution push out"],
@@ -2218,6 +2226,141 @@ kindScene({
     const d = document.createElement('div'); d.className = 'bench'; d.innerHTML = `<div class="b-row"><label for="gp-show">Axis to Show</label><select id="gp-show">${['The one that decides', '1: along the width of A', '2: along the height of A', '3: along the width of B', '4: along the height of B'].map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select></div>`; box.appendChild(d);
     const s = d.querySelector('select'); s.value = String(Math.round(S.w.v.show)); s.onchange = () => { Gapper.set('show', +s.value); const again = document.getElementById('gp-show'); if (again) again.focus(); };
     kindPanel(Gapper, box, 'gp', GAP_STARTS, GAP_SHOWN, GAP_KINDS);
+  },
+});
+/* ===== Any convex shape: the solver =====
+   Two convex shapes, each known only by one question: which of your points is farthest along d? All the points of A minus all the points of B
+   make one new convex shape, A − B, and the origin is inside it exactly when A and B touch. GJK looks for a triangle of its edge points around the origin.
+   If there is one, EPA grows that triangle until it finds the point of the edge nearest the origin: the shortest way out.
+   Units: m, degrees. n points from A to B: moving B by depth × n leaves them just touching. */
+const Convex = {
+  TINY: 1e-10, TOL: 1e-4, MOST: 60, // rounding, how close is close enough for a curved edge (corners can be exact), and the most rounds GJK may take
+  dot: (p, q) => p[0] * q[0] + p[1] * q[1], sub: (p, q) => [p[0] - q[0], p[1] - q[1]], cross: (p, q) => p[0] * q[1] - p[1] * q[0], unit: p => { const L = Math.hypot(...p); return [p[0] / L, p[1] / L]; },
+  /* a shape in its own frame: its corners around its center, or none for an ellipse. Its width and height are true */
+  shape(v, p) {
+    const k = Math.round(v[p + 's']), w = v[p + 'w'], h = v[p + 'h'], q = v[p + 'q'] * Math.PI / 180, c = [v[p + 'x'], v[p + 'y']], rot = [Math.cos(q), Math.sin(q)], put = z => [c[0] + z[0] * rot[0] - z[1] * rot[1], c[1] + z[0] * rot[1] + z[1] * rot[0]]; if (k < 3) return { k: 0, w, h, c, rot, put, pts: null };
+    const u = k === 4 ? [[1, 1], [-1, 1], [-1, -1], [1, -1]] : Array.from({ length: k }, (_, i) => [-Math.sin(2 * Math.PI * i / k), Math.cos(2 * Math.PI * i / k)]), wide = Math.max(...u.map(z => z[0])) - Math.min(...u.map(z => z[0])), high = Math.max(...u.map(z => z[1])) - Math.min(...u.map(z => z[1])); return { k, w, h, c, rot, put, pts: u.map(z => put([z[0] * w / wide, z[1] * h / high])) };
+  },
+  /* the only thing GJK and EPA ever ask of a shape */
+  support(s, d) {
+    if (s.pts) { let best = s.pts[0]; for (const p of s.pts) if (this.dot(p, d) > this.dot(best, d)) best = p; return best; }
+    const x = (d[0] * s.rot[0] + d[1] * s.rot[1]) * s.w / 2, y = (d[1] * s.rot[0] - d[0] * s.rot[1]) * s.h / 2, L = Math.hypot(x, y); return s.put([x / L * s.w / 2, y / L * s.h / 2]);
+  },
+  /* the farthest point of A − B along d: A's farthest point, minus B's farthest the other way */
+  far(A, B, d) { const sa = this.support(A, d), sb = this.support(B, [-d[0], -d[1]]); return { p: this.sub(sa, sb), sa, sb, d }; },
+  /* square to the edge from p to q, on the side away from r */
+  away(p, q, r) { const e = this.sub(q, p), n = this.unit([-e[1], e[0]]); return this.dot(n, this.sub(r, p)) > 0 ? [-n[0], -n[1]] : n; },
+  gjk(A, B) {
+    const steps = [], D = this.sub(A.c, B.c); let d = Math.hypot(...D) > this.TINY ? this.unit(D) : [1, 0], S = [];
+    for (let i = 1; i <= this.MOST; i++) {
+      const w = this.far(A, B, d), reach = this.dot(w.p, d), old = S; S = [...S, w]; const f = { phase: 'gjk', i, ...w, w: w.p, reach, pts: S.map(z => z.p) }; steps.push(f);
+      if (reach < -this.TINY) return { steps, touch: false, gap: -reach, d, rounds: i };
+      if (old.length === 2 && reach - this.dot(old[0].p, d) < this.TINY) return { steps, touch: true, graze: true, d, rounds: i }; // no new point past an edge that runs through the origin
+      if (S.length === 1) { if (Math.hypot(...w.p) < this.TINY) return { steps, touch: true, graze: true, d, rounds: i }; d = this.unit([-w.p[0], -w.p[1]]); continue; }
+      const a = w.p, b = S[S.length - 2].p; if (S.length === 2) { if (Math.hypot(...this.sub(a, b)) < this.TINY) return { steps, touch: true, graze: true, d, rounds: i }; const e = this.sub(a, b), m = [-e[1], e[0]]; d = this.unit(this.dot(m, a) > 0 ? [-m[0], -m[1]] : m); continue; }
+      const c = S[0].p, ab = this.away(a, b, c), ac = this.away(a, c, b); if (this.dot(ab, a) < 0) { S = [S[1], S[2]]; d = ab; f.drop = c; } else if (this.dot(ac, a) < 0) { S = [S[0], S[2]]; d = ac; f.drop = b; } else { f.inside = true; return { steps, touch: true, S, d, rounds: i }; }
+    }
+    return { steps, touch: null, d, rounds: this.MOST };
+  },
+  epa(A, B, S, most) {
+    let P = S.map(z => z.p); if (this.cross(this.sub(P[1], P[0]), this.sub(P[2], P[0])) < 0) P = [P[0], P[2], P[1]]; const steps = [];
+    for (let i = 0; ; i++) {
+      let k = 0, dist = Infinity, n = null; for (let j = 0; j < P.length; j++) { const q = P[(j + 1) % P.length], e = this.sub(q, P[j]), L = Math.hypot(...e); if (L < this.TINY) continue; const m = [e[1] / L, -e[0] / L], x = this.dot(m, P[j]); if (x < dist) { dist = x; k = j; n = m; } }
+      const w = this.far(A, B, n), more = this.dot(w.p, n) - dist, done = more <= (A.pts && B.pts ? 1e-9 : this.TOL), f = { phase: 'epa', i: i + 1, ...w, w: w.p, pts: P, edge: k, dist, more, done }; if (i === most && !done) return { steps, n, depth: Math.max(0, dist), left: more, rounds: i, P, edge: k, cut: true };
+      steps.push(f); if (done) return { steps, n, depth: Math.max(0, dist + more), left: more, rounds: i + 1, P, edge: k }; P = [...P.slice(0, k + 1), w.p, ...P.slice(k + 1)];
+    }
+  },
+  /* the outline of A − B, for the picture: the corners it can have, or many points when there is a curve */
+  outline(A, B) {
+    const out = [], add = d => { const p = this.far(A, B, d).p, q = out[out.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-9) out.push(p); }, turn = s => (s.pts ? s.pts.map((p, i) => { const e = this.sub(s.pts[(i + 1) % s.pts.length], p); return Math.atan2(-e[0], e[1]); }) : Array.from({ length: 72 }, (_, i) => i * Math.PI / 36));
+    const all = [...turn(A), ...turn(B).map(x => x + Math.PI)].map(x => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).sort((x, y) => x - y); all.forEach((x, i) => { const y = i + 1 < all.length ? all[i + 1] : all[0] + 2 * Math.PI; if (y - x > 1e-9) { const m = (x + y) / 2; add([Math.cos(m), Math.sin(m)]); } }); return out;
+  },
+  edge(s) { return s.pts || Array.from({ length: 72 }, (_, i) => s.put([s.w / 2 * Math.cos(i * Math.PI / 36), s.h / 2 * Math.sin(i * Math.PI / 36)])); },
+  find(A, B, most) { const g = this.gjk(A, B); if (!g.touch) return { ...g, g, e: null, depth: 0, n: g.d }; if (g.graze) return { ...g, g, e: null, depth: 0, n: g.d }; const e = this.epa(A, B, g.S, most); return { touch: true, g, e, depth: e.depth, n: e.n }; },
+  solve(w) {
+    const v = w.v, A = this.shape(v, 'a'), B = this.shape(v, 'b'), most = Math.round(v.most), r = this.find(A, B, most), steps = [...r.g.steps, ...(r.e ? r.e.steps : [])], push = r.n.map(c => c * r.depth), z = r.touch ? this.find(A, this.shape({ ...v, bx: v.bx + push[0], by: v.by + push[1] }, 'b'), 60) : null, wrong = !!(r.e && r.e.cut), x3 = x => num(x, 3), s = k => `${k} ${k === 1 ? 'round' : 'rounds'}`;
+    return { ok: true, bad: [], w, ...r, A, B, a: this.edge(A), b: this.edge(B), diff: this.outline(A, B), steps, push, after: z ? z.depth : 0, wrong, T: steps.length + 1, warp: 1, warn: wrong || r.touch === null,
+      say: r.touch === null ? 'GJK ran out of rounds: they are too close to call' : !r.touch ? `They don't touch. GJK found a gap of at least ${x3(r.g.gap)} m in ${s(r.g.rounds)}` : wrong ? `EPA stopped too soon. After this push, they still overlap by ${x3(z.depth)} m` : r.depth < 1e-9 ? 'They just touch' : `They touch. The shortest way out is ${x3(r.depth)} m. GJK took ${s(r.g.rounds)}, and EPA took ${r.e.rounds}` };
+  },
+  at(r, t) { return { t, i: Math.min(r.steps.length + 1, Math.floor(t + 1e-6)) }; },
+};
+const CONVEX_KEY = 'gphys:convex', CONVEX_KINDS = { pair: 'Two convex shapes' }, CONVEX_NAMES = { 3: 'Triangle', 4: 'Box', 5: 'Pentagon', 6: 'Hexagon', 0: 'Ellipse' };
+const CONVEX_SHAPE = (p, P) => [[`${p}x`, `${P}: center x`, -5, 5, 'm'], [`${p}y`, `${P}: center y`, -5, 5, 'm'], [`${p}w`, `${P}: width`, 0.2, 4, 'm'], [`${p}h`, `${P}: height`, 0.2, 4, 'm'], [`${p}q`, `${P}: turned by`, -180, 180, '°']];
+const CONVEX_SHOWN = { pair: [...CONVEX_SHAPE('a', 'A'), ...CONVEX_SHAPE('b', 'B')] }, CONVEX_FIELDS = { pair: [...CONVEX_SHOWN.pair, ['as', 'Shape A', 0, 6, ''], ['bs', 'Shape B', 0, 6, ''], ['most', 'EPA rounds', 0, 60, ''], ['view', 'Show', 0, 2, '']] };
+const CONVEX_TWO = { as: 6, ax: 0, ay: 0, aw: 2, ah: 1.8, aq: 0, bs: 3, bx: 1.15, by: 0.45, bw: 1.6, bh: 1.5, bq: 20, most: 60, view: 0 };
+const CONVEX_STARTS = {
+  poke: ['A triangle pokes into a hexagon', () => kindState('pair', { ...CONVEX_TWO })],
+  near: ['Close, but not touching', () => kindState('pair', { ...CONVEX_TWO, bx: 1.75, by: 1.05 })],
+  round: ['Two ellipses: the edge is curved', () => kindState('pair', { ...CONVEX_TWO, as: 0, aw: 2.4, ah: 1.4, aq: 20, bs: 0, bx: 1.3, by: 0.5, bw: 1.2, bh: 2, bq: -15 })],
+  wrong: ['A common mistake: skip EPA', () => kindState('pair', { ...CONVEX_TWO, as: 0, aw: 2.4, ah: 1.4, aq: 20, bs: 5, bx: 0.9, by: 0.5, bw: 1.4, bh: 1.4, bq: 10, most: 0 })],
+  level: ['Two boxes in a row', () => kindState('pair', { ...CONVEX_TWO, as: 4, aw: 2, ah: 1.2, bs: 4, bx: 1.4, by: 0, bw: 1.4, bh: 1.2, bq: 0 })],
+  deep: ['A small shape deep inside a big one', () => kindState('pair', { ...CONVEX_TWO, as: 5, aw: 3, ah: 3, bs: 0, bx: 0.3, by: -0.2, bw: 0.8, bh: 0.5, bq: 30 })],
+};
+/* ===== Any convex shape: the scene ===== */
+const Convexer = kindStore(CONVEX_KEY, CONVEX_STARTS, CONVEX_FIELDS, 'poke', 'shapes');
+const CONVEX_PICKS = { as: ['Shape A', Object.entries(CONVEX_NAMES)], bs: ['Shape B', Object.entries(CONVEX_NAMES)], most: ['EPA Rounds', [[60, 'As many as it needs'], [2, 'Stop after 2'], [1, 'Stop after 1'], [0, 'None: a mistake']]], view: ['Show', [[0, 'The shapes, and A − B'], [1, 'Only the shapes'], [2, 'Only A − B']]] };
+kindScene({
+  id: 'convex', group: 'Game Physics', topic: 'Any Shape', title: 'Any convex shape', short: 'Any Convex Shape', specName: 'gjk_epa', atlas: ['collision.gjk-3d', 'collision.epa'], noGrid: true, tall: true,
+  pad: narrow => ({ l: 26, r: 26, t: narrow ? 84 : 92, b: narrow ? 104 : 96 }),
+  notes: ['gjk', 'epa', 'sat'], store: Convexer, solver: Convex, pre: 'cx', starts: CONVEX_STARTS, fields: CONVEX_FIELDS, kinds: CONVEX_KINDS,
+  family: 'overlap of two convex shapes in 2D by GJK on the Minkowski difference A − B, and then penetration depth and direction by EPA', signs: 'x right, y up; angles counterclockwise; the normal n points from A to B, and moving B by depth × n separates them; each second of Play is one round of the algorithm',
+  toolTips: { move: 'Drag a pink ring to move a shape or turn it' },
+  questions: ['What is A − B?', 'Why does the origin matter?', 'How can one question work for every shape?', 'Why can\'t GJK give the depth?'],
+  guess: { pair: 'Before you press Play: do they touch, and which way is the shortest way out?' },
+  look: { pair: ['Press Play, and watch A − B on the right. Each second is one round of the algorithm.', 'Drag B slowly away from A. Where is the origin when they stop touching?', 'Change a shape to an ellipse. What happens to the number of EPA rounds?'] },
+  idea: { pair: 'Take every point of A, and subtract every point of B. The results fill a new convex shape, called A − B. If A and B share a point, that point minus itself is the origin. So they touch exactly when the origin is inside A − B. The engine never builds the whole shape. It asks one question: which point is farthest along a direction? For A − B, that is the farthest point of A one way, minus the farthest point of B the other way. GJK asks again and again, each time toward the origin. It stops when a triangle holds the origin, or when no point reaches past it. That says whether they touch, but not how deep. EPA starts from the triangle and pushes out its nearest edge, until that edge is on the real outline. The arrow from the origin to that edge is the shortest way out. A curved outline never quite matches a straight edge, so EPA stops there when it is within a tenth of a millimeter. Both shapes have to be convex, with no dents. Engines cut other shapes into convex parts.' },
+  /* what is on screen: 0 is nothing yet, then one round each, and the last is the answer */
+  _i(S) { return S.t > 0 ? S.now.i : App.stage >= 1 ? S.r.T : 0; },
+  /* A − B is drawn beside the shapes. This is where its origin goes */
+  _origin(S) {
+    const r = S.r, [[, a1], [b0, b1]] = around(r.a.concat(r.b)), [[x0, y0], [x1, y1]] = around([...r.diff, [0, 0]]); return S.w.v.view >= 1.5 ? [0, 0] : [b0 - x0 + 0.14 * (x1 - x0) + 0.3, (a1 + b1) / 2 - (y0 + y1) / 2];
+  },
+  bounds(S) { const r = S.r, O = this._origin(S), k = Math.round(S.w.v.view), sh = r.a.concat(r.b, k === 2 ? [] : r.b.map(p => [p[0] + r.push[0], p[1] + r.push[1]])); return boxFrame(around([...(k === 2 ? [] : sh), ...(k === 1 ? [] : [...r.diff, [0, 0]].map(p => [p[0] + O[0], p[1] + O[1]]))])); },
+  handles(S) {
+    if (S.t > 0 || S.w.v.view >= 1.5) return []; const v = S.w.v, turn = p => { const s = p === 'a' ? S.r.A : S.r.B, g = s.put([v[p + 'w'] / 2, 0]); return { id: p + 'q', x: g[0], y: g[1], start: () => Convexer.mark(), drag: (x, y) => { const a = Math.atan2(y - v[p + 'y'], x - v[p + 'x']) / DEG; if (isFinite(a)) Convexer.nudge(p + 'q', Math.round(a)); }, end: () => Convexer.endDrag() }; };
+    return [pointHandle(Convexer, S, 'ax', 'ay'), pointHandle(Convexer, S, 'bx', 'by'), turn('a'), turn('b')];
+  },
+  engine(S) { const m = Math.round(S.w.v.most); return `GJK, and then ${m === 0 ? 'no EPA: a mistake' : m < 60 ? `at most ${m} ${m === 1 ? 'round' : 'rounds'} of EPA` : 'EPA'}`; },
+  draw(S, D, o) {
+    const r = S.r, st = o.stage, lab = o.layers.labels, i = this._i(S), f = i >= 1 && i <= r.steps.length ? r.steps[i - 1] : null, last = i > r.steps.length, k = Math.round(S.w.v.view), O = this._origin(S), at = p => [p[0] + O[0], p[1] + O[1]], small = View.w < 560, X = p => View.X(p[0]), Y = p => View.Y(p[1]);
+    const say = (x, y, t, col, al = 'center') => { if (!lab) return; const half = 3.6 * t.length; D.textPx(al === 'center' ? clamp(x, 10 + half, View.w - 10 - half) : x, clamp(y, 80, View.h - 26), t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); }, arrow = (p, d, L, col, w = 3) => D.arrowPx(X(p), Y(p), X(p) + d[0] * L, Y(p) - d[1] * L, col, w, 10);
+    if (k !== 2) { // the two shapes, and the two points that this round asked for
+      D.poly(r.a, { fill: alpha(C.react, 0.24), stroke: C.react, w: 2.4 }); D.poly(r.b, { fill: alpha(C.ke, 0.24), stroke: C.ke, w: 2.4 });
+      if (f) { arrow(f.sa, f.d, 26, C.react); arrow(f.sb, [-f.d[0], -f.d[1]], 26, C.ke); for (const [p, c] of [[f.sa, C.react], [f.sb, C.ke]]) { D.dotPx(X(p), Y(p), 6.5, C.ink); D.dotPx(X(p), Y(p), 4.5, c); } }
+      if (last && r.touch && r.depth > 1e-9) { D.poly(r.b.map(p => [p[0] + r.push[0], p[1] + r.push[1]]), { stroke: r.wrong ? C.load : C.good, w: 1.8, dash: [5, 4] }); if (o.layers.forces) { const c = [S.w.v.bx, S.w.v.by], L = Math.max(22, r.depth * View.s); arrow(c, r.n, L, r.wrong ? C.load : C.good); say(X(c) + r.n[0] * (L + 26), Y(c) - r.n[1] * (L + 16), st >= 3 && !small ? `move B ${num(r.depth, 3, 'm')} m` : 'move B', r.wrong ? C.load : C.good); } }
+      const m = p => { const c = p === 'a' ? r.A.c : r.B.c, z = p === 'a' ? r.B.c : r.A.c, u = Math.hypot(c[0] - z[0], c[1] - z[1]) > 1e-6 ? Convex.unit(Convex.sub(c, z)) : [p === 'a' ? -1 : 1, 0]; return [X(c) + u[0] * 22, Y(c) - u[1] * 22]; }; say(...m('a'), 'A', C.react); say(...m('b'), 'B', C.ke);
+    }
+    if (k !== 1) { // A − B, the origin, and the triangle that grows
+      const poly = r.diff.map(at), c = at([0, 0]), pts = f ? f.pts.map(at) : last && r.e ? r.e.P.map(at) : last && r.g.S ? r.g.S.map(z => at(z.p)) : null, epa = f ? f.phase === 'epa' : last && !!r.e, edge = f ? f.edge : r.e ? r.e.edge : null; D.poly(poly, { fill: alpha(C.mom, 0.1), stroke: alpha(C.mom, 0.75), w: 1.6 });
+      if (pts && pts.length > 2) D.poly(pts, { fill: alpha(epa ? C.good : C.hi, 0.22), stroke: epa ? C.good : C.ink, w: 2 }); else if (pts && pts.length === 2) D.line(...pts[0], ...pts[1], C.ink, 2.4);
+      if (epa && edge !== null && edge !== undefined) { const a = pts[edge], b = pts[(edge + 1) % pts.length]; D.line(...a, ...b, C.load, 4); }
+      if (pts) for (const p of pts) D.dotPx(X(p), Y(p), 3.6, C.ink); const [[, ylo], [, yhi]] = around(poly), mid = X([around(poly)[0][0] / 2 + around(poly)[1][0] / 2, 0]);
+      say(mid, View.Y(Math.max(yhi, c[1])) - 16, 'A − B', C.mom);
+      if (f) { arrow(c, f.d, 34, C.ink, 2.4); const w = at(f.w); D.dotPx(X(w), Y(w), 7, C.ink); D.dotPx(X(w), Y(w), 5, C.hi); say(mid, View.Y(Math.min(ylo, c[1])) + 18, f.phase === 'gjk' ? `GJK ${f.i}: ${f.reach < 0 ? 'can\'t reach the origin' : f.inside ? 'the origin is inside' : 'toward the origin'}` : `EPA ${f.i}: ${f.done ? 'on the outline' : 'push the edge out'}`, C.ink); }
+      if (last) { if (r.touch && r.depth > 1e-9) { const L = r.depth * View.s; if (L > 8) arrow(c, r.n, L, r.wrong ? C.load : C.good); say(mid, View.Y(Math.min(ylo, c[1])) + 18, r.wrong ? 'not the real outline' : small ? 'the shortest way out' : 'the shortest way from the origin to the outline', r.wrong ? C.load : C.good); } else say(mid, View.Y(Math.min(ylo, c[1])) + 18, r.touch ? 'the origin is on the outline' : 'the origin is outside', C.ink); }
+      D.dotPx(X(c), Y(c), 6, C.ink); D.dotPx(X(c), Y(c), 4, C.paper); if (!small || i === 0) say(X(c) + 10, Y(c) + 14, 'origin', C.ink, 'left');
+    }
+  },
+  _name: (v, p) => CONVEX_NAMES[Math.round(v[p + 's']) < 3 ? 0 : Math.round(v[p + 's'])].toLowerCase(),
+  _describe(S) { const v = S.w.v, n = (x, u) => said(x, u), one = (p, P) => { const k = this._name(v, p); return `Shape ${P} is ${k === 'ellipse' ? 'an' : 'a'} ${k}, ${n(v[p + 'w'])} m wide and ${n(v[p + 'h'])} m high, turned ${n(v[p + 'q'])}°, with its center at (${num(v[p + 'x'], 4, 'm')}, ${num(v[p + 'y'], 4, 'm')}) m.`; }; return `${one('a', 'A')} ${one('b', 'B')} Do they touch, and what is the shortest push that would separate them?`; },
+  _ask: () => ({ given: 'The kind, the size, the center, and the angle of each shape', find: 'Whether they touch, how deep, and the shortest push', assume: 'Everything is flat, and both shapes are convex: they have no dents' }),
+  _now(S) { const i = S.now.i, r = S.r, f = i >= 1 && i <= r.steps.length ? r.steps[i - 1] : null; return i === 0 ? 'the search is about to start.' : f ? `${f.phase === 'gjk' ? 'GJK' : 'EPA'} is in round ${f.i}.` : 'the search is over.'; },
+  _eqs(S, st) {
+    const r = S.r, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), pt = (p, u) => `(${n(p[0], u)}, ${n(p[1], u)})${u === '1' ? '' : ' m'}`, i = this._i(S), f = r.steps[clamp(i, 1, r.steps.length) - 1], e = r.e;
+    const eqs = eqRow('s_A(d) = the point of A with the largest p · d', go ? pt(f.sa, 'm') : '', 'the only question asked of a shape') + eqRow('w = s_A(d) − s_B(−d)', go ? `= ${pt(f.w, 'm')}` : '', go ? `the farthest point of A − B along d = ${pt(f.d, '1')}` : 'the farthest point of A − B along d') + eqRow('if w · d < 0, they are apart', go ? `w · d = ${n(Convex.dot(f.w, f.d))} m` : '', 'nothing in A − B reaches past the origin') + eqRow('touching = the origin is inside A − B', go ? (r.touch ? 'true' : 'false') : '', 'GJK: a triangle that holds the origin proves it')
+      + eqRow('dist = n · p', go && e ? `= ${n(Math.max(0, r.depth - (e.cut ? 0 : e.left)), 'm')} m` : '', 'EPA: from the origin to the nearest edge. p is an end of it') + eqRow('w · n − dist', go && e ? `= ${n(e.left, 'm')} m` : '', go && e && e.cut ? 'the outline is still this much farther out. EPA stopped too soon' : 'how much farther out the real outline is. Stop when it is almost 0') + eqRow('move B by depth × n', go && r.touch ? pt(r.push, 'm') : '', 'then they just touch');
+    const ref = r.touch !== null ? Math.max(...r.a.map(p => Convex.dot(p, r.n))) - Math.min(...r.b.map(p => Convex.dot(p, r.n))) : 0, round = !r.A.pts || !r.B.pts;
+    return { rows: [['touch?', r.touch === null ? 'too close to call' : r.touch ? 'yes' : 'no', ''], ['rounds of GJK', `${r.g.rounds}`, ''], ...(e ? [['rounds of EPA', `${e.rounds}`, ''], ['depth', n(r.depth, 'm'), 'm'], ['n', pt(r.n, '1'), ''], ['push B', pt(r.push, 'm').replace(/ m$/, ''), 'm']] : r.touch ? [] : [['gap, at least', n(r.g.gap || 0, 'm'), 'm']])], eqs,
+      check: e ? checkRow('overlap left after the push', r.after, 1e-9, 'the search run again, with B moved') + (round ? '' : checkRow('depth − overlap of the shadows along n', r.depth - ref, 1e-9, 'the corners\' shadows, as in Find the Gap')) : r.touch === false ? checkRow('shadows that overlap along d', Math.max(0, ref), 1e-9, 'a gap between the shadows proves that they are apart') : '' };
+  },
+  ledger() { return null; },
+  series(S) { const i = this._i(S), f = S.r.steps[clamp(i, 1, S.r.steps.length) - 1]; return f && f.phase === 'epa' ? [{ label: 'Origin to the nearest edge', value: f.dist, color: C.good, unit: 'm' }] : []; },
+  _answers(r) { const f = x => +(+x).toPrecision(7); return { touch: r.touch, gjk_rounds: r.g.rounds, ...(r.touch === false ? { gap_at_least_m: f(r.g.gap) } : {}), ...(r.e ? { epa_rounds: r.e.rounds, stopped_too_soon: r.wrong, depth_m: f(r.depth), normal_from_A_to_B: r.n.map(f), push_on_B_m: r.push.map(f), overlap_left_m: f(r.after) } : {}) }; },
+  hints: [['Look for the origin. Is it inside A − B?', 'Drag B until the shapes just touch, and look at the origin again.'], ['The farthest point of A − B comes from one point of A and one point of B.', 'B is asked the opposite way, because its points are subtracted.'], ['If w · d is below 0, even the farthest point is on the near side of the origin.', 'A triangle with the origin inside is proof that they touch.'], ['The nearest edge of the triangle may not be on the real outline. How could you check?', 'Ask for the farthest point along the edge\'s own normal.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench'; for (const [k, [t, list]] of Object.entries(CONVEX_PICKS)) { const now = k[1] === 's' && v[k] < 3 ? 0 : Math.round(v[k]), all = list.map(([x, y]) => [+x, y]); if (!all.some(x => x[0] === now)) all.push([now, String(now)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="cx-${k}">${t}</label><select id="cx-${k}">${all.map(([x, y]) => `<option value="${x}"${x === now ? ' selected' : ''}>${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); for (const k of Object.keys(CONVEX_PICKS)) { const s = d.querySelector(`#cx-${k}`); s.onchange = () => { Convexer.set(k, +s.value); const again = document.getElementById(`cx-${k}`); if (again) again.focus(); }; }
+    kindPanel(Convexer, box, 'cx', CONVEX_STARTS, CONVEX_SHOWN, CONVEX_KINDS);
   },
 });
 /* ===== Too fast to catch: the solver =====
@@ -3731,8 +3874,152 @@ ${warm ? `  for (const Contact& c : all)
 }
 `;
   },
+  /* any convex shape: one support function, GJK, and EPA */
+  convex(most = 60) {
+    return `#include <glm/glm.hpp>
+#include <algorithm>
+#include <cmath>
+#include <optional>
+#include <vector>
+using glm::vec2;
+
+// corners in order around the shape, in world
+// space, or none for an ellipse
+struct Shape {
+  std::vector<vec2> pts;
+  vec2 c{};         // center
+  vec2 half{};      // ellipse: half sizes
+  float angle = 0;  // ellipse: radians
+
+  // the point that is farthest along d
+  vec2 support(vec2 d) const {
+    if (!pts.empty()) {
+      vec2 best = pts[0];
+      for (vec2 p : pts)
+        if (glm::dot(p - best, d) > 0)
+          best = p;
+      return best;
+    }
+    vec2 i{std::cos(angle), std::sin(angle)};
+    vec2 j(-i.y, i.x);
+    vec2 e(glm::dot(d, i), glm::dot(d, j));
+    e = glm::normalize(e * half);
+    return c + i * (e.x * half.x) +
+           j * (e.y * half.y);
+  }
+};
+${this._hit}
+// the farthest point of A - B along d
+vec2 farthest(const Shape& a, const Shape& b,
+              vec2 d) {
+  return a.support(d) - b.support(-d);
+}
+float cross(vec2 a, vec2 b) {
+  return a.x * b.y - a.y * b.x;
+}
+// square to p-q, on the side away from r
+vec2 away(vec2 p, vec2 q, vec2 r) {
+  vec2 e = q - p;
+  vec2 n = glm::normalize(vec2(-e.y, e.x));
+  return glm::dot(n, r - p) > 0 ? -n : n;
+}
+const float TINY = 1e-6f;
+
+// GJK: is the origin inside A - B? If so, t
+// is a triangle that holds it, or is empty
+// when the shapes only just touch
+bool gjk(const Shape& a, const Shape& b,
+         std::vector<vec2>& t) {
+  vec2 d = a.c - b.c;
+  d = glm::length(d) > TINY
+          ? glm::normalize(d) : vec2(1, 0);
+  t = {farthest(a, b, d)};
+  if (glm::dot(t[0], d) < -TINY) return false;
+  if (glm::length(t[0]) < TINY) {
+    t.clear();
+    return true;
+  }
+  d = -glm::normalize(t[0]);
+  for (int i = 0; i < 60; ++i) {
+    vec2 w = farthest(a, b, d);
+    // nothing reaches past the origin: apart
+    float reach = glm::dot(w, d);
+    if (reach < -TINY) return false;
+    // nothing new: the origin is on an edge
+    float old = glm::dot(t[0], d);
+    if (reach - old < TINY) {
+      t.clear();
+      return true;
+    }
+    t.push_back(w);
+    if (t.size() == 2) {
+      // turn toward the origin
+      vec2 e = w - t[0];
+      vec2 m = glm::normalize(
+          vec2(-e.y, e.x));
+      d = glm::dot(m, w) > 0 ? -m : m;
+      continue;
+    }
+    vec2 n1 = away(w, t[1], t[0]);
+    vec2 n0 = away(w, t[0], t[1]);
+    if (glm::dot(n1, w) < 0) {
+      t.erase(t.begin());  // past this edge
+      d = n1;
+    } else if (glm::dot(n0, w) < 0) {
+      t.erase(t.begin() + 1);
+      d = n0;
+    } else {
+      return true;  // the origin is inside
+    }
+  }
+  t.clear();
+  return true;  // too close to call
+}
+
+// EPA: push out the edge nearest the origin,
+// until it is on the outline of A - B
+Hit epa(const Shape& a, const Shape& b,
+        std::vector<vec2> p, int most = 60) {
+  if (cross(p[1] - p[0], p[2] - p[0]) < 0)
+    std::swap(p[1], p[2]);
+  for (int i = 0;; ++i) {
+    size_t edge = 0;
+    float dist = INFINITY;
+    vec2 n(1, 0);
+    for (size_t k = 0; k < p.size(); ++k) {
+      vec2 e = p[(k + 1) % p.size()] - p[k];
+      if (glm::length(e) < TINY) continue;
+      vec2 m = glm::normalize(
+          vec2(e.y, -e.x));
+      float x = glm::dot(m, p[k]);
+      if (x < dist) {
+        dist = x;
+        n = m;
+        edge = k;
+      }
+    }
+    vec2 w = farthest(a, b, n);
+    float more = glm::dot(w, n) - dist;
+    // a curve is never exact: 0.1 mm will do
+    if (more <= 1e-4f)
+      return {n, dist + more};
+    if (i == most) return {n, dist};
+    p.insert(p.begin() + edge + 1, w);
+  }
+}
+
+// move b by n * depth to separate them
+std::optional<Hit> test(const Shape& a,
+                        const Shape& b) {
+  std::vector<vec2> t;
+  if (!gjk(a, b, t)) return std::nullopt;
+  if (t.empty()) return Hit{vec2(1, 0), 0};
+  return epa(a, b, t${most < 60 ? `, ${most}` : ''});
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -3800,6 +4087,12 @@ const Algo = {
         ...(s.warm ? [[2, 'c.jn, c.jt = its pushes from the last step', hit && was.length ? `${n(was[0].jn)} N·s` : '', hit && was.length > 0], [2, 'give them to both crates', '', hit && was.length > 0]] : [[2, 'c.jn = 0,  c.jt = 0   // no memory', '', hit]]),
         [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`, '', hit], [2, 'for each point c, from the floor up:'], [3, 'jt = clamp(c.jt - vt/Ktt, -mu*c.jn, mu*c.jn)', hit ? `${n(c.jt)} N·s` : '', hit], [3, 'give t * (jt - c.jt),  c.jt = jt', '', hit], [3, 'jn = max(0, c.jn + (c.want - vn) / Knn)', hit ? `${n(c.jn)} N·s` : '', hit], [3, 'give n * (jn - c.jn),  c.jn = jn', '', hit], [1, 'x += v * dt,  angle += w * dt'], [1, '// the floor now holds, in all', on ? `${n(floor)} N` : '']], after: `${hit ? 'The numbers are for the first point, after the last pass. ' : ''}To give a push is to change v and w of the crate above, and to change the one below the opposite way. vn and vt are worked out again at every visit.` };
     },
+    convex(S) {
+      const r = S.r, i = S.def._i(S), f = i >= 1 && i <= r.steps.length ? r.steps[i - 1] : null, last = i > r.steps.length, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, G = f && f.phase === 'gjk' ? f : null, E = f && f.phase === 'epa' ? f : null, m = Math.round(S.w.v.most), turn = G && G.reach >= 0 && !G.inside;
+      return { name: 'GJK and EPA', lines: [[0, 'far(d): return A.farthest(d) - B.farthest(-d)', f ? vec(f.w, 'm') : '', !!f], [0, '// GJK: is the origin inside A - B?'], [0, 'd = unit(A.center - B.center),  T = {}'], [0, 'repeat:', G ? `round ${G.i}` : ''], [1, 'w = far(d)', G ? `d = ${vec(G.d, '1')}` : '', !!G], [1, 'if dot(w, d) < 0: return apart', G ? `${n(G.reach)} m` : '', (!!G && G.reach < 0) || (last && r.touch === false)], [1, 'add w to T', G ? `${G.pts.length} ${G.pts.length === 1 ? 'point' : 'points'}` : '', !!G && G.reach >= 0], [1, 'if triangle T holds the origin: go to EPA', G && G.pts.length === 3 ? (G.inside ? 'yes' : 'no') : '', !!G && !!G.inside], [1, 'keep the edge of T that the origin is past', G && G.drop ? 'dropped a point' : '', !!turn && G.pts.length === 3], [1, 'd = square to T, toward the origin', '', !!turn],
+        [0, `// EPA: how deep?${m < 60 ? `   At most ${m} ${m === 1 ? 'round' : 'rounds'}` : ''}`], [0, 'repeat:', E ? `round ${E.i}` : ''], [1, 'find the edge of T nearest the origin', E ? `${E.pts.length} edges` : '', !!E], [1, 'n = its normal, pointing out', E ? vec(E.d, '1') : '', !!E], [1, 'dist = distance from the origin to it', E ? `${n(E.dist)} m` : '', !!E], [1, 'w = far(n)', E ? vec(E.w, 'm') : '', !!E], [1, 'if dot(w, n) - dist is almost 0:', E ? `${n(E.more)} m` : '', !!E && E.done], [2, 'return n, depth = dot(w, n)', last && r.e && !r.wrong ? `${n(r.depth)} m` : '', (!!E && E.done) || (last && !!r.e && !r.wrong)], [1, 'put w into T, between the ends of that edge', '', !!E && !E.done],
+        ...(m < 60 ? [[0, 'return n, depth = dist   // too soon', last && r.wrong ? `${n(r.depth)} m` : '', last && r.wrong]] : [])], after: 'A.farthest(d) is the point of A with the largest dot(p, d). It is the only line that depends on the kind of shape.' };
+    },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
       if (p.method === 'every') return { name: 'Every Pair', lines: [...near, [0, 'for i = 0 to n - 2:', `n = ${p.n}`], [1, 'for j = i + 1 to n - 1:'], [2, 'if near(i, j):', `${r.tests} tests`], [3, 'report a touching pair', `${r.touch.length} pairs`]] };
@@ -3859,6 +4152,10 @@ const NOTES = [
     sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
   { id: 'spin-impulse', title: 'An impulse that also turns a box', tags: 'angular impulse moment of inertia spin rotation off center arm rigid body', text: 'At the point of contact, a body moves at v + ω × r, where r is the arm from its center. The impulse is j = −(1 + e) v_n / (1/m_A + 1/m_B + (r_A × n)²/I_A + (r_B × n)²/I_B). It changes each velocity by j/m, and each spin by (r × n) j/I. With no arm, the last two terms are zero, and the bodies only move. A solid box has I = m (w² + h²)/12.',
     sources: [{ title: 'Collision Response and Coulomb Friction', url: 'https://gafferongames.com/post/collision_response_and_coulomb_friction/', by: 'Glenn Fiedler' }] },
+  { id: 'gjk', title: 'GJK: is the origin inside?', tags: 'gjk minkowski difference support simplex origin convex overlap', text: 'Subtract every point of B from every point of A, and you get a new convex shape. Two shapes touch exactly when the origin is inside it. GJK never builds that shape. It asks for the farthest point along a direction, and keeps up to three of those points. Each new direction aims at the origin. If the farthest point can\'t reach the origin, there is a gap. If a triangle of points holds the origin, the shapes touch.',
+    sources: [{ title: 'Computing Distance (slides, GDC 2010)', url: 'https://box2d.org/files/ErinCatto_GJK_GDC2010.pdf', by: 'Erin Catto' }] },
+  { id: 'epa', title: 'EPA: how deep, and which way?', tags: 'epa expanding polytope penetration depth normal ellipse', text: 'When GJK ends with the origin inside its triangle, the triangle\'s edges are usually not on the outline of A − B. EPA takes the edge nearest the origin, and asks for the farthest point along its normal. If that point is farther out, it joins the shape, and the edge splits in two. If not, the edge is on the outline, and its distance from the origin is the depth. Straight-sided shapes finish exactly. Curved ones only get closer, so an engine stops at a small tolerance.',
+    sources: [{ title: 'Efficient Incremental Penetration Depth Estimation between Convex Geometries (2023)', url: 'https://arxiv.org/abs/2304.07357', by: 'Wei Gao' }] },
   { id: 'contact-point', title: 'Finding the point of contact', tags: 'contact point corner edge manifold flat landing middle clipping', text: 'The overlap test gives a direction, but not a place. Look for the corners of each box that reach farthest along that direction. If one box has a single such corner, that corner is the point. If both have two, the boxes meet along an edge, and one push at the middle of the shared part gives a flat landing with no spin. Engines that stack boxes keep both ends of the edge instead, and solve for two pushes.', sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
   { id: 'manifold', title: 'Two points of contact', tags: 'contact manifold clipping reference incident side two points depth resting stacking', text: 'To find every point where two boxes meet, take the side that gave the way out, called the reference side. The side of the other box that faces it most is the incident side. Cut the incident side at the two ends of the reference side, and keep the ends that lie behind it. One or two points are left, each with its own depth. The set of points is called a contact manifold. A resting box needs both points, so that the two pushes can differ and hold it level.',
     sources: [{ title: 'Contact Manifolds (slides, GDC 2007)', url: 'https://box2d.org/files/ErinCatto_ContactManifolds_GDC2007.pdf', by: 'Erin Catto' }] },
