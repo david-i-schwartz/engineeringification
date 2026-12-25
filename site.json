@@ -5,11 +5,12 @@
     "name": "Engineeringification",
     "short": "ENG",
     "blurb": "every tool behind one icon",
-    "version": "0.3",
+    "version": "0.4",
     "date": "25 Dec 2026",
-    "changes": "One bar at the top holds the way back to DIS, Instructions, Saves, and the new Credits."
+    "changes": "Share, in the bar at the top, sends a link to this page or any tool by text or email. The tools have the same bar."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
+  "share": true,
   "parent": {
     "short": "DIS",
     "url": "https://david-i-schwartz.github.io/web-mobile-apps/"

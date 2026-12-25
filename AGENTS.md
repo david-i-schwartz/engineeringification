@@ -31,6 +31,7 @@ This site is public, and so is this repository. Only finished, shareable materia
    {"file": "src/mechanics-lab.html", "folder": "mechanics-lab", "code": "MOT", "name": "Mechanics Overlay Tutorial",
     "tagline": "One plain sentence about what it does.", "accent": "#B4532A"}
    ```
+   - `ribbon` and `share` (Manifest 1.18): the build puts one bar at the top of every page, with the way back and Share, so leave both out for most tools. `"ribbon": false` is only for a tool that fills the screen and hasn't left 53 px at the top for the bar; take it out once it has. `"share": false` leaves out Share. Never put the bar in the tool's own file.
    - `code`: 2 to 6 capital letters or digits. It's drawn as beads on the Home Screen icon.
    - `accent`: the tool's main colour. If you leave it out, the build uses the page's `--accent` colour, or teal.
 5. **Build**, from the repository's top folder:
