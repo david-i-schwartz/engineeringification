@@ -495,6 +495,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.24</b> (25 Dec 2026): Motion and forces from formulas and graphs: five new scenes, with 47 examples. Motion From a Formula or a Graph: an acceleration that depends on time, speed, or place, and graphs of acceleration or speed that you draw by dragging. A Path From Formulas: x and y as formulas in time, or a car on a curved road, with the speed, the two parts of the acceleration, and the radius of the bend. Out Along the Arm, and Around: motion with r and θ, the push of a robot arm, and a slotted arm that drives a pin along a groove. A Push That Changes: a force that changes with time or distance, as a formula or a graph, with friction that may hold the block at first, and a torque that changes with time. Drag and Terminal Speed: falling, being thrown upward, or coasting, with drag that grows with the speed, its square, or both.</li>
             <li><b>1.23</b> (25 Dec 2026): Rigid bodies moving in a plane: four new scenes, with 40 examples. Sliding Bars and Rolling Wheels: a ladder or any bar whose ends slide, any point of a rolling wheel, and a wheel that drags a rod, with speeds and accelerations. Pull a Spool, Drop a Yo-Yo: a spool pulled by a cord or driven by a torque, on level ground or a slope, a body that unwinds from a cord, a hanging block that pulls a roller, and a ball that skids before it rolls. Speed Up Without Tipping: axle loads and the hardest start of a car, a crate that is pushed, and a body or a crate that swings on two parallel arms. Cut It, Drop It, or Bump It: a bar when one of its cords is cut, a hinged bar with a spring, a falling bar that lands on a peg, and a wheel that meets a curb. Three new glossary words. Four corrections. Why Does It Shake?: the line that adds up both bearings' forces also counted distance along the shaft, so its total was too large; the bearing forces themselves were right. Beam With an Overhang: a load or a support typed to four or more decimals was left out. Ballistic Pendulum: a block that swings past level now falls when the cords go slack, and one that is fast enough goes all the way around. Write the Energies, Get the Motion: a cart whose pendulum starts above level rolls farther than was shown. Formulas, wording, or rounding are clearer in five other scenes.</li>
             <li><b>1.22</b> (24 Dec 2026): Corrections, found by checking the app with separate math. In Build Your Own, a hanging block used to fall straight through another block, or a track, in its way. Now the motion stops where they meet, and the message says so. A build that starts with parts overlapping says which ones to move. A linkage that locks now gives the output link's whole swing: it used to stop half a degree of crank short, which could cut many degrees off. A thrown cube, or any box spun so that it holds its axis, no longer says that it wobbles, and a top says which way it swings around.</li>
             <li><b>1.21</b> (24 Dec 2026): Easier to read, with no new scenes. In every scene and example, names and numbers in the picture no longer cover each other or run off the edge, and the smallest ones are larger. On a phone, the result now sits under the picture instead of on top of it. Problems you build show your numbers as you would write them: 2 m, not 2.000 m. Clearer wording in many problems, results, and hints, US spelling throughout, and long heights in kilometers. Scenes with only one tool no longer show a tool button.</li>
@@ -800,7 +801,7 @@ const APP = {
   },
   /* for tests and for tinkering in the console */
   expose: () => ({
-    kindStore, kindPanel, Space, Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS, Truss3, Rig3, SPACE_STARTS, Tie3, Web, TIE_STARTS, Mom3, Torq, MOM_STARTS, Body3, Slab, BODY_STARTS, Fly3, Flyer, FLY_STARTS, Frame2, Works, FRAME_STARTS, Grip, Rub, GRIP_STARTS, Area2, Shop, AREA_STARTS, Hydro, Tank, FLUID_STARTS, FLUID_FIELDS, Rope, Line, HANG_STARTS, HANG_FIELDS, Inert, Forge, MASS_STARTS, MASS_FIELDS, Sum2, Tally, SUM_STARTS, SUM_FIELDS, Straight, Track, LINE_STARTS, LINE_FIELDS, Linked, Tackle, LINK_STARTS, LINK_FIELDS, Relative, Drift, RELM_STARTS, RELM_FIELDS, Watts, Hoist, POWR_STARTS, POWR_FIELDS, Kepler, Whirl, AMOM_STARTS, AMOM_FIELDS, Vib, Shaker, VIBE_STARTS, VIBE_FIELDS, Spin, Axle, SPIN_STARTS, SPIN_FIELDS, Hit, Bump, HIT_STARTS, HIT_FIELDS, Roll, Hill, ROLL_STARTS, ROLL_FIELDS, Glide, Slider, GLD_STARTS, GLD_FIELDS, Reel, Winch, REL_STARTS, REL_FIELDS, Hauler, Mover, CARY_STARTS, CARY_FIELDS, Dropper, Letter, LETG_STARTS, LETG_FIELDS, Turn, Bend, TURN_STARTS, TURN_FIELDS, Mach, Lathe, MACH_STARTS, MACH_FIELDS,
+    kindStore, kindPanel, Space, Bench, Lab, BENCH_STARTS, Engines, EngineAdapters, EngineRead, Curve, Course, COURSE_STARTS, Truss, Rig, TRUSS_STARTS, Girder, Span, BEAM_STARTS, Truss3, Rig3, SPACE_STARTS, Tie3, Web, TIE_STARTS, Mom3, Torq, MOM_STARTS, Body3, Slab, BODY_STARTS, Fly3, Flyer, FLY_STARTS, Frame2, Works, FRAME_STARTS, Grip, Rub, GRIP_STARTS, Area2, Shop, AREA_STARTS, Hydro, Tank, FLUID_STARTS, FLUID_FIELDS, Rope, Line, HANG_STARTS, HANG_FIELDS, Inert, Forge, MASS_STARTS, MASS_FIELDS, Sum2, Tally, SUM_STARTS, SUM_FIELDS, Straight, Track, LINE_STARTS, LINE_FIELDS, Linked, Tackle, LINK_STARTS, LINK_FIELDS, Relative, Drift, RELM_STARTS, RELM_FIELDS, Watts, Hoist, POWR_STARTS, POWR_FIELDS, Kepler, Whirl, AMOM_STARTS, AMOM_FIELDS, Vib, Shaker, VIBE_STARTS, VIBE_FIELDS, Spin, Axle, SPIN_STARTS, SPIN_FIELDS, Hit, Bump, HIT_STARTS, HIT_FIELDS, Roll, Hill, ROLL_STARTS, ROLL_FIELDS, Glide, Slider, GLD_STARTS, GLD_FIELDS, Reel, Winch, REL_STARTS, REL_FIELDS, Hauler, Mover, CARY_STARTS, CARY_FIELDS, Dropper, Letter, LETG_STARTS, LETG_FIELDS, Given, Giver, GIVN_STARTS, GIVN_FIELDS, Arcs, Arcer, ARCS_STARTS, ARCS_FIELDS, Polar, Swivel, POLR_STARTS, POLR_FIELDS, Vary, Varier, VARY_STARTS, VARY_FIELDS, Drag, Parachute, DRAG_STARTS, DRAG_FIELDS, Turn, Bend, TURN_STARTS, TURN_FIELDS, Mach, Lathe, MACH_STARTS, MACH_FIELDS,
   }),
 };
 /* Until 1.18 the site kept this edition's offline copy under its old short name. Clear that copy, or a weak connection could bring the old version back. */
@@ -936,13 +937,13 @@ function segDist(px, py, ax, ay, bx, by) {
 const Units = (() => {
   const FT = 0.3048, IN = 0.0254, LBM = 0.45359237, LBF = LBM * 9.80665, SLUG = LBF / FT;
   const SI = { m: 1, mm: 1e-3, cm: 1e-2, km: 1e3, kg: 1, g: 1e-3, N: 1, kN: 1e3, 'N·m': 1, 'kN·m': 1e3, 'N/m': 1, 'kN/m': 1e3, J: 1, kJ: 1e3, W: 1, kW: 1e3, Pa: 1, kPa: 1e3, MPa: 1e6,
-    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'km²/s²': 1e6, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3, 'kg·mm': 1e-3 };
+    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'km²/s²': 1e6, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3, 'kg·mm': 1e-3, 'm/s³': 1, 'm/s⁴': 1, '1/m': 1, '1/m²': 1, '1/(m·s²)': 1, 'N/s': 1, 'N/s²': 1, 'N/m²': 1, 'N·m/s': 1, 'N·m/s²': 1, 'N·m·s': 1 };
   const US = { ft: FT, in: IN, mi: 5280 * FT, slug: SLUG, lbm: LBM, lbf: LBF, kip: 1e3 * LBF, 'lbf·ft': LBF * FT, 'kip·ft': 1e3 * LBF * FT, 'lbf/ft': LBF / FT, 'kip/ft': 1e3 * LBF / FT, 'ft·lbf': LBF * FT, 'ft·lbf/s': LBF * FT, hp: 550 * LBF * FT,
     psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, 'in/s': IN, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'mi²/s²': (5280 * FT) ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
-    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'lbm·in': LBM * IN, 'gal/min': 231 * IN ** 3 / 60 };
+    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'lbm·in': LBM * IN, 'ft/s³': FT, 'ft/s⁴': FT, '1/ft': 1 / FT, '1/ft²': 1 / FT ** 2, '1/(ft·s²)': 1 / FT, 'lbf/s': LBF, 'lbf/s²': LBF, 'lbf/ft²': LBF / FT ** 2, 'lbf·ft/s': LBF * FT, 'lbf·ft/s²': LBF * FT, 'lbf·ft·s': LBF * FT, 'gal/min': 231 * IN ** 3 / 60 };
   const TO = { m: 'ft', mm: 'in', cm: 'in', km: 'mi', kg: 'slug', g: 'lbm', N: 'lbf', kN: 'kip', 'N·m': 'lbf·ft', 'kN·m': 'kip·ft', 'N/m': 'lbf/ft', 'kN/m': 'kip/ft', J: 'ft·lbf', kJ: 'ft·lbf', W: 'ft·lbf/s', kW: 'hp', Pa: 'psi', kPa: 'psi', MPa: 'psi',
-    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'km²/s²': 'mi²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min', 'kg·mm': 'lbm·in' };
-  const LIST = Object.keys(SI), esc1 = s => s.replace(/[/]/g, '\\/'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
+    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'km²/s²': 'mi²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min', 'kg·mm': 'lbm·in', 'm/s³': 'ft/s³', 'm/s⁴': 'ft/s⁴', '1/m': '1/ft', '1/m²': '1/ft²', '1/(m·s²)': '1/(ft·s²)', 'N/s': 'lbf/s', 'N/s²': 'lbf/s²', 'N/m²': 'lbf/ft²', 'N·m/s': 'lbf·ft/s', 'N·m/s²': 'lbf·ft/s²', 'N·m·s': 'lbf·ft·s' };
+  const LIST = Object.keys(SI), esc1 = s => s.replace(/[/()]/g, '\\$&'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
   const END = '(?![A-Za-z0-9_·/²³⁴⁵′Α-Ωα-ω])';
   const key = 'mol:units', S0 = '\uE000', S1 = '\uE001', OFF = 0xE100;
   const o = {
@@ -4628,6 +4629,11 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   mass: ['Mass Moments of Inertia', 'math rotation rotational spin center centre of mass radius of gyration parallel axis'],
   prin: ['Which Way Does It Want to Spin?', 'math inertia matrix tensor products of inertia principal axes ellipsoid parallel axis rotation 3d rigid body eigenvalue'],
   line: ['Speed Up, Brake, and Catch Up', 'kinematics velocity acceleration position stopping distance graph'],
+  given: ['Motion From a Formula or a Graph', 'kinematics velocity acceleration position variable changing function of time speed place integrate integral calculus v dv dx area slope motion graphs a-t v-t v-s rectilinear'],
+  curve: ['A Path From Formulas', 'kinematics curvilinear motion x(t) y(t) parametric function radius of curvature normal tangential components acceleration parabola road car hill dip velocity vector calculus'],
+  polar: ['Out Along the Arm, and Around', 'kinematics kinetics polar cylindrical coordinates radial transverse components r theta spiral cardioid cam slotted arm pin groove robot coriolis forces psi'],
+  vary: ['A Push That Changes', 'impulse momentum work energy variable force function of time distance position graph area under curve kick torque angular impulse static kinetic friction integral'],
+  drag: ['Drag and Terminal Speed', 'air water resistance skydiver parachute falling body velocity squared linear quadratic boat coast top speed differential equation'],
   path: ['Curves and Flight', 'kinematics projectile gravity loop pendulum normal force curve energy'],
   motion3: ['Motion in 3D', 'kinematics projectile gravity vector helix cylindrical coordinates conical pendulum'],
   move3: ['Turn, Slide, and Reach', 'kinematics rigid body 3d screw chasles theorem angular velocity addition coriolis moving frame crane robot arm wheel derivative vector'],
@@ -4692,9 +4698,9 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
 const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro', 'prin', 'tumble', 'balance', 'move3', 'pappus', 'torsion']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
   ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'pappus', 'mass', 'prin']]]],
-  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'path']], ['Space and Moving Observers', ['motion3', 'move3', 'rel', 'ride']], ['Machines That Turn', ['planar', 'linkage', 'gears', 'belt']]]],
+  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'given', 'curve', 'polar', 'path']], ['Space and Moving Observers', ['motion3', 'move3', 'rel', 'ride']], ['Machines That Turn', ['planar', 'linkage', 'gears', 'belt']]]],
   ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge']], ['Fluids at Rest', ['fluid']]]],
-  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn', 'carry']], ['Turning and Rolling', ['spin', 'roll', 'pull', 'balance', 'gyro', 'tumble']], ['Springs and Vibrations', ['vibe', 'torsion', 'pair']], ['Lagrange and Hamilton', ['quick', 'lagr', 'phase', 'slow']], ['Orbits and Many Bodies', ['cent', 'bodies']]]],
+  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn', 'vary', 'drag', 'carry']], ['Turning and Rolling', ['spin', 'roll', 'pull', 'balance', 'gyro', 'tumble']], ['Springs and Vibrations', ['vibe', 'torsion', 'pair']], ['Lagrange and Hamilton', ['quick', 'lagr', 'phase', 'slow']], ['Orbits and Many Bodies', ['cent', 'bodies']]]],
   ['Conservation Laws', 'What stays the same?', [['Mass in Motion', ['flow', 'rocket']], ['Energy, Work, and Power', ['power', 'field', 'springs']], ['Linear Momentum', ['pieces', 'collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit', 'offhit', 'letgo']]]],
   ['Game Physics', 'How does an engine fake it?', []],
 ];
@@ -4704,7 +4710,7 @@ const COURSES = { // textbook order
     ['Forces on a Particle', ['cable', 'result', 'cables3']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
     ['Beams and Cables', ['beam', 'girder', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'pappus', 'mass', 'fluid']], ['Virtual Work and Stability', ['nudge']]],
   dynamics: [
-    ['Motion of a Particle', ['line', 'path', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'power', 'field', 'springs']], ['Impulse and Momentum', ['pieces', 'collision', 'cradle', 'ballistic', 'hit', 'orbit', 'offhit', 'flow', 'rocket']],
+    ['Motion of a Particle', ['line', 'given', 'curve', 'path', 'polar', 'motion3', 'rel', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'vary', 'drag', 'power', 'field', 'springs']], ['Impulse and Momentum', ['pieces', 'collision', 'cradle', 'ballistic', 'hit', 'orbit', 'offhit', 'flow', 'rocket']],
     ['Rigid Bodies in Motion', ['planar', 'linkage', 'gears', 'belt', 'ride', 'move3', 'carry', 'spin', 'roll', 'pull', 'letgo', 'prin', 'balance', 'gyro', 'tumble']], ['Vibrations', ['vibe', 'torsion', 'pair']], ['Modern Methods', ['quick', 'lagr', 'phase', 'slow', 'cent', 'bodies']]],
 };
 const FIND_VIEWS = { ideas: 'Big Ideas', statics: 'Statics Course', dynamics: 'Dynamics Course' };
@@ -4814,7 +4820,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["power", "rays"], "scalar product angle"],
     ["Cross Product", "A × B", "Multiplies two vectors into a third, at right angles to both. It gives the moment of a force in 3D: M = r × F.", ["moment3", "planes"], "vector product right hand"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", ["incline", "motion3", "coords"], "axes origin frame cartesian"],
-    ["Polar Coordinates", "r, θ", "Describing a point by its distance and its angle, in place of x and y. They suit anything that turns about a center.", ["orbit", "coords"], "cylindrical angle"],
+    ["Polar Coordinates", "r, θ", "Describing a point by its distance and its angle, in place of x and y. They suit anything that turns about a center.", ["orbit", "coords", "polar"], "cylindrical angle"],
     ["Cylindrical Coordinates", "r, θ, z", "Polar coordinates on the floor, plus a height. They suit anything that turns about one axis, such as a crane or a screw.", ["coords3", "motion3"], "3d pole axis"],
     ["Spherical Coordinates", "ρ, θ, φ", "A point in space from one distance and two angles, as on a globe. Books disagree on which angle gets which letter, so check the picture first.", ["coords3"], "3d azimuth elevation latitude radar"],
     ["Turned Axes", "x′, y′", "Axes turned to suit the problem, such as one along a ramp and one straight out of it. The numbers for a point or a force change, but the point and the force don’t.", ["coords", "incline"], "rotated rotate tilted frame transform"],
@@ -4838,18 +4844,18 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Pappus’s Theorems", "", "A quick way to a volume or a surface made by turning a flat shape: its area, or its edge length, times the distance its centroid travels.", ["pappus"], "guldinus solid of revolution"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Kinematics", "", "Describing motion, with no question of what causes it: where, how fast, and how the speed changes.", ["line", "path", "planar"], "describe"],
+    ["Kinematics", "", "Describing motion, with no question of what causes it: where, how fast, and how the speed changes.", ["line", "path", "planar", "given"], "describe"],
     ["Particle", "", "A body whose size and turning we can ignore. A truck can be a particle on a long trip, but not when it tips over.", ["line", "cable"], "point"],
     ["Displacement", "Δx", "The change in position, with its direction. Walk around the block and your distance is one lap, but your displacement is zero.", ["line"], "distance position"],
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["line", "rel"], "speed"],
-    ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["line", "turn"], "speed up slow down deceleration"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["line", "rel", "given", "curve", "polar"], "speed"],
+    ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["line", "turn", "given", "curve", "polar"], "speed up slow down deceleration"],
     ["Free Fall", "", "Motion with gravity as the only force. Without air, every body falls with the same acceleration.", ["path", "hit"], "gravity drop"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", ["path", "motion3"], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["path", "motion3"], "throw launch trajectory parabola"],
     ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["rel"], "frame observer boat"],
     ["Frame of Reference", "", "The place you measure motion from, such as the ground or a moving train. Newton’s second law works as written in any frame that isn’t speeding up or turning.", ["rel", "ride"], "observer inertial"],
-    ["Normal and Tangential Parts", "a_n, a_t", "The two jobs of acceleration on a curve. The tangential part changes the speed, and the normal part, v²/ρ toward the center, changes the direction.", ["turn", "path"], "curve centripetal components"],
-    ["Radius of Curvature", "ρ", "The radius of the circle that best fits a curve at one point. A tight bend has a small one.", ["turn", "path"], "curve bend"],
+    ["Normal and Tangential Parts", "a_n, a_t", "The two jobs of acceleration on a curve. The tangential part changes the speed, and the normal part, v²/ρ toward the center, changes the direction.", ["turn", "path", "curve"], "curve centripetal components"],
+    ["Radius of Curvature", "ρ", "The radius of the circle that best fits a curve at one point. A tight bend has a small one.", ["turn", "path", "curve"], "curve bend"],
     ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "roll", "gears", "planar"], "rotation spin rpm omega"],
     ["Angular Acceleration", "α", "How fast the turning speeds up or slows down, in radians per second squared.", ["spin", "roll", "pull"], "rotation spin alpha"],
     ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll", "linkage", "offhit", "planar"], "instantaneous center rotation"],
@@ -4857,7 +4863,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["General Plane Motion", "v_B = v_A + ω r", "Moving and turning at once, with every point staying in its own flat plane. The velocity of one point is that of another, plus ω times the distance between them, square to the line that joins them.", ["planar", "letgo"], "rigid body relative velocity rolling ladder"],
     ["Dependent Motion", "", "Motion linked by a rope or a rod of fixed length. If one end of a rope over a fixed pulley goes down 1 m, the other end comes up 1 m.", ["link", "build"], "constraint pulley rope"],
     ["Degree of Freedom", "", "One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.", ["pair"], "dof constraint"],
-    ["Coriolis Effect", "2 u ω", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round. Its size is twice the sliding speed times the turning rate.", ["linkage", "ride"], "rotating frame acceleration slot"],
+    ["Coriolis Effect", "2 u ω", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round. Its size is twice the sliding speed times the turning rate.", ["linkage", "ride", "polar"], "rotating frame acceleration slot"],
     ["Centrifugal Effect", "ω² r", "In a turning frame, things seem to be pushed outward. Seen from the ground, nothing pushes them: they only try to keep going straight. Its size is the turning rate squared times the distance from the center.", ["ride"], "rotating frame force outward"],
     ["Euler Angles", "φ, θ, ψ", "Three turns, one after another, that give any tilt and heading of a body in space.", ["tumble", "gyro"], "orientation yaw pitch roll rotation"],
     ["Gimbal Lock", "", "The spot where two of the three Euler angles turn about the same line, so one way of turning is lost. The body can still turn; the three numbers can’t follow it.", ["tumble"], "euler angles orientation quaternion"],
@@ -4889,7 +4895,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Bending Moment", "M", "The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.", ["beam", "girder"], "beam diagram"],
     ["Catenary", "", "The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.", ["hang"], "cable parabola sag"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["incline", "turn"], "contact"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "tip", "belt", "pull"], "static kinetic slip"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "tip", "belt", "pull", "vary"], "static kinetic slip"],
     ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["incline", "grip"], "mu static kinetic"],
     ["Belt Friction", "T₂ = T₁ e^(μβ)", "Why a rope wrapped around a post holds so much: the tension it can hold grows with every bit of wrap, whatever the size of the post. The angle β is in radians.", ["grip", "belt"], "capstan rope wrap"],
     ["Tipping", "tan θ = b / h", "A body tips when its support would have to push from outside the base. A block on a ramp tips when its weight points past the lower corner. It slides first if that takes less.", ["tip", "grip", "carry"], "rollover overturn stability topple base"],
@@ -4910,7 +4916,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Newton’s Third Law", "", "If A pushes on B, B pushes back on A just as hard, the opposite way. The two forces act on different bodies, so they never cancel on one free-body diagram.", ["collision", "build"], "action reaction law pair"],
     ["Net Force", "ΣF", "What is left after all the forces on a body are added as vectors. It sets the acceleration.", ["build", "incline"], "sum resultant unbalanced"],
     ["Centripetal Force", "m v²/r", "Not a new force, but the name for whatever real forces point toward the center and bend the path: tension, friction, gravity, or a push from a wall.", ["turn"], "circular curve centrifugal"],
-    ["Torque and Spin", "ΣM = I α", "Newton’s second law for turning: the moments about a fixed axis, or about the center of mass, add up to the moment of inertia times the angular acceleration.", ["spin", "roll"], "moment rotation"],
+    ["Torque and Spin", "ΣM = I α", "Newton’s second law for turning: the moments about a fixed axis, or about the center of mass, add up to the moment of inertia times the angular acceleration.", ["spin", "roll", "vary"], "moment rotation"],
     ["Precession", "Ω", "The slow swing of a spinning body’s axis when a moment pushes on it, like a leaning top that goes around and doesn’t fall. The faster the spin, the slower the swing.", ["gyro", "tumble"], "gyroscope gyroscopic top wheel wobble"],
     ["Rigid Body", "", "A body whose size matters and whose shape doesn’t change. It can move and turn at once.", ["spin", "roll", "pull", "letgo"], "rotation"],
     ["Rolling Without Slipping", "v = ω r", "Rolling where the touching point doesn’t slide. The friction there can be anything up to μs N, and it does no work.", ["roll", "pull", "planar"], "wheel friction"],
@@ -4924,7 +4930,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Resonance", "", "Large swings that build up when a push comes at close to the natural frequency. Damping keeps them down.", ["vibe", "pair"], "vibration forced"],
     ["Normal Mode", "", "A way for several connected things to swing so that all of them keep one rhythm. Two things tied together have two modes, and any free swing of theirs is a mix of the two.", ["pair"], "mode shape coupled vibration degrees of freedom"],
     ["Beats", "", "What you get when two rhythms that are almost the same add up. They drift in and out of step, so the motion slowly grows and fades, or passes back and forth.", ["pair"], "beat frequency coupled"],
-    ["Terminal Speed", "", "The steady speed of a falling body once air drag has grown as large as its weight.", [], "drag velocity air"],
+    ["Terminal Speed", "", "The steady speed of a falling body once air drag has grown as large as its weight.", ["drag"], "drag velocity air"],
     ["Nutation", "", "The quick nodding of a spinning body’s axis on top of its slow precession.", ["tumble", "gyro"], "gyroscope top wobble"],
     ["Euler’s Equations", "", "The rule for how a rigid body turns, written along its own principal axes. They show why a spin about the middle axis isn’t steady.", ["tumble", "balance"], "rigid body rotation moment 3d"],
     ["Static and Dynamic Balance", "", "A wheel in static balance has its center of mass on the axle. In dynamic balance, its mass is also spread so that the axle isn’t rocked when it spins.", ["balance"], "shake unbalance rotor wheel weights"],
@@ -4947,16 +4953,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Steady Flow", "", "Flow that looks the same at every moment. The water changes, but at any one spot the speed and pressure stay the same, so as much mass comes out each second as goes in.", ["flow"], "fluid pipe continuity"],
     ["Bernoulli’s Equation", "", "Along a steady flow with no friction, the pressure, the energy of motion, and the energy of height in each cubic metre add up to the same total. Where the flow speeds up on the level, its pressure drops.", ["flow"], "pressure fluid speed energy"],
     ["Thrust", "", "The push you get by throwing mass the other way. A rocket’s is the mass it burns each second times the speed of its gas. A propeller’s is the air it moves each second times the speed it gives that air.", ["rocket", "flow"], "rocket propeller jet drone momentum"],
-    ["Work", "U", "Force times the distance moved along it. Units: J (N·m) or ft·lbf. A force at right angles to the motion does no work.", ["power", "springs", "field"], "energy joule"],
+    ["Work", "U", "Force times the distance moved along it. Units: J (N·m) or ft·lbf. A force at right angles to the motion does no work.", ["power", "springs", "field", "vary"], "energy joule"],
     ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["springs", "power"], "joule"],
     ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["springs", "roll"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["springs", "path", "nudge"], "gravity spring stored elastic"],
-    ["Work-Energy Principle", "", "The total work done on a particle equals its change in kinetic energy. Use it when a problem gives distances and asks for speeds.", ["springs", "power", "letgo"], "theorem"],
+    ["Work-Energy Principle", "", "The total work done on a particle equals its change in kinetic energy. Use it when a problem gives distances and asks for speeds.", ["springs", "power", "letgo", "vary"], "theorem"],
     ["Conservative Force", "", "A force whose work depends only on where you start and end, such as gravity or a spring. Friction isn’t one: the longer the path, the more it takes.", ["springs", "path", "field"], "energy friction"],
     ["Power", "P = F v", "How fast work is done, in watts (J/s) or horsepower. One horsepower is 550 ft·lbf/s, or about 746 W.", ["power", "belt", "flow"], "watt horsepower hp"],
     ["Efficiency", "η", "Useful power out, divided by power in. In a real machine it is always less than 1.", ["power", "screw", "flow"], "loss"],
     ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["collision", "ballistic", "hit", "flow", "rocket"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["collision", "hit", "offhit", "letgo"], "momentum"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["collision", "hit", "offhit", "letgo", "vary"], "momentum"],
     ["Center of Percussion", "2 L / 3", "The point where a hit gives the pivot no jolt, often called the sweet spot of a bat. For a thin, even rod held at one end, it is two thirds of the way along.", ["offhit"], "sweet spot bat pivot hit off center"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", ["collision", "cradle"], "impact bounce"],
     ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["hit", "collision", "offhit", "letgo"], "bounce impact elastic"],
@@ -9436,6 +9442,87 @@ function pen3(D, pane, words) {
   };
   return T;
 }
+/* ===== Formulas a student can type in as numbers =====
+   Poly is a power formula c0 + c1 x + c2 x² + …, kept as the list [c0, c1, c2, …]. Ric follows a speed whose rate is c0 + c1 v + c2 v².
+   Leg is one trip along a line when the acceleration is a power formula of the place. Nothing here draws. */
+const Poly = {
+  at(c, x) { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * x + c[i]; return s; },
+  der: c => (c.length < 2 ? [0] : c.slice(1).map((k, i) => k * (i + 1))),
+  int: (c, start = 0) => [start, ...c.map((k, i) => k / (i + 1))],
+  add: (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => (a[i] || 0) + (b[i] || 0)),
+  times: (c, k) => c.map(x => x * k),
+  /* the same curve, measured from a new zero h along x */
+  shift(c, h) { const out = []; let d = c, f = 1; for (let i = 0; i < c.length; i++) { out.push(this.at(d, h) / f); d = this.der(d); f *= i + 1; } return out; },
+  line: (a, b, T) => [a, (b - a) / T],
+  /* every place between a and b where it is zero, in order. A place where it only touches zero counts too. */
+  roots(c, a, b) {
+    c = c.slice(); while (c.length > 1 && c[c.length - 1] === 0) c.pop(); if (c.length < 2 || !(b > a)) return [];
+    const m = Math.max(Math.abs(a), Math.abs(b)), size = c.reduce((s, k, i) => s + Math.abs(k) * m ** i, 0), eps = 1e-13 * size; if (!size) return [];
+    const near = x => Math.abs(this.at(c, x)) <= Math.max(eps, 0), cut = [a, ...this.roots(this.der(c), a, b), b], out = [], put = x => { if (!out.length || x - out[out.length - 1] > 1e-9 * (b - a)) out.push(x); };
+    for (let i = 0; i < cut.length; i++) {
+      if (near(cut[i])) put(cut[i]); if (i === cut.length - 1) break;
+      let lo = cut[i], hi = cut[i + 1]; const s = Math.sign(this.at(c, lo)); if (near(lo) || near(hi) || s === Math.sign(this.at(c, hi))) continue;
+      for (let k = 0; k < 200 && hi - lo > 1e-16 * m; k++) { const x = (lo + hi) / 2; if (x === lo || x === hi) break; if (Math.sign(this.at(c, x)) === s) lo = x; else hi = x; } put((lo + hi) / 2);
+    }
+    return out;
+  },
+  /* the lowest and highest values between a and b, and where they are */
+  range(c, a, b) { const x = [a, ...this.roots(this.der(c), a, b), b].map(z => [this.at(c, z), z]); return { lo: x.reduce((p, q) => (q[0] < p[0] ? q : p)), hi: x.reduce((p, q) => (q[0] > p[0] ? q : p)) }; },
+  /* the area under f from a to b, from n strips with ten looks at each */
+  /* the same, with thinner strips wherever the curve needs them, until halving a strip changes nothing worth tol */
+  sure(f, a, b, tol, depth = 26) { const go = (a, b, s, d) => { const m = (a + b) / 2, l = this.area(f, a, m, 1), r = this.area(f, m, b, 1); return d <= 0 || Math.abs(l + r - s) <= tol / 64 ? l + r : go(a, m, l, d - 1) + go(m, b, r, d - 1); }; if (!(b > a)) return 0; let s = 0, x = a; for (let i = 24; i >= 0; i--) { const y = i ? a + (b - a) * 2 ** -i : b; s += go(x, y, this.area(f, x, y, 1), depth); x = y; } return s; }, /* the strips start thin, because a motion often changes fastest at the start */
+  area(f, a, b, n = 48) { const X = [0.14887433898163122, 0.4333953941292472, 0.6794095682990244, 0.8650633666889845, 0.9739065285171717], W = [0.29552422471475287, 0.26926671930999635, 0.21908636251598204, 0.1494513491505806, 0.06667134430868814], h = (b - a) / n / 2; let s = 0; for (let i = 0; i < n; i++) { const m = a + (2 * i + 1) * h; for (let k = 0; k < 5; k++) s += W[k] * (f(m - X[k] * h) + f(m + X[k] * h)); } return s * h; },
+};
+const Ric = {
+  _d(c) { return c[1] * c[1] / 4 - c[0] * c[2]; },
+  /* Th plays the part of time: tanh(δ t) / δ, tan(δ t) / δ, or t. Then v = (v0 + Th γ) / (1 + Th β). */
+  _k(c, v0) { return { b: -c[1] / 2 - c[2] * v0, g: c[1] * v0 / 2 + c[0], d: this._d(c) }; },
+  _cs(d, t) { if (Math.abs(d) * t * t < 1e-12) return [1, t * (1 + d * t * t / 6), 0]; const w = Math.sqrt(Math.abs(d)); if (d < 0) return [Math.cos(w * t), Math.sin(w * t) / w, 0]; const z = w * t; return [1, Math.tanh(z) / w, z + Math.log1p(Math.exp(-2 * z)) - Math.LN2]; },
+  _rate: (c, v) => c[0] + c[1] * v + c[2] * v * v,
+  /* the bottom of that fraction. When the speed is growing, its two parts nearly cancel, so it is written another way */
+  _low(c, v0, k, t) { const [C, S] = this._cs(k.d, t); if (k.d > 0 && k.b < 0) { const w = Math.sqrt(k.d), e = Math.exp(-2 * w * t), up = -c[2] * this._rate(c, v0) / (w - k.b); return (up / w * (1 - e) + 2 * e) / (1 + e); } return C + S * k.b; },
+  v(c, v0, t) {
+    if (this._rate(c, v0) === 0) return v0; if (c[2] === 0) { const z = c[1] * t; return v0 * Math.exp(z) + c[0] * (Math.abs(z) < 1e-9 ? t * (1 + z / 2) : Math.expm1(z) / c[1]); }
+    const k = this._k(c, v0), [C, S] = this._cs(k.d, t); return (v0 * C + S * k.g) / this._low(c, v0, k, t);
+  },
+  /* the first time after zero at which Th reaches a value, or Infinity */
+  _when(d, num, den) {
+    if (d < 0) { const w = Math.sqrt(-d); let a = Math.atan2(num * w, den); if (a <= 1e-15) a += Math.PI; return a / w; }
+    if (!den) return Infinity; const h = num / den; if (!(h > 0)) return Infinity; const w = Math.sqrt(d), z = w * h; return z < 1e-7 ? h * (1 + z * z / 3) : z >= 1 ? Infinity : Math.atanh(z) / w;
+  },
+  /* when the speed first reaches u, and when it would grow without limit */
+  when(c, v0, u) {
+    if (u === v0) return 0; const R = this.rest(c, v0); if (Math.sign(u - v0) !== Math.sign(this._rate(c, v0)) || (R !== null && Math.abs(R - v0) <= Math.abs(u - v0))) return Infinity; /* the speed only ever goes one way, and never past a steady speed */
+    const k = this._k(c, v0), n = u - v0, m = k.g - k.b * u, a = this._rate(c, v0), b = this._rate(c, u);
+    if (c[2] === 0 && c[1]) return b / a > 0 ? this._pos(Math.log1p(c[1] * n / a) / c[1]) : Infinity;
+    const w = Math.sqrt(Math.max(0, k.d)); if (k.d > 0 && Math.abs(n) * w > 0.9 * Math.abs(m)) { if (!(b / a > 0)) return Infinity; const q = -(c[1] / 2 + (c[1] < 0 ? -1 : 1) * w), r1 = q / c[2], r2 = c[0] / q; return this._pos(Math.log((u - r1) / (v0 - r1) * ((v0 - r2) / (u - r2))) / (c[2] * (r1 - r2))); }
+    return this._when(k.d, m < 0 ? -n : n, Math.abs(m));
+  },
+  _pos: t => (t > 0 ? t : Infinity),
+  burst(c, v0) { if (this._rate(c, v0) === 0 || c[2] === 0) return Infinity; const k = this._k(c, v0); return this._when(k.d, k.b > 0 ? -1 : 1, Math.abs(k.b)); },
+  x(c, v0, t) {
+    if (t <= 0) return 0; const k = this._k(c, v0);
+    if (c[2] === 0) { const a = c[1], z = a * t; if (Math.abs(z) < 1e-3) return v0 * t * (1 + z / 2 + z * z / 6 + z ** 3 / 24) + c[0] * t * t * (0.5 + z / 6 + z * z / 24 + z ** 3 / 120); const e = Math.expm1(z) / a; return v0 * e + c[0] * (e - t) / a; }
+    const L = this._cs(k.d, t)[2], q = c[1] * t / 2 + L + Math.log(this._low(c, v0, k, t)), size = Math.abs(c[1] * t) + Math.abs(L) + 1; if (Math.abs(q) > 1e-5 * size) return -q / c[2];
+    const f = u => this.v(c, v0, u); let s = 0, a = 0; for (let i = 1; i <= 24; i++) { const b = t * (i / 24) ** 4; s += Poly.area(f, a, b, 4); a = b; } return s; /* a tiny c2: add up the area under v(t) */
+  },
+  /* the steady speed it heads for from v0, or null */
+  rest(c, v0) {
+    const a0 = c[0] + c[1] * v0 + c[2] * v0 * v0; if (a0 === 0) return v0; const s = Math.sign(a0); let r = [];
+    if (c[2] === 0) { if (c[1]) r = [-c[0] / c[1]]; } else { const d = this._d(c); if (d >= 0) { const q = -(c[1] / 2 + (c[1] < 0 ? -1 : 1) * Math.sqrt(d)); r = q ? [q / c[2], c[0] / q] : [0]; } }
+    r = r.filter(x => (x - v0) * s > 0).sort((a, b) => (a - b) * s); return r.length ? r[0] : null;
+  },
+};
+const Leg = {
+  /* v² after going u from x0 in the direction s, as a power formula of u */
+  square(a, x0, v0, s) { return Poly.add([v0 * v0], Poly.times(Poly.int(Poly.shift(a, x0).map((k, i) => k * s ** (i + 1))), 2)); },
+  /* the first place ahead, up to far, where the speed drops to zero; null if none. Starting from rest, the start itself doesn't count. */
+  stop(E, far) { const e = E[0] === 0 ? E.slice(1) : E; for (let f = far * 2 ** -48; ; f = Math.min(far, f * 16)) { const r = Poly.roots(e, 0, f).filter(u => u > 1e-12 * f); if (r.length) return r[0]; if (f >= far) return null; } }, /* look close by first: over a long way, rounding hides a stop near the start */
+  /* how far out a power formula can still have a zero */
+  reach(c) { const d = c.slice(); while (d.length > 1 && !d[d.length - 1]) d.pop(); const z = d[d.length - 1]; return z ? 1 + Math.max(0, ...d.slice(0, -1).map(k => Math.abs(k / z))) : 1; },
+  /* the time from u = a to u = b, where either end may be a place of rest */
+  time(E, a, b, n = 64) { return Poly.area(f => { const s = Math.sin(f), k = Math.cos(f), u = a + (b - a) * s * s; return 2 * (b - a) * s * k / Math.sqrt(Math.max(Poly.at(E, u), 1e-300)); }, 0, Math.PI / 2, n); },
+};
 /* ===== Following a motion step by step =====
    Tracer.run takes Runge-Kutta steps from y0 to time T and keeps every step; Tracer.at reads any time in between from a cubic curve.
    f(y, t) gives the rates, and dt is a step size, or a function of (y, t) that picks one. Nothing here draws. */
@@ -9482,6 +9569,38 @@ function plotBox(D, b, o) {
   }
   return P;
 }
+/* boxes one above the other, under a strip of height top, and beside a strip of width left. The strips are kept for the picture of the body itself */
+function stackBoxes(n, top, left = 0) {
+  const slim = View.w < 560, x = slim ? 10 : 26, gap = slim ? 7 : 10, y = (slim ? 64 : 84) + top, h = Math.max(120, View.h - y - (View.below ? 14 : slim ? 106 : 92)), b = (h - gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i) => ({ x: x + left, y: y + i * (b + gap), w: View.w - 2 * x - left, h: b }));
+}
+/* a curve that fills a box as the motion goes on. o.pts is the whole curve, o.upto the part so far, and o.shade colors the area under that part.
+   o.vals writes the highest and lowest values, o.ghost is a second curve to compare with, and o.mark is a level with a name: [value, name] */
+const curveSpan = y => { const d = (y[1] - y[0]) || 1; return [y[0] - 0.13 * d, y[1] + 0.3 * d]; };
+function curvePlot(D, b, o) {
+  const y = o.span || o.pts.reduce((r, p) => [Math.min(r[0], p[1]), Math.max(r[1], p[1])], [0, 0]), [y0, y1] = curveSpan(y), m = plotBox(D, b, { x0: o.x[0], x1: o.x[1], y0, y1, yl: o.yl, lab: o.lab }), f = { font: FONT.ui(11, 700), color: o.col, bg: alpha(C.paper, 0.85) }, R = b.x + b.w - 5;
+  m.clip(() => {
+    if (o.shade && o.upto.length > 1) { const u = o.upto; m.path([[u[0][0], 0], ...u, [u[u.length - 1][0], 0]], 'transparent', 0.1, null, alpha(o.col, 0.22)); }
+    if (o.ghost) m.path(o.ghost, alpha(C.ink, 0.45), 1.6, [5, 5]); if (o.mark) m.path([[m.x0, o.mark[0]], [m.x1, o.mark[0]]], alpha(C.mom, 0.8), 1.4, [7, 5]);
+    m.path(o.pts, o.col, 2.2); if (o.now) { m.path([[o.now[0], m.y0], [o.now[0], m.y1]], alpha(C.handle, 0.7), 1.2, [4, 4]); m.dot(...o.now, 4.5, o.col); }
+  });
+  if (o.lab && o.mark && o.mark[0] > y0 && o.mark[0] < y1) D.textPx(b.x + b.w / 2, clamp(m.Y(o.mark[0]) + 11, b.y + 9, b.y + b.h - 9), o.mark[1], { ...f, color: C.mom, align: 'center' });
+  if (o.lab && o.vals) {
+    const lv = v => D.linePx(b.x, m.Y(v), b.x + b.w, m.Y(v), alpha(o.col, 0.35), 1, [2, 4]), t = v => `${num(v, 3)} ${o.u}`; if (y[1] > 0) { lv(y[1]); D.textPx(R, m.Y(y[1]), t(y[1]), { ...f, align: 'right' }); }
+    /* the lowest value goes on the side where the curve is farther from it */
+    if (y[0] < 0) { lv(y[0]); const left = o.pts.length && Math.abs(o.pts[0][1] - y[0]) > Math.abs(o.pts[o.pts.length - 1][1] - y[0]); D.textPx(left ? b.x + 5 : R, clamp(m.Y(y[0]), b.y + 9, b.y + b.h - 9), t(y[0]), { ...f, align: left ? 'left' : 'right' }); }
+  }
+  return m;
+}
+/* the pink rings on a graph drawn in straight parts. P is its box and what each axis covers, and each spot is { f: the fields it sets, x: where along the axis } */
+function graphRings(P, spots, o) {
+  const [y0, y1] = curveSpan(P.y), d = P.y[1] - P.y[0] || 1, X = x => P.b.x + (x - P.x[0]) / (P.x[1] - P.x[0]) * P.b.w, Y = y => P.b.y + P.b.h - (y - y0) / (y1 - y0) * P.b.h, val = py => y0 + (P.b.y + P.b.h - py) / P.b.h * (y1 - y0), step = d > 60 ? niceStep(d / 40) : gridStep(d * 0.9);
+  return spots.map(z => ({ id: z.f[0], x: View.wx(clamp(X(z.x), P.b.x + 7, P.b.x + P.b.w - 7)), y: View.wy(Y(o.store.w.v[z.f[0]])), start: () => { o.store.mark(); o.hold(true); }, end: () => { o.hold(false); o.store.endDrag(); }, drag: (x, y) => { const q = Units.snap(clamp(val(View.Y(y)), y0, y1), step, o.u); for (const f of z.f) o.store.nudge(f, q); } }));
+}
+/* where those rings go when each part has its own start and end: p1 to q1, p2 to q2, and so on. Two that meet at the same height move together */
+function partSpots(v, len) { const out = []; let t = 0; for (const i of [1, 2, 3]) { const p = 'p' + i, z = out[out.length - 1]; if (z && v[z.f[0]] === v[p]) z.f.push(p); else out.push({ f: [p], x: t }); t += v[len + i]; out.push({ f: ['q' + i], x: t }); } return out; }
+/* a formula with its numbers in it, highest power first. Each term is [number, metric unit, letter] */
+function saidFormula(terms) { const t = terms.filter(z => z[0]).reverse(); return t.length ? t.map(([c, u, s], i) => `${i ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : ''}${s && Math.abs(c) === 1 && (!u || !Units.us || Units.off) ? s : `${said(Math.abs(c), u)}${s ? ` ${s}` : ''}`}`).join('') : '0'; }
 /* a coil spring between two points, in pixels */
 function coilPx(D, x1, y1, x2, y2, n = 9, r = 7, col = C.ink) { const L = Math.hypot(x2 - x1, y2 - y1) || 1, u = [(x2 - x1) / L, (y2 - y1) / L]; let p = [x1, y1]; for (let i = 0; i <= n; i++) { const f = (i + 0.5) / (n + 1), s = i === n ? 0 : i % 2 ? -r : r, q = i === n ? [x2, y2] : [x1 + u[0] * L * f - u[1] * s, y1 + u[1] * L * f + u[0] * s]; D.linePx(...p, ...q, col, 1.8); p = q; } }
 /* ===== Points and turned axes: the solver =====
@@ -12126,6 +12245,692 @@ kindScene({
     ['Find the centroid of the flat shape first, measured from the axis.', 'Its path is an arc: the angle in radians times its distance.'],
     ['Volume uses the centroid of the area. Surface uses the centroid of the outline.', 'Take the outline side by side: each length times its own distance.'],
     ['Try a shape you know, such as a ball or a cone.', 'You can also run it backward: a known volume gives you a centroid.'],
+  ],
+});
+/* ===== Motion from a formula or a graph: the solver =====
+   Acceleration given as a formula in time, speed, or place, or a graph drawn with three straight parts. Time formulas and graphs are added up as power formulas.
+   A formula in speed has a closed form (Ric). A formula in place gives v² at once, and the time comes from adding up dx / v.
+   Units: m, s. Forward is positive. Nothing here draws. */
+const Given = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v, segs: null, turns: [], x0: 0 }, n4 = (x, u) => num(x, 4, u);
+    if (k === 'time' || k === 'agraph' || k === 'vgraph') {
+      const parts = k === 'time' ? [[v.T, [v.c0, v.c1, v.c2]]] : [1, 2, 3].map(i => [v['t' + i], k === 'agraph' ? Poly.line(v['p' + i], v['q' + i], v['t' + i]) : [(v['v' + i] - v['v' + (i - 1)]) / v['t' + i]]]);
+      let t = 0, x = q.x0 = k === 'time' ? v.x0 : 0, u = v.v0; q.segs = parts.map(([T, a]) => { const V = Poly.int(a, u), X = Poly.int(V, x), s = { t0: t, t1: t + T, a, v: V, x: X }; t += T; u = Poly.at(V, T); x = Poly.at(X, T); s.x1 = x; return s; });
+      if (k === 'vgraph') q.segs.forEach((s, i) => { const x0 = s.x[0]; s.v = Poly.line(v['v' + i], v['v' + (i + 1)], s.t1 - s.t0); s.x = Poly.int(s.v, x0); });
+      q.T = t; q.vEnd = k === 'vgraph' ? v.v3 : u; q.xEnd = x; this._tour(q);
+    } else if (k === 'speed') {
+      const c = q.c = [v.c0, v.c1, v.c2], a0 = Ric._rate(c, v.v0); if (a0 === 0 && v.v0 === 0) { bad.push('At rest, this formula gives no acceleration, so nothing moves. Give it a starting speed, or a steady part.'); return q; }
+      const stop = v.v0 === 0 ? Infinity : Ric.when(c, v.v0, 0), burst = Ric.burst(c, v.v0); q.stops = stop <= v.T; if (!q.stops && burst <= v.T) { bad.push(`With this formula, the speed grows without limit by ${n4(burst)} s. Watch for a shorter time.`); return q; }
+      q.T = q.stops ? stop : v.T; q.vEnd = q.stops ? 0 : Ric.v(c, v.v0, q.T); q.xEnd = Ric.x(c, v.v0, q.T); q.a0 = a0; q.aEnd = Ric._rate(c, q.vEnd); q.rest = q.stops ? null : Ric.rest(c, v.v0); q.dist = Math.abs(q.xEnd);
+      if (!isFinite(q.vEnd) || !isFinite(q.xEnd) || Math.abs(q.vEnd) > 1e9) { bad.push('With this formula, the speed grows past anything real. Watch for a shorter time.'); return q; }
+      q.say = q.stops ? `It stops after ${n4(q.T)} s, ${n4(Math.abs(q.xEnd))} m from where it started.` : `After ${n4(q.T)} s it moves at ${n4(q.vEnd)} m/s, and it is ${n4(q.xEnd)} m from the start.${q.rest === 0 && a0 ? ' It keeps slowing down, but never quite stops.' : q.rest !== null && a0 ? ` In the end it would settle at ${n4(q.rest)} m/s.` : ''}`;
+    } else if (k === 'place') {
+      const a = q.c = [v.c0, v.c1, v.c2], A0 = Poly.at(a, v.x0); q.x0 = v.x0; if (v.x1 === v.x0) { bad.push('It starts at the place you ask about. Move one of them.'); return q; }
+      if (!v.v0 && !A0) { bad.push('It starts at rest at a place where the formula gives no acceleration, so it stays there. Give it a starting speed, or start it somewhere else.'); return q; }
+      const s = Math.sign(v.v0 || A0), far = z => (z - v.x0) * s, want = far(v.x1), E = Leg.square(a, v.x0, v.v0, s), max = Math.max(Leg.reach(E), 2 * Math.abs(want)), turn = Leg.stop(E, max);
+      if (want > 0 && (turn === null || turn > want)) { q.legs = [{ E, a: 0, b: want, x0: v.x0, s }]; q.hit = true; }
+      else if (turn === null) { bad.push(`It heads the other way and never turns back, so it never reaches ${n4(v.x1)} m. Change the starting speed or the formula.`); return q; }
+      else {
+        const xt = v.x0 + s * turn; if (Math.abs(Poly.at(a, xt)) <= 1e-9 * Math.max(Math.abs(A0), a.reduce((z, c, i) => z + Math.abs(c) * Math.abs(xt) ** i, 0))) { bad.push(`It slows down toward ${n4(xt)} m and takes forever to get there. Change the starting speed a little.`); return q; }
+        q.turns.push({ x: xt }); const B = Leg.square(a, xt, 0, -s), back = (xt - v.x1) * s, end = back > 0 ? Leg.stop(B, Math.max(Leg.reach(B), 2 * back)) : 0; q.hit = back > 0 && (end === null || end > back);
+        q.legs = [{ E, a: 0, b: turn, x0: v.x0, s }]; if (q.hit) q.legs.push({ E: B, a: 0, b: back, x0: xt, s: -s });
+      }
+      let t = 0; for (const l of q.legs) { l.t0 = t; l.T = Leg.time(l.E, l.a, l.b); t += l.T; } q.T = t; if (!isFinite(t) || t > 1e7) { bad.push('This trip takes too long to follow. Give it more speed.'); return q; }
+      if (q.turns.length) q.turns[0].t = q.legs[0].T; const z = q.legs[q.legs.length - 1]; q.v2 = q.hit ? Math.max(0, Poly.at(z.E, z.b)) : 0; q.vEnd = z.s * Math.sqrt(q.v2); q.xEnd = q.hit ? v.x1 : q.turns[0].x; q.dist = q.legs.reduce((d, l) => d + l.b, 0); q.aEnd = Poly.at(a, q.xEnd); q.a0 = A0;
+      q.path = Tracer.run(y => [y[1], Poly.at(a, y[0])], [v.x0, v.v0], q.T, q.T / 2400); if (q.path.stuck) { bad.push('These numbers are too extreme to follow. Try gentler ones.'); return q; }
+      q.warn = !q.hit; q.say = q.hit ? `It reaches ${n4(v.x1)} m after ${n4(q.T)} s, moving at ${n4(q.vEnd)} m/s.${q.turns.length ? ` First it goes the other way as far as ${n4(q.turns[0].x)} m, and turns back.` : ''}` : `It never reaches ${n4(v.x1)} m. It turns back at ${n4(q.xEnd)} m, after ${n4(q.T)} s.`;
+    } else {
+      let t = 0, x = 0; q.segs = [1, 2, 3].map(i => { const u = v['v' + (i - 1)], z = v['v' + i], d = v['d' + i], m = (z - u) / d, r = Math.log(z / u), T = Math.abs(r) < 1e-6 ? 2 * d / (u + z) : r / m, s = { t0: t, t1: t + T, x0: x, u, m, d }; t += T; x += d; return s; });
+      q.T = t; q.xEnd = q.dist = x; q.vEnd = v.v3; q.a0 = v.v0 * q.segs[0].m; q.aEnd = v.v3 * q.segs[2].m; q.ends = q.segs.map(s => [s.u * s.m, (s.u + s.m * s.d) * s.m]); q.most = q.ends.flat().reduce((p, z) => (Math.abs(z) > Math.abs(p) ? z : p), 0);
+      q.say = `The ${n4(x)} m take ${n4(t)} s. The hardest it speeds up or brakes is ${n4(Math.abs(q.most))} m/s².`;
+    }
+    q.avg = (q.xEnd - q.x0) / q.T; q.warp = Math.max(1e-4, q.T > 8 ? q.T / 8 : q.T < 2 ? q.T / 2 : 1); this._span(q); q.ok = true; return q;
+  },
+  /* where a motion made of power formulas turns around, how far it goes in all, and how fast it gets */
+  _tour(q) {
+    const n4 = (x, u) => num(x, 4, u); let last = Math.sign(q.v.v0), d = 0, top = { v: q.v.v0, t: 0 };
+    for (const s of q.segs) {
+      const T = s.t1 - s.t0, cut = [0, ...Poly.roots(s.v, 0, T), T]; for (let i = 1; i < cut.length; i++) { const a = cut[i - 1], b = cut[i], g = Math.sign(Poly.at(s.v, (a + b) / 2)); if (!(b > a) || !g) continue; if (last && g !== last) q.turns.push({ t: s.t0 + a, x: Poly.at(s.x, a) }); last = g; d += Math.abs(Poly.at(s.x, b) - Poly.at(s.x, a)); }
+      const r = Poly.range(s.v, 0, T); for (const [z, t] of [r.lo, r.hi]) if (Math.abs(z) > Math.abs(top.v) * (1 + 1e-12)) top = { v: z, t: s.t0 + t };
+    }
+    q.dist = d; q.top = top; q.a0 = q.segs[0].a[0]; const e = q.segs[q.segs.length - 1]; q.aEnd = Poly.at(e.a, e.t1 - e.t0); const t = q.turns;
+    q.say = `After ${n4(q.T)} s it is at ${n4(q.xEnd)} m, moving at ${n4(q.vEnd)} m/s.${t.length ? ` It turns around ${t.length === 1 ? `at ${n4(t[0].t)} s` : `${t.length} times`}, so it covers ${n4(d)} m in all.` : ''}`;
+  },
+  _span(q) { const z = Array.from({ length: 241 }, (_, i) => this.at(q, q.T * i / 240)); q.look = z; const f = (k, ...more) => { const y = [...z.map(p => p[k]), ...more]; return [Math.min(...y), Math.max(...y)]; }, ends = k => (q.kind === 'vsgraph' ? (k === 'a' ? q.ends.flat() : []) : (q.segs || []).flatMap(s => { const g = Poly.range(s[k], 0, s.t1 - s.t0); return [g.lo[0], g.hi[0]]; })); /* the corners and peaks between the looks */
+    q.span = { a: f('a', 0, ...ends('a')), v: f('v', 0, ...ends('v')), x: f('x', ...ends('x')) }; },
+  at(q, t) {
+    const T = Math.min(Math.max(t, 0), q.T);
+    if (q.kind === 'speed') { const u = T >= q.T ? q.vEnd : Ric.v(q.c, q.v.v0, T); return { t: T, x: Ric.x(q.c, q.v.v0, T), v: u, a: Ric._rate(q.c, u) }; }
+    if (q.kind === 'place') { const [x, u] = T >= q.T ? [q.xEnd, q.vEnd] : Tracer.at(q.path, T); return { t: T, x, v: u, a: Poly.at(q.c, x) }; }
+    const s = q.segs.find(z => T < z.t1) || q.segs[2] || q.segs[0], d = T - s.t0;
+    if (q.kind === 'vsgraph') { const e = s.m ? Math.expm1(s.m * d) / s.m : d, x = s.x0 + s.u * e, u = s.u + s.m * s.u * e; return { t: T, x, v: u, a: u * s.m }; }
+    return { t: T, x: Poly.at(s.x, d), v: Poly.at(s.v, d), a: Poly.at(s.a, d) };
+  },
+};
+const GIVN_KEY = 'mol:given';
+const GIVN_KINDS = { time: 'Acceleration that depends on time', speed: 'Acceleration that depends on speed', place: 'Acceleration that depends on place', agraph: 'An acceleration graph with three parts', vgraph: 'A speed graph with three parts', vsgraph: 'Speed against distance, in three parts' };
+const GIVN_V0 = ['v0', 'Speed at the start, v₀', -1000, 1000, 'm/s'], GIVN_A = (k, s, u) => [k, s, -1000, 1000, u];
+const GIVN_FIELDS = {
+  time: [GIVN_A('c0', 'Steady part, A', 'm/s²'), GIVN_A('c1', 'Part that grows with t, B', 'm/s³'), GIVN_A('c2', 'Part that grows with t², C', 'm/s⁴'), GIVN_V0, ['x0', 'Position at the start, x₀', -100000, 100000, 'm'], ['T', 'How long to watch, t', 0.01, 3600, 's']],
+  speed: [GIVN_A('c0', 'Steady part, A', 'm/s²'), GIVN_A('c1', 'Part that grows with v, B', '1/s'), GIVN_A('c2', 'Part that grows with v², C', '1/m'), GIVN_V0, ['T', 'How long to watch, t', 0.01, 3600, 's']],
+  place: [GIVN_A('c0', 'Steady part, A', 'm/s²'), GIVN_A('c1', 'Part that grows with x, B', '1/s²'), GIVN_A('c2', 'Part that grows with x², C', '1/(m·s²)'), ['x0', 'Position at the start, x₀', -10000, 10000, 'm'], GIVN_V0, ['x1', 'Position to ask about, x₁', -10000, 10000, 'm']],
+  agraph: [GIVN_V0, ...[1, 2, 3].flatMap(i => [['t' + i, `Part ${i}: how long it lasts`, 0.01, 1000, 's'], ['p' + i, `Part ${i}: acceleration at its start`, -1000, 1000, 'm/s²'], ['q' + i, `Part ${i}: acceleration at its end`, -1000, 1000, 'm/s²']])],
+  vgraph: [GIVN_V0, ...[1, 2, 3].flatMap(i => [['t' + i, `Part ${i}: how long it lasts`, 0.01, 1000, 's'], ['v' + i, `Speed at the end of part ${i}`, -1000, 1000, 'm/s']])],
+  vsgraph: [['v0', 'Speed at the start, v₀', 0.01, 1000, 'm/s'], ...[1, 2, 3].flatMap(i => [['d' + i, `Part ${i}: how far it goes`, 0.01, 100000, 'm'], ['v' + i, `Speed at the end of part ${i}`, 0.01, 1000, 'm/s']])],
+};
+const GIVN_STARTS = {
+  grow: ['a = 6t − 2, from rest', () => kindState('time', { c0: -2, c1: 6, c2: 0, v0: 0, x0: 0, T: 2 })],
+  comes: ['Goes out, turns, and comes back', () => kindState('time', { c0: -8, c1: 3, c2: 0, v0: 6, x0: 1, T: 4 })],
+  fade: ['A push that fades with t²', () => kindState('time', { c0: 5, c1: 0, c2: -0.2, v0: 0, x0: 0, T: 5 })],
+  coast: ['a = −0.1v²: a boat coasts', () => kindState('speed', { c0: 0, c1: 0, c2: -0.1, v0: 10, T: 8 })],
+  oil: ['a = −3v: a ball in thick oil', () => kindState('speed', { c0: 0, c1: -3, c2: 0, v0: 2, T: 2 })],
+  brake: ['Brakes and air drag together', () => kindState('speed', { c0: -4, c1: 0, c2: -0.004, v0: 40, T: 20 })],
+  pull: ['a = −4x: pulled back to the middle', () => kindState('place', { c0: 0, c1: -4, c2: 0, x0: 0, v0: 3, x1: 1 })],
+  hill: ['a = 2 + 0.5x: harder as it goes', () => kindState('place', { c0: 2, c1: 0.5, c2: 0, x0: 0, v0: 0, x1: 8 })],
+  short: ['Not fast enough to get there', () => kindState('place', { c0: -1, c1: 0, c2: -0.3, x0: 0, v0: 4, x1: 6 })],
+  three: ['An acceleration graph with three parts', () => kindState('agraph', { v0: 0, t1: 3, p1: 0, q1: 4, t2: 4, p2: 4, q2: 4, t3: 5, p3: -4, q3: -4 })],
+  lift: ['A smooth elevator start and stop', () => kindState('agraph', { v0: 0, t1: 2, p1: 0, q1: 1.5, t2: 2, p2: 1.5, q2: 0, t3: 2, p3: 0, q3: -1.5 })],
+  tram: ['A speed graph with three parts', () => kindState('vgraph', { v0: 0, t1: 10, v1: 15, t2: 25, v2: 15, t3: 8, v3: 0 })],
+  cross: ['A speed graph that crosses zero', () => kindState('vgraph', { v0: 6, t1: 4, v1: -2, t2: 3, v2: -2, t3: 2, v3: 4 })],
+  track: ['A race car: speed against distance', () => kindState('vsgraph', { v0: 20, d1: 100, v1: 50, d2: 150, v2: 50, d3: 60, v3: 25 })],
+};
+const GIVN_GRAPHS = { acc: 'Acceleration', vel: 'Speed', pos: 'Position' };
+/* ===== Motion from a formula or a graph: the scene ===== */
+const Giver = kindStore(GIVN_KEY, GIVN_STARTS, GIVN_FIELDS, 'grow', 'motion');
+const GIVN_SAY = { // each kind's formula, as symbols and with its numbers
+  time: v => saidFormula([[v.c0, 'm/s²', ''], [v.c1, 'm/s³', 't'], [v.c2, 'm/s⁴', 't²']]),
+  speed: v => saidFormula([[v.c0, 'm/s²', ''], [v.c1, '1/s', 'v'], [v.c2, '1/m', 'v²']]),
+  place: v => saidFormula([[v.c0, 'm/s²', ''], [v.c1, '1/s²', 'x'], [v.c2, '1/(m·s²)', 'x²']]),
+};
+kindScene({
+  id: 'given', topic: 'Formulas and Graphs', title: 'Add up the area', short: 'Formula Motion', specName: 'given_motion', noGrid: true, noScale: true, tall: true, graphs: () => GIVN_GRAPHS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  store: Giver, solver: Given, pre: 'gv', starts: GIVN_STARTS, fields: GIVN_FIELDS, kinds: GIVN_KINDS, toolTips: { move: 'On a graph you draw yourself, drag the pink rings up and down. Otherwise change a value below' }, notes: [],
+  family: 'motion along a line when the acceleration isn\'t steady: a formula in time, speed, or place, or a graph of acceleration or speed drawn in three straight parts', signs: 'forward along the line is positive',
+  questions: ['When do I integrate over time, and when over distance?', 'What does the area under each graph stand for?', 'Why does a = v dv/dx work?'],
+  look: {
+    time: ['Where is the acceleration zero? What does the speed graph do there?', 'Can the body move forward while the acceleration is backward?', 'Watch the shaded area under the top graph. Which number does it match?'],
+    speed: ['As the speed changes, does the acceleration get stronger or weaker?', 'Will it ever stop, or only get slower?', 'What would the speed graph look like if the acceleration were steady?'],
+    place: ['Where is the acceleration strongest?', 'Will it get to the place you asked about? Guess first.', 'Would starting faster change the acceleration at any one place?'],
+    agraph: ['Drag a ring. Which parts of the other two graphs change?', 'Where is the speed graph straight, and where does it bend?', 'When is it fastest?'],
+    vgraph: ['What does the slope of each part say?', 'What does the area under each part say?', 'If the line goes below zero, what is the body doing?'],
+    vsgraph: ['A straight line on this graph isn\'t steady acceleration. Why not?', 'Which part takes the longest?', 'Where does it push you back in the seat the hardest?'],
+  },
+  idea: {
+    time: 'Each graph is the slope of the one below it. Going down the stack, you add up area: the area under a is the change in speed, and the area under v is the change in position. Steady-acceleration formulas don\'t work here, because a changes from moment to moment.',
+    speed: 'Here a depends on the speed, and you don\'t know the speed yet. So put everything with v on one side: dt = dv / a(v). To find distance instead of time, use a = v dv/dx, so dx = v dv / a(v).',
+    place: 'The formula gives a at each place, not at each moment. So leave time out: a = v dv/dx says that v dv = a dx. Add up both sides, and the change in ½v² is the area under a, drawn against x. Time comes last, from dt = dx / v.',
+    agraph: 'Take the parts one at a time. The area under a part is how much the speed changes in it, and the end of one part is the start of the next. A sloping part makes the speed curve, and a level part makes it a straight line.',
+    vgraph: 'The slope of each part is its acceleration, so straight parts mean steady acceleration. The area between the line and zero is the distance. Area below zero counts as going backward.',
+    vsgraph: 'The bottom axis is distance, not time. So the slope isn\'t the acceleration: it is dv/dx. Multiply by the speed to get it: a = v dv/dx. The same slope means a stronger acceleration when you go faster.',
+  },
+  bounds() { return { x0: 0, x1: 10, y0: 0, y1: 6 }; },
+  /* which three graphs to show: [what goes up, what goes across] */
+  _which: k => (k === 'place' ? [['a', 'x'], ['v', 'x'], ['x', 't']] : k === 'vsgraph' ? [['v', 'x'], ['a', 'x'], ['x', 't']] : [['a', 't'], ['v', 't'], ['x', 't']]),
+  _frame(S) { // the boxes, and what each axis covers. A drag keeps the axes still
+    const r = S.r, w = this._which(S.w.kind), b = stackBoxes(3, 34); if (!(App.drag && S._hold)) S._hold = null; const sp = S._hold || r.span, X = k => (k === 't' ? [0, S._hold ? S._hold.T : r.T] : [sp.x[0], sp.x[1] === sp.x[0] ? sp.x[0] + 1 : sp.x[1]]);
+    return w.map(([up, ac], i) => ({ up, ac, b: b[i], x: X(ac), y: up === 'x' ? [Math.min(0, sp.x[0]), Math.max(0, sp.x[1])] : sp[up] }));
+  },
+  handles(S) {
+    const k = S.w.kind, v = S.w.v, r = S.r; if (!r.ok || S.t > 0 || App.playing || !/graph$/.test(k)) return [];
+    const P = this._frame(S).find(z => z.up === (k === 'agraph' ? 'a' : 'v')); let x = 0; const spots = k === 'agraph' ? partSpots(v, 't') : [0, 1, 2, 3].map(i => { if (i) x += v[(k === 'vgraph' ? 't' : 'd') + i]; return { f: ['v' + i], x }; });
+    return graphRings(P, spots, { store: Giver, u: k === 'agraph' ? 'm/s²' : 'm/s', hold: on => { S._hold = on ? { ...r.span, T: r.T } : null; } });
+  },
+  engine(S) { const k = S && S.w && S.w.kind; return k === 'place' ? 'Built-in solver · v² exactly, time added up in strips' : 'Built-in solver · integrated in closed form · exact'; },
+  draw(S, D, o) {
+    const r = S.r; if (!r.ok) return; const p = S.now, k = S.w.kind, st = o.stage, lab = o.layers.labels, F = this._frame(S), z = r.look, i1 = Math.min(240, Math.floor(240 * p.t / r.T + 1e-9)), sofar = [...z.slice(0, i1 + 1), p], col = { a: C.load, v: C.pe, x: C.react }, u = { a: 'm/s²', v: 'm/s', x: 'm' }, name = { a: 'acceleration', v: 'speed', x: 'position' }, ax = { t: 'time', x: 'position' };
+    /* steps in a graph drawn with parts: put both ends of a jump in */
+    const line = (up, ac) => { if (r.segs && (up === 'a' || k !== 'time')) { const out = []; for (const s of r.segs) for (let i = 0; i <= 60; i++) { const t = s.t0 + (s.t1 - s.t0) * i / 60, d = t - s.t0, q = k === 'vsgraph' ? (() => { const e = s.m ? Math.expm1(s.m * d) / s.m : d, w = s.u + s.m * s.u * e; return { t, x: s.x0 + s.u * e, v: w, a: w * s.m }; })() : { t, x: Poly.at(s.x, d), v: Poly.at(s.v, d), a: Poly.at(s.a, d) }; out.push([q[ac], q[up]]); } return out; } return z.map(q => [q[ac], q[up]]); };
+    F.forEach(f => { const pts = line(f.up, f.ac), at = p[f.ac], shade = st >= 1 && f.ac !== 'x' ? f.up !== 'x' : k === 'place' && f.up === 'a' && !r.turns.length && st >= 1; const upto = f.ac === 't' && r.segs ? [...pts.filter(q => q[0] < at), [at, p[f.up]]] : sofar.map(q => [q[f.ac], q[f.up]]);
+      curvePlot(D, f.b, { pts, upto, now: [at, p[f.up]], x: f.x, span: f.y, col: col[f.up], yl: `${name[f.up]}, against ${ax[f.ac]}`, u: u[f.up], lab, shade, vals: st >= 3 }); });
+    /* the body on its line, above the graphs. When a graph runs along the line, the body sits right over its dot */
+    const b = F[0].b, y = b.y - 13, sx = F[0].ac === 'x' ? F[0].x : [r.span.x[0], r.span.x[1] === r.span.x[0] ? r.span.x[0] + 1 : r.span.x[1]], in0 = F[0].ac === 'x' ? 0 : 16, X = b.x + in0 + (p.x - sx[0]) / (sx[1] - sx[0]) * (b.w - 2 * in0), c = D.ctx;
+    D.linePx(b.x, y + 7, b.x + b.w, y + 7, C.ink, 1.6); c.fillStyle = alpha(C.ke, 0.55); c.fillRect(X - 13, y - 6, 26, 12); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.strokeRect(X - 13, y - 6, 26, 12);
+    if (st >= 1) { const m = Math.max(-r.span.v[0], r.span.v[1]) || 1, L = p.v / m * 40; if (Math.abs(L) > 1) { const s = Math.sign(L), end = X + 13 * s + L; if (end > b.x && end < b.x + b.w) D.arrowPx(X + 13 * s, y, end, y, C.pe, 3); else D.arrowPx(X - 13 * s - L, y, X - 13 * s, y, C.pe, 3); } }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), from = x => (x ? `${n(Math.abs(x))} m/s${x < 0 ? ' backward' : ''}` : 'rest');
+    if (k === 'time') return `A body moves along a line. Its acceleration is a = ${GIVN_SAY.time(v)}, in m/s² with t in s. It starts at x = ${n(v.x0)} m from ${from(v.v0)}. Follow it for ${n(v.T)} s.`;
+    if (k === 'speed') return `A body moves along a line. Its acceleration depends on its speed: a = ${GIVN_SAY.speed(v)}, in m/s² with v in m/s. It starts from ${from(v.v0)}. Follow it for ${n(v.T)} s, or until it stops.`;
+    if (k === 'place') return `A body moves along a line. Its acceleration depends on where it is: a = ${GIVN_SAY.place(v)}, in m/s² with x in m. It starts at x = ${n(v.x0)} m from ${from(v.v0)}. Find its speed at x = ${n(v.x1)} m.`;
+    if (k === 'agraph') return `The graph shows a body's acceleration along a line, in three straight parts. ${[1, 2, 3].map(i => (v['p' + i] === v['q' + i] ? `Part ${i} stays at ${n(v['p' + i])} m/s² for ${n(v['t' + i])} s.` : `Part ${i} goes from ${n(v['p' + i])} m/s² to ${n(v['q' + i])} m/s² in ${n(v['t' + i])} s.`)).join(' ')} It starts from ${from(v.v0)}.`;
+    if (k === 'vgraph') return `The graph shows a body's speed along a line, in three straight parts. It starts at ${n(v.v0)} m/s. ${[1, 2, 3].map(i => `Part ${i} takes ${n(v['t' + i])} s and ends at ${n(v['v' + i])} m/s.`).join(' ')} A speed below zero is backward.`;
+    return `The graph shows a car's speed against how far it has gone, in three straight parts. It starts at ${n(v.v0)} m/s. ${[1, 2, 3].map(i => `Part ${i} covers ${n(v['d' + i])} m and ends at ${n(v['v' + i])} m/s.`).join(' ')}`;
+  },
+  _ask: k => ({ given: { time: 'The acceleration formula and how it starts', speed: 'The acceleration formula and the starting speed', place: 'The acceleration formula, how it starts, and the place to ask about', agraph: 'The acceleration graph and the starting speed', vgraph: 'The speed graph', vsgraph: 'The graph of speed against distance' }[k], find: { time: 'The speed and the position at the end, and how far it goes in all', speed: 'The speed and the distance at the end', place: 'The speed there, and the time to get there', agraph: 'The speed and the position after each part', vgraph: 'The acceleration in each part, and how far it goes', vsgraph: 'The acceleration at each corner, and the time' }[k], assume: 'It moves along one straight line, and forward is positive' }),
+  _now(S) { const p = S.now, n = x => num(x, 4); return `it is at ${n(p.x)} m, moving at ${n(p.v)} m/s, and its acceleration is ${n(p.a)} m/s².`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), end = 'at the end', big = Math.max(-r.span.v[0], r.span.v[1]), lenX = Math.max(1e-9, r.dist), eqv = (l, x, u, w) => eqRow(l, go ? `= ${n(x)} ${u}` : w, '');
+    const A = r.segs && k !== 'vsgraph' ? r.segs.reduce((s, z) => s + Poly.area(t => Poly.at(z.a, t), 0, z.t1 - z.t0, 4), 0) : 0, turns = r.turns.length ? r.turns.slice(0, 3).map((z, i) => [r.turns.length > 1 ? `turn ${i + 1}` : 'turns', n(z.t), `s, at ${n(z.x)} m`]) : [];
+    const areaV = () => { if (r.segs && k !== 'vsgraph') return r.segs.reduce((s, z) => s + Poly.area(t => Poly.at(z.v, t), 0, z.t1 - z.t0, 4), 0); return r._areaV ??= (r.segs ? r.segs.map(z => [z.t0, z.t1]) : [[0, r.T]]).reduce((s, [a, b]) => s + Poly.sure(t => this._sp(S, t), a, b, 1e-7 * Math.max(lenX, big * r.T)), 0); };
+    const chkX = tol => checkRow('area under v(t) − change in position', areaV() - (r.xEnd - r.x0), tol * Math.max(lenX, big * r.T), 'the graph, added up in strips'), chkV = checkRow('area under a(t) − change in speed', A - (r.vEnd - v.v0), 1e-8 * Math.max(1e-9, big, Math.abs(r.a0 * r.T)), 'the graph, added up in strips');
+    if (k === 'time') return { rows: [['v', n(r.vEnd), 'm/s at the end'], ['x', n(r.xEnd), 'm, the position at the end'], ['d', n(r.dist), 'm covered in all'], ...turns, ['fastest', n(Math.abs(r.top.v)), `m/s, at ${n(r.top.t)} s`], ['a', n(r.aEnd), 'm/s² at the end'], ['v_{avg}', n(r.avg), 'm/s, change in position over time']],
+      eqs: eqRow('a = dv/dt', 'so dv = a dt', '') + eqRow('a = A + B t + C t^2', 'the formula', '') + eqv('v = v_0 + A t + ½ B t^2 + ⅓ C t^3', r.vEnd, 'm/s', 'add up a') + eqv('x = x_0 + v_0 t + ½ A t^2 + ⅙ B t^3 + C t^4 / 12', r.xEnd, 'm', 'add up v') + eqRow('v = 0', go ? (r.turns.length ? `t = ${n(r.turns[0].t)} s` : 'it never turns around') : 'where it turns around', 'split the distance there'), check: chkV + chkX(1e-8) };
+    if (k === 'speed') { const lin = !v.c0 && v.c1 && !v.c2, sq = !v.c0 && !v.c1 && v.c2;
+      return { rows: [['v', n(r.vEnd), r.stops ? 'm/s: it has stopped' : 'm/s at the end'], ['x', n(r.xEnd), 'm from the start'], ['t', n(r.T), r.stops ? 's until it stops' : 's'], ['a_0', n(r.a0), 'm/s² at the start'], ['a', n(r.aEnd), 'm/s² at the end'], ...(r.rest !== null ? [['v_∞', n(r.rest), 'm/s, where the acceleration would be zero']] : [])],
+        eqs: eqRow('a = A + B v + C v^2', 'the formula', '') + eqRow('dt = dv / (A + B v + C v^2)', 'from a = dv/dt', 'add up both sides for the time') + eqRow('dx = v dv / (A + B v + C v^2)', 'from a = v dv/dx', 'add up both sides for the distance') + (lin ? eqv('v = v_0 e^{B t}', r.vEnd, 'm/s', 'what the first one gives') + eqv('x = (v − v_0) / B', r.xEnd, 'm', 'what the second one gives') : sq ? eqv('v = v_0 / (1 − C v_0 t)', r.vEnd, 'm/s', 'what the first one gives') + eqv('x = ln(v / v_0) / C', r.xEnd, 'm', 'what the second one gives') : eqRow('Put in the limits, and solve for v', go ? `v = ${n(r.vEnd)} m/s` : '', '')),
+        check: (() => { const s = r._areaA ??= Poly.sure(t => Ric._rate(r.c, this._sp(S, t)), 0, r.T, 1e-7 * Math.max(big, 1e-9)); return checkRow('area under a(t) − change in speed', s - (r.vEnd - v.v0), 1e-5 * Math.max(big, 1e-9), 'the graph, added up in strips'); })() + chkX(1e-5) }; }
+    if (k === 'place') { const z = Tracer.at(r.path, r.T); return { rows: [...(r.hit ? [['v', n(r.vEnd), `m/s at x = ${num(v.x1, 4)} m`]] : [['never', '—', `gets to x = ${num(v.x1, 4)} m`]]), ['t', n(r.T), r.hit ? 's to get there' : 's until it turns back'], ...(r.turns.length ? [['turns', n(r.turns[0].t), `s, at ${n(r.turns[0].x)} m`]] : []), ['a_0', n(r.a0), 'm/s² at the start'], ['a', n(r.aEnd), 'm/s² at the end']],
+      eqs: eqRow('a = v dv/dx', 'so v dv = a dx', 'time isn\'t in it') + eqRow('a = A + B x + C x^2', 'the formula', '') + eqRow('P(x) = A x + ½ B x^2 + ⅓ C x^3', 'the area under a, from zero to x', '') + eqRow('½ v^2 − ½ v_0^2 = area under a, drawn against x', go ? `= ${n((r.vEnd ** 2 - v.v0 ** 2) / 2)} m²/s²` : 'add up both sides', '') + eqv(v.x0 ? 'v^2 = v_0^2 + 2 [P(x) − P(x_0)]' : 'v^2 = v_0^2 + 2 P(x)', r.v2, 'm²/s²') + eqRow('t = ∫ dx / v', go ? `= ${n(r.T)} s` : 'time comes last', ''),
+      check: checkRow('v² from small time steps − v² from the area', z[1] * z[1] - r.v2, 1e-5 * Math.max(big * big, 1e-12), 'two ways to the same speed') + chkX(1e-5) }; }
+    if (k === 'agraph') return { rows: [...r.segs.map((s, i) => [`v_${i + 1}`, n(i < 2 ? r.segs[i + 1].v[0] : r.vEnd), `m/s after part ${i + 1}`]), ...r.segs.map((s, i) => [`x_${i + 1}`, n(s.x1), `m after part ${i + 1}`]), ['d', n(r.dist), 'm covered in all'], ...turns, ['fastest', n(Math.abs(r.top.v)), `m/s, at ${n(r.top.t)} s`]],
+      eqs: eqRow('Δv = area under a', 'each part is a trapezoid', '') + r.segs.map((s, i) => eqv(`v_${i + 1} = v_${i} + ½ (a_{start} + a_{end}) Δt`, i < 2 ? r.segs[i + 1].v[0] : r.vEnd, 'm/s', `part ${i + 1}`)).join('') + eqRow('Δx = area under v', 'v bends when a slopes', '') + eqRow('Δx = v_{start} Δt + (2 a_{start} + a_{end}) Δt^2 / 6', go ? `x_3 = ${n(r.xEnd)} m` : 'for each part', ''), check: chkV + chkX(1e-8) };
+    if (k === 'vgraph') return { rows: [...r.segs.map((s, i) => [`a_${i + 1}`, n(s.a[0]), `m/s² in part ${i + 1}`]), ...r.segs.map((s, i) => [`x_${i + 1}`, n(s.x1), `m after part ${i + 1}`]), ['d', n(r.dist), 'm covered in all'], ...turns, ['v_{avg}', n(r.avg), 'm/s, change in position over time']],
+      eqs: eqRow('a = slope of v', 'the change in speed over the time', '') + r.segs.map((s, i) => eqv(`a_${i + 1} = (v_${i + 1} − v_${i}) / Δt_${i + 1}`, s.a[0], 'm/s²', `part ${i + 1}`)).join('') + eqRow('Δx = ½ (v_{start} + v_{end}) Δt', go ? `x_3 = ${n(r.xEnd)} m` : 'the area of each part', 'below zero, it counts as backward'), check: chkV + chkX(1e-8) };
+    return { rows: [...r.ends.flatMap((e, i) => [[`part ${i + 1}`, `${n(e[0], 'm/s²')} → ${n(e[1])}`, 'm/s², start to end']]), ...r.segs.map((s, i) => [`t_${i + 1}`, n(s.t1 - s.t0), `s for part ${i + 1}`]), ['t', n(r.T), 's in all'], ['v_{avg}', n(r.avg), 'm/s, distance over time']],
+      eqs: eqRow('a = v dv/dx', 'the speed times the slope', '') + r.segs.map((s, i) => eqRow(`dv/dx = (v_${i + 1} − v_${i}) / d_${i + 1}`, go ? `= ${n(s.m)} 1/s` : `slope of part ${i + 1}`, '')).join('') + eqRow('dt = dx / v', 'add this up for the time', '') + eqRow('t = (d / Δv) ln(v_{end} / v_{start})', go ? `${n(r.T)} s in all` : 'for each part', 'where the speed is steady, t = d / v'), check: chkX(1e-6) };
+  },
+  _sp(S, t) { return S.w.kind === 'speed' ? Ric.v(S.r.c, S.w.v.v0, t) : Given.at(S.r, t).v; },
+  series(S) { const p = S.now, m = App.graph && GIVN_GRAPHS[App.graph] ? App.graph : 'acc', on = q => (m === q ? 1 : 2); return p ? [{ label: 'Acceleration', value: p.a, color: C.load, unit: 'm/s²', axis: on('acc') }, { label: 'Speed', value: p.v, color: C.pe, unit: 'm/s', axis: on('vel') }, { label: 'Position', value: p.x, color: C.react, unit: 'm', axis: on('pos') }] : []; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), k = r.kind; return { speed_at_end_m_s: f(r.vEnd), position_at_end_m: f(r.xEnd), time_s: f(r.T), acceleration_at_end_m_s2: f(r.aEnd), distance_covered_m: f(r.dist), ...(r.turns.length ? { turns_around_at: r.turns.slice(0, 4).map(z => ({ t_s: f(z.t), x_m: f(z.x) })) } : {}), ...(k === 'place' ? { reaches_the_place: r.hit } : k === 'speed' ? { stops: r.stops, settles_at_m_s: r.rest === null ? null : f(r.rest) } : k === 'agraph' ? { speed_after_each_part_m_s: [...r.segs.slice(1).map(s => f(s.v[0])), f(r.vEnd)], position_after_each_part_m: r.segs.map(s => f(s.x1)) } : k === 'vgraph' ? { acceleration_in_each_part_m_s2: r.segs.map(s => f(s.a[0])), position_after_each_part_m: r.segs.map(s => f(s.x1)) } : k === 'vsgraph' ? { acceleration_at_part_ends_m_s2: r.ends.map(e => e.map(f)), time_of_each_part_s: r.segs.map(s => f(s.t1 - s.t0)) } : {}) }; },
+  hints: [
+    ['Ask what the acceleration depends on: time, speed, or place. That decides how to start.', 'Sketch the three graphs, one above the other. Each is the slope of the next one down.'],
+    ['If a depends on time, use dv = a dt. If it depends on place, use v dv = a dx. If it depends on speed, either one works.', 'Put everything with v on one side before you add up.'],
+    ['Use the starting values as the lower limits. That way no constants are left over.', 'For a graph with parts, the end of one part is the start of the next.'],
+    ['Did it turn around? Then the distance covered is more than the change in position.', 'Check the units of each number in the formula: every term has to come out in m/s².'],
+  ],
+});
+/* ===== Curved paths from formulas: the solver =====
+   A point whose x and y are formulas in time, or a car on the road y = c1 x + c2 x² + c3 x³. Everything comes from derivatives, so it is exact.
+   The part of the acceleration along the path changes the speed. The part across it, v²/ρ, changes the direction.
+   Units: m, s. x right, y up. Nothing here draws. */
+const Arcs = {
+  /* everything about one moment, from the velocity and the acceleration */
+  _split(p, u, a) { const v = Math.hypot(...u), A = Math.hypot(...a), dot = u[0] * a[0] + u[1] * a[1], cr = u[0] * a[1] - u[1] * a[0], at = v ? dot / v : A, an = v ? Math.abs(cr) / v : 0, bend = an > 1e-9 * Math.max(A, 1e-12) && v > 0; return { x: p[0], y: p[1], u, a, v, A, at, an: bend ? an : 0, rho: bend ? v * v / an : null, side: Math.sign(cr), dir: v ? Math.atan2(u[1], u[0]) * 180 / Math.PI : null, adir: A ? Math.atan2(a[1], a[0]) * 180 / Math.PI : null }; },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u);
+    if (k === 'param') { q.X = [v.a0, v.a1, v.a2, v.a3]; q.Y = [v.b0, v.b1, v.b2, v.b3]; if ([...q.X.slice(1), ...q.Y.slice(1)].every(z => !z)) { bad.push('Both formulas are steady numbers, so nothing moves. Give x or y a part that changes with time.'); return q; } q.T = v.T; }
+    else {
+      q.R = [0, v.c1, v.c2, v.c3]; q.R1 = Poly.der(q.R); q.R2 = Poly.der(q.R1); if (!(v.x > v.xs)) { bad.push('The car drives to the right, so it has to start to the left of the place you ask about.'); return q; }
+      const road = k === 'road', f = x => Math.sqrt(1 + Poly.at(q.R1, x) ** 2), L = road ? Poly.area(f, v.xs, v.x, 200) : v.x - v.xs, sp = road ? v.v : v.vx, ac = road ? v.at : v.ax, need = ac > 0 ? sp * sp / (2 * ac) : Infinity;
+      q.late = need <= L; q.L = q.late ? need : L; q.u0 = q.late ? 0 : Math.sqrt(sp * sp - 2 * ac * q.L); q.T = 2 * q.L / (q.u0 + sp); q.sp = sp; q.ac = ac;
+      if (road) { q.map = Tracer.run(y => [-1 / f(y[0])], [v.x], q.L, q.L / 1500); if (q.map.stuck) { bad.push('This road is too steep to follow. Try gentler numbers.'); return q; } } /* x against how far is left to go */
+      q.x0 = road ? Tracer.at(q.map, q.L)[0] : v.x - q.L;
+    }
+    q.end = this.at(q, q.T); q.start = this.at(q, 0); const e = q.end, m = e.v > 1e-12;
+    if (![e.v, e.A, e.x, e.y].every(z => isFinite(z) && Math.abs(z) < 1e12)) { bad.push('These numbers are too large to draw. Try smaller ones.'); return q; }
+    q.slope = m ? (e.u[0] ? e.u[1] / e.u[0] : null) : null; q.warp = Math.max(1e-4, q.T > 8 ? q.T / 8 : q.T < 2 ? q.T / 2 : 1);
+    q.say = `${k === 'param' ? `At ${n4(v.T)} s it is at (${n4(e.x, 'm')}, ${n4(e.y)}) m, moving` : `At x = ${n4(v.x)} m the car moves`} at ${n4(e.v)} m/s with an acceleration of ${n4(e.A)} m/s². ${e.rho === null ? (m ? 'The path isn\'t bending there.' : 'It stands still for an instant there.') : `The path bends there like a circle of radius ${n4(e.rho)} m.`}`;
+    q.path = Array.from({ length: 201 }, (_, i) => { const p = this.at(q, q.T * i / 200); return [p.x, p.y]; }); q.ok = true; return q;
+  },
+  at(q, t) {
+    const T = Math.min(Math.max(t, 0), q.T), k = q.kind;
+    if (k === 'param') { const d = c => { const a = Poly.der(c); return [Poly.at(c, T), Poly.at(a, T), Poly.at(Poly.der(a), T)]; }, X = d(q.X), Y = d(q.Y); return { t: T, ...this._split([X[0], Y[0]], [X[1], Y[1]], [X[2], Y[2]]) }; }
+    const end = T >= q.T, s = q.u0 * T + q.ac * T * T / 2, u = end ? q.sp : q.u0 + q.ac * T, x = end ? q.v.x : k === 'road' ? Tracer.at(q.map, Math.max(0, q.L - s))[0] : q.x0 + s, y = Poly.at(q.R, x), m = Poly.at(q.R1, x), c = Poly.at(q.R2, x);
+    if (k === 'across') return { t: T, ...this._split([x, y], [u, m * u], [q.ac, c * u * u + m * q.ac]) };
+    const g = Math.sqrt(1 + m * m), bend = c / g ** 3, n = [-m / g, 1 / g]; return { t: T, ...this._split([x, y], [u / g, u * m / g], [q.ac / g + u * u * bend * n[0], q.ac * m / g + u * u * bend * n[1]]), ...(u ? {} : { at: q.ac }) };
+  },
+};
+const ARCS_KEY = 'mol:curve';
+const ARCS_KINDS = { param: 'x and y are formulas in time', road: 'A car on a curved road, with its speed', across: 'A car on a curved road, with its speed sideways' };
+const ARCS_T = (a, n) => [[a + '0', `${n}: steady part`, -10000, 10000, 'm'], [a + '1', `${n}: number before t`, -1000, 1000, 'm/s'], [a + '2', `${n}: number before t²`, -1000, 1000, 'm/s²'], [a + '3', `${n}: number before t³`, -1000, 1000, 'm/s³']];
+const ARCS_ROAD = [['c1', 'Road y: number before x', -20, 20, ''], ['c2', 'Road y: number before x²', -100, 100, '1/m'], ['c3', 'Road y: number before x³', -100, 100, '1/m²'], ['xs', 'The drive starts at x =', -10000, 10000, 'm'], ['x', 'Place to ask about, x', -10000, 10000, 'm']];
+const ARCS_FIELDS = {
+  param: [...ARCS_T('a', 'x'), ...ARCS_T('b', 'y'), ['T', 'Time to ask about, t', 0.01, 1000, 's']],
+  road: [...ARCS_ROAD, ['v', 'Speed at that place, v', 0.01, 1000, 'm/s'], ['at', 'Speeding up along the road, a_t', -200, 200, 'm/s²']],
+  across: [...ARCS_ROAD, ['vx', 'Sideways speed at that place, v_x', 0.01, 1000, 'm/s'], ['ax', 'Sideways acceleration, a_x', -200, 200, 'm/s²']],
+};
+const ARCS_STARTS = {
+  cusp: ['x = 2t², y = t³', () => kindState('param', { a0: 0, a1: 0, a2: 2, a3: 0, b0: 0, b1: 0, b2: 0, b3: 1, T: 2 })],
+  toss: ['A toss, written as formulas', () => kindState('param', { a0: 0, a1: 8, a2: 0, a3: 0, b0: 2, b1: 12, b2: -4.905, b3: 0, T: 2 })],
+  swerve: ['A path that swerves', () => kindState('param', { a0: 0, a1: 4, a2: 0, a3: 0, b0: 0, b1: 6, b2: -4.5, b3: 0.8, T: 3 })],
+  dip: ['A car in a dip: y = x²/40', () => kindState('road', { c1: 0, c2: 0.025, c3: 0, xs: -30, x: 20, v: 15, at: 2 })],
+  crest: ['Braking over the top of a hill', () => kindState('road', { c1: 0, c2: -0.01, c3: 0, xs: -40, x: 0, v: 18, at: -3 })],
+  bend: ['A ski slope that levels out', () => kindState('road', { c1: -1, c2: 0.0125, c3: 0, xs: 0, x: 40, v: 20, at: 0 })],
+  steady: ['Steady sideways speed on a parabola', () => kindState('across', { c1: 0, c2: 0.5, c3: 0, xs: -2, x: 2, vx: 3, ax: 0 })],
+  cubic: ['Speeding up on y = 0.02x³', () => kindState('across', { c1: 0, c2: 0, c3: 0.02, xs: -4, x: 5, vx: 6, ax: 1.5 })],
+};
+const ARCS_GRAPHS = { vel: 'Speed', acc: 'Acceleration', pos: 'Position' };
+/* ===== Curved paths from formulas: the scene ===== */
+const Arcer = kindStore(ARCS_KEY, ARCS_STARTS, ARCS_FIELDS, 'cusp', 'path');
+const ARCS_SAY = { x: v => saidFormula([[v.a0, 'm', ''], [v.a1, 'm/s', 't'], [v.a2, 'm/s²', 't²'], [v.a3, 'm/s³', 't³']]), y: v => saidFormula([[v.b0, 'm', ''], [v.b1, 'm/s', 't'], [v.b2, 'm/s²', 't²'], [v.b3, 'm/s³', 't³']]), road: v => saidFormula([[v.c1, '', 'x'], [v.c2, '1/m', 'x²'], [v.c3, '1/m²', 'x³']]) };
+/* a small car seen from the side, or a ball, turned to face along the path */
+function rider(D, x, y, ang, car) {
+  const c = D.ctx; c.save(); c.translate(View.X(x), View.Y(y)); c.rotate(-ang); c.lineWidth = 1.6; c.strokeStyle = C.ink; c.fillStyle = C.ke;
+  if (!car) { c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore(); return; }
+  c.beginPath(); c.moveTo(-15, -5); c.lineTo(-15, -11); c.lineTo(-8, -12); c.lineTo(-4, -18); c.lineTo(6, -18); c.lineTo(10, -12); c.lineTo(15, -10); c.lineTo(15, -5); c.closePath(); c.fill(); c.stroke(); for (const w of [-8, 8]) { c.beginPath(); c.arc(w, -4, 4, 0, Math.PI * 2); c.fillStyle = C.ink; c.fill(); } c.restore();
+}
+/* an arrow for a velocity or an acceleration: as long as its share of top, and never too short to see */
+const kinArrow = (D, p, d, top, o) => { const m = Math.hypot(...d); if (m > 1e-6 * top) D.force(p[0], p[1], d[0], d[1], { scale: (o.len || 72) / top, min: 16, max: (o.len || 72) + 6, color: o.col, w: o.w || 2.8, lsize: 13, label: o.lab ? (o.num ? `${o.name} = ${num(m, 3)} ${o.u}` : o.name) : null }); };
+kindScene({
+  id: 'curve', topic: 'Paths Given by Formulas', title: 'How sharp is the bend?', short: 'Curved Paths', specName: 'curved_path', noGrid: true, graphs: () => ARCS_GRAPHS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  store: Arcer, solver: Arcs, pre: 'cv', starts: ARCS_STARTS, fields: ARCS_FIELDS, kinds: ARCS_KINDS, toolTips: { move: 'On a road, drag the pink ring to the place you want to ask about. Otherwise change a value below' }, notes: [],
+  family: 'motion on a plane curve: x and y given as formulas in time, or a car on a road y(x) with a known speed; velocity, acceleration, its tangential and normal parts, and the radius of curvature', signs: 'x right, y up; angles counterclockwise from the right; the tangential part is positive when the body speeds up',
+  questions: ['How do I find the radius of curvature of y = x²/40?', 'What are normal and tangential acceleration?', 'If the speed is steady, why is there still an acceleration?'],
+  look: {
+    param: ['Which way does the body move when it starts?', 'Is it speeding up or slowing down at the ring? How can you tell from the arrows?', 'Where on the path is the bend sharpest?'],
+    road: ['Which way does the acceleration point: along the road, or into the bend?', 'What would change if the car went twice as fast?', 'Where on this road could the car have no acceleration across the road?'],
+    across: ['If the sideways speed is steady, is the car\'s speed steady too?', 'Which way does the acceleration point when a_x is zero?', 'Where on the road is the car fastest?'],
+  },
+  idea: {
+    param: 'Treat x and y as two separate motions. Take the slope of each formula to get its velocity, and the slope again to get its acceleration. Then turn the acceleration to fit the path: the part along the velocity changes the speed, and the part across it, v²/ρ, changes the direction.',
+    road: 'The road\'s slope tells you which way the car points. How fast that slope changes tells you how sharp the bend is, as the radius ρ of the circle that fits best. Then the acceleration has two parts: a_t along the road, and v²/ρ toward the inside of the bend.',
+    across: 'The road ties y to x. So take the slope of y = f(x) in time: v_y = f′ v_x. Take it again: a_y = f″ v_x² + f′ a_x. The first part is there even when the sideways speed is steady.',
+  },
+  _pts(r) { const p = r.path.slice(), e = r.end; if (r.v.xs !== undefined) { const w = 0.12 * (r.v.x - r.v.xs); for (const x of [r.v.xs - w * 0.5, r.v.xs, r.v.x + w]) p.push([x, Poly.at(r.R, x)]); } if (!p.includes(e)) p.push([e.x, e.y]); return p; },
+  bounds(S) { const r = S.r; return r.ok ? flatFrame(this._pts(r), 1e-3) : { x0: -1, x1: 1, y0: -1, y1: 1 }; },
+  handles(S) { const v = S.w.v, r = S.r; if (!r.ok || S.t > 0 || S.w.kind === 'param') return []; const g = gridStep(v.x - v.xs);
+    return [{ id: 'x', x: v.x, y: Poly.at(r.R, v.x), start: () => { Arcer.mark(); S._bounds = S._bounds || this.bounds(S); }, end: () => Arcer.endDrag(), drag: (x, y) => { const w = Arcer.w.v, was = w.x, b = S._bounds, R = [0, w.c1, w.c2, w.c3]; let best = was, far = Infinity; for (let i = 0; i <= 600; i++) { const q = b.x0 + (b.x1 - b.x0) * i / 600, d = Math.hypot(q - x, Poly.at(R, q) - y); if (d < far) { far = d; best = q; } } /* the nearest place on the road */ Arcer.nudge('x', Units.snap(Math.max(best, w.xs + g), g, 'm')); if (!S.r.ok) Arcer.nudge('x', was); } }]; },
+  engine(S) { return S && S.w && S.w.kind === 'road' ? 'Built-in solver · slopes exactly, the drive in small steps' : 'Built-in solver · slopes of the formulas · exact'; },
+  draw(S, D, o) {
+    const r = S.r, k = S.w.kind, v = S.w.v, st = o.stage, lab = o.layers.labels; if (!r.ok) return; const p = S.now, q = S.t > 0 ? p : r.end, car = k !== 'param', P = [q.x, q.y], cut = r.path.slice(0, Math.floor(200 * p.t / r.T + 1e-9) + 1), wide = [View.wx(0), View.wx(View.w)];
+    axes2(D, lab); if (car) { const road = Array.from({ length: 241 }, (_, i) => { const x = wide[0] + (wide[1] - wide[0]) * i / 240; return [x, Poly.at(r.R, x)]; }); D.poly(road, { close: false, stroke: alpha(C.ink, 0.6), w: 5 }); D.poly(r.path, { close: false, stroke: C.paper, w: 1.6, dash: [6, 6] }); }
+    else D.poly(r.path, { close: false, stroke: alpha(C.ink, 0.5), w: 2, dash: [5, 6] }); if (S.t > 0) D.poly([...cut, [p.x, p.y]], { close: false, stroke: C.pe, w: 2.6 });
+    if (q.rho !== null && st >= 1) { const n = [-q.side * q.u[1] / q.v, q.side * q.u[0] / q.v], c = [q.x + q.rho * n[0], q.y + q.rho * n[1]]; if (q.rho * View.s < 3000) { D.circle(c[0], c[1], q.rho, { stroke: alpha(C.mom, 0.75), w: 1.6, dash: [7, 6] }); D.line(...P, ...c, alpha(C.mom, 0.75), 1.6, [7, 6]); if (lab) { const X = View.X(c[0]), Y = View.Y(c[1]), on = X > 20 && X < View.w - 20 && Y > 80 && Y < View.h - 60, f = on ? 0.55 : Math.min(0.55, 90 / (q.rho * View.s)); if (on) D.dotPx(X, Y, 4, C.mom); D.textPx(View.X(q.x + (c[0] - q.x) * f) + 10, View.Y(q.y + (c[1] - q.y) * f), st >= 3 ? `ρ = ${num(q.rho, 3)} m` : 'ρ', { font: FONT.ui(12, 750), color: C.mom, bg: alpha(C.paper, 0.85), far: 60 }); } } }
+    const at = st >= 3; if (st >= 1) { const w = q.v ? [q.u[0] / q.v, q.u[1] / q.v] : null; if (st >= 2 && w) { kinArrow(D, P, [w[0] * q.at, w[1] * q.at], q.A, { col: C.tension, w: 2.2, name: 'a_t', u: 'm/s²', lab, num: at }); kinArrow(D, P, [-q.side * w[1] * q.an, q.side * w[0] * q.an], q.A, { col: C.tension, w: 2.2, name: 'a_n', u: 'm/s²', lab, num: at }); } kinArrow(D, P, q.a, q.A, { col: C.react, name: 'a', u: 'm/s²', lab, num: at }); }
+    kinArrow(D, P, q.u, q.v, { col: C.pe, len: 88, name: 'v', u: 'm/s', lab, num: at });
+    const face = z => { if (z.v) return Math.atan2(z.u[1], z.u[0]); if (car) return Math.atan(Poly.at(r.R1, z.x)); return Math.atan2(z.a[1], z.a[0]); }; if (S.t === 0) D.dotPx(View.X(r.end.x), View.Y(r.end.y), 5, C.ink); rider(D, p.x, p.y, face(p), car);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u); if (k === 'param') return `A body moves so that x = ${ARCS_SAY.x(v)} and y = ${ARCS_SAY.y(v)}, with x in m, y in m, and t in s. Find its velocity, its acceleration, and the radius of its path at t = ${n(v.T)} s.`;
+    const road = `A road has the shape y = ${ARCS_SAY.road(v)}, in m, with y up. `; if (k === 'road') return `${road}A car drives along it to the right. At x = ${n(v.x)} m its speed is ${n(v.v)} m/s, and it is ${v.at ? `${v.at > 0 ? 'speeding up' : 'slowing down'} by ${n(Math.abs(v.at))} m/s² along the road` : 'not speeding up or slowing down'}. Find its acceleration there.`;
+    return `${road}A car drives along it to the right. At x = ${n(v.x)} m its sideways speed v_x is ${n(v.vx)} m/s, and its sideways acceleration a_x is ${n(v.ax)} m/s². Find its speed and its acceleration there.`;
+  },
+  _ask: k => ({ given: { param: 'x and y as formulas in time, and the time', road: 'The shape of the road, and the car\'s speed and how fast it speeds up at one place', across: 'The shape of the road, and the car\'s sideways speed and acceleration at one place' }[k], find: 'The velocity, the acceleration and its two parts, and the radius of curvature', assume: k === 'param' ? 'The body is a point' : `The car is a point on the road${k === 'road' ? ', and its speed changes steadily along the road' : ', and its sideways acceleration is steady'}` }),
+  _now(S) { const p = S.now, n = x => num(x, 4); return `it is at (${num(p.x, 4, 'm')}, ${n(p.y)}) m, moving at ${n(p.v)} m/s, and its acceleration is ${n(p.A)} m/s².`; },
+  /* how sharply the path bends, from the circle through three nearby points of the path itself */
+  _bend(r) { const e = r.end, par = r.kind === 'param', pos = z => (par ? [Poly.at(r.X, z), Poly.at(r.Y, z)] : [z, Poly.at(r.R, z)]), xs = r.path.map(p => p[0]), ys = r.path.map(p => p[1]), size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1, g = 1e-4 * Math.min(size, e.rho || size), h = par ? Math.min(g / e.v, 1e-3 * r.T) : g * Math.abs(e.u[0]) / e.v, z = par ? r.T : r.v.x, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), bend = h => { const [A, B, E] = [pos(z - h), pos(z), pos(z + h)]; return 2 * ((B[0] - A[0]) * (E[1] - A[1]) - (B[1] - A[1]) * (E[0] - A[0])) / (d(A, B) * d(B, E) * d(A, E)); }; /* two spacings, so that a bend that changes quickly comes out right too */ return { k: Math.abs(4 * bend(h / 2) - bend(h)) / 3, size: Math.max(1 / size, e.an / (e.v * e.v)) }; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, e = r.end, go = st >= 3, n = (x, u) => num(x, 4, u), eqv = (l, x, u, w = '') => eqRow(l, go ? `= ${n(x)} ${u}` : w, ''), still = !e.v;
+    const rows = [['v', n(e.v), 'm/s'], ...(still ? [] : [['θ_v', n(e.dir), '° from the right, the way it moves']]), ['a', n(e.A), 'm/s²'], ...(e.A ? [['θ_a', n(e.adir), '° from the right, the way a points']] : []), ['a_t', n(e.at), 'm/s² along the path'], ['a_n', n(e.an), 'm/s² across the path'], e.rho === null ? ['ρ', '—', still ? 'it isn\'t moving here' : 'the path is straight here'] : ['ρ', n(e.rho), 'm, radius of curvature']];
+    const parts = eqRow('a_n = v^2 / ρ', go && e.rho !== null ? `= ${n(e.an)} m/s²` : 'toward the inside of the bend', ''), b = still ? null : this._bend(r), check = b ? checkRow('bend from three nearby points − 1/ρ', b.k - (e.rho === null ? 0 : 1 / e.rho), 2e-3 * b.size, 'a circle through three points of the path') : checkRow('speed here', e.v, 1e-9, 'no direction, so no bend to check');
+    if (k === 'param') return { rows: [['x', n(e.x), 'm'], ['y', n(e.y), 'm'], ...rows], check, eqs: eqv('v_x = dx/dt', e.u[0], 'm/s', 'slope of x') + eqv('v_y = dy/dt', e.u[1], 'm/s', 'slope of y') + eqv('a_x = dv_x/dt', e.a[0], 'm/s²', 'slope again') + eqv('a_y = dv_y/dt', e.a[1], 'm/s²', 'slope again') + eqv('v = √(v_x^2 + v_y^2)', e.v, 'm/s') + (still ? '' : eqv('a_t = (a_x v_x + a_y v_y) / v', e.at, 'm/s²', 'the part along v') + eqv('a_n = |v_x a_y − v_y a_x| / v', e.an, 'm/s²', 'the part across v') + eqRow('ρ = v^2 / a_n', go ? (e.rho === null ? 'straight here' : `= ${n(e.rho)} m`) : '', '')) };
+    const m = Poly.at(r.R1, v.x), c = Poly.at(r.R2, v.x), shape = eqRow('dy/dx = c_1 + 2 c_2 x + 3 c_3 x^2', go ? `= ${num(m, 4)}` : 'the slope', '') + eqv('d^2y/dx^2 = 2 c_2 + 6 c_3 x', c, '1/m', 'how fast the slope changes') + eqRow('ρ = [1 + (dy/dx)^2]^{3/2} / |d^2y/dx^2|', go ? (e.rho === null ? 'straight here' : `= ${n(e.rho)} m`) : 'the circle that fits best', '');
+    if (k === 'road') return { rows: [...rows, ['slope', num(Math.atan(m) * 180 / Math.PI, 4), '°, how steep the road is there'], ...(r.late ? [['x_0', n(r.x0), 'm: it starts from rest here to reach that speed']] : [['v_0', n(r.u0), 'm/s at the start of the drive']]), ['t', n(r.T), 's to get there']], check, eqs: shape + parts + eqv('a = √(a_t^2 + a_n^2)', e.A, 'm/s²', 'they are square to each other') };
+    return { rows: [['v_y', n(e.u[1]), 'm/s'], ['a_y', n(e.a[1]), 'm/s²'], ...rows], check, eqs: shape + eqv('v_y = (dy/dx) v_x', e.u[1], 'm/s') + eqv('a_y = (d^2y/dx^2) v_x^2 + (dy/dx) a_x', e.a[1], 'm/s²', 'the slope of a product') + eqv('v = √(v_x^2 + v_y^2)', e.v, 'm/s') + eqv('a = √(a_x^2 + a_y^2)', e.A, 'm/s²') + parts };
+  },
+  series(S) { const p = S.now, m = App.graph && ARCS_GRAPHS[App.graph] ? App.graph : 'vel', on = q => (m === q ? 1 : 2); return p ? [{ label: 'Speed', value: p.v, color: C.pe, unit: 'm/s', axis: on('vel') }, { label: 'Along the path', value: p.at, color: C.ke, unit: 'm/s²', axis: on('acc') }, { label: 'Across the path', value: p.an, color: C.tension, unit: 'm/s²', axis: on('acc') }, { label: 'x', value: p.x, color: C.react, unit: 'm', axis: on('pos') }, { label: 'y', value: p.y, color: C.pe, unit: 'm', axis: on('pos') }] : []; },
+  _answers(r) { const e = r.end, f = x => (x === null ? null : +(+x).toPrecision(7)); return { position_m: [f(e.x), f(e.y)], velocity_m_s: e.u.map(f), speed_m_s: f(e.v), velocity_direction_deg: f(e.dir), acceleration_xy_m_s2: e.a.map(f), acceleration_m_s2: f(e.A), tangential_acceleration_m_s2: f(e.at), normal_acceleration_m_s2: f(e.an), radius_of_curvature_m: f(e.rho), time_s: f(r.T) }; },
+  hints: [
+    ['Is the path given as x and y in time, or as y against x? That decides which slopes you need.', 'The velocity always points along the path. Draw it first.'],
+    ['The acceleration points to the inside of the bend, never the outside.', 'Along the path: a_t. Across it: v²/ρ. They are square to each other.'],
+    ['A formula y(x) gives ρ from its slope and how fast the slope changes.', 'If y depends on x and x depends on t, use the chain rule: dy/dt = (dy/dx)(dx/dt).'],
+    ['Check the ends: on a flat top or bottom, ρ is just 1 / |d²y/dx²|.', 'A straight stretch has no v²/ρ at all.'],
+  ],
+});
+/* ===== Motion and forces with r and θ: the solver =====
+   r and θ as formulas in time, or a curve r = A + B θ + C cos(n θ) that an arm sweeps along. Speeds and accelerations come from derivatives.
+   A pin in a smooth slot and a smooth groove feels the arm square to the slot, the groove square to the curve, and its weight.
+   Units: m, s, kg, N. θ is counterclockwise from the right; formulas use radians. Nothing here draws. */
+const Polar = {
+  _all(r, r1, r2, th, w, al) { const vr = r1, vt = r * w, ar = r2 - r * w * w, at = r * al + 2 * r1 * w, c = Math.cos(th), s = Math.sin(th); return { r, r1, r2, th, w, al, vr, vt, v: Math.hypot(vr, vt), ar, at, A: Math.hypot(ar, at), x: r * c, y: r * s }; },
+  _curve(v, th) { const n = v.n, c = Math.cos(n * th), s = Math.sin(n * th); return [v.A + v.B * th + v.C * c, v.B - n * v.C * s, -n * n * v.C * c]; },
+  _force(q, p) {
+    const v = q.v, W = v.m * v.g, wr = -W * Math.sin(p.th), wt = -W * Math.cos(p.th), Fr = v.m * p.ar - wr, Ft = v.m * p.at - wt; if (q.kind === 'hand') return { W, Fr, Ft, F: Math.hypot(Fr, Ft) };
+    const [r, d] = this._curve(v, p.th), h = Math.hypot(r, d), nr = r / h, nt = -d / h, N = Fr / nr; return { W, N, F: Ft - N * nt, nr, nt, psi: Math.atan2(r, d) * 180 / Math.PI };
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, D = Math.PI / 180, bad = [], q = { bad, ok: false, kind: k, v, forces: k === 'hand' || k === 'pin' }, n4 = (x, u) => num(x, 4, u);
+    if (k === 'both' || k === 'hand') { q.R = [v.r0, v.r1, v.r2, v.r3]; q.Q = [v.q0, v.q1, v.q2, v.q3]; q.T = v.T; if ([...q.R.slice(1), ...q.Q.slice(1)].every(z => !z)) { bad.push('Both formulas are steady numbers, so nothing moves. Give r or θ a part that changes with time.'); return q; } if (Poly.range(q.R, 0, q.T).lo[0] < -1e-12) { bad.push('The distance r goes below zero on the way. Change its formula, or ask about an earlier time.'); return q; } }
+    else {
+      const a = v.ths * D, b = v.th * D; if (!(b > a)) { bad.push('The arm turns counterclockwise, so it has to start at a smaller angle than the one you ask about.'); return q; }
+      const L = b - a, need = v.al > 0 ? v.w * v.w / (2 * v.al) : Infinity; q.late = need <= L; q.L = q.late ? need : L; q.w0 = q.late ? 0 : Math.sqrt(v.w * v.w - 2 * v.al * q.L); q.T = 2 * q.L / (q.w0 + v.w); q.th0 = b - q.L; q.th1 = b;
+      let lo = Infinity, big = 0; for (let i = 0; i <= 720; i++) { const r = this._curve(v, q.th0 + q.L * i / 720)[0]; lo = Math.min(lo, r); big = Math.max(big, Math.abs(r)); }
+      if (lo < -1e-9 * big || !big) { bad.push('The curve goes through the center on the way, so r would drop below zero. Make A larger, or start at a different angle.'); return q; } if (k === 'pin' && lo < 0.01 * big) { bad.push('The groove comes too close to the pivot for the arm to push the pin. Make A larger, or start farther along.'); return q; }
+    }
+    q.start = this.at(q, 0); const e = q.end = this.at(q, q.T); if (![e.v, e.A, e.r].every(z => isFinite(z) && z < 1e12)) { bad.push('These numbers are too large to draw. Try smaller ones.'); return q; }
+    q.warp = Math.max(1e-4, q.T > 8 ? q.T / 8 : q.T < 2 ? q.T / 2 : 1); const f = e.f, where = k === 'both' || k === 'hand' ? `At ${n4(v.T)} s` : `At θ = ${n4(v.th)}°`;
+    q.say = k === 'hand' ? `${where} the hand of the arm has to push with ${n4(f.F)} N: ${n4(Math.abs(f.Fr))} N ${f.Fr >= 0 ? 'outward' : 'inward'}, and ${n4(Math.abs(f.Ft))} N ${f.Ft >= 0 ? 'forward' : 'backward'}.` : k === 'pin' ? `${where} the arm ${Math.abs(f.F) < 1e-9 * (Math.abs(f.N) + f.W) ? 'doesn\'t push the pin' : `pushes the pin ${f.F > 0 ? 'forward' : 'backward'} with ${n4(Math.abs(f.F))} N`}, and the groove pushes it ${f.N >= 0 ? 'outward' : 'inward'} with ${n4(Math.abs(f.N))} N.` : `${where} it is ${n4(e.r)} m out, moving at ${n4(e.v)} m/s with an acceleration of ${n4(e.A)} m/s².`;
+    q.look = Array.from({ length: 241 }, (_, i) => this.at(q, q.T * i / 240)); q.ok = true; return q;
+  },
+  at(q, t) {
+    const T = Math.min(Math.max(t, 0), q.T), k = q.kind; let p;
+    if (k === 'both' || k === 'hand') { const d = c => { const a = Poly.der(c); return [Poly.at(c, T), Poly.at(a, T), Poly.at(Poly.der(a), T)]; }; p = this._all(...d(q.R), ...d(q.Q)); }
+    else { const v = q.v, end = T >= q.T, th = end ? q.th1 : q.th0 + q.w0 * T + v.al * T * T / 2, w = end ? v.w : q.w0 + v.al * T, [r, d, dd] = this._curve(v, th); p = this._all(r, d * w, dd * w * w + d * v.al, th, w, v.al); }
+    p.t = T; if (q.forces) p.f = this._force(q, p); return p;
+  },
+};
+const POLR_KEY = 'mol:polar';
+const POLR_KINDS = { both: 'r and θ are formulas in time', along: 'An arm sweeps along a curve r(θ)', hand: 'Forces on what a robot arm carries', pin: 'Forces on a pin in a slot and a groove' };
+const POLR_T = [['r0', 'r: steady part', 0, 1000, 'm'], ['r1', 'r: number before t', -1000, 1000, 'm/s'], ['r2', 'r: number before t²', -1000, 1000, 'm/s²'], ['r3', 'r: number before t³', -1000, 1000, 'm/s³'], ['q0', 'θ: steady part', -100, 100, 'rad'], ['q1', 'θ: number before t', -1000, 1000, 'rad/s'], ['q2', 'θ: number before t²', -1000, 1000, 'rad/s²'], ['q3', 'θ: number before t³', -1000, 1000, 'rad/s³'], ['T', 'Time to ask about, t', 0.01, 1000, 's']];
+const POLR_C = [['A', 'Curve r: steady part, A', -1000, 1000, 'm'], ['B', 'Curve r: more for each radian, B', -1000, 1000, 'm'], ['C', 'Curve r: size of the wave, C', -1000, 1000, 'm'], ['n', 'Waves in one turn, n', 0, 20, ''], ['ths', 'The sweep starts at θ =', -3600, 3600, '°'], ['th', 'Angle to ask about, θ', -3600, 3600, '°'], ['w', 'Turning speed there, θ′', 0.001, 1000, 'rad/s'], ['al', 'Turning faster by, θ″', -1000, 1000, 'rad/s²']];
+const POLR_M = [['m', 'Mass, m', 0.0001, 100000, 'kg'], ['g', 'Gravity in the picture (0 = lying flat)', 0, 50, 'm/s²']];
+const POLR_FIELDS = { both: POLR_T, along: POLR_C, hand: [...POLR_M, ...POLR_T], pin: [...POLR_M, ...POLR_C] };
+const POLR_STARTS = {
+  spiral: ['r = 0.4θ, with θ speeding up', () => kindState('along', { A: 0, B: 0.4, C: 0, n: 0, ths: 0, th: 270, w: 3, al: 0.6 })],
+  heart: ['A heart-shaped curve', () => kindState('along', { A: 0.5, B: 0, C: 0.5, n: 1, ths: 0, th: 120, w: 2, al: 0 })],
+  wave: ['A cam with three bumps', () => kindState('along', { A: 0.2, B: 0, C: 0.03, n: 3, ths: 0, th: 100, w: 6, al: 0 })],
+  reach: ['r and θ as formulas in time', () => kindState('both', { r0: 0.5, r1: 0, r2: 0.3, r3: 0, q0: 0, q1: 0.2, q2: 0, q3: 0.1, T: 2 })],
+  radar: ['A sleeve slides in along a turning rod', () => kindState('both', { r0: 1.2, r1: 0, r2: -0.2, r3: 0, q0: 0, q1: 1.5, q2: 0, q3: 0, T: 2 })],
+  robot: ['A robot arm lifts and swings a box', () => kindState('hand', { m: 4, g: 9.81, r0: 0.6, r1: 0.4, r2: 0, r3: 0, q0: 0.2, q1: 0, q2: 0.4, q3: 0, T: 1.5 })],
+  groove: ['A slotted arm pushes a pin along a spiral', () => kindState('pin', { m: 0.5, g: 0, A: 0.1, B: 0.12, C: 0, n: 0, ths: 0, th: 135, w: 5, al: 0 })],
+  upright: ['The same kind of pin, standing upright', () => kindState('pin', { m: 0.5, g: 9.81, A: 0.3, B: 0, C: 0.1, n: 1, ths: 0, th: 60, w: 3, al: 2 })],
+};
+const POLR_GRAPHS = { vel: 'Speed', acc: 'Acceleration', pos: 'Position' };
+/* ===== Motion and forces with r and θ: the scene ===== */
+const Swivel = kindStore(POLR_KEY, POLR_STARTS, POLR_FIELDS, 'spiral', 'arm');
+const POLR_SAY = {
+  r: v => saidFormula([[v.r0, 'm', ''], [v.r1, 'm/s', 't'], [v.r2, 'm/s²', 't²'], [v.r3, 'm/s³', 't³']]), q: v => saidFormula([[v.q0, 'rad', ''], [v.q1, 'rad/s', 't'], [v.q2, 'rad/s²', 't²'], [v.q3, 'rad/s³', 't³']]),
+  curve: v => saidFormula([[v.C, 'm', v.n === 1 ? 'cos θ' : `cos(${said(v.n)}θ)`], [v.B, 'm', 'θ'], [v.A, 'm', '']]),
+};
+kindScene({
+  id: 'polar', topic: 'Polar Coordinates', title: 'Out along the arm, and around', short: 'Polar Motion', specName: 'polar_motion', noGrid: true, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  store: Swivel, solver: Polar, pre: 'po', starts: POLR_STARTS, fields: POLR_FIELDS, kinds: POLR_KINDS, toolTips: { move: 'On a curve, drag the pink ring around to the angle you want to ask about. Otherwise change a value below' }, notes: [],
+  family: 'plane motion in polar coordinates: r and θ as formulas in time, or an arm that sweeps along a curve r(θ), with the forces on a carried load or on a pin in a slotted arm and a groove', signs: 'θ counterclockwise from the right; radial parts are positive outward, and the parts square to the arm are positive counterclockwise (forward)',
+  questions: ['Where do −r ω² and 2 r′ ω come from?', 'Why does a pin that slides outward need a sideways push?', 'How do I split the forces when a slotted arm pushes a pin along a spiral?'],
+  look: {
+    both: ['Is the body moving outward or inward at the ring?', 'Does the acceleration point along the arm? Why not?', 'If r stopped changing, which parts of the acceleration would be left?'],
+    along: ['Where along the curve does r change the fastest?', 'If the arm turns steadily, can the body still speed up?', 'Where does the velocity point straight across the arm?'],
+    hand: ['What does the arm have to hold up, and what does it have to speed up?', 'Which way does the arm push the box when the box isn\'t turning?', 'What would change if the arm lay flat on a table?'],
+    pin: ['Which way can the groove push the pin? Which way can the slot push it?', 'Does the arm always push forward?', 'What would happen to the forces if the arm turned twice as fast?'],
+  },
+  idea: {
+    both: 'Use two directions that turn with the arm: outward along r, and square to it. Because those directions turn, extra parts show up. The acceleration outward is r″ − r ω², and square to the arm it is r α + 2 r′ ω. The last part is there because the body moves outward while the arm turns.',
+    along: 'The curve gives r for each angle, and the arm gives the angle for each moment. So use the chain rule: r′ = (dr/dθ) ω. Take it once more for r″: one part from ω², and one from α. Then put r, r′, and r″ into the acceleration formulas.',
+    hand: 'Find the acceleration first, from r and θ. Then use F = m a along the arm and square to it. The arm\'s push and the weight together have to make those two parts, so take the weight\'s share away.',
+    pin: 'A smooth slot can only push square to the arm. A smooth groove can only push square to its own curve. So there are two unknown pushes and two equations: along the arm, only the groove (and the weight) can act. That one gives N. The other one then gives the arm\'s push.',
+  },
+  bounds(S) { const r = S.r; if (!r.ok) return { x0: -1, x1: 1, y0: -1, y1: 1 }; const z = Math.max(...r.look.map(p => p.r)) * 0.25; return flatFrame([[0, 0], [z, 0], ...r.look.map(p => [p.x, p.y])], 1e-3); },
+  handles(S) { const v = S.w.v, r = S.r; if (!r.ok || S.t > 0 || v.th === undefined) return []; const e = r.end; let old = v.th;
+    return [{ id: 'th', x: e.x, y: e.y, start: () => Swivel.mark(), end: () => Swivel.endDrag(), drag: (x, y) => { old = Swivel.w.v.th; let a = Math.atan2(y, x) * 180 / Math.PI; a += 360 * Math.round((old - a) / 360); Swivel.nudge('th', Math.max(Math.round(a), Math.floor(v.ths) + 1)); if (!S.r.ok) Swivel.nudge('th', old); } }]; },
+  engine() { return 'Built-in solver · slopes of the formulas · exact'; },
+  draw(S, D, o) {
+    const r = S.r, k = S.w.kind, v = S.w.v, st = o.stage, lab = o.layers.labels; if (!r.ok) return; const p = S.now, q = S.t > 0 ? p : r.end, P = [q.x, q.y], big = Math.max(...r.look.map(z => z.r)), cut = r.look.slice(0, Math.floor(240 * p.t / r.T + 1e-9) + 1), curve = v.th !== undefined;
+    const say = (x, y, t, col, dx = 0, dy = 0, al = 'center') => { if (lab) D.textPx(View.X(x) + dx, View.Y(y) + dy, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    D.line(0, 0, big * 1.15, 0, alpha(C.ink, 0.5), 1.3, [5, 5]); if (curve) { const w = 0.12 * r.L, all = Array.from({ length: 241 }, (_, i) => { const a = r.th0 - w + (r.L + 2 * w) * i / 240, z = Polar._curve(v, a)[0]; return z >= 0 ? [z * Math.cos(a), z * Math.sin(a)] : null; }).filter(Boolean); if (k === 'pin') { D.poly(all, { close: false, stroke: C.ink, w: 15 }); D.poly(all, { close: false, stroke: C.paper, w: 11 }); } else D.poly(all, { close: false, stroke: alpha(C.ink, 0.5), w: 2, dash: [5, 6] }); }
+    else D.poly(r.look.map(z => [z.x, z.y]), { close: false, stroke: alpha(C.ink, 0.5), w: 2, dash: [5, 6] }); if (S.t > 0) D.poly([...cut.map(z => [z.x, z.y]), [p.x, p.y]], { close: false, stroke: C.pe, w: 2.6 });
+    /* the arm */
+    const arm = (z, dim) => { const c = Math.cos(z.th), s = Math.sin(z.th), L = Math.max(big * 1.12, z.r); if (k === 'pin') { D.line(0, 0, L * c, L * s, alpha(C.ink, dim ? 0.25 : 1), 17); D.line(0, 0, L * c, L * s, dim ? C.paper : C.load, 13); D.line(0.16 * big * c, 0.16 * big * s, 0.97 * L * c, 0.97 * L * s, alpha(C.ink, dim ? 0.2 : 0.9), 9); D.line(0.16 * big * c, 0.16 * big * s, 0.97 * L * c, 0.97 * L * s, C.paper, 7); } else D.line(0, 0, (k === 'along' ? L : z.r) * c, (k === 'along' ? L : z.r) * s, dim ? alpha(C.ink, 0.22) : C['ink-2'], k === 'hand' ? 6 : 3); };
+    if (S.t === 0) arm(p, true); arm(q, false); D.pin(0, 0, { size: 13 });
+    if (q.th) { const a = Math.max(-2 * Math.PI + 0.01, Math.min(2 * Math.PI - 0.01, q.th)), R = 30, c = D.ctx; c.save(); c.strokeStyle = C.ink; c.lineWidth = 1.4; c.beginPath(); c.arc(View.X(0), View.Y(0), R, 0, -a, a > 0); c.stroke(); c.restore(); const m = Math.min(a / 2, 0.6); if (lab) D.textPx(View.X(0) + (R + 14) * Math.cos(m), View.Y(0) - (R + 14) * Math.sin(m), st >= 3 ? `θ = ${num(q.th * 180 / Math.PI, 3)}°` : 'θ', { font: FONT.ui(12, 750), align: 'left', color: C.ink, bg: alpha(C.paper, 0.85) }); }
+    if (st >= 1) say(q.x / 2, q.y / 2, st >= 3 ? `r = ${num(q.r, 3)} m` : 'r', C.ink, 0, 0);
+    const at = st >= 3, er = [Math.cos(q.th), Math.sin(q.th)], et = [-er[1], er[0]], mix = (a, b) => [a * er[0] + b * et[0], a * er[1] + b * et[1]];
+    if (r.forces && st >= 1) { const f = q.f, all = k === 'hand' ? [[mix(f.Fr, 0), 'F_r', C.load], [mix(0, f.Ft), 'F_{θ}', C.load], [[0, -f.W], 'W', C.react]] : [[mix(f.N * f.nr, f.N * f.nt), 'N', C.pe], [mix(0, f.F), 'F', C.load], [[0, -f.W], 'W', C.react]], top = Math.max(...all.map(z => Math.hypot(...z[0]))) || 1; for (const [d, name, col] of all) kinArrow(D, P, d, top, { col, name, u: 'N', lab, num: at }); if (st >= 2) kinArrow(D, P, mix(q.ar, q.at), q.A, { col: C.mom, w: 2, len: 50, name: 'a', u: 'm/s²', lab, num: at }); }
+    else if (!r.forces) { kinArrow(D, P, mix(q.vr, q.vt), q.v, { col: C.pe, len: 84, name: 'v', u: 'm/s', lab, num: at }); if (st >= 1) kinArrow(D, P, mix(q.ar, q.at), q.A, { col: C.react, name: 'a', u: 'm/s²', lab, num: at }); if (st >= 2) { kinArrow(D, P, mix(q.ar, 0), q.A, { col: C.tension, w: 2, name: 'a_r', u: 'm/s²', lab, num: at }); kinArrow(D, P, mix(0, q.at), q.A, { col: C.tension, w: 2, name: 'a_{θ}', u: 'm/s²', lab, num: at }); } }
+    if (S.t === 0) D.dotPx(View.X(p.x), View.Y(p.y), 5, alpha(C.ink, 0.4)); if (k === 'hand') { const c = D.ctx; c.save(); c.translate(View.X(q.x), View.Y(q.y)); c.rotate(-q.th); c.fillStyle = C.ke; c.strokeStyle = C.ink; c.lineWidth = 1.8; c.fillRect(-10, -10, 20, 20); c.strokeRect(-10, -10, 20, 20); c.restore(); } else { D.dotPx(View.X(q.x), View.Y(q.y), 7, C.ink); D.dotPx(View.X(q.x), View.Y(q.y), 5, C.ke); }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), flat = v.g ? '' : ' It all lies flat, so the weight doesn\'t matter.', grav = v.g && v.g !== 9.81 ? ` Take g = ${n(v.g)} m/s².` : '';
+    if (k === 'both') return `A body moves so that r = ${POLR_SAY.r(v)} and θ = ${POLR_SAY.q(v)}, with r in m, θ in rad, and t in s. Find its velocity and its acceleration at t = ${n(v.T)} s.`;
+    if (k === 'hand') return `A robot arm carries a box with a mass of ${n(v.m)} kg, so that r = ${POLR_SAY.r(v)} and θ = ${POLR_SAY.q(v)}, with r in m, θ in rad, and t in s.${v.g ? ' The arm moves in an upright plane.' : flat}${grav} What force does the arm put on the box at t = ${n(v.T)} s?`;
+    const turn = `At θ = ${n(v.th)}°, the arm turns at ${n(v.w)} rad/s${v.al ? ` and is ${v.al > 0 ? 'speeding up' : 'slowing down'} by ${n(Math.abs(v.al))} rad/s²` : ', steadily'}.`;
+    if (k === 'along') return `A body moves along the curve r = ${POLR_SAY.curve(v)}, with r in m, and θ in rad. ${turn} Find the body's velocity and acceleration there.`;
+    return `An arm with a smooth slot pushes a pin with a mass of ${n(v.m)} kg along a smooth groove shaped like r = ${POLR_SAY.curve(v)}, with r in m, and θ in rad.${v.g ? ' The arm and the groove stand upright.' : flat}${grav} ${turn} Find the push of the arm and the push of the groove on the pin there.`;
+  },
+  _ask: k => ({ given: { both: 'r and θ as formulas in time, and the time', along: 'The curve, and how the arm turns', hand: 'The mass, r and θ as formulas in time, and the time', pin: 'The pin\'s mass, the groove\'s shape, and how the arm turns' }[k], find: { both: 'The velocity and the acceleration, along the arm and square to it', along: 'The velocity and the acceleration, along the arm and square to it', hand: 'The force of the arm on the box', pin: 'The force of the arm and the force of the groove' }[k], assume: k === 'pin' ? 'No friction in the slot or in the groove, and the pin is a point' : 'The body is a point' + (k === 'along' ? ', and α is steady' : '') }),
+  _now(S) { const p = S.now, n = x => num(x, 4), f = p.f; return `r is ${n(p.r)} m and θ is ${n(p.th * 180 / Math.PI)}°. ${f ? (S.w.kind === 'pin' ? `The arm pushes with ${n(Math.abs(f.F))} N, and the groove with ${n(Math.abs(f.N))} N.` : `The arm pushes with ${n(f.F)} N.`) : `It moves at ${n(p.v)} m/s, and its acceleration is ${n(p.A)} m/s².`}`; },
+  /* turn everything back into x and y, add up the acceleration and the velocity, and compare */
+  _sum(r) { if (r._sum) return r._sum; const N = Math.min(400, 24 + Math.ceil(2 * Math.abs(r.end.th - r.start.th) * (1 + (r.v.n || 0)))), get = (f, s) => Poly.area(t => { const p = Polar.at(r, t), c = Math.cos(p.th), z = Math.sin(p.th); return f(p, c, z); }, 0, r.T, N), vx = p => p.vr * Math.cos(p.th) - p.vt * Math.sin(p.th), a = r.start, b = r.end, top = f => Math.max(1e-12, ...r.look.map(f)); return (r._sum = { x: get((p, c, z) => p.vr * c - p.vt * z) - (b.x - a.x), v: get((p, c, z) => p.ar * c - p.at * z) - (vx(b) - vx(a)), xs: top(p => p.r) + top(p => p.v) * r.T, vs: top(p => p.v) + top(p => p.A) * r.T }); },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, e = r.end, f = e.f, go = st >= 3, n = (x, u) => num(x, 4, u), eqv = (l, x, u, w = '') => eqRow(l, go ? `= ${n(x)} ${u}` : w, ''), curve = v.th !== undefined, z = this._sum(r), late = r.late ? [['θ_0', n(r.th0 * 180 / Math.PI), '°: it starts from rest here to reach that turning speed']] : [];
+    const [, d, dd] = curve ? Polar._curve(v, e.th) : [], rates = curve ? eqv('dr/dθ', d, 'm', 'the slope of the curve, with θ in radians') + eqv('r′ = (dr/dθ) ω', e.r1, 'm/s', 'the chain rule') + eqv('r″ = (d^2r/dθ^2) ω^2 + (dr/dθ) α', e.r2, 'm/s²', 'the chain rule again') : eqv('r′ = dr/dt', e.r1, 'm/s', 'slope of r') + eqv('r″ = d^2r/dt^2', e.r2, 'm/s²', 'slope again') + eqv('ω = dθ/dt', e.w, 'rad/s', 'slope of θ') + eqv('α = d^2θ/dt^2', e.al, 'rad/s²', 'slope again');
+    const acc = eqv('a_r = r″ − r ω^2', e.ar, 'm/s²', 'outward') + eqv('a_θ = r α + 2 r′ ω', e.at, 'm/s²', 'square to the arm'), check = checkRow('area under a_x(t) − change in v_x', z.v, 1e-7 * z.vs, 'turned into x and y, and added up') + checkRow('area under v_x(t) − change in x', z.x, 1e-7 * z.xs, 'turned into x and y, and added up');
+    if (!r.forces) return { rows: [['r', n(e.r), 'm'], ['v_r', n(e.vr), 'm/s outward'], ['v_θ', n(e.vt), 'm/s square to the arm'], ['v', n(e.v), 'm/s'], ['a_r', n(e.ar), 'm/s² outward'], ['a_θ', n(e.at), 'm/s² square to the arm'], ['a', n(e.A), 'm/s²'], ['r′', n(e.r1), 'm/s'], ['r″', n(e.r2), 'm/s²'], ...(curve ? [] : [['θ', n(e.th * 180 / Math.PI), '°'], ['ω', n(e.w), 'rad/s'], ['α', n(e.al), 'rad/s²']]), ...late], eqs: rates + eqRow('v_r = r′', 'outward', '') + eqv('v_θ = r ω', e.vt, 'm/s', 'square to the arm') + acc + eqv('v = √(v_r^2 + v_θ^2)', e.v, 'm/s') + eqv('a = √(a_r^2 + a_θ^2)', e.A, 'm/s²'), check };
+    const g = v.g, W = g ? eqRow('W = m g', go ? `= ${n(f.W)} N` : 'the weight', '') : '';
+    if (k === 'hand') return { rows: [['F', n(f.F), 'N, the push of the arm'], ['F_r', n(f.Fr), 'N outward'], ['F_θ', n(f.Ft), 'N square to the arm'], ...(g ? [['W', n(f.W), 'N, the weight']] : []), ['a_r', n(e.ar), 'm/s² outward'], ['a_θ', n(e.at), 'm/s² square to the arm'], ['r', n(e.r), 'm'], ['θ', n(e.th * 180 / Math.PI), '°']], eqs: rates + acc + W + eqv(g ? 'F_r = m a_r + W sin θ' : 'F_r = m a_r', f.Fr, 'N', 'from ΣF along the arm') + eqv(g ? 'F_θ = m a_θ + W cos θ' : 'F_θ = m a_θ', f.Ft, 'N', 'from ΣF square to the arm') + eqv('F = √(F_r^2 + F_θ^2)', f.F, 'N'), check };
+    const c = Math.cos(e.th), s = Math.sin(e.th), fx = f.N * (f.nr * c - f.nt * s) - f.F * s - v.m * (e.ar * c - e.at * s), fy = f.N * (f.nr * s + f.nt * c) + f.F * c - f.W - v.m * (e.ar * s + e.at * c), size = Math.abs(f.N) + Math.abs(f.F) + f.W + 1e-12;
+    return { rows: [['F', n(f.F), 'N, the push of the arm (− is backward)'], ['N', n(f.N), 'N, the push of the groove (− is inward)'], ['ψ', n(f.psi), '° from the arm to the groove'], ...(g ? [['W', n(f.W), 'N, the weight']] : []), ['a_r', n(e.ar), 'm/s² outward'], ['a_θ', n(e.at), 'm/s² square to the arm'], ['r', n(e.r), 'm'], ['r′', n(e.r1), 'm/s'], ['r″', n(e.r2), 'm/s²'], ...late], eqs: rates + acc + eqv('ψ = arctan[r / (dr/dθ)]', f.psi, '°', 'the angle from the arm to the groove') + W + eqv(g ? 'N = (m a_r + W sin θ) / sin ψ' : 'N = m a_r / sin ψ', f.N, 'N', 'from ΣF along the arm') + eqv(g ? 'F = m a_θ + N cos ψ + W cos θ' : 'F = m a_θ + N cos ψ', f.F, 'N', 'from ΣF square to the arm'), check: checkRow('ΣF_x − m a_x', fx, 1e-9 * size, 'turned into x and y') + checkRow('ΣF_y − m a_y', fy, 1e-9 * size, 'turned into x and y') + check };
+  },
+  graphs: S => (/^(hand|pin)$/.test((S && S.w || Swivel.w || {}).kind) ? { vel: 'Speed', force: 'Force', acc: 'Acceleration', pos: 'Position' } : POLR_GRAPHS),
+  series(S) { const p = S.now, g = this.graphs(S), m = App.graph && g[App.graph] ? App.graph : 'vel', on = q => (m === q ? 1 : 2); return p ? [{ label: 'v_r', value: p.vr, color: C.react, unit: 'm/s', axis: on('vel') }, { label: 'v_θ', value: p.vt, color: C.pe, unit: 'm/s', axis: on('vel') }, { label: 'a_r', value: p.ar, color: C.react, unit: 'm/s²', axis: on('acc') }, { label: 'a_θ', value: p.at, color: C.tension, unit: 'm/s²', axis: on('acc') }, { label: 'r', value: p.r, color: C.ke, unit: 'm', axis: on('pos') }, ...(p.f ? (S.w.kind === 'pin' ? [{ label: 'Arm', value: p.f.F, color: C.load, unit: 'N', axis: on('force') }, { label: 'Groove', value: p.f.N, color: C.tension, unit: 'N', axis: on('force') }] : [{ label: 'Outward', value: p.f.Fr, color: C.load, unit: 'N', axis: on('force') }, { label: 'Forward', value: p.f.Ft, color: C.tension, unit: 'N', axis: on('force') }]) : [])] : []; },
+  _answers(r) { const e = r.end, f = x => +(+x).toPrecision(7), k = r.kind; return { r_m: f(e.r), theta_deg: f(e.th * 180 / Math.PI), radial_velocity_m_s: f(e.vr), transverse_velocity_m_s: f(e.vt), speed_m_s: f(e.v), radial_acceleration_m_s2: f(e.ar), transverse_acceleration_m_s2: f(e.at), acceleration_m_s2: f(e.A), time_s: f(r.T), ...(k === 'hand' ? { arm_force_N: f(e.f.F), radial_force_N: f(e.f.Fr), transverse_force_N: f(e.f.Ft) } : k === 'pin' ? { arm_force_N: f(e.f.F), groove_force_N: f(e.f.N), psi_deg: f(e.f.psi) } : {}) }; },
+  hints: [
+    ['Draw the arm, then two directions: outward along it, and square to it.', 'Write down r, r′, r″, ω, and α first. Everything else comes from those five.'],
+    ['Angles inside r = A + Bθ have to be in radians.', 'If r depends on θ, then r′ = (dr/dθ) ω. Don\'t leave out the ω.'],
+    ['A smooth slot pushes square to itself. A smooth groove pushes square to its own curve.', 'Along the arm, the slot can\'t push at all. Start with that equation.'],
+    ['Did you keep the minus sign in r″ − r ω²?', 'Did you keep the 2 in 2 r′ ω?'],
+  ],
+});
+/* ===== Pushes that change: the solver =====
+   A push on a sliding block, given by a formula or a graph, against time or against distance, and a torque that changes with time.
+   Against time: add up F dt (impulse) and compare with momentum. Against distance: add up F dx (work) and compare with energy.
+   Friction holds a resting block until the push beats μs N, and then rubs with μk N. Units: kg, m, s, N. Forward is positive. Nothing here draws. */
+const VARY_G = 9.81;
+const Vary = {
+  /* pieces: [[how long, push as a power formula of the time since the piece began]] */
+  _time(q, pieces, m, v0, mus, muk) {
+    const hold = mus * m * VARY_G, rub = muk * m * VARY_G; let t = 0, x = 0, v = v0; q.segs = []; const put = (T, F, a, slide) => { const V = slide ? Poly.int(a, v) : [0], X = Poly.int(V, x); q.segs.push({ t0: t, t1: t + T, F, a: slide ? a : [0], v: V, x: X, slide, f: slide ? -slide * rub : null }); x = Poly.at(X, T); v = Poly.at(V, T); t += T; };
+    for (const [L, F0] of pieces) {
+      let s = 0; while (L - s > 1e-12 * L) {
+        if (q.segs.length > 400) return false; const F = Poly.shift(F0, s), rest = L - s, dt = 1e-6 * rest, size = Math.max(hold, ...[0, 0.5, 1].map(z => Math.abs(Poly.at(F, z * rest)))), out = u => Math.abs(Poly.at(F, u + dt)) > hold + 1e-13 * size; let dir = Math.sign(v);
+        if (!dir) {
+          if (!(Math.abs(F[0]) > hold + 1e-11 * size || (Math.abs(F[0]) >= hold - 1e-9 * size && out(0)))) { const u = [...Poly.roots(Poly.add(F, [-hold]), 0, rest), ...Poly.roots(Poly.add(F, [hold]), 0, rest)].filter(z => z > 1e-9 * rest && z < rest * (1 - 1e-9) && out(z)).sort((a, b) => a - b)[0]; put(u || rest, F, null, 0); v = 0; s += u || rest; if (!u) break; continue; }
+          dir = Math.sign(Poly.at(F, dt)); if (q.goes === undefined) { q.goes = t; }
+        } else if (q.goes === undefined) q.goes = 0;
+        const a = Poly.times(Poly.add(F, [-dir * rub]), 1 / m), V = Poly.int(a, v), W = v ? V : V.slice(1), u = Poly.roots(W, 0, rest).find(z => z > 1e-7 * rest && z < rest * (1 - 1e-12) && Poly.at(V, z + dt) * dir < 0);
+        put(u || rest, F, a, dir); if (u) { v = 0; q.stops.push({ t, x }); s += u; } else { if (Math.abs(v) < 1e-12 * (Math.abs(v0) + size / m * rest)) v = 0; break; }
+      }
+    }
+    q.xEnd = x; q.vEnd = v; q.T = t; return true;
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, g = VARY_G, bad = [], q = { bad, ok: false, kind: k, v, stops: [] }, n4 = (x, u) => num(x, 4, u), way = x => (x < 0 ? ' backward' : '');
+    if (k === 'ftime' || k === 'fgraph') {
+      if (v.muk > v.mus) { bad.push('Sliding friction can\'t be more than static friction. Make μk no larger than μs.'); return q; }
+      const P = k === 'ftime' ? [[v.tf, [v.F0, v.F1, v.F2]]] : [1, 2, 3].map(i => [v['t' + i], Poly.line(v['p' + i], v['q' + i], v['t' + i])]); let left = v.T; const use = []; for (const [L, F] of P) { if (left <= 0) break; use.push([Math.min(L, left), F]); left -= L; } if (left > 1e-12) use.push([left, [0]]); q.on = Math.min(v.T, P.reduce((s, p) => s + p[0], 0));
+      if (!this._time(q, use, v.m, v.v0, v.mus, v.muk)) { bad.push('It starts and stops too many times to follow. Watch for a shorter time.'); return q; }
+      q.T = v.T; q.J = use.reduce((s, [L, F]) => s + Poly.at(Poly.int(F), L), 0); q.p0 = v.m * v.v0; q.p1 = v.m * q.vEnd; q.Jf = q.p1 - q.p0 - q.J; q.hold = v.mus * v.m * g; q.rub = v.muk * v.m * g;
+      let top = { v: v.v0, t: 0 }, d = 0; for (const s of q.segs) { const r = Poly.range(s.v, 0, s.t1 - s.t0); for (const [z, t] of [r.lo, r.hi]) if (Math.abs(z) > Math.abs(top.v) * (1 + 1e-12)) top = { v: z, t: s.t0 + t }; d += Math.abs(Poly.at(s.x, s.t1 - s.t0) - s.x[0]); } q.top = top; q.dist = d; q.moves = q.goes !== undefined;
+      q.say = !q.moves ? `It never moves: the push never beats the ${n4(q.hold)} N that friction can hold.` : `${q.goes > 0 ? `It starts to move at ${n4(q.goes)} s. ` : ''}After ${n4(q.T)} s ${q.vEnd ? `it moves at ${n4(Math.abs(q.vEnd))} m/s${way(q.vEnd)}` : 'it is at rest'}, ${n4(Math.abs(q.xEnd))} m ${q.xEnd < 0 ? 'behind' : 'from'} the start.`; q.warn = !q.moves;
+    } else if (k === 'fplace' || k === 'fxgraph') {
+      const rub = q.rub = v.mu * v.m * g, P = k === 'fplace' ? [[v.D, [v.F0, v.F1, v.F2]]] : [1, 2, 3].map(i => [v['d' + i], Poly.line(v['p' + i], v['q' + i], v['d' + i])]), F1 = P[0][1][0];
+      if (!v.v0 && F1 <= rub) { const F0 = n4(Math.abs(F1)), stays = Math.abs(F1) <= rub; bad.push(!F1 ? 'At the start nothing pushes it, so it stays there. Give it a push there, or a starting speed.' : stays ? `At the start, the push of ${F0} N doesn't beat the ${n4(rub)} N of friction, so it stays there. Push harder, or give it a starting speed.` : `At the start, the push of ${F0} N is backward, so it never goes forward. Start with a forward push, or give it a starting speed.`); return q; }
+      let x = 0, t = 0, e = v.v0 * v.v0; q.legs = []; q.D = P.reduce((s, p) => s + p[0], 0); q.WF = 0;
+      for (const [L, F] of P) {
+        const E = Poly.add([e], Poly.times(Poly.int(Poly.add(F, [-rub])), 2 / v.m)), u = Leg.stop(E, L), b = u === null || u > L * (1 - 1e-12) ? L : u, T = Leg.time(E, 0, b), l = { x0: x, t0: t, F, E, b, T, W: Poly.at(Poly.int(F), b), v0: Math.sqrt(e) }; q.WF += l.W; t += T; x += b; q.legs.push(l);
+        if (b < L || Poly.at(E, b) <= 1e-12 * Math.max(e, 1e-12)) { e = 0; q.stopped = x < q.D * (1 - 1e-12); l.v1 = 0; break; } e = Poly.at(E, b); l.v1 = Math.sqrt(e);
+      }
+      if (!isFinite(t) || t > 1e7) { bad.push('It slows down so gently that it takes forever to stop. Change the push a little.'); return q; } q.T = t; q.xEnd = x; q.vEnd = Math.sqrt(e); q.Wf = -rub * x; q.K0 = v.m * v.v0 * v.v0 / 2; q.K1 = v.m * e / 2; q.goes = 0;
+      for (const l of q.legs) { l.run = Tracer.run(y => [y[1], (Poly.at(l.F, y[0]) - rub) / v.m], [0, l.v0], l.T, l.T / 1500); if (l.run.stuck) { bad.push('These numbers are too extreme to follow. Try gentler ones.'); return q; } }
+      q.warn = q.stopped; q.say = q.stopped ? `It stops after ${n4(x)} m, ${n4(t)} s from the start.` : `After ${n4(x)} m it moves at ${n4(q.vEnd)} m/s. The push did ${n4(q.WF)} J of work${rub ? `, and friction took ${n4(-q.Wf)} J` : ''}.`;
+    } else {
+      const I = q.I = v.I + 2 * v.m * v.r * v.r, M = [v.M0, v.M1, v.M2]; if (M.every(z => !z) && !v.w0) { bad.push('There is no torque and no spin, so nothing moves. Give it one or the other.'); return q; }
+      q.M = M; q.al = Poly.times(M, 1 / I); q.om = Poly.int(q.al, v.w0); q.ph = Poly.int(q.om, 0); q.T = v.T; q.wEnd = Poly.at(q.om, q.T); q.phEnd = Poly.at(q.ph, q.T); q.vEnd = v.r * q.wEnd; q.J = Poly.at(Poly.int(M), q.T); q.H0 = I * v.w0; q.H1 = I * q.wEnd;
+      const z = Poly.roots(q.om, 0, q.T).filter(t => t > 1e-9 * q.T && t < q.T * (1 - 1e-9) && Poly.at(q.om, t - 1e-6 * q.T) * Poly.at(q.om, t + 1e-6 * q.T) < 0); q.back = z.length ? z[0] : null;
+      q.say = `After ${n4(q.T)} s it turns at ${n4(Math.abs(q.wEnd))} rad/s${q.wEnd < 0 ? ', clockwise' : ''}, and each ball moves at ${n4(Math.abs(q.vEnd))} m/s.${q.back !== null ? ` It stops and turns back at ${n4(q.back)} s.` : ''}`;
+    }
+    if (![q.vEnd, q.xEnd || 0, q.T].every(isFinite)) { bad.push('These numbers are too extreme to follow. Try gentler ones.'); return q; }
+    q.warp = Math.max(1e-4, q.T > 8 ? q.T / 8 : q.T < 2 ? q.T / 2 : 1); q.look = Array.from({ length: 241 }, (_, i) => this.at(q, q.T * i / 240)); q.ok = true; return q;
+  },
+  at(q, t) {
+    const T = Math.min(Math.max(t, 0), q.T), v = q.v;
+    if (q.kind === 'torque') { const w = Poly.at(q.om, T); return { t: T, F: Poly.at(q.M, T), x: Poly.at(q.ph, T), v: w, a: Poly.at(q.al, T), J: Poly.at(Poly.int(q.M), T) }; }
+    if (q.legs) { const l = q.legs.find(z => T < z.t0 + z.T) || q.legs[q.legs.length - 1], end = T >= q.T, [u, s] = end ? [l.b, q.vEnd] : Tracer.at(l.run, T - l.t0), F = Poly.at(l.F, u); return { t: T, F, x: l.x0 + u, v: s, a: (F - q.rub) / v.m, f: -q.rub, K: v.m * s * s / 2 }; }
+    const s = q.segs.find(z => T < z.t1) || q.segs[q.segs.length - 1], d = T - s.t0, F = Poly.at(s.F, d); return { t: T, F, x: Poly.at(s.x, d), v: Poly.at(s.v, d), a: Poly.at(s.a, d), f: s.slide ? s.f : -F, slide: s.slide };
+  },
+};
+const VARY_KEY = 'mol:vary';
+const VARY_KINDS = { ftime: 'A push that changes with time', fgraph: 'A push drawn as a graph against time', fplace: 'A push that changes with distance', fxgraph: 'A push drawn as a graph against distance', torque: 'A torque that changes with time' };
+const VARY_M = ['m', 'Mass, m', 0.001, 1000000, 'kg'], VARY_V = ['v0', 'Speed at the start, v₀', 0, 1000, 'm/s'], VARY_F = (k, l, u) => [k, l, -1000000, 1000000, u], VARY_MU = [['mus', 'Static friction, μs', 0, 3, ''], ['muk', 'Sliding friction, μk', 0, 3, '']];
+const VARY_FIELDS = {
+  ftime: [VARY_M, VARY_F('F0', 'Push F: steady part', 'N'), VARY_F('F1', 'Push F: number before t', 'N/s'), VARY_F('F2', 'Push F: number before t²', 'N/s²'), ['tf', 'The push lasts', 0.001, 1000, 's'], VARY_V, ...VARY_MU, ['T', 'How long to watch', 0.001, 1000, 's']],
+  fgraph: [VARY_M, VARY_V, ...VARY_MU, ...[1, 2, 3].flatMap(i => [['t' + i, `Part ${i}: how long it lasts`, 0.0001, 1000, 's'], VARY_F('p' + i, `Part ${i}: push at its start`, 'N'), VARY_F('q' + i, `Part ${i}: push at its end`, 'N')]), ['T', 'How long to watch', 0.001, 1000, 's']],
+  fplace: [VARY_M, VARY_F('F0', 'Push F: steady part', 'N'), VARY_F('F1', 'Push F: number before x', 'N/m'), VARY_F('F2', 'Push F: number before x²', 'N/m²'), VARY_V, ['mu', 'Friction, μ', 0, 3, ''], ['D', 'Distance to ask about', 0.001, 10000, 'm']],
+  fxgraph: [VARY_M, VARY_V, ['mu', 'Friction, μ', 0, 3, ''], ...[1, 2, 3].flatMap(i => [['d' + i, `Part ${i}: how far it goes`, 0.001, 10000, 'm'], VARY_F('p' + i, `Part ${i}: push at its start`, 'N'), VARY_F('q' + i, `Part ${i}: push at its end`, 'N')])],
+  torque: [['m', 'Mass of each ball, m', 0.001, 100000, 'kg'], ['r', 'Distance of each ball from the axle, r', 0.001, 100, 'm'], ['I', 'Moment of inertia of the arm', 0, 1000000, 'kg·m²'], VARY_F('M0', 'Torque M: steady part', 'N·m'), VARY_F('M1', 'Torque M: number before t', 'N·m/s'), VARY_F('M2', 'Torque M: number before t²', 'N·m/s²'), ['w0', 'Spin at the start', -1000, 1000, 'rad/s'], ['T', 'How long to watch', 0.01, 1000, 's']],
+};
+const VARY_STARTS = {
+  ramp: ['F = 20t for 3 s', () => kindState('ftime', { m: 10, F0: 0, F1: 20, F2: 0, tf: 3, v0: 0, mus: 0, muk: 0, T: 4 })],
+  stick: ['Friction holds it at first', () => kindState('ftime', { m: 10, F0: 0, F1: 20, F2: 0, tf: 4, v0: 0, mus: 0.4, muk: 0.3, T: 5 })],
+  fade: ['A push that fades with t²', () => kindState('ftime', { m: 4, F0: 36, F1: 0, F2: -4, tf: 3, v0: 0, mus: 0.25, muk: 0.2, T: 6 })],
+  kick: ['A kick: force against time', () => kindState('fgraph', { m: 0.45, v0: 0, mus: 0, muk: 0, t1: 0.004, p1: 0, q1: 2000, t2: 0.002, p2: 2000, q2: 2000, t3: 0.004, p3: 2000, q3: 0, T: 0.015 })],
+  shove: ['A sled pushed, then pulled back', () => kindState('fgraph', { m: 20, v0: 2, mus: 0.1, muk: 0.08, t1: 2, p1: 0, q1: 90, t2: 2, p2: 90, q2: 0, t3: 3, p3: -80, q3: -80, T: 8 })],
+  spring: ['A push that grows with distance', () => kindState('fplace', { m: 5, F0: 10, F1: 6, F2: 0, v0: 0, mu: 0.1, D: 4 })],
+  weak: ['A push that gives out too soon', () => kindState('fplace', { m: 8, F0: 40, F1: -10, F2: 0, v0: 3, mu: 0.2, D: 12 })],
+  track: ['Work from a force and distance graph', () => kindState('fxgraph', { m: 12, v0: 1, mu: 0, d1: 2, p1: 0, q1: 60, d2: 3, p2: 60, q2: 60, d3: 2, p3: 60, q3: 0 })],
+  arm: ['M = 3t² turns an arm with two balls', () => kindState('torque', { m: 2, r: 0.5, I: 0, M0: 0, M1: 0, M2: 3, w0: 0, T: 2 })],
+  slow: ['A brake that grips harder and harder', () => kindState('torque', { m: 1.5, r: 0.4, I: 0.12, M0: -0.5, M1: -0.8, M2: 0, w0: 8, T: 3 })],
+};
+const VARY_GRAPHS = { push: 'Push', vel: 'Speed', pos: 'Position' };
+/* ===== Pushes that change: the scene ===== */
+const Varier = kindStore(VARY_KEY, VARY_STARTS, VARY_FIELDS, 'ramp', 'push');
+const VARY_SAY = v => (v.M0 !== undefined ? saidFormula([[v.M0, 'N·m', ''], [v.M1, 'N·m/s', 't'], [v.M2, 'N·m/s²', 't²']]) : v.tf !== undefined ? saidFormula([[v.F0, 'N', ''], [v.F1, 'N/s', 't'], [v.F2, 'N/s²', 't²']]) : saidFormula([[v.F0, 'N', ''], [v.F1, 'N/m', 'x'], [v.F2, 'N/m²', 'x²']]));
+kindScene({
+  id: 'vary', topic: 'Pushes That Change', title: 'Add up the push', short: 'Changing Forces', specName: 'changing_force', noGrid: true, noScale: true, tall: true, graphs: () => VARY_GRAPHS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  store: Varier, solver: Vary, pre: 'vy', starts: VARY_STARTS, fields: VARY_FIELDS, kinds: VARY_KINDS, toolTips: { move: 'On a graph you draw yourself, drag the pink rings up and down. Otherwise change a value below' }, notes: [],
+  family: 'a block pushed by a force that changes with time or with distance, given as a formula or a graph in three straight parts, with friction; and a torque that changes with time on an arm with two balls', signs: 'forward along the floor is positive; counterclockwise is positive for the arm',
+  questions: ['When do I use impulse, and when do I use work?', 'If the push grows from zero, when does the block start to move?', 'What does the area under a force graph stand for?'],
+  look: {
+    ftime: ['When does the block start to move? Is it when the push starts?', 'When is it fastest?', 'What happens after the push ends?'],
+    fgraph: ['Drag a ring. How does the shaded area change?', 'Would a push half as strong for twice as long do the same?', 'Can the block still move forward while the push is backward?'],
+    fplace: ['Is the push stronger or weaker as it goes?', 'Will the block make it all the way? Guess first.', 'What does the area under this graph stand for? The bottom axis is distance.'],
+    fxgraph: ['Which part does the most work?', 'If the push drops, does the block slow down?', 'Would a heavier block get the same energy? The same speed?'],
+    torque: ['Does the arm speed up evenly?', 'What would change if the balls were twice as far out?', 'What does the area under the torque graph stand for?'],
+  },
+  idea: {
+    ftime: 'The push changes with time, so add it up over time: the area under F(t) is the impulse, and it is the change in momentum. Friction adds its own impulse. If the block starts at rest, first find when the push beats static friction, and start adding there.',
+    fgraph: 'The area under the force and time graph is the impulse, in N·s. Triangles and rectangles are enough. The impulse of the push, less the impulse of friction, is the change in m v.',
+    fplace: 'The push changes with distance, so add it up over distance: the area under F(x) is the work, and it is the change in kinetic energy, along with what friction takes away. Time isn\'t in this at all.',
+    fxgraph: 'The area under the force and distance graph is the work, in J. Add the starting energy, take away what friction costs, and what is left is ½ m v².',
+    torque: 'This is impulse for turning. The area under M(t) is the change in I ω. The two balls count most: each adds m r², so twice as far out is four times as hard to spin.',
+  },
+  bounds() { return { x0: 0, x1: 10, y0: 0, y1: 6 }; },
+  _span(r) { if (r._span) return r._span; const sp = k => [Math.min(0, ...r.look.map(p => p[k])), Math.max(0, ...r.look.map(p => p[k]))], F = []; for (const s of r.segs || []) { const z = Poly.range(s.F, 0, s.t1 - s.t0); F.push(z.lo[0], z.hi[0]); } for (const l of r.legs || []) { const z = Poly.range(l.F, 0, l.b); F.push(z.lo[0], z.hi[0]); } const f = sp('F'); return (r._span = { F: [Math.min(f[0], ...F), Math.max(f[1], ...F)], v: sp('v'), x: sp('x') }); },
+  _frame(S) { const r = S.r, k = S.w.kind; if (!(App.drag && S._hold)) S._hold = null; const s = S._hold || this._span(r), T = S._hold ? S._hold.T : r.T, far = S._hold ? S._hold.D : r.D, b = stackBoxes(3, k === 'torque' ? 118 : 44), ac = r.legs ? 'x' : 't', X = a => (a === 't' ? [0, T] : [0, far]); return [['F', ac], ['v', ac], ['x', 't']].map(([up, a], i) => ({ up, ac: a, b: b[i], x: X(a), y: s[up][0] === s[up][1] ? [0, 1] : s[up] })); },
+  handles(S) { const k = S.w.kind, r = S.r; if (!r.ok || S.t > 0 || App.playing || !/graph$/.test(k)) return []; const end = k === 'fgraph' ? r.T : r.D, spots = partSpots(S.w.v, k === 'fgraph' ? 't' : 'd').filter(z => z.x <= end * (1 + 1e-9)); return graphRings(this._frame(S)[0], spots, { store: Varier, u: 'N', hold: on => { S._hold = on ? { ...this._span(r), T: r.T, D: r.D } : null; } }); },
+  engine(S) { const k = S && S.w && S.w.kind; return k === 'fplace' || k === 'fxgraph' ? 'Built-in solver · work exactly, time added up in strips' : 'Built-in solver · added up in closed form · exact'; },
+  draw(S, D, o) {
+    const r = S.r, k = S.w.kind, v = S.w.v, st = o.stage, lab = o.layers.labels; if (!r.ok) return; const p = S.now, F = this._frame(S), turn = k === 'torque', col = { F: C.load, v: C.pe, x: C.react }, u = turn ? { F: 'N·m', v: 'rad/s', x: 'rad' } : { F: 'N', v: 'm/s', x: 'm' }, name = turn ? { F: 'torque', v: 'spin', x: 'angle' } : { F: 'push', v: 'speed', x: r.legs ? 'distance' : 'position' }, ax = { t: 'time', x: 'distance' };
+    const line = (up, ac) => { const out = []; if (r.segs) for (const s of r.segs) for (let i = 0; i <= 40; i++) { const d = (s.t1 - s.t0) * i / 40; out.push([s.t0 + d, Poly.at(s[up], d)]); } else if (r.legs && ac === 'x') for (const l of r.legs) for (let i = 0; i <= 60; i++) { const d = l.b * i / 60; out.push([l.x0 + d, up === 'F' ? Poly.at(l.F, d) : Math.sqrt(Math.max(0, i === 60 ? l.v1 ** 2 : Poly.at(l.E, d)))]); } else return r.look.map(z => [z[ac], z[up]]); return out; };
+    F.forEach(f => { const pts = line(f.up, f.ac), at = p[f.ac]; let ghost; if (f.up === 'F' && r.legs && r.stopped) ghost = r.F0line || (r.F0line = this._rest(r)); if (f.up === 'F' && (r.hold || (r.rub && r.legs))) { const y = r.legs ? r.rub : r.goes === undefined || r.goes > 0 || r.stops.length ? r.hold : r.rub; if (y < f.y[1] * 1.25) f.mark = [y, r.legs || y !== r.hold ? 'friction' : 'the most friction can hold']; }
+      curvePlot(D, f.b, { pts, upto: [...pts.filter(q => q[0] < at), [at, p[f.up]]], now: [at, p[f.up]], x: f.x, span: f.y, col: col[f.up], yl: `${name[f.up]}, against ${ax[f.ac]}`, u: u[f.up], lab, shade: st >= 1 && f.up === 'F', vals: st >= 3, mark: f.mark, ghost }); });
+    const b = F[0].b, c = D.ctx;
+    if (turn) { /* the arm, seen from above */
+      const R = 46, X = b.x + b.w * (View.w < 560 ? 0.3 : 0.5), Y = b.y - 62, a = p.x, z = [Math.cos(a) * R, -Math.sin(a) * R]; c.save(); c.strokeStyle = alpha(C.ink, 0.25); c.setLineDash([3, 4]); c.beginPath(); c.arc(X, Y, R, 0, 7); c.stroke(); c.restore(); D.linePx(X - z[0], Y - z[1], X + z[0], Y + z[1], C.ink, 7); D.linePx(X - z[0], Y - z[1], X + z[0], Y + z[1], C['ink-3'], 4); for (const s of [1, -1]) { D.dotPx(X + s * z[0], Y + s * z[1], 10, C.ink); D.dotPx(X + s * z[0], Y + s * z[1], 8.4, s > 0 ? C.handle : C.ke); } D.dotPx(X, Y, 4.5, C.ink);
+      if (p.F) D.momentPx(X, Y, 22, p.F > 0, C.load, lab ? (st >= 3 ? `M = ${num(Math.abs(p.F), 3)} N·m` : 'M') : '', { lx: 64, ly: -20 }); if (lab) D.textPx(X + 64, Y + 14, st >= 3 ? `ω = ${num(p.v, 3)} rad/s` : 'seen from above', { font: FONT.ui(12, 750), align: 'left', color: st >= 3 ? C.pe : C['ink-2'], bg: alpha(C.paper, 0.85) }); return;
+    }
+    const s = S._hold || this._span(r), lo = r.legs ? 0 : s.x[0], hi = r.legs ? F[0].x[1] : s.x[1] > lo ? s.x[1] : lo + 1, in0 = r.legs ? 0 : 52, X = b.x + in0 + (p.x - lo) / (hi - lo) * (b.w - 2 * in0), y = b.y - 17; D.linePx(b.x, y + 9, b.x + b.w, y + 9, C.ink, 1.6); c.fillStyle = alpha(C.ke, 0.55); c.fillRect(X - 14, y - 8, 28, 16); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.strokeRect(X - 14, y - 8, 28, 16);
+    const top = Math.max(-s.F[0], s.F[1], 1e-12), push = (f, col, yy) => { const L = Math.sign(f) * clamp(Math.abs(f) / top * 44, 8, 46); if (Math.abs(f) < 1e-9 * top) return; const g = Math.sign(f), room = X + g * (16 + Math.abs(L)); if (room > b.x && room < b.x + b.w) D.arrowPx(X + g * 15, yy, X + g * 15 + L, yy, col, 3); else D.arrowPx(X - g * 15 - L, yy, X - g * 15, yy, col, 3); }; push(p.F, C.load, y - 3); if (st >= 1 && p.f) push(p.f, C.heat, y + 5);
+  },
+  _rest(r) { let x = 0; const v = r.v, out = [], P = r.kind === 'fplace' ? [[v.D, [v.F0, v.F1, v.F2]]] : [1, 2, 3].map(i => [v['d' + i], Poly.line(v['p' + i], v['q' + i], v['d' + i])]); for (const [L, F] of P) { for (let i = 0; i <= 40; i++) out.push([x + L * i / 40, Poly.at(F, L * i / 40)]); x += L; } return out; }, // the part of the graph it never gets to
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), from = v.v0 ? `moves at ${n(v.v0)} m/s` : 'is at rest', rub = v.mus || v.muk ? `The friction coefficients are ${n(v.mus)} (static) and ${n(v.muk)} (sliding).` : 'There is no friction.', mu = v.mu ? `The friction coefficient is ${n(v.mu)}.` : 'There is no friction.', part = (i, u, len, un) => (v['p' + i] === v['q' + i] ? `Part ${i} stays at ${n(v['p' + i])} N for ${n(v[len + i])} ${un}.` : `Part ${i} goes from ${n(v['p' + i])} N to ${n(v['q' + i])} N in ${n(v[len + i])} ${un}.`);
+    if (k === 'ftime') return `A block with a mass of ${n(v.m)} kg, on a level floor, ${from}. A level push acts on it for ${n(v.tf)} s: F = ${VARY_SAY(v)}, with F in N, and t in s. ${rub} Find its speed and how far it is after ${n(v.T)} s.`;
+    if (k === 'fgraph') return `A block with a mass of ${n(v.m)} kg, on a level floor, ${from}. The graph shows the push on it, in three straight parts. ${[1, 2, 3].map(i => part(i, 'N', 't', 's')).join(' ')} ${rub} Find its speed after ${n(v.T)} s.`;
+    if (k === 'fplace') return `A block with a mass of ${n(v.m)} kg, on a level floor, ${from}. A level push of F = ${VARY_SAY(v)} acts on it, in N, where x is how far it has gone in m. ${mu} Find its speed after ${n(v.D)} m.`;
+    if (k === 'fxgraph') return `A block with a mass of ${n(v.m)} kg, on a level floor, ${from}. The graph shows the push on it against how far it has gone, in three straight parts. ${[1, 2, 3].map(i => part(i, 'N', 'd', 'm')).join(' ')} ${mu} Find its speed at the end.`;
+    return `Two balls of ${n(v.m)} kg each sit on an arm, ${n(v.r)} m on either side of an upright axle. ${v.I ? `The arm's own moment of inertia is ${n(v.I)} kg·m².` : 'The arm itself has almost no mass.'} A torque of M = ${VARY_SAY(v)} turns it, in N·m with t in s. It starts ${v.w0 ? `at ${n(v.w0)} rad/s` : 'from rest'}. Find how fast the balls move after ${n(v.T)} s.`;
+  },
+  _ask: k => ({ given: { ftime: 'The mass, the push as a formula in time, and friction', fgraph: 'The mass, the graph of push against time, and friction', fplace: 'The mass, the push as a formula in distance, and friction', fxgraph: 'The mass, the graph of push against distance, and friction', torque: 'The balls, the arm, and the torque as a formula in time' }[k], find: { ftime: 'When it starts to move, and its speed and position at the end', fgraph: 'The impulse, and the speed at the end', fplace: 'The work, the speed at the end, and the time', fxgraph: 'The work, and the speed at the end', torque: 'The spin and the speed of each ball at the end' }[k], assume: k === 'torque' ? 'No friction at the axle, and the balls are small' : 'The floor is level, so N = m g, and the push is level too' }),
+  _now(S) { const p = S.now, n = x => num(x, 4); return S.w.kind === 'torque' ? `the torque is ${n(p.F)} N·m, and it turns at ${n(p.v)} rad/s.` : `the push is ${n(p.F)} N, and the block moves at ${n(p.v)} m/s, ${n(p.x)} m along.`; },
+  _add(r, key, f) { if (r[key] !== undefined) return r[key]; let s = 0; const cut = r.segs ? r.segs.map(z => [z.t0, z.t1]) : r.legs ? r.legs.map(z => [z.t0, z.t0 + z.T]) : [[0, r.T]]; for (const [a, b] of cut) s += Poly.area(t => f(Vary.at(r, t)), a, b, r.legs ? 24 : 2); return (r[key] = s); },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), eqv = (l, x, u, w = '') => eqRow(l, go ? `= ${n(x)} ${u}` : w, ''), sp = this._span(r), V = Math.max(-sp.v[0], sp.v[1], 1e-12), X = Math.max(-sp.x[0], sp.x[1], V * r.T);
+    const chkX = tol => checkRow(k === 'torque' ? 'area under ω(t) − angle turned' : 'area under v(t) − change in position', this._add(r, '_areaV', p => p.v) - (k === 'torque' ? r.phEnd : r.xEnd), tol * X, 'the graph, added up in strips');
+    if (k === 'torque') return { rows: [['ω', n(r.wEnd), 'rad/s at the end'], ['v', n(Math.abs(r.vEnd)), 'm/s, the speed of each ball'], ['θ', n(r.phEnd), `rad, or ${num(r.phEnd / 2 / Math.PI, 4)} turns`], ['I', n(r.I), 'kg·m² in all'], ['J', n(r.J), 'N·m·s, the area under the torque'], ...(r.back !== null ? [['turns back', n(r.back), 's']] : [])], eqs: eqv('I = I_{arm} + 2 m r^2', r.I, 'kg·m²', 'the balls count the most') + eqRow('M = I α', 'so I dω = M dt', '') + eqv('∫ M dt', r.J, 'N·m·s', 'the area under M(t)') + eqv('I ω_2 = I ω_1 + ∫ M dt', r.H1, 'kg·m²/s', 'angular impulse and momentum') + eqv('v = r ω', r.vEnd, 'm/s', 'for each ball'), check: checkRow('area under M(t) − change in I ω', this._add(r, '_areaF', p => p.F) - (r.H1 - r.H0), 1e-9 * (Math.abs(r.H1) + Math.abs(r.H0) + Math.max(-sp.F[0], sp.F[1]) * r.T), 'the graph, added up in strips') + chkX(1e-9) };
+    if (r.legs) { const z = r.legs[r.legs.length - 1], w = Tracer.at(z.run, z.T)[1]; return { rows: [...(r.stopped ? [['x', n(r.xEnd), 'm: it stops here']] : [['v', n(r.vEnd), `m/s after ${n(r.xEnd)} m`]]), ['U_F', n(r.WF), 'J, the work of the push'], ...(r.rub ? [['U_f', n(r.Wf), 'J, what friction takes away']] : []), ['T_1', n(r.K0), 'J, the energy of motion at the start'], ['T_2', n(r.K1), 'J, at the end'], ['t', n(r.T), 's'], ...(k === 'fxgraph' ? r.legs.map((l, i) => [`U_${i + 1}`, n(l.W), `J in part ${i + 1}`]) : [])],
+      eqs: (r.rub ? eqv('f = μ m g', r.rub, 'N', 'friction, while it slides') : '') + eqv('U_F = ∫ F dx', r.WF, 'J', 'the area under F(x)') + (r.rub ? eqv('U_f = −f x', r.Wf, 'J', 'friction always takes away') : '') + eqRow(`½ m v_1^2 + U_F${r.rub ? ' + U_f' : ''} = ½ m v_2^2`, go ? `= ${n(r.K1)} J` : 'work and energy', '') + eqRow('v_2 = √(2 T_2 / m)', go ? `= ${n(r.vEnd)} m/s` : '', '') + eqRow('t = ∫ dx / v', go ? `= ${n(r.T)} s` : 'time comes last', ''), check: checkRow('v² from small time steps − v² from energy', w * w - r.vEnd * r.vEnd, 1e-5 * V * V, 'two ways to the same speed') + chkX(1e-5) }; }
+    const big = Math.max(-sp.F[0], sp.F[1], r.rub) * r.T + Math.abs(r.p0) + 1e-12, sum = this._add(r, '_areaF', p => p.F + (p.f || 0));
+    return { rows: [['v', n(r.vEnd), 'm/s at the end'], ['x', n(r.xEnd), 'm, the position at the end'], ...(r.goes > 0 ? [['t_0', n(r.goes), 's, when it starts to move']] : []), ['J_F', n(r.J), 'N·s, the area under the push'], ...(r.hold || r.rub ? [['J_f', n(r.Jf), 'N·s, from friction']] : []), ['fastest', n(Math.abs(r.top.v)), `m/s, at ${n(r.top.t)} s`], ...r.stops.slice(0, 3).map((z, i) => [r.stops.length > 1 ? `stop ${i + 1}` : 'stops', n(z.t), `s, at ${n(z.x)} m`]), ...(Math.abs(r.dist - Math.abs(r.xEnd)) > 1e-9 * r.dist ? [['d', n(r.dist), 'm covered in all']] : [])],
+      eqs: (r.hold ? eqv('f_{max} = μ_s m g', r.hold, 'N', 'the most that friction can hold') : '') + (r.goes > 0 ? eqRow('F(t_0) = f_{max}', go ? `t_0 = ${n(r.goes)} s` : 'when it starts to move', '') : '') + (r.rub ? eqv('f = μ_k m g', r.rub, 'N', 'friction, while it slides') : '') + eqv('J_F = ∫ F dt', r.J, 'N·s', 'the area under F(t)') + eqRow(`m v_1 + J_F${r.hold || r.rub ? ' + J_f' : ''} = m v_2`, go ? `= ${n(r.p1)} kg·m/s` : 'impulse and momentum', '') + eqRow(`v_2 = v_1 + ${r.hold || r.rub ? '(J_F + J_f)' : 'J_F'} / m`, go ? `= ${n(r.vEnd)} m/s` : '', '') + eqRow('x = ∫ v dt', go ? `= ${n(r.xEnd)} m` : 'the area under v(t)', ''),
+      check: checkRow('area under all forces − change in m v', sum - (r.p1 - r.p0), 1e-8 * big, 'the graph, added up in strips') + chkX(1e-8) };
+  },
+  series(S) { const p = S.now, m = App.graph && VARY_GRAPHS[App.graph] ? App.graph : 'push', on = q => (m === q ? 1 : 2), t = S.w.kind === 'torque'; return p ? [{ label: t ? 'Torque' : 'Push', value: p.F, color: C.load, unit: t ? 'N·m' : 'N', axis: on('push') }, ...(p.f ? [{ label: 'Friction', value: p.f, color: C.heat, unit: 'N', axis: on('push') }] : []), { label: t ? 'Spin' : 'Speed', value: p.v, color: C.pe, unit: t ? 'rad/s' : 'm/s', axis: on('vel') }, { label: t ? 'Angle' : 'Position', value: p.x, color: C.react, unit: t ? 'rad' : 'm', axis: on('pos') }] : []; },
+  _answers(r) { const f = x => (x === null || x === undefined ? null : +(+x).toPrecision(7)), k = r.kind; return k === 'torque' ? { spin_rad_s: f(r.wEnd), ball_speed_m_s: f(Math.abs(r.vEnd)), angle_rad: f(r.phEnd), moment_of_inertia_kg_m2: f(r.I), angular_impulse_Nms: f(r.J), turns_back_s: f(r.back) } : r.legs ? { speed_at_end_m_s: f(r.vEnd), distance_m: f(r.xEnd), stops_early: !!r.stopped, work_of_push_J: f(r.WF), work_of_friction_J: f(r.Wf), time_s: f(r.T) } : { speed_at_end_m_s: f(r.vEnd), position_at_end_m: f(r.xEnd), starts_to_move_s: r.moves ? f(r.goes) : null, impulse_of_push_Ns: f(r.J), impulse_of_friction_Ns: f(r.Jf), fastest_m_s: f(Math.abs(r.top.v)) }; },
+  hints: [
+    ['Look at the bottom axis. Time means impulse. Distance means work.', 'Does the block start at rest? Then ask first whether the push can beat friction.'],
+    ['Impulse is the area under F(t), and it changes m v.', 'Work is the area under F(x), and it changes ½ m v².'],
+    ['Start adding when the block starts to move, not when the push starts.', 'For a torque, use I ω in place of m v.'],
+    ['Friction turns around when the motion does.', 'Check the units of the area: N·s for impulse, N·m for work.'],
+  ],
+});
+/* ===== Air and water drag: the solver =====
+   A body that falls, or coasts on water, against a drag of b v + c v². In each stretch v′ = A + B v + C v², which has a closed form (Ric).
+   A body thrown upward has two stretches, because the drag turns around at the top. Units: kg, m, s, N. Falling: down is positive. Nothing here draws. */
+const DRAG_G = 9.81;
+const Drag = {
+  solve(w) {
+    const v = w.v, k = w.kind, g = DRAG_G, m = v.m, bad = [], q = { bad, ok: false, kind: k, v, parts: [], fall: k !== 'coast' }, n4 = (x, u) => num(x, 4, u), F = q.push = q.fall ? m * g : v.F, on = [F / m, -v.b / m, -v.c / m];
+    q.vt = F && (v.b || v.c) ? 2 * F / (v.b + Math.sqrt(v.b * v.b + 4 * v.c * F)) : null; /* where the drag matches the push */
+    if (!q.fall && !F && !v.v0) { bad.push('Nothing pushes it, and it starts at rest. Give it a push or a starting speed.'); return q; }
+    let t = 0, x = 0, u = v.v0; const put = (c, T, end) => { q.parts.push({ c, t0: t, T, u, x0: x }); x += Ric.x(c, u, T); u = end ?? Ric.v(c, u, T); t += T; }, up = [g, -v.b / m, v.c / m];
+    if (q.fall && u < 0) { const T = Ric.when(up, u, 0); q.top = { t: T, h: -Ric.x(up, u, T) }; if (k === 'drop' || T < v.T) put(up, T, 0); else put(up, v.T); }
+    if (k === 'drop') {
+      const go = v.h - x, f = z => Ric.x(on, u, z); let hi = Math.max(1e-6, Math.sqrt(2 * go / g)); for (let i = 0; i < 200 && f(hi) < go; i++) hi *= 1.6; if (!(f(hi) >= go) || hi > 1e6) { bad.push('It falls so slowly that it takes too long to follow. Lower the drag or the height.'); return q; }
+      let lo = 0; for (let i = 0; i < 200 && hi - lo > 1e-15 * hi; i++) { const z = (lo + hi) / 2; if (z === lo || z === hi) break; if (f(z) < go) lo = z; else hi = z; } put(on, (lo + hi) / 2); x = v.h;
+    } else if (t < v.T) put(on, v.T - t);
+    q.T = t; q.xEnd = x; q.vEnd = u; q.DEnd = this.drag(v, u); q.near = q.vt !== null && Math.abs(v.v0) < 0.99 * q.vt ? (q.top ? q.top.t : 0) + Ric.when(on, q.top ? 0 : v.v0, 0.99 * q.vt) : null;
+    /* the same start with no drag */
+    const a = F / m; if (k === 'drop') { q.vFree = Math.sqrt(v.v0 * v.v0 + 2 * g * v.h); q.tFree = (q.vFree - v.v0) / g; } else { q.vFree = v.v0 + a * q.T; q.xFree = v.v0 * q.T + a * q.T * q.T / 2; } q.a = a;
+    q.far = q.fall || F ? null : v.b ? (v.c ? m / v.c * Math.log1p(v.c * v.v0 / v.b) : m * v.v0 / v.b) : Infinity;
+    q.lost = F * x - m * (u * u - v.v0 * v.v0) / 2; if (![x, u, t].every(isFinite)) { bad.push('These numbers are too extreme to follow. Try gentler ones.'); return q; }
+    const end = q.vt === null ? '' : ` ${q.fall ? 'Its terminal speed' : 'Its top steady speed'} is ${n4(q.vt)} m/s.`;
+    q.say = k === 'drop' ? `It lands after ${n4(t)} s at ${n4(u)} m/s.${end}` : k === 'fall' ? `After ${n4(t)} s it ${u < 0 ? 'still rises' : 'falls'} at ${n4(Math.abs(u))} m/s, ${n4(Math.abs(x))} m ${x < 0 ? 'above' : 'below'} the start.${end}` : `After ${n4(t)} s it moves at ${n4(u)} m/s, ${n4(x)} m along.${end}${q.far && isFinite(q.far) ? ` It can never coast farther than ${n4(q.far)} m.` : ''}`;
+    q.warp = Math.max(1e-4, t > 8 ? t / 8 : t < 2 ? t / 2 : 1); q.look = Array.from({ length: 241 }, (_, i) => this.at(q, t * i / 240)); q.ok = true; return q;
+  },
+  drag: (v, u) => -(v.b * u + v.c * u * Math.abs(u)),
+  at(q, t) {
+    const T = Math.min(Math.max(t, 0), q.T), p = q.parts.find(z => T < z.t0 + z.T) || q.parts[q.parts.length - 1], d = T - p.t0, end = T >= q.T, u = end ? q.vEnd : Ric.v(p.c, p.u, d), D = this.drag(q.v, u);
+    return { t: T, x: end ? q.xEnd : p.x0 + Ric.x(p.c, p.u, d), v: u, D, a: (q.push + D) / q.v.m, vf: q.v.v0 + q.a * T, xf: q.v.v0 * T + q.a * T * T / 2 };
+  },
+};
+const DRAG_KEY = 'mol:drag';
+const DRAG_KINDS = { fall: 'Falling, for a set time', drop: 'Falling from a height', coast: 'Pushed along, or coasting' };
+const DRAG_M = ['m', 'Mass, m', 0.000001, 1000000, 'kg'], DRAG_BC = [['b', 'Drag that grows with v, b', 0, 100000, 'N·s/m'], ['c', 'Drag that grows with v², c', 0, 100000, 'kg/m']], DRAG_T = ['T', 'How long to watch, t', 0.001, 3600, 's'], DRAG_V = ['v0', 'Speed at the start (+ down, − up)', -300, 300, 'm/s'];
+const DRAG_FIELDS = {
+  fall: [DRAG_M, ...DRAG_BC, DRAG_V, DRAG_T],
+  drop: [DRAG_M, ...DRAG_BC, DRAG_V, ['h', 'Height above the ground, h', 0.01, 20000, 'm']],
+  coast: [DRAG_M, ['F', 'Steady push, F', 0, 10000000, 'N'], ...DRAG_BC, ['v0', 'Speed at the start', 0, 300, 'm/s'], DRAG_T],
+};
+const DRAG_STARTS = {
+  diver: ['A skydiver, belly down', () => kindState('fall', { m: 80, b: 0, c: 0.25, v0: 0, T: 12 })],
+  chute: ['The parachute opens', () => kindState('fall', { m: 80, b: 0, c: 25, v0: 50, T: 3 })],
+  bead: ['A small ball sinks in thick oil', () => kindState('fall', { m: 0.002, b: 0.08, c: 0, v0: 0, T: 0.15 })],
+  ping: ['A light ball dropped from a balcony', () => kindState('drop', { m: 0.0027, b: 0, c: 0.0004, v0: 0, h: 10 })],
+  toss: ['A ball thrown straight up', () => kindState('drop', { m: 0.15, b: 0, c: 0.0012, v0: -30, h: 1.5 })],
+  boat: ['A boat cuts its engine', () => kindState('coast', { m: 400, F: 0, b: 40, c: 30, v0: 8, T: 20 })],
+  car: ['A car speeds up until the air stops it', () => kindState('coast', { m: 1400, F: 3000, b: 0, c: 0.8, v0: 0, T: 60 })],
+};
+const DRAG_GRAPHS = { vel: 'Speed', force: 'Drag', pos: 'Position' };
+/* ===== Air and water drag: the scene ===== */
+const Parachute = kindStore(DRAG_KEY, DRAG_STARTS, DRAG_FIELDS, 'diver', 'body');
+kindScene({
+  id: 'drag', topic: 'Terminal Speed', title: 'When the air pushes back', short: 'Drag', specName: 'drag_motion', noGrid: true, noScale: true, tall: true, graphs: () => DRAG_GRAPHS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  store: Parachute, solver: Drag, pre: 'dg', starts: DRAG_STARTS, fields: DRAG_FIELDS, kinds: DRAG_KINDS, toolTips: { move: 'Change a value below' }, notes: [],
+  family: 'a body that falls, or moves along a level line, against a drag of b v + c v²', signs: 'falling: down is positive, so a body thrown upward starts with a negative speed; otherwise forward is positive',
+  questions: ['Why does a skydiver stop speeding up?', 'How do I find the terminal speed?', 'Where does c = ½ ρ C_d A come from?'],
+  look: {
+    fall: ['What is the acceleration at the very start? And at the end?', 'When do the drag and the weight match?', 'Would a heavier body fall faster here? Would it without air?'],
+    drop: ['The gray ball falls with no air. Which one lands first?', 'How much of the speed is lost to the air?', 'If it is thrown up, does it take longer going up or coming down?'],
+    coast: ['When is the drag strongest?', 'With no push, will it ever stop?', 'What limits the top speed?'],
+  },
+  idea: {
+    fall: 'Two forces act: the weight, which never changes, and the drag, which grows with speed. At first the weight wins. As the body speeds up, the drag catches up. When they match, the acceleration is zero, and the speed stays put: the terminal speed.',
+    drop: 'With drag, the acceleration depends on the speed. So the steady-acceleration formulas are out. Put everything with v on one side: dt = dv / a(v) for the time, and dy = v dv / a(v) for the distance.',
+    coast: 'The push is steady, and the drag grows with speed. They match at the top speed. With no push, the drag slows the body less and less as it slows down, so it takes a long time to stop.',
+  },
+  bounds() { return { x0: 0, x1: 10, y0: 0, y1: 6 }; }, handles() { return []; },
+  engine() { return 'Built-in solver · added up in closed form · exact'; },
+  _span(r) { if (r._span) return r._span; const sp = k => [Math.min(0, ...r.look.map(p => p[k])), Math.max(0, ...r.look.map(p => p[k]))], v = sp('v'); if (r.vt !== null && r.vt > 0 && r.vt < 1.35 * v[1]) v[1] = Math.max(v[1], r.vt); return (r._span = { v, D: sp('D'), x: sp('x') }); },
+  draw(S, D, o) {
+    const r = S.r, k = S.w.kind, v = S.w.v, st = o.stage, lab = o.layers.labels; if (!r.ok) return; const p = S.now, s = this._span(r), slim = View.w < 560, side = r.fall ? (slim ? 82 : 226) : 0, B = stackBoxes(3, r.fall ? (slim ? 8 : 0) : 48, side), col = { v: C.pe, D: C.heat, x: C.react }, u = { v: 'm/s', D: 'N', x: 'm' }, name = { v: 'speed', D: 'drag', x: r.fall ? 'distance down' : 'distance' }, c = D.ctx, i1 = Math.floor(240 * p.t / r.T + 1e-9);
+    ['v', 'D', 'x'].forEach((q, i) => { const y = s[q][0] === s[q][1] ? [0, 1] : s[q], pts = r.look.map(z => [z.t, z[q]]); curvePlot(D, B[i], { pts, upto: [...pts.slice(0, i1 + 1), [p.t, p[q]]], now: [p.t, p[q]], x: [0, r.T], span: y, col: col[q], yl: `${name[q]}, against time`, u: u[q], lab, shade: st >= 1 && q === 'v', vals: st >= 3, ghost: q === 'D' || st < 1 ? null : r.look.map(z => [z.t, q === 'v' ? z.vf : z.xf]), mark: st >= 1 && q === 'v' && r.vt !== null && r.vt <= curveSpan(y)[1] ? [r.vt, r.fall ? 'terminal speed' : 'top speed'] : st >= 1 && q === 'D' && r.push && -r.push > curveSpan(y)[0] ? [-r.push, r.fall ? 'as big as the weight' : 'as big as the push'] : null }); });
+    const top = Math.max(r.push, -s.D[0], s.D[1], 1e-12), len = (f, m) => (Math.abs(f) < 1e-9 * top ? 0 : Math.sign(f) * clamp(Math.abs(f) / top * m, 7, m));
+    if (r.fall) { /* the body falls down a strip beside the graphs */
+      const x0 = B[0].x - side, y0 = B[0].y + 40, y1 = B[2].y + B[2].h - 62, X = x0 + (side - 10) * (slim ? 0.62 : 0.48), lo = s.x[0], hi = s.x[1] > lo ? s.x[1] : lo + 1, Y = q => y0 + (q - lo) / (hi - lo) * (y1 - y0), y = Y(p.x), Xf = X - (slim ? 34 : 52);
+      if (k === 'drop') D.groundPx(x0, Y(v.h) + 10, x0 + side - 8, C.ink); D.linePx(x0, Y(0), x0 + side - 12, Y(0), alpha(C.ink, 0.35), 1, [3, 4]); if (lab) D.textPx(x0 + 2, Y(0) - 10, 'start', { font: FONT.ui(11, 700), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) });
+      if (st >= 1) { const g = Y(p.xf); c.save(); c.beginPath(); c.rect(x0, B[0].y, side, B[2].y + B[2].h - B[0].y); c.clip(); D.dotPx(Xf, k === 'drop' ? Math.min(g, Y(v.h)) : g, 7, alpha(C.ink, 0.3)); c.restore(); const gy = k === 'drop' ? Math.min(g, Y(v.h)) : g; if (lab && !slim && gy > B[0].y + 10 && gy < B[2].y + B[2].h) D.textPx(Xf, gy - 16, 'no air', { font: FONT.ui(11, 700), align: 'center', color: C['ink-2'], bg: alpha(C.paper, 0.85) }); }
+      D.arrowPx(X, y + 10, X, y + 10 + len(r.push, 44), C.react, 3); const d = len(p.D, 44); const Xd = d > 0 ? X - 7 : X; if (d) D.arrowPx(Xd, y + 10 * Math.sign(d), Xd, y + 10 * Math.sign(d) + d, C.heat, 3); /* on the way up the drag points down too, so it goes beside the weight */ D.dotPx(X, y, 10, C.ink); D.dotPx(X, y, 8.4, C.ke);
+      if (lab && !slim) { const f = { font: FONT.ui(12, 750), align: 'left', bg: alpha(C.paper, 0.85) }; D.textPx(X + 12, y + 34, st >= 3 ? `W = ${num(r.push, 3)} N` : 'weight', { ...f, color: C.react }); if (d) D.textPx(X + 12, d > 0 ? y + 52 : y - 30, st >= 3 ? `D = ${num(Math.abs(p.D), 3)} N` : 'drag', { ...f, color: C.heat }); }
+      return;
+    }
+    const b = B[0], y = b.y - 19, hi = s.x[1] || 1, X = b.x + 60 + p.x / hi * (b.w - 120); D.linePx(b.x, y + 10, b.x + b.w, y + 10, C.ink, 1.6); c.fillStyle = alpha(C.ke, 0.6); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.moveTo(X - 20, y - 7); c.lineTo(X + 12, y - 7); c.lineTo(X + 22, y); c.lineTo(X + 12, y + 8); c.lineTo(X - 20, y + 8); c.closePath(); c.fill(); c.stroke(); const f = len(r.push, 34), d = len(p.D, 34); if (f) D.arrowPx(X + 23, y, X + 23 + f, y, C.load, 3); if (d) D.arrowPx(X - 21, y, X - 21 + d, y, C.heat, 3);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), D = v.b && v.c ? `${n(v.b)} N·s/m times its speed, plus ${n(v.c)} kg/m times its speed squared` : v.c ? `${n(v.c)} kg/m times its speed squared` : v.b ? `${n(v.b)} N·s/m times its speed` : null, drag = D ? `The drag on it is ${D}.` : 'There is no drag.', way = v.v0 ? `${v.v0 < 0 ? 'thrown upward' : 'moving downward'} at ${n(Math.abs(v.v0))} m/s` : 'dropped from rest';
+    if (k === 'fall') return `A body with a mass of ${n(v.m)} kg is ${v.v0 ? way : 'let go from rest'}. ${drag} How fast does it move after ${n(v.T)} s, and what is its terminal speed?`;
+    if (k === 'drop') return `A body with a mass of ${n(v.m)} kg is ${way}, ${n(v.h)} m above the ground. ${drag} When does it land, and how fast?`;
+    return `A body with a mass of ${n(v.m)} kg moves along a level line, starting ${v.v0 ? `at ${n(v.v0)} m/s` : 'from rest'}. ${v.F ? `A steady push of ${n(v.F)} N drives it forward.` : 'Nothing pushes it forward.'} ${drag} How fast does it move after ${n(v.T)} s, and how far does it go?`;
+  },
+  _ask: k => ({ given: k === 'drop' ? 'The mass, the drag, the height, and how it starts' : k === 'fall' ? 'The mass, the drag, and how it starts' : 'The mass, the push, the drag, and the starting speed', find: k === 'drop' ? 'The landing time and speed' : k === 'fall' ? 'The speed, the distance, and the terminal speed' : 'The speed, the distance, and the top speed', assume: k === 'coast' ? 'The line is level, and only the push and the drag act along it' : 'It moves straight up and down, in still air, near the ground (g = 9.81 m/s²)' }),
+  _now(S) { const p = S.now, n = x => num(x, 4), f = S.r.fall; return `it moves at ${n(Math.abs(p.v))} m/s${f && p.v ? (p.v < 0 ? ' upward' : ' downward') : ''}, the drag on it is ${n(Math.abs(p.D))} N, and its acceleration is ${n(p.a)} m/s²${f ? ' (down is positive)' : ''}.`; },
+  /* the area under the speed (f = v), or under the acceleration, part by part */
+  _add(r, key, f, size) { return (r[key] ??= r.parts.reduce((s, p) => s + Poly.sure(t => f(Ric.v(p.c, p.u, t)), 0, p.T, 1e-8 * size), 0)); },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), eqv = (l, x, u, w = '') => eqRow(l, go ? `= ${n(x)} ${u}` : w, ''), both = v.b && v.c, D = both ? 'b v + c v^2' : v.c ? 'c v^2' : v.b ? 'b v' : '0', W = r.fall ? 'm g' : 'F', V = Math.max(...r.look.map(p => Math.abs(p.v)), 1e-12), A = Math.max(...r.look.map(p => Math.abs(p.a)));
+    const term = r.vt === null ? [] : [[r.fall ? 'v_t' : 'v_{top}', n(r.vt), r.fall ? 'm/s, the terminal speed' : 'm/s, the top steady speed'], ...(r.near !== null && isFinite(r.near) ? [['t_{99}', n(r.near), 's to reach 99% of that']] : [])];
+    const rows = [...(k === 'drop' ? [['t', n(r.T), 's until it lands'], ['v', n(r.vEnd), 'm/s as it lands']] : [['v', n(r.vEnd), `m/s at the end${r.fall && r.vEnd < 0 ? ', still rising' : ''}`], ['x', n(r.xEnd), r.fall ? 'm down from the start' : 'm along']]), ...term, ...(r.top && r.top.t <= r.T ? [['top', n(r.top.h), `m above the start, at ${n(r.top.t)} s`]] : []), ...(r.far && isFinite(r.far) ? [['farthest', n(r.far), 'm, however long it coasts']] : []), ['a', n(Drag.at(r, r.T).a), 'm/s² at the end'], ['D', n(Math.abs(r.DEnd)), 'N, the drag at the end'], ['v_{no drag}', n(r.vFree), 'm/s, if there were no drag'], ...(k === 'drop' ? [['t_{no drag}', n(r.tFree), 's, if there were no drag']] : []), ['lost', n(r.lost), 'J of energy, to the drag']];
+    const eqs = eqRow(`m a = ${W || ''}${D === '0' ? '' : ` − ${both ? `(${D})` : D}`}`, r.fall ? 'down is positive, while it falls' : 'forward is positive', '') + (r.vt !== null ? (both ? eqRow(`c v^2 + b v = ${W}`, go ? `v = ${n(r.vt)} m/s` : 'where the acceleration is zero', '') : eqv(v.c ? `v_t = √(${W} / c)` : `v_t = ${W} / b`, r.vt, 'm/s', 'where the acceleration is zero')) : '') + eqRow('dt = dv / a(v)', 'add up both sides for the time', '') + eqRow('dx = v dv / a(v)', 'add up both sides for the distance', '')
+      + (!v.v0 && r.vt !== null && !both ? (v.c ? eqRow('v = v_t tanh(a_0 t / v_t)', go ? `= ${n(r.vEnd)} m/s` : 'from rest, with a_0 = a at the start', '') : eqRow('v = v_t (1 − e^{−b t / m})', go ? `= ${n(r.vEnd)} m/s` : 'from rest', '')) : !r.push && v.v0 && !both && D !== '0' ? (v.c ? eqRow('v = v_0 / (1 + c v_0 t / m)', go ? `= ${n(r.vEnd)} m/s` : 'coasting', '') : eqRow('v = v_0 e^{−b t / m}', go ? `= ${n(r.vEnd)} m/s` : 'coasting', '')) : '');
+    return { rows, eqs, check: checkRow('area under a(t) − change in speed', this._add(r, '_areaA', u => (r.push + Drag.drag(v, u)) / v.m, V + 1e-9 * A) - (r.vEnd - v.v0), 1e-6 * (V + 1e-9 * A), 'the graph, added up in strips') + checkRow('area under v(t) − change in position', this._add(r, '_areaV', u => u, Math.max(V * r.T, 1e-12)) - r.xEnd, 1e-6 * Math.max(V * r.T, 1e-12), 'the graph, added up in strips') };
+  },
+  series(S) { const p = S.now, m = App.graph && DRAG_GRAPHS[App.graph] ? App.graph : 'vel', on = q => (m === q ? 1 : 2); return p ? [{ label: 'Speed', value: p.v, color: C.pe, unit: 'm/s', axis: on('vel') }, { label: 'With no drag', value: p.vf, color: C['ink-2'], unit: 'm/s', axis: on('vel') }, { label: 'Drag', value: p.D, color: C.heat, unit: 'N', axis: on('force') }, { label: S.r.fall ? 'Down' : 'Along', value: p.x, color: C.react, unit: 'm', axis: on('pos') }] : []; },
+  _answers(r) { const f = x => (x === null || !isFinite(x) ? null : +(+x).toPrecision(7)); return { speed_at_end_m_s: f(r.vEnd), distance_m: f(r.xEnd), time_s: f(r.T), terminal_speed_m_s: f(r.vt), time_to_99_percent_s: f(r.near), drag_at_end_N: f(Math.abs(r.DEnd)), speed_with_no_drag_m_s: f(r.vFree), energy_lost_to_drag_J: f(r.lost), ...(r.top && r.top.t <= r.T ? { top_height_above_start_m: f(r.top.h), time_to_top_s: f(r.top.t) } : {}), ...(r.far && isFinite(r.far) ? { farthest_coast_m: f(r.far) } : {}) }; },
+  hints: [
+    ['Draw the forces: the steady one, and the drag against the motion.', 'Ask what happens to the drag as the speed grows.'],
+    ['For the terminal speed, set the acceleration to zero. No calculus is needed.', 'For drag from air at everyday speeds, c = ½ ρ C_d A, with ρ the density of the air and A the area it meets.'],
+    ['a depends on v. So write a = dv/dt for time, or a = v dv/dx for distance, and put every v on one side.', 'On the way up, the drag points down, along with the weight.'],
+    ['Is your answer below the speed with no air?', 'Is it below the terminal speed? From rest, it always has to be.'],
   ],
 });
 /* ===== Rolling and sliding parts: the solver =====
