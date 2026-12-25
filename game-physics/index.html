@@ -577,6 +577,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Boxes That Spin When They Hit: <code>collision.resolve.linear-angular-2d</code> and <code>collision.resolve.contact-point-convex-2d</code></li>
             <li>Where They Touch: <code>collision.resolve.contact-point-convex-2d</code> and <code>collision.sat.manifold</code></li>
             <li>Friction in a Hit: <code>physics.friction.linear-2d</code> and <code>physics.friction.rolling-2d</code></li>
+            <li>Resting and Stacking: <code>collision.resolve.simultaneous-resting</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -587,6 +588,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.4</b> (25 Dec 2026): A tenth scene, Resting and Stacking. Up to eight crates stand in a stack, and you choose how the engine holds them up: how many passes it takes, what it remembers, and how it fixes overlap.</li>
             <li><b>1.3</b> (25 Dec 2026): A ninth scene, Friction in a Hit. A crate grips the floor or slides on it, and friction changes how it bounces and spins.</li>
             <li><b>1.2</b> (25 Dec 2026): An eighth scene, Where They Touch. It finds the one or two points where two turned boxes meet, and how deep each point is.</li>
             <li><b>1.1</b> (25 Dec 2026): A seventh scene, Boxes That Spin When They Hit. A crate lands on a floor, or two crates meet off center, and the hit makes them spin.</li>
@@ -1734,16 +1736,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   spin: ['Boxes That Spin When They Hit', 'collision response resolution angular impulse rotation torque moment of inertia rigid body contact point corner tumble crate off center'],
   points: ['Where They Touch', 'collision response contact point manifold clipping clip reference incident side face edge penetration depth resting stacking sutherland hodgman'],
   grip: ['Friction in a Hit', 'collision response coulomb friction impulse tangent slide slip grip stick cone mu coefficient backspin english rough slick glancing'],
+  stack: ['Resting and Stacking', 'collision response gravity resting contact stack pile crates tower jitter wobble sink topple fall balance solver iterations passes sequential impulses warm starting baumgarte slop mass ratio'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set([]);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1823,7 +1826,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Pound-Force", "lbf", "A push or a pull: the pull of standard gravity on one pound-mass, about 4.448 N. One pound-force gives one slug an acceleration of 1 ft/s².", [], "lb pounds force weight english imperial slug"],
     ["Slug", "", "The US unit of mass that makes F = m a work with no extra number: about 32.174 lbm, or 14.594 kg. Slugs times ft/s² gives pounds-force.", [], "mass english imperial slugs"],
     ["Newton", "N", "The metric unit of force: 1 N = 1 kg·m/s². A small apple weighs about 1 N. A kilonewton (kN) is 1,000 N.", [], "force kilonewton kn"],
-    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", [], "gravity pound kilogram"],
+    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", ["stack"], "gravity pound kilogram"],
     ["Consistent Units", "", "A set of units that fit together with no extra factors. Kilograms, meters, seconds, and newtons are one set. Slugs, feet, seconds, and pounds-force are another. Convert into one set before you start.", [], "system convert slug pound"],
     ["Unit Conversion", "", "Multiplying by a fraction equal to one, such as 0.3048 m over 1 ft, so the old unit cancels and the new one stays.", [], "convert change factor"],
     ["Radian", "rad", "The angle whose arc is as long as its radius, about 57.3°. A full turn is 2π radians. Formulas such as v = ω r only work in radians.", [], "angle degree degrees"],
@@ -1836,21 +1839,24 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
+    ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
     ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip"], "rotational rotation"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip"], "frame observer boat"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip"], "rotation spin rpm omega"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip", "stack"], "frame observer boat"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
+    ["Equilibrium", "ΣF = 0, ΣM = 0", "All the forces add up to zero, and so do all the moments. Nothing speeds up, slows down, or starts to turn.", ["stack"], "balance sum"],
     ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin", "grip"], "torque turn lever arm"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["grip"], "static kinetic slip"],
-    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip"], "mu static kinetic"],
+    ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["stack"], "contact"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["grip", "stack"], "static kinetic slip"],
+    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip", "stack"], "mu static kinetic"],
     ["Friction Angle", "φ", "The most a surface’s whole push can lean away from straight out of the surface before it slips. Its tangent is the coefficient of friction: tan φ = μ.", ["grip"], "cone of friction angle of repose"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
@@ -1864,21 +1870,21 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin", "grip"], "speed"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip", "stack"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin", "grip", "stack"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
     ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip"], "momentum"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip"], "bounce impact elastic"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip", "stack"], "bounce impact elastic"],
     ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin", "grip"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
-    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip"], "inverse static wall"],
+    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack"], "inverse static wall"],
     ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip"], "impulse solver"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
@@ -1886,14 +1892,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip"], "collision normal"],
-    ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin"], "contact points"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack"], "collision normal"],
+    ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin", "stack"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
     ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip"], "sat gap projection obb"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip"], "penetration resolution push out"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack"], "penetration resolution push out"],
+    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["stack"], "iteration iterations solver sequential impulses gauss-seidel"],
+    ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["stack"], "warm start cache memory remember"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
     ["Quadtree", "", "A square or rectangle cut into four, with crowded pieces cut again. It gives small cells where bodies crowd together, and big ones where there are few.", ["pairs"], "partition tree octree"],
@@ -2744,6 +2752,156 @@ kindScene({
     kindPanel(Gripper, box, 'fg', GRIP_STARTS, GRIP_SHOWN, GRIP_KINDS);
   },
 });
+/* ===== Resting and stacking: the solver =====
+   A game loop with gravity, a floor, and up to eight crates in a stack. Each step finds every point of contact with Points' clipping, and then
+   goes around all the points several times. Each visit gives that point a little more push, or takes some back, and never lets the total pull.
+   Three choices keep a stack still: how many passes, whether each point starts from the push it had a step ago, and how overlap is fixed.
+   Units: m, s, kg, rad/s, N·s, N; the angles in the state are in radians. Body 0 is the floor, with inverse mass 0. n points from body i to body j, and i < j. */
+const Stack = {
+  G: 9.81, RUN: 4, NEAR: 0.05, // gravity, how long a run lasts, and how far a point may move in a step and still count as the same one
+  pose(a, b) { const D = 180 / Math.PI; return { ax: a.p[0], ay: a.p[1], aw: a.w, ah: a.h, aq: a.q * D, bx: b.p[0], by: b.p[1], bw: b.w, bh: b.h, bq: b.q * D }; },
+  /* the points where two boxes meet, with a depth each: the steps of Where They Touch */
+  meet(a, b) {
+    if (a.im && Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > Spin.reach(a) + Spin.reach(b)) return null; if (!a.im && b.p[1] - Spin.reach(b) > a.p[1] + a.h / 2) return null;
+    const v = this.pose(a, b), T = Gap.test(v); let k = 0; for (let i = 0; i < 4; i++) { if (T[i].gap > 0) return null; if (T[i].gap > T[k].gap + 1e-9) k = i; }
+    const s = T[k].d < 0 ? -1 : 1, n = [T[k].u[0] * s, T[k].u[1] * s], m = k < 2 ? n : [-n[0], -n[1]], ref = Points.side(v, k < 2 ? 'a' : 'b', m), inc = Points.side(v, k < 2 ? 'b' : 'a', [-m[0], -m[1]]);
+    return Points.cut(ref, Points.cut(ref, inc.ends.map(p => Points.seen(ref, p)), 1), -1).filter(q => q.depth >= -1e-9).map(q => ({ p: q.p, depth: Math.max(0, q.depth), n }));
+  },
+  /* how fast the point of b leaves the point of a, along n and along t */
+  rel(c, B) { const a = B[c.i], b = B[c.j], x = b.v[0] - b.o * c.rB[1] - a.v[0] + a.o * c.rA[1], y = b.v[1] + b.o * c.rB[0] - a.v[1] - a.o * c.rA[0]; return [x * c.n[0] + y * c.n[1], x * c.t[0] + y * c.t[1]]; },
+  give(c, B, jn, jt) { const a = B[c.i], b = B[c.j], J = [c.n[0] * jn + c.t[0] * jt, c.n[1] * jn + c.t[1] * jt]; a.v[0] -= J[0] * a.im; a.v[1] -= J[1] * a.im; a.o -= Spin.cross(c.rA, J) * a.ii; b.v[0] += J[0] * b.im; b.v[1] += J[1] * b.im; b.o += Spin.cross(c.rB, J) * b.ii; },
+  /* everything about each point that stays the same through the passes. The bounce looks at the closing speed once, before any push */
+  ready(B, old, s) {
+    const all = [];
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) for (const q of this.meet(B[i], B[j]) || []) {
+      const a = B[i], b = B[j], n = q.n, t = [-n[1], n[0]], rA = [q.p[0] - a.p[0], q.p[1] - a.p[1]], rB = [q.p[0] - b.p[0], q.p[1] - b.p[1]], x = Spin.cross, k = u => a.im + b.im + x(rA, u) ** 2 * a.ii + x(rB, u) ** 2 * b.ii, c = { i, j, p: q.p, depth: q.depth, n, t, rA, rB, kn: k(n), kt: k(t), jn: 0, jt: 0 };
+      const vn = this.rel(c, B)[0], out = s.share / s.h * Math.max(0, q.depth - s.slop), up = -vn > s.calm ? -s.e * vn : 0; c.want = Math.max(out, up); c.bounce = up > out;
+      if (s.warm) { let d = this.NEAR; for (const z of old) if (z.i === i && z.j === j) { const g = Math.hypot(z.p[0] - q.p[0], z.p[1] - q.p[1]); if (g < d) { d = g; c.jn = z.jn; c.jt = z.jt; } } }
+      all.push(c);
+    }
+    for (const c of all) if (c.jn || c.jt) this.give(c, B, c.jn, c.jt); return all;
+  },
+  /* one pass: friction and then the push along n, at every point in turn. In tests, stacks stayed still more often with the push last. Friction's limit comes from the push so far. The limits are on each point's total, not on what one visit adds */
+  pass(all, B, mu) {
+    for (const c of all) { const jt = clamp(c.jt - this.rel(c, B)[1] / c.kt, -mu * c.jn, mu * c.jn); this.give(c, B, 0, jt - c.jt); c.jt = jt; const jn = Math.max(0, c.jn + (c.want - this.rel(c, B)[0]) / c.kn); this.give(c, B, jn - c.jn, 0); c.jn = jn; }
+  },
+  step(B0, old, s) {
+    const B = B0.map(b => ({ ...b, p: [...b.p], v: [b.v[0], b.v[1] - (b.im ? this.G * s.h : 0)] })), all = this.ready(B, old, s); for (let k = 0; k < s.passes; k++) this.pass(all, B, s.mu);
+    for (const b of B) if (b.im) { b.p[0] += b.v[0] * s.h; b.p[1] += b.v[1] * s.h; b.q += b.o * s.h; } return { B, all };
+  },
+  begin(v) {
+    const n = Math.round(v.n), B = [{ ...Spin.body(0, 100, 40, [0, -20], 0, [0, 0], 0) }], x0 = -v.shift * (n - 1) / 2; for (let k = 0; k < n; k++) B.push(Spin.body(k === n - 1 ? v.mt : v.m, v.w, v.h, [x0 + k * v.shift, v.h * (k + 0.5) + v.drop * (k + 1)], 0, [0, 0], 0)); return B;
+  },
+  settings(v) { return { h: 1 / Math.round(v.rate), passes: Math.round(v.passes), warm: v.warm >= 0.5, share: v.share / 100, slop: v.slop, calm: v.calm, e: v.e, mu: v.mu }; },
+  /* balance: what each level must hold up, and where the weight above it acts. A stack stands if that place is over the crate below, at every level */
+  balance(v) {
+    const n = Math.round(v.n), levels = [], m = k => (k === n - 1 ? v.mt : v.m); let stands = true;
+    for (let k = 0; k < n; k++) { let M = 0, X = 0; for (let i = k; i < n; i++) { M += m(i); X += m(i) * i * v.shift; } const x = X / M - k * v.shift, lo = k ? Math.max(-v.w / 2, -v.shift - v.w / 2) : -v.w / 2, hi = k ? Math.min(v.w / 2, -v.shift + v.w / 2) : v.w / 2, W = M * this.G, right = (x - lo) / (hi - lo); if (!(right >= 0 && right <= 1) || hi <= lo) stands = false; levels.push({ W, x, lo, hi, left: W * (1 - right), right: W * right }); }
+    return { levels, stands };
+  },
+  /* one step for a stack at rest, from nothing: how much of the weight the floor holds after each pass */
+  climb(w, most = 400) {
+    const v = { ...w.v, drop: 0 }, s = { ...this.settings(v), warm: false, share: 0, calm: 99 }, B = this.begin(v).map((b, k) => ({ ...b, p: [b.p[0], b.p[1] - 1e-6 * k], v: [0, b.im ? -this.G * s.h : 0] })), all = this.ready(B, [], s), W = this.balance(v).levels[0].W, held = [0]; for (let k = 0; k < most; k++) { this.pass(all, B, s.mu); held.push(all.filter(c => c.i === 0).reduce((q, c) => q + c.jn, 0) / s.h); }
+    return { W, held, need: held.findIndex(x => Math.abs(x - W) < 0.01 * W) };
+  },
+  quick(b) { return Math.hypot(...b.v) + Math.abs(b.o) * Spin.reach(b); },
+  solve(w) {
+    const v = w.v, s = this.settings(v), N = Math.round(this.RUN / s.h), run = [{ B: this.begin(v), all: [] }]; for (let i = 1; i <= N; i++) { const q = run[i - 1]; run.push(this.step(q.B, q.all, s)); }
+    const n = run[0].B.length - 1, bal = this.balance(v), end = run[N], top0 = v.h * (n - 0.5), tail = run.slice(Math.floor(N * 0.8)), crates = q => q.B.slice(1), deepest = q => q.all.reduce((d, c) => Math.max(d, c.depth), 0);
+    const speed = Math.max(...tail.flatMap(q => crates(q).map(b => this.quick(b)))), deep = Math.max(...tail.map(deepest)), sunk = top0 - end.B[n].p[1], fell = crates(end).some((b, k) => Math.abs(b.q) > 0.35 || Math.abs(b.p[0] - run[0].B[k + 1].p[0]) > v.w / 2 || b.p[1] < v.h * (k + 0.5) - v.h / 2), odd = fell === bal.stands, still = !fell && speed < 0.05, sinks = !fell && deep > Math.max(0.02 * v.h, 1.5 * v.slop), mm = x => `${num(x, 2)} m`;
+    const state = fell ? 'falls' : !still ? 'moves' : sinks ? 'sinks' : 'still', crate = n === 1 ? 'The crate' : 'The stack', rises = v.e * Math.sqrt(2 * this.G * v.drop) > s.calm;
+    const say = { falls: !bal.stands ? `${crate} falls over, as it should: too much weight hangs past an edge` : v.drop > 0 ? `${crate} falls over after the drop. At rest, its weight would be balanced` : `${crate} falls over, but its weight is balanced, so it should stand. That is wrong`, moves: `${crate} never comes to rest. Something still moves at ${num(speed, 2)} m/s`, sinks: `${crate} is squashed. Its deepest overlap is ${mm(deep)}`, still: odd ? `${crate} is still standing, but its weight isn't balanced, so it should fall` : `${crate} stands still. Its deepest overlap is ${mm(deep)}` }[state];
+    return { ok: true, bad: [], w, s, h: s.h, run, N, n, T: N * s.h, warp: 1, bal, state, speed, deep, sunk, fell, odd, rises, deepest, climb: this.climb(w), warn: state === 'moves' || state === 'sinks' || odd, say };
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)); return { t, i, ...r.run[i] }; },
+};
+const STACK_KEY = 'gphys:stack', STACK_KINDS = { stack: 'A stack of crates' };
+const STACK_SHOWN = { stack: [['w', 'Crates: width', 0.4, 3, 'm'], ['h', 'Crates: height', 0.3, 2, 'm'], ['m', 'Crates: mass of each', 1, 1000, 'kg'], ['mt', 'Top crate: mass', 1, 1000, 'kg'], ['shift', 'Each one is shifted by', -1, 1, 'm'], ['drop', 'Space under each one', 0, 1, 'm'], ['mu', 'Friction μ', 0, 2, ''], ['e', 'Bounce e', 0, 1, ''], ['calm', 'Bounce only above', 0, 5, 'm/s'], ['slop', 'Overlap left alone', 0, 0.05, 'm']] };
+const STACK_FIELDS = { stack: [...STACK_SHOWN.stack, ['n', 'How many', 1, 8, ''], ['passes', 'Passes', 1, 50, ''], ['warm', 'Remember the pushes', 0, 1, ''], ['share', 'Overlap fixed each step', 0, 100, '%'], ['rate', 'Steps each second', 30, 240, '']] };
+const STACK_FIVE = { n: 5, w: 1, h: 1, m: 10, mt: 10, shift: 0, drop: 0, mu: 0.5, e: 0, calm: 1, slop: 0.005, passes: 10, warm: 1, share: 20, rate: 60 };
+const STACK_STARTS = {
+  still: ['Five crates stand still', () => kindState('stack', { ...STACK_FIVE })],
+  cold: ['Six passes, and no memory', () => kindState('stack', { ...STACK_FIVE, passes: 6, warm: 0 })],
+  heavy: ['A very heavy crate on top', () => kindState('stack', { ...STACK_FIVE, mt: 300 })],
+  more: ['The same heavy crate, with 50 passes', () => kindState('stack', { ...STACK_FIVE, mt: 300, passes: 50 })],
+  buzz: ['A common mistake: every touch bounces', () => kindState('stack', { ...STACK_FIVE, e: 0.5, calm: 0 })],
+  soft: ['Nothing fixes the overlap', () => kindState('stack', { ...STACK_FIVE, drop: 0.3, share: 0 })],
+  hard: ['All of the overlap, all at once', () => kindState('stack', { ...STACK_FIVE, slop: 0, share: 100 })],
+  lean: ['A leaning stack that is balanced', () => kindState('stack', { ...STACK_FIVE, shift: 0.15 })],
+  over: ['A stack that leans too far', () => kindState('stack', { ...STACK_FIVE, shift: 0.24 })],
+  land: ['One crate lands flat', () => kindState('stack', { ...STACK_FIVE, n: 1, drop: 1, e: 0.5 })],
+};
+/* ===== Resting and stacking: the scene ===== */
+const Stacker = kindStore(STACK_KEY, STACK_STARTS, STACK_FIELDS, 'still', 'crates');
+const STACK_PICKS = { n: ['Crates in the Stack', [1, 2, 3, 4, 5, 6, 7, 8]], passes: ['Passes Each Step', [1, 2, 4, 6, 10, 20, 50]], warm: ['Pushes From the Last Step', [[1, 'Remember them'], [0, 'Forget them']]], share: ['Overlap Fixed Each Step', [[0, 'None'], [10, '10%'], [20, '20%'], [50, '50%'], [100, 'All of it']]], rate: ['Steps Each Second', [30, 60, 120, 240]] };
+kindScene({
+  id: 'stack', group: 'Game Physics', topic: 'Stacking', title: 'Resting and stacking', short: 'Resting and Stacking', specName: 'crate_stack', atlas: ['collision.resolve.simultaneous-resting'], noGrid: true, tall: true,
+  pad: narrow => ({ l: 20, r: 20, t: narrow ? 72 : 78, b: narrow ? 96 : 84 }),
+  notes: ['sequential-impulses', 'warm-start', 'overlap-fix', 'manifold'], store: Stacker, solver: Stack, pre: 'st', starts: STACK_STARTS, fields: STACK_FIELDS, kinds: STACK_KINDS,
+  family: 'a stack of equal boxes in 2D on a floor with gravity and Coulomb friction, stepped by a game loop: sequential impulses with accumulated, clamped totals, optional warm starting, and Baumgarte overlap correction with an allowed overlap', signs: 'x right, y up; tilts and spins counterclockwise; pushes are forces in newtons, the impulse at a point divided by the time step; crate 1 is on the floor',
+  toolTips: { move: 'Drag the pink ring on the top crate to make the stack lean' },
+  questions: ['Why does one pass not hold up a stack?', 'What does it help to remember from the last step?', 'Why does a heavy crate on top cause trouble?', 'Why leave a little overlap alone?'],
+  guess: { stack: 'Before you press Play: will this stack stand still, wobble, sink, or fall?' },
+  look: { stack: ['Press Play. Does the stack stand still? Watch its top crate.', 'Try the example called "Six passes, and no memory". What do the crates do now?', 'Put a very heavy crate on top. Then raise the passes until the stack stands.', 'Drag the pink ring to make the stack lean. How far can it go before it falls?'] },
+  idea: { stack: 'A crate at rest still needs a push. Gravity adds a little speed downward at every step, and the points of contact have to take it away again. In a stack, every push changes the crate above and the crate below, so fixing one point upsets its neighbors. The engine goes around all the points again and again, and each round is called a pass. Every pass gets closer to the right pushes, and it takes more passes for a tall stack or for a heavy crate on top. A crate at rest needs nearly the same push at every step, so an engine can remember the last pushes and start from them. That saves many passes. A small overlap is left alone, so that the crates stay in touch. Anything deeper is fixed a part at a time. The friction at the two ends of a level can lean inward or outward. The two parts cancel, so nothing slides. This scene goes from the floor up, one point at a time. Other engines use other orders and other fixes, so their stacks can behave differently.' },
+  _top(S) { return S.r.run[0].B[S.r.n]; },
+  bounds(S) {
+    const r = S.r, H = this._top(S).p[1] + S.w.v.h / 2, wide = Math.max(1.6 * S.w.v.w, 0.4 * H), far = Math.max(wide, 1.5 * H), pts = [[-wide, -0.06 * H], [wide, H]], all = q => q.B.slice(1).flatMap(b => Spin.corners(b)); for (const c of all(r.run[0])) pts.push([c[0] - 0.1, c[1]], [c[0] + 0.1, c[1]]);
+    if (r.fell) for (let i = 0; i <= 8; i++) for (const c of all(r.run[Math.floor(i * r.N / 8)])) pts.push([clamp(c[0], -far, far), clamp(c[1], 0, H)]); return boxFrame(around(pts));
+  },
+  handles(S) {
+    if (S.t > 0 || S.r.n < 2) return []; const b = this._top(S); return [{ id: 'shift', x: b.p[0], y: b.p[1], start: () => Stacker.mark(), end: () => Stacker.endDrag(), drag: x => Stacker.nudge('shift', Units.snap(2 * x / (S.r.n - 1), 0.01)) }];
+  },
+  engine(S) { const s = S.r.s; return `${s.passes} ${s.passes === 1 ? 'pass' : 'passes'} each step · ${s.warm ? 'remembers' : 'forgets'} the last pushes · ${Math.round(S.w.v.rate)} steps each second`; },
+  /* the push that each level holds right now, in newtons, and the weight above it */
+  _levels(S, q = S.now) { return S.r.bal.levels.map((L, k) => ({ ...L, cs: q.all.filter(c => c.i === k && c.j === k + 1) })).map(L => ({ ...L, N: L.cs.reduce((s, c) => s + c.jn, 0) / S.r.h })); },
+  draw(S, D, o) {
+    const r = S.r, p = S.now, st = o.stage, lab = o.layers.labels, small = View.w < 560, v = S.w.v, big = r.bal.levels[0].W, cols = [C.react, C.ke], px = v.h * View.s;
+    const say = (X, Y, t, col, al = 'center') => { if (!lab) return; const half = 3.6 * t.length, x = al === 'center' ? clamp(X, 10 + half, View.w - 10 - half) : X; D.textPx(x, clamp(Y, 84, View.h - 22), t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    D.ground(View.wx(0), 0, View.wx(View.w), { color: C.ink }); say(34, View.Y(0) + 20, 'floor', C['ink-2']);
+    if (p.i > 0) D.poly(r.run.slice(0, p.i + 1).map(q => q.B[r.n].p), { close: false, stroke: alpha(C.mom, 0.75), w: 1.6 });
+    p.B.slice(1).forEach((b, k) => {
+      const heavy = k === r.n - 1 && v.mt > 1.5 * v.m, col = heavy ? C.mom : cols[k % 2]; D.poly(Spin.corners(b), { fill: alpha(col, 0.3), stroke: col, w: 2.2 });
+      const t = `${num(b.m, 3)} kg`, fits = 7.4 * t.length < Math.min(v.w * View.s, 99) && px > 22, ring = p.t === 0 && k === r.n - 1 && r.n > 1, font = { font: FONT.ui(12, 750), color: C.ink };
+      if (lab && fits && !ring) D.textPx(View.X(b.p[0]), View.Y(b.p[1]), t, { ...font, align: 'center' }); else if (lab && (heavy || (k === 0 && !fits) || (ring && v.m !== v.mt))) D.textPx(Math.min(...Spin.corners(b).map(c => View.X(c[0]))) - 10, View.Y(b.p[1]), t, { ...font, align: 'right', bg: alpha(C.paper, 0.85) });
+    });
+    if (st >= 1) { // the points, and the push that each one gives the crate above it
+      for (const c of p.all) { if (o.layers.forces && c.jn > 0) { const F = c.jn / r.h, J = [c.n[0] * c.jn + c.t[0] * c.jt, c.n[1] * c.jn + c.t[1] * c.jt], L = Math.hypot(...J); if (F > 0.004 * big) D.force(c.p[0], c.p[1], J[0] / L, J[1] / L, { scale: clamp(F / big, 0, 1.3) * Math.min(70, 0.8 * px), min: 7, max: 90, color: C.load, w: 2.6, label: null }); } D.dotPx(View.X(c.p[0]), View.Y(c.p[1]), 4, C.ink); D.dotPx(View.X(c.p[0]), View.Y(c.p[1]), 2.4, C.hi); }
+      if (p.i > 0 && !r.fell && px > 17) this._levels(S).forEach((L, k) => { const near = Math.abs(L.N - L.W) < 0.05 * L.W, top = p.B[k + 1], X = Math.max(...Spin.corners(top).map(c => View.X(c[0]))) + 12; say(X, View.Y(top.p[1] - v.h / 2) - (k ? 0 : 7), st >= 3 && !small ? `holds ${num(L.N, 3)} N of ${num(L.W, 3)} N` : near ? 'holds it' : L.N < L.W ? 'too little' : 'too much', near ? C.good : C.load, 'left'); });
+    }
+    if (p.t === 0 && st >= 1 && !small) say(View.w - 16, View.h - 44, 'press Play to see the pushes', C['ink-2'], 'right');
+  },
+  _describe(S) {
+    const v = S.w.v, n = (x, u) => said(x, u), k = S.r.n, s = S.r.s, crates = k === 1 ? `One crate is ${n(v.w)} m wide and ${n(v.h)} m high. Its mass is ${n(v.mt)} kg.` : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][k]} crates are stacked on a floor. Each one is ${n(v.w)} m wide and ${n(v.h)} m high. ${v.m === v.mt ? `Each one is ${n(v.m)} kg.` : `The top crate is ${n(v.mt)} kg, and ${k === 2 ? 'the other one is' : 'each of the others is'} ${n(v.m)} kg.`}`;
+    return `${crates}${v.shift && k > 1 ? ` Each crate sits ${n(Math.abs(v.shift))} m farther ${v.shift > 0 ? 'right' : 'left'} than the one below it.` : ''}${v.drop ? (k === 1 ? ` It starts ${n(v.drop)} m above the floor, and it falls.` : ` They start with ${n(v.drop)} m of space under each one, and they fall.`) : ''} The friction is μ = ${n(v.mu, '1')}, and the bounce is e = ${n(v.e, '1')}. The engine takes ${Math.round(v.rate)} steps each second, with ${s.passes} ${s.passes === 1 ? 'pass' : 'passes'} in each. ${k === 1 ? 'Does the crate come to rest?' : 'Does the stack stand still?'}`;
+  },
+  _ask: () => ({ given: 'The size and the mass of the crates, how they lean, the friction, the bounce, and how the engine solves for the pushes', find: 'Whether the stack stands still, and how hard each level pushes', assume: 'Solid, even boxes, the same μ for gripping and sliding, a floor that never moves, and no air' }),
+  _now(S) { const p = S.now, b = p.B[S.r.n], n = x => num(Math.abs(x) < 1e-12 ? 0 : x, 3); return `step ${p.i} of ${S.r.N}. The center of the top crate is ${n(b.p[1])} m up, and the deepest overlap is ${n(S.r.deepest(p))} m.`; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, s = r.s, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), c = S.now.all[0], end = r.run[r.N], L = this._levels(S, end), held = r.climb.held;
+    const eqs = eqRow('v = v + g h', go ? `gravity adds ${n(Stack.G * r.h)} m/s` : '', 'every step starts with this. h is the time step') + eqRow('v_n = (v_{pB} − v_{pA}) · n', '', 'how fast a point is parting. Minus means closing') + eqRow('K_nn = 1/m_A + 1/m_B + (r_A × n)² / I_A + (r_B × n)² / I_B', go && c ? `= ${n(c.kn)} 1/kg` : '', go && c ? 'at the first point' : 'how much a push changes v_n')
+      + eqRow('u = share × (depth − allowed) / h', go && c ? `= ${n(s.share / s.h * Math.max(0, c.depth - s.slop))} m/s` : '', 'the parting speed that shrinks the overlap. Never less than 0') + eqRow('j_n′ = max(0, j_n + (u − v_n) / K_nn)', go && c ? `= ${n(c.jn)} N·s` : '', 'one visit to one point. The total may shrink, but it never pulls') + eqRow('|j_t| ≤ μ j_n', go && c ? `${n(Math.abs(c.jt))}, limit ${n(s.mu * c.jn)} N·s` : '', 'friction, with its own total. Its limit comes from the push so far')
+      + eqRow('N = j_n / h', go && c ? `= ${n(c.jn / r.h)} N` : '', 'the push as a force') + eqRow('W_k = g (m_k + … + m_{top})', go ? `= ${n(r.bal.levels[0].W)} N on the floor` : '', 'what level k has to hold when nothing moves')
+      + eqRow('floor push after pass 1, 2, 5, 10, 50', go ? `${[1, 2, 5, 10, 50].map(k => num(held[k], 3)).join(', ')} N` : '', `one step from nothing. ${r.climb.need < 0 ? 'Even 400 passes don\'t get' : `It takes ${r.climb.need} passes to get`} within 1% of ${n(r.bal.levels[0].W)} N`);
+    const f = end.all, pulls = f.reduce((q, z) => Math.min(q, z.jn), 0), quiet = !r.fell && r.bal.stands && L.every(z => z.cs.length === 2), sides = z => { const q = [...z.cs].sort((a, b) => a.p[0] - b.p[0]); return [q[0].jn / r.h, q[1].jn / r.h]; };
+    return { rows: [['at the end', { still: 'it stands still', moves: 'it still moves', sinks: 'it is squashed', falls: 'it fell' }[r.state], ''], ['deepest overlap at the end', n(r.deep), 'm'], ['fastest at the end', n(r.speed), 'm/s'], ...(r.fell ? [] : [['the top crate sank by', n(r.sunk), 'm']]), ['balanced by its weight', r.bal.stands ? 'yes' : 'no', ''], ...(r.fell ? [] : L.map((z, k) => [k ? `crate ${k} holds` : 'the floor holds', `${n(z.N)} of ${n(z.W)}`, 'N']))], eqs,
+      check: checkRow('a point that pulls', pulls, 1e-12, 'pushes only')
+        + (quiet ? checkRow('floor push − weight, in N', L[0].N - L[0].W, 0.02 * L[0].W, 'within 2% of the weight, at the last step') + checkRow('left point of the floor, in N', sides(L[0])[0] - L[0].left, 0.05 * L[0].W, `balance says ${n(L[0].left)} N`) + checkRow('right point of the floor, in N', sides(L[0])[1] - L[0].right, 0.05 * L[0].W, `balance says ${n(L[0].right)} N`) : '') };
+  },
+  ledger(S) {
+    if (!S.now) return null; const p = S.now, r = S.r, mv = p.B.slice(1), E = mv.reduce((s, b) => s + b.m * (b.v[0] ** 2 + b.v[1] ** 2) / 2 + b.o * b.o / b.ii / 2, 0), hi = mv.reduce((s, b, k) => s + b.m * Stack.G * (b.p[1] - S.w.v.h * (k + 0.5)), 0);
+    return { title: 'Pushes and energy', groups: [...(r.fell || p.i === 0 ? [] : [{ name: 'Push that each level holds', unit: 'N', items: this._levels(S).map((L, k) => ({ label: k ? `Crate ${k}` : 'Floor', value: L.N, color: k ? [C.react, C.ke][(k - 1) % 2] : C.ink })) }]), { name: 'Energy', unit: 'J', items: [{ label: 'Moving and spinning', value: E, color: C.mom }, { label: 'Height above a neat stack', value: hi, color: C.pe }] }] };
+  },
+  series(S) { const p = S.now; if (!p) return []; return [{ label: 'Deepest overlap', value: S.r.deepest(p), color: C.load, unit: 'm' }, { label: 'Fastest crate', value: Math.max(...p.B.slice(1).map(b => Stack.quick(b))), color: C.mom, unit: 'm/s', axis: 2 }]; },
+  _answers(r, w) { const f = x => +(+x).toPrecision(6), L = this._levels({ r }, r.run[r.N]); return { state_after_4_s: r.state, should_stand_by_balance: r.bal.stands, deepest_overlap_m: f(r.deep), fastest_at_the_end_m_s: f(r.speed), top_crate_sank_m: f(r.sunk), passes_to_hold_the_weight_from_nothing: r.climb.need < 0 ? 'more than 400' : r.climb.need, levels: L.map((z, k) => ({ held_by: k ? `crate ${k}` : 'floor', weight_above_N: f(z.W), push_at_the_end_N: f(z.N) })), passes: w.v.passes, remembers_pushes: w.v.warm === 1 }; },
+  hints: [['Watch the top crate. Every small mistake below it adds up there.', 'Compare the first two examples.'], ['A push of 0 can\'t hold up anything, so what does each step start from?', 'The points only push. They never pull.'], ['At rest, the floor holds the weight of every crate.', 'Add up the masses above a level, and multiply by g.'], ['If a level holds too little, the crates above it are still sinking.', 'Compare the passes it takes from nothing with the passes you gave it.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench';
+    for (const [k, [t, list]] of Object.entries(STACK_PICKS)) { const all = list.map(x => (Array.isArray(x) ? x : [x, String(x)])); if (!all.some(x => x[0] === v[k])) all.push([v[k], num(v[k], 3)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="st-${k}">${t}</label><select id="st-${k}">${all.map(([x, y]) => `<option value="${x}">${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); for (const k of Object.keys(STACK_PICKS)) { const s = d.querySelector(`#st-${k}`); s.value = String(v[k]); s.onchange = () => { Stacker.set(k, +s.value); const again = document.getElementById(`st-${k}`); if (again) again.focus(); }; }
+    kindPanel(Stacker, box, 'st', STACK_STARTS, STACK_SHOWN, STACK_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -3445,8 +3603,132 @@ ${bare ? `
 }
 `;
   },
+  /* the box of spin(), the clipping of points(), and then one step of the loop */
+  stack(warm) {
+    const top = this.spin(false), pts = this.points(false), a = pts.indexOf('// one side of a box');
+    return `${top.slice(0, top.indexOf('// the way out, from'))}struct Contact {
+  vec2 p;            // where
+  float depth;
+  vec2 n;            // from a to b
+  int a = 0, b = 0;  // which boxes
+  vec2 t{}, ra{}, rb{};
+  float kn = 0, kt = 0;
+  float want = 0;    // parting speed to reach
+  float jn = 0, jt = 0;  // pushes so far
+};
+
+${pts.slice(a).replace(/\b(a|b|box)\.c\b/g, '$1.x').replace('{c, depth}', '{c, depth, n}')}
+struct Settings {
+  float g, h;      // gravity, time step
+  int passes;
+  float mu, e;     // friction, bounce
+  float calm;      // no bounce below this
+  float share;     // of the overlap to fix
+  float allowed;   // overlap left alone
+};
+
+// how fast the point of b leaves a's
+vec2 parting(const Contact& c,
+             const std::vector<Box>& B) {
+  const Box& a = B[c.a];
+  const Box& b = B[c.b];
+  return b.v + cross(b.w, c.rb) -
+         a.v - cross(a.w, c.ra);
+}
+void give(const Contact& c, vec2 J,
+          std::vector<Box>& B) {
+  Box& a = B[c.a];
+  Box& b = B[c.b];
+  a.v -= J * a.im;
+  b.v += J * b.im;
+  a.w -= cross(c.ra, J) * a.ii;
+  b.w += cross(c.rb, J) * b.ii;
+}
+
+// one step. B[0] is the floor. Pass in the
+// contacts of the last step
+void step(std::vector<Box>& B,
+          std::vector<Contact>& last,
+          const Settings& s) {
+  // 1. gravity
+  for (Box& b : B)
+    if (b.im > 0.0f) b.v.y -= s.g * s.h;
+
+  // 2. every point of contact
+  std::vector<Contact> all;
+  int count = int(B.size());
+  for (int i = 0; i < count; ++i)
+    for (int j = i + 1; j < count; ++j)
+      for (Contact c : contacts(B[i], B[j])) {
+        const Box& a = B[i];
+        const Box& b = B[j];
+        c.a = i;
+        c.b = j;
+        c.t = {-c.n.y, c.n.x};
+        c.ra = c.p - a.x;
+        c.rb = c.p - b.x;
+        auto k = [&](vec2 u) {
+          float x = cross(c.ra, u);
+          float y = cross(c.rb, u);
+          return a.im + b.im +
+                 x * x * a.ii + y * y * b.ii;
+        };
+        c.kn = k(c.n);
+        c.kt = k(c.t);
+        float vn =
+            glm::dot(parting(c, B), c.n);
+        float deep = c.depth - s.allowed;
+        c.want = s.share / s.h *
+                 std::max(0.0f, deep);
+        if (-vn > s.calm)
+          c.want =
+              std::max(c.want, -s.e * vn);
+${warm ? `
+        // start from the last step's push
+        float best = 0.05f;
+        for (const Contact& q : last) {
+          float d = glm::length(q.p - c.p);
+          bool same = q.a == i && q.b == j;
+          if (same && d < best) {
+            best = d;
+            c.jn = q.jn;
+            c.jt = q.jt;
+          }
+        }
+` : ''}        all.push_back(c);
+      }
+${warm ? `  for (const Contact& c : all)
+    give(c, c.n * c.jn + c.t * c.jt, B);
+` : ''}
+  // 3. the passes
+  for (int k = 0; k < s.passes; ++k)
+    for (Contact& c : all) {
+      // friction, up to its limit
+      float vt = glm::dot(parting(c, B), c.t);
+      float most = s.mu * c.jn;
+      float jt = std::clamp(c.jt - vt / c.kt,
+                            -most, most);
+      give(c, c.t * (jt - c.jt), B);
+      c.jt = jt;
+      // the push: its total never pulls
+      float vn = glm::dot(parting(c, B), c.n);
+      float jn = std::max(0.0f,
+          c.jn + (c.want - vn) / c.kn);
+      give(c, c.n * (jn - c.jn), B);
+      c.jn = jn;
+    }
+
+  // 4. move, with the new speeds
+  for (Box& b : B) {
+    b.x += b.v * s.h;
+    b.angle += b.w * s.h;
+  }
+  last = all;
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -3507,6 +3789,12 @@ const Algo = {
         ...(split ? [[1, 'jn = -(1 + e) * un / Knn   // the bounce', on ? `${n(f.jn)} N·s` : '', on], [1, 'jt = -(ut + Knt * jn) / Ktt   // the mistake'], [1, 'jt = clamp(jt, -mu * jn, mu * jn)', on ? `${n(f.jt)} N·s` : '', on]]
           : [[1, '// try to grip: solve both at once'], [1, 'Knn*jn + Knt*jt = -(1 + e) * un', on ? `jn = ${n(f.sn)} N·s` : '', on], [1, 'Knt*jn + Ktt*jt = -ut', on ? `jt = ${n(f.st)} N·s` : '', on], [1, 'if |jt| > mu * jn:   // too much: slide', on ? (grips ? 'no, it grips' : 'yes, it slides') : ''], [2, 's = sign(jt)', on && !grips ? (f.st > 0 ? '1' : '−1') : '', on && !grips], [2, 'jn = -(1 + e) * un / (Knn + s * mu * Knt)', on && !grips ? `${n(f.jn)} N·s` : '', on && !grips], [2, 'jt = s * mu * jn', on && !grips ? `${n(f.jt)} N·s` : '', on && !grips]]),
         [1, 'J = n * jn + t * jt', on ? vec(f.J, 'N·s') : '', on], [1, 'A.v -= J * A.im,  A.w -= cross(rA, J) * A.ii', on ? `${n(f.A.o)} rad/s` : '', on], [1, 'B.v += J * B.im,  B.w += cross(rB, J) * B.ii', on && !floor ? `${n(f.B.o)} rad/s` : '', on]], after: `im is both inverse masses added together. rAn is cross(rA, n), rAt is cross(rA, t), and B is the same.${floor ? ' The floor is B. Its inverse mass and inverse inertia are 0.' : ''}` };
+    },
+    stack(S) {
+      const r = S.r, s = r.s, p = S.now, on = p.i > 0, c = on ? p.all[0] : null, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), hit = !!c, up = hit && c.bounce, was = on ? r.run[p.i - 1].all : [], floor = p.all.filter(q => q.i === 0).reduce((q, z) => q + z.jn, 0) / r.h;
+      return { name: 'A Stack, Solved in Passes', lines: [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start'], [1, 'v.y -= g * dt   // every crate', `${n(Stack.G * r.h)} m/s`], [1, 'points = contactPoints(every pair)', on ? `${p.all.length} points` : '', on], [1, 'for each point c:'], [2, 'c.want = share / dt * max(0, depth - allowed)', hit ? `${n(s.share / s.h * Math.max(0, c.depth - s.slop))} m/s` : '', hit], [2, 'if -vn > bounceOnlyAbove:', hit ? (up ? 'yes' : 'no') : `${n(s.calm)} m/s`], [3, 'c.want = max(c.want, -e * vn)', up ? `${n(c.want)} m/s` : '', up],
+        ...(s.warm ? [[2, 'c.jn, c.jt = its pushes from the last step', hit && was.length ? `${n(was[0].jn)} N·s` : '', hit && was.length > 0], [2, 'give them to both crates', '', hit && was.length > 0]] : [[2, 'c.jn = 0,  c.jt = 0   // no memory', '', hit]]),
+        [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`, '', hit], [2, 'for each point c, from the floor up:'], [3, 'jt = clamp(c.jt - vt/Ktt, -mu*c.jn, mu*c.jn)', hit ? `${n(c.jt)} N·s` : '', hit], [3, 'give t * (jt - c.jt),  c.jt = jt', '', hit], [3, 'jn = max(0, c.jn + (c.want - vn) / Knn)', hit ? `${n(c.jn)} N·s` : '', hit], [3, 'give n * (jn - c.jn),  c.jn = jn', '', hit], [1, 'x += v * dt,  angle += w * dt'], [1, '// the floor now holds, in all', on ? `${n(floor)} N` : '']], after: `${hit ? 'The numbers are for the first point, after the last pass. ' : ''}To give a push is to change v and w of the crate above, and to change the one below the opposite way. vn and vt are worked out again at every visit.` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -3574,6 +3862,12 @@ const NOTES = [
     sources: [{ title: 'Collision Response and Coulomb Friction', url: 'https://gafferongames.com/post/collision_response_and_coulomb_friction/', by: 'Glenn Fiedler' }] },
   { id: 'friction-energy', title: 'When friction adds energy', tags: 'energy gain newton restitution friction kane paradox weakness', text: 'Setting the parting speed to e times the closing speed is simple, and it always works without friction. With friction, some hits end with more energy than they started with, mostly when e is close to 1. It is a known weakness of this rule, not a slip in the algebra. Other rules for the bounce avoid it, and they take more work.',
     sources: [{ title: 'A Brief Review and a New Treatment for Rigid Bodies Collision Models (2001)', url: 'https://scielo.br/scielo.php?pid=S0100-73862001000100006&script=sci_arttext', by: 'Edson Cataldo and Rubens Sampaio' }] },
+  { id: 'sequential-impulses', title: 'Many pushes, solved in passes', tags: 'sequential impulses iterations passes solver stack resting accumulated clamp gauss seidel', text: 'In a stack, a push at one point changes the speeds at its neighbors. Instead of solving for every push at once, many engines visit the points one at a time and correct each one, and then go around again. Each point keeps a running total. The total can shrink, but it can never pull, and friction is limited by the total push at its own point. More passes get closer to the right answer. Tall stacks, and heavy crates on light ones, need the most.',
+    sources: [{ title: 'Fast and Simple Physics using Sequential Impulses (slides, GDC 2006)', url: 'https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf', by: 'Erin Catto' }] },
+  { id: 'warm-start', title: 'Remembering the last pushes', tags: 'warm starting cache coherence impulses contact id', text: 'A crate at rest needs nearly the same push at every step. If the engine keeps each point\'s push, and matches it to the same point in the next step, the passes start close to the answer. Without that memory, every step starts from 0, and a few passes are not enough to hold up a tall stack.',
+    sources: [{ title: 'Solver2D', url: 'https://box2d.org/posts/2024/02/solver2d/', by: 'Erin Catto' }] },
+  { id: 'overlap-fix', title: 'Fixing overlap a little at a time', tags: 'baumgarte slop overlap penetration correction jitter energy sink', text: 'Small errors let resting crates sink into each other. One common fix, called Baumgarte stabilization, asks for a small parting speed that removes a share of the overlap in each step. A larger share works faster, but it also adds speed, so the stack can jitter or jump. Engines leave a tiny overlap alone, called the slop. That way, the crates stay in touch from step to step.',
+    sources: [{ title: 'Solver2D', url: 'https://box2d.org/posts/2024/02/solver2d/', by: 'Erin Catto' }, { title: 'Fast and Simple Physics using Sequential Impulses (slides, GDC 2006)', url: 'https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf', by: 'Erin Catto' }] },
   { id: 'restitution', title: 'Coefficient of restitution', tags: 'restitution bounce elastic separation approach', text: 'e is the parting speed divided by the closing speed, both along the contact normal. e = 1 loses no kinetic energy, and e = 0 leaves the bodies moving together along the normal.',
     sources: [{ title: 'Mechanics Map, 11.4 One Dimensional Particle Collisions', url: 'https://mechanicsmap.org/websites/11_impulse_momentum_particle/11-4_1D_collisions/1D_collisions.html', by: 'Moore et al.' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
