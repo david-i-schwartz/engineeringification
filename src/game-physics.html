@@ -497,6 +497,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Too Fast to Catch: <code>collision.ccd.swept-aabb-2d</code></li>
             <li>Push Apart and Bounce: <code>collision.resolve.linear-2d</code></li>
             <li>Boxes That Spin When They Hit: <code>collision.resolve.linear-angular-2d</code> and <code>collision.resolve.contact-point-convex-2d</code></li>
+            <li>Where They Touch: <code>collision.resolve.contact-point-convex-2d</code> and <code>collision.sat.manifold</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -507,6 +508,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.2</b> (25 Dec 2026): An eighth scene, Where They Touch. It finds the one or two points where two turned boxes meet, and how deep each point is.</li>
             <li><b>1.1</b> (25 Dec 2026): A seventh scene, Boxes That Spin When They Hit. A crate lands on a floor, or two crates meet off center, and the hit makes them spin.</li>
             <li><b>1.0</b> (24 Dec 2026): The first public version, with six scenes: Time Steps, Do They Touch?, Find the Gap, Too Fast to Catch, Push Apart and Bounce, and Fewer Pairs to Test. The versions below it were private drafts.</li>
             <li><b>0.3.1</b> (24 Dec 2026): The app is now called Game Physics Tutorial. Until now it was Game Physics Lab. Nothing else changed.</li>
@@ -539,7 +541,7 @@ const APP = {
     notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1648,16 +1650,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   fast: ['Too Fast to Catch', 'collision detection tunneling continuous ccd swept bullet wall time of impact'],
   bounce: ['Push Apart and Bounce', 'collision response resolution impulse restitution infinite inverse mass penetration contact'],
   spin: ['Boxes That Spin When They Hit', 'collision response resolution angular impulse rotation torque moment of inertia rigid body contact point corner tumble crate off center'],
+  points: ['Where They Touch', 'collision response contact point manifold clipping clip reference incident side face edge penetration depth resting stacking sutherland hodgman'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set([]);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
-  ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']]]],
+  ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
   ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1746,8 +1749,8 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin"], "direction cosine"],
-    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap"], "scalar product angle"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points"], "direction cosine"],
+    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
     ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin"], "rotational rotation"],
@@ -1797,9 +1800,11 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin"], "collision normal"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin"], "sat gap projection obb"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points"], "collision normal"],
+    ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin"], "contact points"],
+    ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points"], "sat gap projection obb"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
     ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin"], "penetration resolution push out"],
@@ -2418,6 +2423,107 @@ kindScene({
     kindPanel(Spinner, box, 'sb', SPIN_STARTS, SPIN_SHOWN, SPIN_KINDS);
   },
 });
+/* ===== Where they touch: the solver =====
+   Two overlapping boxes, and the one or two points where they meet. The separating axis test (Gap) gives the way out. The box whose side
+   gave that direction owns the reference side. The side of the other box that faces it most is the incident side. Cut the incident side at the two
+   ends of the reference side, and keep what lies behind it. Units: m, degrees. n points from A to B, and m points out of the reference side. */
+const Points = {
+  TINY: 1e-9,
+  dot: (p, q) => p[0] * q[0] + p[1] * q[1],
+  /* the side of box p that faces most nearly along d: its two ends, the way it faces, and its half length */
+  side(v, p, d) {
+    const U = Gap.axes(v), [i, j] = p === 'a' ? [U[0], U[1]] : [U[2], U[3]], x = this.dot(i, d), y = this.dot(j, d), wide = Math.abs(x) >= Math.abs(y), s = (wide ? x : y) < 0 ? -1 : 1, n = (wide ? i : j).map(c => c * s), out = v[p + (wide ? 'w' : 'h')] / 2, half = v[p + (wide ? 'h' : 'w')] / 2, t = [-n[1], n[0]];
+    const mid = [v[p + 'x'] + n[0] * out, v[p + 'y'] + n[1] * out]; return { n, t, mid, half, ends: [-1, 1].map(k => [mid[0] + t[0] * half * k, mid[1] + t[1] * half * k]) };
+  },
+  /* where a point is, seen from a side: how far along it, and how deep behind it */
+  seen(side, p) { const d = [p[0] - side.mid[0], p[1] - side.mid[1]]; return { p, along: this.dot(d, side.t), depth: -this.dot(d, side.n) }; },
+  /* slide any end that lies past the line at along = s * half back to that line */
+  cut(side, [a, b], s) {
+    const past = q => s * q.along - side.half, x = past(a), y = past(b); if (x <= 0 && y <= 0) return [a, b]; if (x > 0 && y > 0) return [a, b];
+    const k = x / (x - y), z = { ...this.seen(side, [a.p[0] + k * (b.p[0] - a.p[0]), a.p[1] + k * (b.p[1] - a.p[1])]), along: s * side.half, cut: true }; return x > 0 ? [z, b] : [a, z];
+  },
+  solve(w) {
+    const v = w.v, g = Gap.solve(w), a = g.a, b = g.b, bare = v.clip === 0; if (!g.touch) return { ok: true, bad: [], a, b, touch: false, gap: g.gap, depth: 0, n: g.n, points: [], warn: false, say: `They are ${num(g.gap, 3)} m apart along one axis, so there are no points of contact` };
+    const own = g.best < 2 ? 'a' : 'b', other = own === 'a' ? 'b' : 'a', m = own === 'a' ? g.n : g.n.map(c => -c), ref = this.side(v, own, m), inc = this.side(v, other, m.map(c => -c)), ends = inc.ends.map(p => this.seen(ref, p));
+    const strip = this.cut(ref, this.cut(ref, ends, 1), -1), tried = bare ? ends : strip, points = tried.filter(q => q.depth >= -this.TINY).map(q => ({ ...q, depth: Math.max(0, q.depth), off: Math.abs(q.along) > ref.half + this.TINY })).sort((p, q) => q.along - p.along), out = tried.filter(q => q.depth < -this.TINY);
+    const wrong = points.some(q => q.off), through = !wrong && points.some(q => q.depth > v[own + (g.best % 2 ? 'h' : 'w')] + this.TINY), d = points.map(q => `${num(q.depth, 3)} m`);
+    return { ok: true, bad: [], a, b, touch: true, gap: g.gap, depth: g.depth, n: g.n, best: g.best, own, other, m, ref, inc, ends, strip, points, out, wrong, through, warn: wrong || through,
+      say: wrong ? `A point hangs past the end of the reference side, where ${own.toUpperCase()} isn't. That is wrong` : through ? `Too deep: a point has come out the far side of ${own.toUpperCase()}. An engine needs to catch a hit sooner` : points.length === 2 ? `Two points of contact. They are ${d[0]} and ${d[1]} deep` : `One point of contact, ${d[0]} deep` };
+  },
+};
+const POINTS_KEY = 'gphys:points', POINTS_KINDS = { obb: 'Two turned boxes' }, POINTS_SHOWN = GAP_SHOWN, POINTS_FIELDS = { obb: [...GAP_SHOWN.obb, ['clip', 'Cut at the ends', 0, 1, '']] };
+const POINTS_LEDGE = { ax: 0, ay: -0.6, aw: 4, ah: 1.2, aq: 0, bx: 0.3, by: 0.66, bw: 1.6, bh: 1.6, bq: 5, clip: 1 };
+const POINTS_STARTS = {
+  tilt: ['A crate sinks in, a little tilted', () => kindState('obb', { ...POINTS_LEDGE })],
+  flat: ['A crate sinks in, dead level', () => kindState('obb', { ...POINTS_LEDGE, bq: 0 })],
+  corner: ['Only a corner pokes in', () => kindState('obb', { ...POINTS_LEDGE, by: 0.95, bq: 30 })],
+  over: ['A crate hangs over the end', () => kindState('obb', { ...POINTS_LEDGE, bx: 1.9, bq: 5 })],
+  wrong: ['A common mistake: no cutting', () => kindState('obb', { ...POINTS_LEDGE, bx: 1.9, bq: 5, clip: 0 })],
+  other: ['The reference side is on B', () => kindState('obb', { ax: -0.55, ay: -0.3, aw: 1.6, ah: 1.6, aq: 30, bx: 0.95, by: 0.3, bw: 1.4, bh: 3.2, bq: 12, clip: 1 })],
+  apart: ['Close, but not touching', () => kindState('obb', { ...POINTS_LEDGE, by: 1.05 })],
+};
+/* ===== Where they touch: the scene ===== */
+const Meeter = kindStore(POINTS_KEY, POINTS_STARTS, POINTS_FIELDS, 'tilt', 'boxes');
+kindScene({
+  id: 'points', topic: 'Points of Contact', title: 'Where they touch', short: 'Where They Touch', specName: 'contact_manifold', atlas: ['collision.resolve.contact-point-convex-2d', 'collision.sat.manifold'], noGrid: true,
+  notes: ['manifold', 'contact-point', 'sat'], store: Meeter, solver: Points, pre: 'pt', starts: POINTS_STARTS, fields: POINTS_FIELDS, kinds: POINTS_KINDS,
+  family: 'contact points (a manifold) of two overlapping oriented boxes in 2D, by clipping the incident side against the reference side', signs: 'x right, y up; angles counterclockwise; the normal n points from A to B; depth is measured behind the reference side, and is plus inside',
+  toolTips: { move: 'Drag a pink ring to move a box or turn it' },
+  questions: ['Why keep two points and not one?', 'Which box owns the reference side?', 'What goes wrong without the cutting?'],
+  look: { obb: ['Turn the crate a little. Which of the two points gets deeper?', 'Keep turning it. When does one of the points disappear?', 'Slide the crate past the end of the ledge. Where does the point stop?'] },
+  idea: { obb: 'The overlap test says which way to push, but not where. For that, take the side that gave the direction. It is called the reference side. Then find the side of the other box that faces it most, called the incident side. Cut the incident side off at the two ends of the reference side, and keep the ends that are inside. One or two points are left, each with its own depth. For a single bounce, one push in the middle can be enough, as in Boxes That Spin When They Hit. A box at rest needs both points, because the two pushes can differ, and that is what keeps it from tipping.' },
+  bounds(S) { return flatFrame(S.r.a.concat(S.r.b)); },
+  pad: narrow => ({ l: 40, r: 40, t: narrow ? 104 : 112, b: narrow ? 140 : 110 }),
+  handles(S) {
+    const v = S.w.v, turn = p => { const t = v[p + 'q'] * DEG, d = v[p + 'w'] / 2; return { id: p + 'q', x: v[p + 'x'] + d * Math.cos(t), y: v[p + 'y'] + d * Math.sin(t), start: () => Meeter.mark(), end: () => Meeter.endDrag(), drag: (x, y) => { const a = Math.atan2(y - v[p + 'y'], x - v[p + 'x']) / DEG; if (isFinite(a)) Meeter.nudge(p + 'q', Math.round(a)); } }; };
+    return [pointHandle(Meeter, S, 'ax', 'ay'), pointHandle(Meeter, S, 'bx', 'by'), turn('a'), turn('b')];
+  },
+  engine(S) { return S.w.v.clip === 0 ? 'No cutting: a mistake' : 'Clipping · up to 2 points · exact'; },
+  draw(S, D, o) {
+    const v = S.w.v, r = S.r, st = o.stage, lab = o.layers.labels, col = { a: C.react, b: C.ke };
+    const say = (X, Y, t, c, more = {}) => { if (lab) D.textPx(clamp(X, 12 + 3.6 * t.length, View.w - 12 - 3.6 * t.length), clamp(Y, 84, View.h - 34), t, { font: FONT.ui(12, 700), align: 'center', color: c, bg: alpha(C.paper, 0.88), ...more }); };
+    for (const [p, cs] of [['a', r.a], ['b', r.b]]) D.poly(cs, { fill: alpha(col[p], r.touch ? 0.26 : 0.14), stroke: col[p], w: 2.2 });
+    say(View.X(v.ax) - 22, View.Y(v.ay), 'A', C.react); say(View.X(v.bx) - 22, View.Y(v.by), 'B', C.ke);
+    if (!r.touch) return; const R = r.ref, away = (q, d) => [View.X(q[0]) + r.m[0] * d, View.Y(q[1]) - r.m[1] * d];
+    if (st >= 1) { // the two sides, and the lines that cut one at the ends of the other
+      const [p, q] = R.ends, [i, j] = r.inc.ends, far = 46 / View.s, back = Math.max(r.depth, 0) + 20 / View.s; D.line(p[0], p[1], q[0], q[1], C.good, 5); D.line(i[0], i[1], j[0], j[1], C.mom, 5);
+      if (v.clip !== 0) for (const e of R.ends) D.line(e[0] - r.m[0] * back, e[1] - r.m[1] * back, e[0] + r.m[0] * far, e[1] + r.m[1] * far, C.ink, 1.6, [5, 4]);
+      /* the middle of the part of the reference side with no points on it, for the arrow */
+      const c = r.points.reduce((z, x) => z + x.along, 0) / r.points.length, s = c > 0 ? -0.72 : 0.72, z = [R.mid[0] + R.t[0] * R.half * s, R.mid[1] + R.t[1] * R.half * s];
+      if (o.layers.forces) { const h = [View.X(z[0]), View.Y(z[1])], k = away(z, 38); D.arrowPx(h[0], h[1], k[0], k[1], C.good, 2.6, 10); if (lab) D.mathLabelPx(k[0] + r.m[1] * 12, k[1] + r.m[0] * 12, 'm', { color: C.good, align: 'center', size: 14 }); }
+    }
+    if (st >= 1 && lab) { // a key, because names on the sides would cover the points
+      const y = View.w < 700 ? 74 : 92, wx = X => (X - View.ox) / View.s, wy = Y => (View.oy - Y) / View.s; [['reference side', C.good, 18], ['incident side', C.mom, 138]].forEach(([t, c, x]) => { D.line(wx(x), wy(y), wx(x + 18), wy(y), c, 5); D.textPx(x + 24, y, t, { font: FONT.ui(12, 700), align: 'left', color: c }); });
+    }
+    if (st >= 1) for (const q of r.out) { D.dotPx(View.X(q.p[0]), View.Y(q.p[1]), 5, C['ink-3']); D.dotPx(View.X(q.p[0]), View.Y(q.p[1]), 3, C.paper); }
+    r.points.forEach((q, i) => {
+      const top = [q.p[0] + r.m[0] * q.depth, q.p[1] + r.m[1] * q.depth]; if (st >= 1) D.line(q.p[0], q.p[1], top[0], top[1], C.load, 3);
+      D.dotPx(View.X(q.p[0]), View.Y(q.p[1]), 6.5, C.ink); D.dotPx(View.X(q.p[0]), View.Y(q.p[1]), 4.5, q.off ? C.load : C.hi);
+      /* the words go beside the point: away from the other point, and into the box that owns the reference side */
+      const two = r.points.length === 2, side = two ? (i ? -1 : 1) : q.along >= 0 ? 1 : -1, t = st >= 3 ? `${num(q.depth, 3, 'm')} m deep` : q.off ? 'not on the side' : two ? `point ${i + 1}` : 'point 1', dx = R.t[0] * side - 0.8 * r.m[0], dy = R.t[1] * side - 0.8 * r.m[1];
+      say(View.X(q.p[0]) + dx * (3.4 * t.length + 12), View.Y(q.p[1]) - dy * 22, t, q.off ? C.load : C.ink);
+    });
+  },
+  _describe(S) { const v = S.w.v, n = x => num(x, 4), box = (p, P) => `Box ${P} is ${n(v[p + 'w'])} m by ${n(v[p + 'h'])} m, turned ${n(v[p + 'q'])}°, with its center at (${n(v[p + 'x'])}, ${n(v[p + 'y'])}) m.`; return `${box('a', 'A')} ${box('b', 'B')} Where do they touch, and how deep is each point?`; },
+  _ask: () => ({ given: 'The size, the center, and the angle of each box', find: 'The points of contact, and the depth of each', assume: 'Everything is flat, and neither box bends' }),
+  _eqs(S, st) {
+    const r = S.r, go = st >= 3 && r.touch, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), pt = (q, u) => `(${n(q[0], u)}, ${n(q[1], u)})${u === '1' ? '' : ' ' + u}`, own = r.touch ? r.own.toUpperCase() : '', all = r.points, list = (f, u) => all.map(q => `${n(f(q), u)} ${u}`).join(' and ');
+    const eqs = eqRow('m = the way out, from its own side', go ? `= ${pt(r.m, '1')}` : 'from the overlap test', go ? `a side of ${own}, so ${own} owns the reference side` : 'a unit vector, out of the reference side') + eqRow('t = (−m_y, m_x)', go ? `= ${pt(r.ref.t, '1')}` : 'along the reference side', '') + eqRow('c = the middle of the reference side', go ? `= ${pt(r.ref.mid, 'm')}` : '', '') + eqRow('s = (p − c) · t', go ? list(q => q.along, 'm') : 'how far along the side', go ? 'for each point p that is kept' : 'for each end p of the incident side')
+      + eqRow('−L/2 ≤ s ≤ L/2', go ? `L/2 = ${n(r.ref.half)} m` : 'or cut it there', S.w.v.clip === 0 ? 'skipped here: a mistake' : 'L is the length of the reference side') + eqRow('p = p_1 + (p_2 − p_1) (L/2 − s_1) / (s_2 − s_1)', '', 'the place to cut, at the s = L/2 end') + eqRow('depth = −(p − c) · m', go ? list(q => q.depth, 'm') : 'how far inside', 'keep p only if this is zero or more');
+    if (!r.touch) return { rows: [['points', '0', ''], ['gap', n(r.gap), 'm, so they are apart']], eqs, check: '' };
+    /* a second way: a point of contact lies on the outline of the other box and inside both boxes, and the deepest one is as deep as the overlap */
+    const v = S.w.v, far = (p, k) => { const U = Gap.axes(v), [i, j] = k === 'a' ? [U[0], U[1]] : [U[2], U[3]], d = [p[0] - v[k + 'x'], p[1] - v[k + 'y']]; return Math.max(Math.abs(Points.dot(d, i)) - v[k + 'w'] / 2, Math.abs(Points.dot(d, j)) - v[k + 'h'] / 2); }, tol = 1e-9 * Math.max(1, v.aw, v.ah, v.bw, v.bh), O = r.other.toUpperCase();
+    return { rows: [['points', String(all.length), ''], ...all.flatMap((q, i) => [[`point ${i + 1}`, pt(q.p, 'm').replace(/ m$/, ''), `m${q.cut ? ', where it was cut' : `, a corner of ${O}`}`], [`depth ${i + 1}`, n(q.depth), 'm']]), ...(r.out.length ? [['dropped', String(r.out.length), ', because it is outside']] : [])], eqs,
+      check: checkRow(`distance outside ${own}`, Math.max(0, ...all.map(q => far(q.p, r.own))), tol, r.wrong ? 'above zero: a point is where the box isn\'t' : r.through ? 'above zero: the overlap is so deep that a point came out the far side' : 'every point is inside the box with the reference side') + checkRow(`distance from the outline of ${O}`, Math.max(...all.map(q => Math.abs(far(q.p, r.other)))), tol, 'every point is on the edge of the other box') + (r.wrong ? '' : checkRow('deepest point − the overlap', Math.max(...all.map(q => q.depth)) - r.depth, tol, 'the overlap test found the same depth')) };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7); return r.touch ? { touch: true, normal_from_A_to_B: r.n.map(f), reference_side_on: r.own.toUpperCase(), points: r.points.map(q => ({ at_m: q.p.map(f), depth_m: f(q.depth), made_by_cutting: !!q.cut })), overlap_m: f(r.depth), skips_the_cutting_by_mistake: r.wrong, out_the_far_side: r.through } : { touch: false, gap_m: f(r.gap), points: [] }; },
+  hints: [['Look for corners of one box that are inside the other.', 'Try the example called "Only a corner pokes in".'], ['The reference side belongs to the box whose side gave the way out.', 'The incident side is the one that faces it most nearly.'], ['Measure along the side with t, and into the box with m.', 'Cut first. Then check the depth.'], ['The deepest point should be as deep as the overlap.', 'If a point is outside the box that owns the reference side, the cutting was skipped.']],
+  paramsUI(S, box) {
+    const d = document.createElement('div'); d.className = 'bench'; d.innerHTML = '<div class="b-row"><label for="pt-clip">Incident Side</label><select id="pt-clip"><option value="1">Cut it at both ends</option><option value="0">Don\'t cut it: a mistake</option></select></div>'; box.appendChild(d);
+    const s = d.querySelector('select'); s.value = String(S.w.v.clip); s.onchange = () => { Meeter.set('clip', +s.value); const again = document.getElementById('pt-clip'); if (again) again.focus(); };
+    kindPanel(Meeter, box, 'pt', POINTS_STARTS, POINTS_SHOWN, POINTS_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -2974,8 +3080,91 @@ void resolve(Box& a, Box& b, float e) {
 }
 `;
   },
+  /* the same test as gap(), and then the clipping */
+  points(bare) {
+    const top = this.gap().replace('#include <optional>\n', '#include <vector>\n'), box = top.slice(0, top.indexOf('\n};\n') + 4);
+    return `${box}
+struct Contact { vec2 p; float depth; };
+
+// one side of a box, and the way it faces
+struct Side { vec2 a, b, n; };
+
+// the side that faces most nearly along d
+Side facing(const Box& box, vec2 d) {
+  vec2 r = box.right(), u = box.up();
+  float x = glm::dot(r, d);
+  float y = glm::dot(u, d);
+  bool wide = std::abs(x) >= std::abs(y);
+  vec2 n = wide ? r : u;
+  if ((wide ? x : y) < 0.0f) n = -n;
+  float out = wide ? box.half.x : box.half.y;
+  float len = wide ? box.half.y : box.half.x;
+  vec2 mid = box.c + n * out;
+  vec2 t(-n.y, n.x);
+  return {mid - t * len, mid + t * len, n};
+}
+${bare ? '' : `
+// cut p-q where it passes the line through
+// "end", facing "way"
+void cut(vec2& p, vec2& q,
+         vec2 end, vec2 way) {
+  float x = glm::dot(p - end, way);
+  float y = glm::dot(q - end, way);
+  if (x > 0.0f && y <= 0.0f)
+    p += (q - p) * (x / (x - y));
+  else if (y > 0.0f && x <= 0.0f)
+    q += (p - q) * (y / (y - x));
+}
+`}
+std::vector<Contact> contacts(const Box& a,
+                              const Box& b) {
+  // 1. the way out, and whose side gave it
+  vec2 D = b.c - a.c, n(0.0f);
+  float best =
+      -std::numeric_limits<float>::infinity();
+  bool onA = true;
+  int k = 0;
+  for (vec2 u : {a.right(), a.up(),
+                 b.right(), b.up()}) {
+    float d = std::abs(glm::dot(D, u));
+    float gap = d - a.shadow(u) - b.shadow(u);
+    if (gap > 0.0f) return {};
+    // 1e-6: in a tie, the side stays on a
+    if (gap > best + 1e-6f) {
+      best = gap;
+      n = u;
+      onA = k < 2;
+    }
+    ++k;
+  }
+  if (glm::dot(D, n) < 0.0f) n = -n;
+
+  // 2. the two sides that meet
+  vec2 m = onA ? n : -n;
+  Side ref = facing(onA ? a : b, m);
+  Side inc = facing(onA ? b : a, -m);
+  vec2 p = inc.a, q = inc.b;
+${bare ? `
+  // a mistake: nothing is cut here
+` : `
+  // 3. cut one side at the ends of the other
+  vec2 t(-m.y, m.x);
+  cut(p, q, ref.b, t);
+  cut(p, q, ref.a, -t);
+`}
+  // 4. keep what lies behind the side
+  std::vector<Contact> out;
+  for (vec2 c : {p, q}) {
+    float depth = glm::dot(ref.a - c, m);
+    if (depth >= 0.0f)
+      out.push_back({c, depth});
+  }
+  return out;
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -3021,6 +3210,13 @@ const Algo = {
         [2, 'p = contactPoint(A, B, n)', on ? vec(f.at, 'm') : '', on], [2, 'rA = p - A.x', on ? vec(f.rA, 'm') : '', on], [2, `rB = p - B.x${floor ? '   // the floor: unused' : ''}`, on && !floor ? vec(f.rB, 'm') : '', on], [2, 'vA = A.v + cross(A.w, rA)   // B too', on ? vec([f.a.v[0] - f.a.o * f.rA[1], f.a.v[1] + f.a.o * f.rA[0]], 'm/s') : '', on], [2, 'vn = dot(vB - vA, n)', on ? `${n(f.vn)} m/s` : '', on], [2, 'if vn < 0:   // still closing', on ? 'yes' : ''],
         [3, 'cA = cross(rA, n)', on ? `${n(f.cA)} m` : '', on], [3, 'cB = cross(rB, n)', on && !floor ? `${n(f.cB)} m` : '', on], [3, 'k = A.im + B.im + cA*cA*A.ii + cB*cB*B.ii', on ? `1/k = ${n(1 / f.k)} kg` : '', on], [3, 'j = -(1 + e) * vn / k', on ? `${n(f.j)} N·s` : '', on], [3, 'A.v -= n * j * A.im', on ? vec(f.A.v, 'm/s') : '', on], [3, 'B.v += n * j * B.im', on && !floor ? vec(f.B.v, 'm/s') : '', on], [3, 'A.w -= cA * j * A.ii', on ? `${n(f.A.o)} rad/s` : '', on], [3, 'B.w += cB * j * B.ii', on && !floor ? `${n(f.B.o)} rad/s` : '', on],
         [0, 'contactPoint(A, B, n):'], [1, 'a = corners of A farthest along n', on ? (f.flat ? '2 corners' : floor ? '1 corner' : '') : ''], [1, 'b = corners of B farthest along -n'], [1, 'if a or b has just one: return it', '', on && !f.flat], [1, one ? 'return one end   // the mistake' : 'return the middle of the shared edge', '', on && !!f.flat]], after: `im is 1 / mass, ii is 1 / moment of inertia, and w is the spin.${floor ? ' The floor is B, and both are 0 for it, so it never moves.' : ''}` };
+    },
+    points(S) {
+      const r = S.r, bare = S.w.v.clip === 0, on = r.touch, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, own = on ? r.own.toUpperCase() : '', cuts = on && !bare ? r.strip.filter(q => q.cut).length : 0, isA = on && r.own === 'a';
+      return { name: 'Contact Points by Clipping', lines: [[0, 'if not separatingAxisTest(A, B, n, depth):', on ? 'no' : 'yes'], [1, 'return no points', '', !on], [0, 'if n came from a side of A:', on ? (isA ? 'yes' : 'no') : ''], [1, 'R = A,  I = B,  m = n', isA ? vec(r.m, '1') : '', isA], [0, 'else:'], [1, 'R = B,  I = A,  m = -n', on && !isA ? vec(r.m, '1') : '', on && !isA],
+        [0, 'ref = side of R that faces m', on ? `${n(2 * r.ref.half)} m long` : '', on], [0, 'p1, p2 = ends of the side of I that faces -m', on ? `${n(2 * r.inc.half)} m long` : '', on],
+        ...(bare ? [[0, '// no cutting: the mistake', '', on]] : [[0, 'for each end line of ref:'], [1, 'if p1 or p2 is past it:', on ? (cuts ? `yes, ${cuts === 1 ? 'one' : 'both'}` : 'no') : ''], [2, 'slide it along p1p2 back to the line', '', cuts > 0]]),
+        [0, 'for each p in p1, p2:'], [1, 'd = dot(ref.middle - p, m)', on ? (bare ? r.ends : r.strip).map(q => n(q.depth)).join(' and ') + ' m' : ''], [1, 'if d >= 0:   // behind the side', on ? (r.points.length === 2 ? 'yes, both' : 'yes, one') : ''], [2, 'keep p with depth d', on ? `${r.points.length} kept` : '', on]], after: on ? `R owns the reference side. Here R is ${own}. An engine then pushes at every point it kept.` : 'R owns the reference side, and I is the other box.' };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -3082,6 +3278,8 @@ const NOTES = [
   { id: 'spin-impulse', title: 'An impulse that also turns a box', tags: 'angular impulse moment of inertia spin rotation off center arm rigid body', text: 'At the point of contact, a body moves at v + ω × r, where r is the arm from its center. The impulse is j = −(1 + e) v_n / (1/m_A + 1/m_B + (r_A × n)²/I_A + (r_B × n)²/I_B). It changes each velocity by j/m, and each spin by (r × n) j/I. With no arm, the last two terms are zero, and the bodies only move. A solid box has I = m (w² + h²)/12.',
     sources: [{ title: 'Collision Response and Coulomb Friction', url: 'https://gafferongames.com/post/collision_response_and_coulomb_friction/', by: 'Glenn Fiedler' }] },
   { id: 'contact-point', title: 'Finding the point of contact', tags: 'contact point corner edge manifold flat landing middle clipping', text: 'The overlap test gives a direction, but not a place. Look for the corners of each box that reach farthest along that direction. If one box has a single such corner, that corner is the point. If both have two, the boxes meet along an edge, and one push at the middle of the shared part gives a flat landing with no spin. Engines that stack boxes keep both ends of the edge instead, and solve for two pushes.', sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
+  { id: 'manifold', title: 'Two points of contact', tags: 'contact manifold clipping reference incident side two points depth resting stacking', text: 'To find every point where two boxes meet, take the side that gave the way out, called the reference side. The side of the other box that faces it most is the incident side. Cut the incident side at the two ends of the reference side, and keep the ends that lie behind it. One or two points are left, each with its own depth. The set of points is called a contact manifold. A resting box needs both points, so that the two pushes can differ and hold it level.',
+    sources: [{ title: 'Contact Manifolds (slides, GDC 2007)', url: 'https://box2d.org/files/ErinCatto_ContactManifolds_GDC2007.pdf', by: 'Erin Catto' }] },
   { id: 'restitution', title: 'Coefficient of restitution', tags: 'restitution bounce elastic separation approach', text: 'e is the parting speed divided by the closing speed, both along the contact normal. e = 1 loses no kinetic energy, and e = 0 leaves the bodies moving together along the normal.',
     sources: [{ title: 'Mechanics Map, 11.4 One Dimensional Particle Collisions', url: 'https://mechanicsmap.org/websites/11_impulse_momentum_particle/11-4_1D_collisions/1D_collisions.html', by: 'Moore et al.' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
