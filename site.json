@@ -5,14 +5,18 @@
     "name": "Engineeringification",
     "short": "ENG",
     "blurb": "every tool behind one icon",
-    "version": "0.2",
-    "date": "22 Dec 2026",
-    "changes": "A ‹ DIS link at the top goes back to Dave’s Interesting Stuff, the site this one belongs to."
+    "version": "0.3",
+    "date": "25 Dec 2026",
+    "changes": "One bar at the top holds the way back to DIS, Instructions, Saves, and the new Credits."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "parent": {
     "short": "DIS",
     "url": "https://david-i-schwartz.github.io/web-mobile-apps/"
+  },
+  "contact": {
+    "name": "Dave Schwartz at RIT",
+    "url": "https://www.rit.edu/directory/disvks-david-schwartz"
   },
   "accent": "#B4532A",
   "foot": "Each tool is one HTML file that runs in your browser. Nothing is uploaded unless you turn on an optional AI helper and choose where it sends questions. Code licensed under GPL-3.0.",
