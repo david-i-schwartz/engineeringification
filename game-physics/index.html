@@ -505,6 +505,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Push Apart and Bounce: <code>collision.resolve.linear-2d</code></li>
             <li>Boxes That Spin When They Hit: <code>collision.resolve.linear-angular-2d</code> and <code>collision.resolve.contact-point-convex-2d</code></li>
             <li>Where They Touch: <code>collision.resolve.contact-point-convex-2d</code> and <code>collision.sat.manifold</code></li>
+            <li>Friction in a Hit: <code>physics.friction.linear-2d</code> and <code>physics.friction.rolling-2d</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -515,6 +516,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.3</b> (25 Dec 2026): A ninth scene, Friction in a Hit. A crate grips the floor or slides on it, and friction changes how it bounces and spins.</li>
             <li><b>1.2</b> (25 Dec 2026): An eighth scene, Where They Touch. It finds the one or two points where two turned boxes meet, and how deep each point is.</li>
             <li><b>1.1</b> (25 Dec 2026): A seventh scene, Boxes That Spin When They Hit. A crate lands on a floor, or two crates meet off center, and the hit makes them spin.</li>
             <li><b>1.0</b> (24 Dec 2026): The first public version, with six scenes: Time Steps, Do They Touch?, Find the Gap, Too Fast to Catch, Push Apart and Bounce, and Fewer Pairs to Test. The versions below it were private drafts.</li>
@@ -548,7 +550,7 @@ const APP = {
     notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1607,6 +1609,8 @@ function spinView(S, dx, dy) {
   document.querySelectorAll('.sp-view [data-view][aria-pressed]').forEach(b => { if (b.dataset.view !== 'quad') b.setAttribute('aria-pressed', String(Space.isPreset() === b.dataset.view)); });
 }
 const checkRow = (what, res, tol, how) => eqRow(what, okTag(res, tol), how, Math.abs(res) <= tol);
+/* when a body stops before its finish, a page's second place is where it stops, so its subscript 2 becomes “stop” */
+const atStop = on => t => (on && typeof t === 'string' ? t.replace(/([slvyθNFT])_2(?!\d)/g, '$1_{stop}').replace('the same, at the finish', 'the same, where it stops') : t);
 /* a flat picture's frame: every point, with some room around them */
 function flatFrame(pts, least = 1) {
   const x = pts.map(p => p[0]), y = pts.map(p => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), hw = Math.max(least, x1 - x0) * 0.6, hh = Math.max(least, y1 - y0) * 0.6;
@@ -1658,16 +1662,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   bounce: ['Push Apart and Bounce', 'collision response resolution impulse restitution infinite inverse mass penetration contact'],
   spin: ['Boxes That Spin When They Hit', 'collision response resolution angular impulse rotation torque moment of inertia rigid body contact point corner tumble crate off center'],
   points: ['Where They Touch', 'collision response contact point manifold clipping clip reference incident side face edge penetration depth resting stacking sutherland hodgman'],
+  grip: ['Friction in a Hit', 'collision response coulomb friction impulse tangent slide slip grip stick cone mu coefficient backspin english rough slick glancing'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set([]);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1756,23 +1761,26 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points"], "direction cosine"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip"], "direction cosine"],
     ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
-    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin"], "rotational rotation"],
+    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip"], "rotational rotation"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin"], "frame observer boat"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin"], "rotation spin rpm omega"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip"], "frame observer boat"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
-    ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin"], "torque turn lever arm"],
+    ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin", "grip"], "torque turn lever arm"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["grip"], "static kinetic slip"],
+    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip"], "mu static kinetic"],
+    ["Friction Angle", "φ", "The most a surface’s whole push can lean away from straight out of the surface before it slips. Its tangent is the coefficient of friction: tan φ = μ.", ["grip"], "cone of friction angle of repose"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
     ["Inertia", "", "A body’s tendency to keep the motion it has. More mass means more inertia.", [], "mass"],
@@ -1785,21 +1793,21 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin"], "speed"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin", "grip"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
-    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin"], "momentum"],
+    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip"], "conservation"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin"], "bounce impact elastic"],
-    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin"], "conservation spin skater"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip"], "bounce impact elastic"],
+    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin", "grip"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
-    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin"], "inverse static wall"],
+    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip"], "inverse static wall"],
     ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin"], "impulse solver"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
@@ -1807,14 +1815,14 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points"], "collision normal"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip"], "collision normal"],
     ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points"], "sat gap projection obb"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip"], "sat gap projection obb"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin"], "penetration resolution push out"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip"], "penetration resolution push out"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
     ["Quadtree", "", "A square or rectangle cut into four, with crowded pieces cut again. It gives small cells where bodies crowd together, and big ones where there are few.", ["pairs"], "partition tree octree"],
@@ -2324,7 +2332,7 @@ const Spin = {
   /* the loop: it stops at the end of the run, or just before a third bounce */
   loop(w, rate, first) {
     const v = w.v, h = 1 / rate, close = v.va + (v.vb || 0), N = Math.max(2, Math.ceil(3.5 / close * rate - 1e-9)); let [a, b] = this.begin(w); const run = [{ a, b }], hits = []; let late = null;
-    for (let i = 1; i <= N; i++) { a = this.go(a, h); b = this.go(b, h); const f = this.fix(a, b, v.e, v.one === 1); if (f) { if (f.j > 0) { if (hits.length === 2) break; hits.push({ ...f, i }); if (first) return { hits, late }; } else if (!hits.length && !late) late = { ...f, i }; a = f.A; b = f.B; } run.push({ a, b }); }
+    for (let i = 1; i <= N; i++) { a = this.go(a, h); b = this.go(b, h); const f = this.fix(a, b, v.e, v.one === 1, v); if (f) { if (f.j > 0) { if (hits.length === 2) break; hits.push({ ...f, i }); if (first) return { hits, late }; } else if (!hits.length && !late) late = { ...f, i }; a = f.A; b = f.B; } run.push({ a, b }); }
     return { h, run, hits, late, N: run.length - 1 };
   },
   solve(w) {
@@ -2529,6 +2537,140 @@ kindScene({
     const d = document.createElement('div'); d.className = 'bench'; d.innerHTML = '<div class="b-row"><label for="pt-clip">Incident Side</label><select id="pt-clip"><option value="1">Cut it at both ends</option><option value="0">Don\'t cut it: a mistake</option></select></div>'; box.appendChild(d);
     const s = d.querySelector('select'); s.value = String(S.w.v.clip); s.onchange = () => { Meeter.set('clip', +s.value); const again = document.getElementById('pt-clip'); if (again) again.focus(); };
     kindPanel(Meeter, box, 'pt', POINTS_STARTS, POINTS_SHOWN, POINTS_KINDS);
+  },
+});
+/* ===== Friction in a hit: the solver =====
+   The loop, the overlap test, and the point of contact are Spin's. What is new is the push: it has a part along n and a part along t, the
+   direction of the surface, and the two are found together. First try the push that stops the sliding. If it leans past the friction limit, the
+   point slides instead, and the friction is mu times the push along n. Units: m, s, kg, rad/s, N·s, J. n points from A to B, and t is n turned a quarter turn counterclockwise. */
+const Grip = Object.assign(Object.create(Spin), {
+  /* the two parts of the push. un and ut: how fast the point of B leaves the point of A, along n and along t. K says how much each part of the push changes each speed */
+  push(K, un, ut, e, mu, split) {
+    if (un >= 0) return { jn: 0, jt: 0, state: 'none' };
+    if (split) { /* the mistake: a bounce with no friction, and then friction that forgets the bounce */
+      const jn = -(1 + e) * un / K.nn, want = -(ut + K.nt * jn) / K.tt, jt = clamp(want, -mu * jn, mu * jn); return { jn, jt, state: jt === want ? 'grip' : 'slide', need: Math.abs(want) / jn };
+    }
+    const bn = -(1 + e) * un, bt = -ut, D = K.nn * K.tt - K.nt * K.nt, sn = (bn * K.tt - bt * K.nt) / D, st = (bt * K.nn - bn * K.nt) / D; if (Math.abs(st) <= mu * sn) return { jn: sn, jt: st, state: 'grip', sn, st };
+    const s = st > 0 ? 1 : -1, jn = bn / (K.nn + s * mu * K.nt); return { jn, jt: s * mu * jn, state: 'slide', sn, st };
+  },
+  fix(a, b, e, one, v) {
+    const f = Spin.fix.call(this, a, b, e, false); if (!f) return null; const { n, rA, rB } = f, t = [-n[1], n[0]], im = a.im + b.im, { cA, cB } = f, tA = this.cross(rA, t), tB = this.cross(rB, t), at = (x, r) => [x.v[0] - x.o * r[1], x.v[1] + x.o * r[0]], rel = (x, y) => { const p = at(x, rA), q = at(y, rB), d = [q[0] - p[0], q[1] - p[1]]; return [d[0] * n[0] + d[1] * n[1], d[0] * t[0] + d[1] * t[1]]; };
+    const K = { nn: im + cA * cA * a.ii + cB * cB * b.ii, nt: cA * tA * a.ii + cB * tB * b.ii, tt: im + tA * tA * a.ii + tB * tB * b.ii }, [un, ut] = rel(a, b), g = this.push(K, un, ut, e, v.mu, v.split === 1), J = [n[0] * g.jn + t[0] * g.jt, n[1] * g.jn + t[1] * g.jt], bare = f.j;
+    const A = { ...f.A, v: [a.v[0] - J[0] * a.im, a.v[1] - J[1] * a.im], o: a.o - this.cross(rA, J) * a.ii }, B = { ...f.B, v: [b.v[0] + J[0] * b.im, b.v[1] + J[1] * b.im], o: b.o + this.cross(rB, J) * b.ii }, [out, slip] = rel(A, B), E0 = this.energy(a, b), E1 = this.energy(A, B);
+    return { ...f, A, B, t, K, un, ut, ...g, j: g.jn, J, bare, tA, tB, vn: un, k: K.nn, out, slip, E0, E1, gains: E1 - E0 > 1e-9 * Math.max(1, E0), still: out < -1e-9 * Math.max(1, -un) };
+  },
+  /* like Spin's start, with a second speed. The boxes start where they need to, so that they meet near the middle */
+  begin(w) {
+    const v = w.v, [a, b] = Spin.begin.call(this, w); if (w.kind === 'floor') { a.v = [v.vs, -v.va]; a.p = [-v.vs * this.FAR / v.va, a.p[1]]; } else { a.v = [v.va, v.vs]; a.p = [a.p[0], v.d - v.vs * this.FAR / (v.va + v.vb)]; } return [a, b];
+  },
+  solve(w) {
+    const r = this.loop(w, w.v.rate), f = r.hits[0] || null, fine = this.loop(w, this.FINE, true).hits[0] || null, [a0, b0] = [r.run[0].a, r.run[0].b], n3 = (x, u) => num(x, 3, u), split = w.v.split === 1, floor = w.kind === 'floor';
+    const turn = x => (Math.abs(x) < 5e-10 ? 'no spin' : `${n3(Math.abs(x))} rad/s ${x > 0 ? 'counterclockwise' : 'clockwise'}`), who = floor ? 'It' : 'A', leaves = f ? `${who} leaves with ${turn(f.A.o)}` : '';
+    const say = f ? (f.still ? `Hit at step ${f.i}. After friction, the point is still moving in at ${n3(-f.out)} m/s. That is wrong` : split && Math.abs(f.out + w.v.e * f.un) > 1e-9 * Math.max(1, -f.un) ? `Hit at step ${f.i}. Friction changed the bounce: the point leaves at ${n3(f.out)} m/s, and it should be ${n3(-w.v.e * f.un)} m/s. That is wrong` : f.gains ? `Hit at step ${f.i}. It ${f.state === 'grip' ? 'grips' : 'slides'}, but this hit adds energy. That can't be right` : w.v.mu === 0 ? `Hit at step ${f.i}. No friction, so it slides freely. ${leaves}` : f.state === 'grip' ? `Hit at step ${f.i}. It grips. ${leaves}` : `Hit at step ${f.i}. It slides. ${leaves}`)
+      : r.late ? `Found too late, at step ${r.late.i}: they are already past each other, so nothing bounces` : fine ? 'Missed: the boxes jumped past each other between steps' : floor ? 'It never reaches the floor' : 'They pass each other without touching';
+    return { ok: true, bad: [], ...r, w, f, fine, T: r.N * r.h, warp: r.N * r.h / 3.5, K0: this.energy(a0, b0), K1: f ? this.energy(f.A, f.B) : null, IA: 1 / a0.ii, IB: b0.ii ? 1 / b0.ii : null, warn: !f ? !!r.late || !!fine : f.still || f.gains || (split && Math.abs(f.out + w.v.e * f.un) > 1e-9 * Math.max(1, -f.un)), say };
+  },
+});
+const GRIP_KEY = 'gphys:grip', GRIP_KINDS = { floor: 'A crate and the floor', pair: 'Two crates' };
+const GRIP_MU = ['mu', 'Friction μ', 0, 2, ''], GRIP_SHOWN = {
+  floor: [...SPIN_BOX('a', 'Crate'), ['va', 'Speed, straight down', 1, 15, 'm/s'], ['vs', 'Speed, to the right', -15, 15, 'm/s'], ['e', 'Bounce e', 0, 1, ''], GRIP_MU],
+  pair: [...SPIN_BOX('a', 'A'), ['va', 'A: speed, to the right', 1, 15, 'm/s'], ['vs', 'A: speed, up the page', -15, 15, 'm/s'], ['d', 'A: off center by', -3, 3, 'm'], ...SPIN_BOX('b', 'B'), ['vb', 'B: speed, to the left', 0, 15, 'm/s'], ['e', 'Bounce e', 0, 1, ''], GRIP_MU],
+};
+const GRIP_FIELDS = Object.fromEntries(Object.entries(GRIP_SHOWN).map(([k, f]) => [k, [...f, ['rate', 'Steps each second', 5, 240, ''], ['split', 'One after the other', 0, 1, '']]]));
+const GRIP_CRATE = { ma: 2, aw: 1, ah: 1, aq: -20, ao: 0, va: 4, vs: 3, e: 0.5, mu: 0.8, rate: 60, split: 0 }, GRIP_PAIR = { ma: 2, aw: 1, ah: 1, aq: -30, ao: 0, va: 5, vs: 3, d: -0.2, mb: 4, bw: 1.5, bh: 1.5, bq: 0, bo: 0, vb: 0, e: 0.4, mu: 0.6, rate: 60, split: 0 };
+const GRIP_STARTS = {
+  grip: ['A sliding crate grips the floor', () => kindState('floor', { ...GRIP_CRATE })],
+  slip: ['The same crate on a slick floor', () => kindState('floor', { ...GRIP_CRATE, mu: 0.2 })],
+  smooth: ['The same crate with no friction', () => kindState('floor', { ...GRIP_CRATE, mu: 0 })],
+  wrong: ['A common mistake: bounce, then friction', () => kindState('floor', { ...GRIP_CRATE, split: 1 })],
+  back: ['Backspin: the crate comes back', () => kindState('floor', { ...GRIP_CRATE, aq: 45, vs: 2, ao: 12, mu: 1, rate: 240 })],
+  drop: ['A spinning crate drops straight down', () => kindState('floor', { ...GRIP_CRATE, aq: 45, vs: 0, ao: -8, rate: 240 })],
+  extra: ['A weak spot: this hit adds energy', () => kindState('floor', { ...GRIP_CRATE, aw: 1.6, ah: 0.8, aq: -25, vs: -2, e: 1 })],
+  pair: ['Two crates, a glancing hit', () => kindState('pair', { ...GRIP_PAIR })],
+  slick: ['The same two crates, almost no friction', () => kindState('pair', { ...GRIP_PAIR, mu: 0.05 })],
+};
+/* ===== Friction in a hit: the scene ===== */
+const Gripper = kindStore(GRIP_KEY, GRIP_STARTS, GRIP_FIELDS, 'grip', 'boxes');
+kindScene({
+  id: 'grip', group: 'Game Physics', topic: 'Friction', title: 'Friction in a hit', short: 'Friction in a Hit', specName: 'friction_impact', atlas: ['physics.friction.linear-2d', 'physics.friction.rolling-2d'], noGrid: true,
+  notes: ['friction-impulse', 'friction-energy', 'spin-impulse'], store: Gripper, solver: Grip, pre: 'fg', starts: GRIP_STARTS, fields: GRIP_FIELDS, kinds: GRIP_KINDS,
+  family: 'rigid boxes in 2D that collide with Coulomb friction and no gravity: one impulse at one contact point, with its normal and tangent parts solved together', signs: 'x right, y up; angles and spins counterclockwise; the normal n points from A to B, B is the floor when there is one crate, and t is n turned a quarter turn counterclockwise',
+  toolTips: { move: 'Drag a pink ring to turn a box, or to move A off center' },
+  questions: ['When does it grip, and when does it slide?', 'Why not bounce first and add friction after?', 'How can friction make a box spin?'],
+  guess: { floor: 'Before you press Play: will the corner grip or slide, and which way will the crate spin?', pair: 'Before you press Play: which way will each crate spin?' },
+  look: {
+    floor: ['Lower the friction a little at a time. When does the corner start to slide?', 'Find the push in the shaded wedge. Where is it when the corner grips, and where is it when it slides?', 'Try the example called "Backspin: the crate comes back". What turned it around?'],
+    pair: ['Press Play. Does friction turn both crates the same way?', 'Set the friction to 0, and watch again. What changed?', 'Turn A until the crates barely slide on each other. What happens to the friction?'],
+  },
+  idea: Object.fromEntries(['floor', 'pair'].map(k => [k, `Without friction, a hit can only push straight out of the surface. Friction adds a push along the surface. It works against sliding, and it can be at most μ times the push straight out. So the whole push has to stay inside the shaded wedge. First, find the push that would stop the sliding. If it fits inside the wedge, the point grips. If it doesn't, the point slides, and the push lies on the edge of the wedge. ${k === 'floor' ? 'Friction acts at the corner, so it also turns the crate.' : 'Friction pulls the two crates in opposite directions, and it turns both of them.'} The two parts of the push affect each other through the spin, so they have to be found together. This scene has one point of contact and no gravity. Its μ is the same for gripping and for sliding. A crate that lands flat really needs two points, as in Where They Touch.`])),
+  bounds(S) {
+    const r = S.r, pts = []; for (const q of [r.run[0], r.run[Math.floor(r.N / 2)], r.run[r.N], ...r.hits.map(f => ({ a: f.A, b: f.B }))]) for (const b of [q.a, q.b]) if (b.m) { const d = Spin.reach(b); pts.push([b.p[0] - d, b.p[1] - d], [b.p[0] + d, b.p[1] + d]); }
+    const f = boxFrame(around(pts)); if (S.w.kind === 'floor') { f.y0 = Math.max(f.y0, -0.25); f.x0 = Math.min(f.x0, -1.6); f.x1 = Math.max(f.x1, 1.6); } return f;
+  },
+  _grip(b) { const d = b.w / 2; return [b.p[0] + d * Math.cos(b.q), b.p[1] + d * Math.sin(b.q)]; },
+  handles(S) {
+    if (S.t > 0) return []; const q = S.r.run[0], turn = (k, b) => { const g = this._grip(b); return { id: k, x: g[0], y: g[1], start: () => Gripper.mark(), end: () => Gripper.endDrag(), drag: (x, y) => { const p = S.r.run[0][k[0]].p, a = Math.atan2(y - p[1], x - p[0]) * 180 / Math.PI; if (isFinite(a)) Gripper.nudge(k, Math.round(a)); } }; };
+    return S.w.kind === 'floor' ? [turn('aq', q.a)] : [turn('aq', q.a), turn('bq', q.b), { id: 'd', x: q.a.p[0], y: q.a.p[1], start: () => Gripper.mark(), end: () => Gripper.endDrag(), drag: (x, y) => Gripper.nudge('d', Units.snap(y, 0.05)) }];
+  },
+  engine(S) { return `${S.w.v.split === 1 ? 'Bounce, then friction: a mistake' : 'Bounce and friction together'} · ${Math.round(S.w.v.rate)} steps each second`; },
+  draw(S, D, o) {
+    const r = S.r, p = S.now, st = o.stage, lab = o.layers.labels, floor = S.w.kind === 'floor', plan = p.t === 0 && st >= 1, f = plan ? r.f : p.hit, small = View.w < 560, n = (x, u) => num(x, 3, u), cols = { a: C.react, b: C.ke };
+    const say = (X, Y, t, col, al = 'center') => { if (!lab) return; const half = 3.6 * t.length, x = al === 'center' ? clamp(X, 10 + half, View.w - 10 - half) : X; D.textPx(x, clamp(Y, 84, View.h - 30), t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    const box = (b, col, name, ghost) => { D.poly(Spin.corners(b), ghost ? { stroke: alpha(col, 0.85), w: 1.6, dash: [5, 4] } : { fill: alpha(col, 0.3), stroke: col, w: 2.4 }); if (!ghost) D.dotPx(View.X(b.p[0]), View.Y(b.p[1]), 3.5, C.ink); if (name && lab) D.textPx(View.X(b.p[0]) - 11, View.Y(b.p[1]) + 12, name, { font: FONT.ui(13, 800), align: 'center', color: C.ink }); };
+    if (floor) { D.ground(View.wx(0), 0, View.wx(View.w), { color: C.ink }); say(34, View.Y(0) + 20, 'floor', C['ink-2']); }
+    if (p.i > 0) for (const k of floor ? ['a'] : ['a', 'b']) D.poly(r.run.slice(0, p.i + 1).map(q => q[k].p), { close: false, stroke: alpha(cols[k], 0.7), w: 1.5 });
+    const names = floor ? { a: null } : { a: 'A', b: 'B' };
+    if (f && st >= 1) { // the hit itself: where they touch, the arms, and the push
+      box(f.A, cols.a, null, true); if (!floor) box(f.B, cols.b, null, true);
+      if (f.flat) D.line(f.flat[0][0], f.flat[0][1], f.flat[1][0], f.flat[1][1], C.hi, 6);
+      const arm = (b, col, t, c) => { D.line(b.p[0], b.p[1], f.at[0], f.at[1], col, 2.4, [3, 3]); if (Math.hypot(f.at[0] - b.p[0], f.at[1] - b.p[1]) * View.s > 34) { const dx = View.X(f.at[0]) - View.X(b.p[0]), dy = View.Y(f.at[1]) - View.Y(b.p[1]), L = Math.hypot(dx, dy), s = c; if (lab) D.mathLabelPx(View.X(b.p[0]) + dx * 0.5 - dy / L * 13 * s, View.Y(b.p[1]) + dy * 0.5 + dx / L * 13 * s, t, { color: col, align: 'center', size: 14 }); } };
+      const up = f.at[1] >= f.A.p[1] ? 1 : -1; arm(f.A, C.mom, floor ? 'r' : 'r_A', floor ? 1 : up); if (!floor) arm(f.B, C.mom, 'r_B', up);
+      if (o.layers.forces) { if (f.j > 0) { const t = lab ? 'j' : null; const L = Math.hypot(...f.J), u = [f.J[0] / L, f.J[1] / L], q = Math.atan(S.w.v.mu), R = 78 / View.s, side = s => { const c = Math.cos(q), d = s * Math.sin(q); return [f.at[0] + R * (-f.n[0] * c + f.t[0] * d), f.at[1] + R * (-f.n[1] * c + f.t[1] * d)]; };
+        /* the wedge: every push on A that friction allows */ if (S.w.v.mu > 0) { D.poly([f.at, side(-1), side(1)], { fill: alpha(C.good, 0.2) }); for (const s of [-1, 1]) D.line(f.at[0], f.at[1], ...side(s), C.good, 1.6, [5, 4]); }
+        D.force(f.at[0], f.at[1], -u[0], -u[1], { scale: 58, min: 40, color: C.load, w: 3, lsize: 13, label: t }); if (!floor) D.force(f.at[0], f.at[1], u[0], u[1], { scale: 58, min: 40, color: C.load, w: 3, label: null }); } }
+      D.dotPx(View.X(f.at[0]), View.Y(f.at[1]), 5.5, C.ink); D.dotPx(View.X(f.at[0]), View.Y(f.at[1]), 3.5, C.hi);
+    }
+    box(p.a, cols.a, names.a); if (!floor) box(p.b, cols.b, names.b);
+    /* how each one moves and spins right now */
+    const now = floor ? [['a', p.a]] : [['a', p.a], ['b', p.b]], big = Math.max(...[r.run[0], ...r.hits.map(q => ({ a: q.A, b: q.B }))].flatMap(q => [q.a, q.b]).map(b => Math.hypot(...b.v)));
+    for (const [k, b] of now) {
+      if (o.layers.forces || st === 0) { const V = Math.hypot(...b.v); if (V > 1e-3 * big) D.force(b.p[0], b.p[1], b.v[0], b.v[1], { scale: (small ? 40 : 56) / big, min: 16, max: 60, color: C.pe, w: 2.6, lsize: 13, label: lab && st < 3 ? (floor ? 'v' : `v_${k.toUpperCase()}`) : null }); }
+      const spins = Math.abs(b.o) > 1e-3; if (spins) D.momentPx(View.X(b.p[0]), View.Y(b.p[1]), clamp(0.32 * Math.min(b.w, b.h) * View.s, 16, 34), b.o > 0, C.mom, '');
+      if (st >= 1 && (spins || st >= 3)) { const who = floor ? '' : `${k.toUpperCase()}: `, ys = Spin.corners(b).map(c => View.Y(c[1])); say(View.X(b.p[0]), k === 'b' ? Math.max(...ys) + 14 : Math.min(...ys) - 14, st >= 3 ? `${who}${n(Math.hypot(...b.v))} m/s, ${n(Math.abs(b.o))} rad/s` : `${who}spin`, C.mom); }
+    }
+    if (plan && f) say(small ? View.w / 2 : View.w - 16, View.h - (small ? 62 : 44), S.w.v.mu > 0 && o.layers.forces ? 'wedge: the pushes that friction allows' : 'dashed: the first hit, moved apart until they touch', C['ink-2'], small ? 'center' : 'right');
+  },
+  _describe(S) {
+    const v = S.w.v, n = (x, u) => said(x, u), way = x => (x > 0 ? 'counterclockwise' : 'clockwise'), box = (p, P) => `${P} is ${n(v[`m${p}`])} kg, ${n(v[`${p}w`])} m wide, and ${n(v[`${p}h`])} m high.${v[`${p}q`] ? ` It starts turned ${n(Math.abs(v[`${p}q`]))}° ${way(v[`${p}q`])}.` : ''}${v[`${p}o`] ? ` It already spins ${way(v[`${p}o`])} at ${n(Math.abs(v[`${p}o`]))} rad/s.` : ''}`, end = `The bounce is e = ${n(v.e, '1')}, the friction is μ = ${n(v.mu, '1')}, and the engine takes ${Math.round(v.rate)} steps each second.`;
+    return S.w.kind === 'floor' ? `${box('a', 'A crate')} It comes down at ${n(v.va)} m/s${v.vs ? ` while it moves ${v.vs > 0 ? 'right' : 'left'} at ${n(Math.abs(v.vs))} m/s` : ''}, and it hits the floor. ${end} Does the point of contact grip or slide? How does the crate move and spin afterward?` : `Two crates glide on smooth ice, seen from above, and their sides are rough. ${box('a', 'Crate A')} It moves right at ${n(v.va)} m/s${v.vs ? ` and ${v.vs > 0 ? 'up' : 'down'} the page at ${n(Math.abs(v.vs))} m/s` : ''}. ${box('b', 'Crate B')} It ${v.vb ? `moves left at ${n(v.vb)} m/s` : 'isn\'t moving along'}. ${end} Do they grip or slide where they touch? How do they move and spin afterward?`;
+  },
+  _ask: k => ({ given: 'The mass, the size, the angle, the speed, and the spin of each crate, the bounce, and the friction', find: 'Whether it grips or slides, both parts of the push, and the new speed and spin', assume: `Solid, even boxes, one point of contact, the same μ for gripping and sliding${k === 'floor' ? ', no gravity, and a floor with infinite mass' : ''}, and a hit that takes no time` }),
+  _now(S) { const p = S.now, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), one = (b, P) => `${P} moves at ${n(Math.hypot(...b.v))} m/s and spins at ${n(b.o)} rad/s`; return `step ${p.i} of ${S.r.N}. ${S.w.kind === 'floor' ? one(p.a, 'The crate') : `${one(p.a, 'A')}, and ${one(p.b, 'B')}`}.`; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, f = r.f, go = st >= 3 && !!f, floor = S.w.kind === 'floor', split = v.split === 1, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), pt = (q, u) => `(${n(q[0], u)}, ${n(q[1], u)})${u === '1' ? '' : ' ' + u}`, one = f && f.state === 'grip', both = !split && f && f.sn;
+    const eqs = eqRow(floor ? 'v_n = (0 − v_p) · n,  v_t = (0 − v_p) · t' : 'v_n = (v_{pB} − v_{pA}) · n,  v_t = (v_{pB} − v_{pA}) · t', go ? `${n(f.un)} and ${n(f.ut)} m/s` : 'v_p = v + ω × r', 'closing speed, and sliding speed') + eqRow(floor ? 'K_nn = 1/m + (r × n)² / I' : 'K_nn = 1/m_A + 1/m_B + (r_A × n)² / I_A + (r_B × n)² / I_B', go ? `= ${n(f.K.nn)} 1/kg` : '', 'how much a push along n changes v_n') + eqRow(floor ? 'K_tt = 1/m + (r × t)² / I' : 'K_tt = 1/m_A + 1/m_B + (r_A × t)² / I_A + (r_B × t)² / I_B', go ? `= ${n(f.K.tt)} 1/kg` : '', 'how much a push along t changes v_t')
+      + eqRow(floor ? 'K_nt = (r × n) (r × t) / I' : 'K_nt = (r_A × n) (r_A × t) / I_A + (r_B × n) (r_B × t) / I_B', go ? `= ${n(f.K.nt)} 1/kg` : '', 'how much each push changes the other speed')
+      + (split ? eqRow('j_n = −(1 + e) v_n / K_nn', go ? `= ${n(f.jn)} N·s` : '', 'first the bounce, as if there were no friction') + eqRow('j_t = −(v_t + K_nt j_n) / K_tt', go ? `= ${n(f.jt)} N·s${one ? '' : ', after the limit'}` : '', 'a mistake here: this also changes v_n, and nothing fixes it')
+        : eqRow('K_nn j_n + K_nt j_t = −(1 + e) v_n', both ? (go ? `j_n = ${n(f.sn)} N·s` : '') : '', 'try to grip: the bounce') + eqRow('K_nt j_n + K_tt j_t = −v_t', both && go ? `j_t = ${n(f.st)} N·s` : '', 'try to grip: no sliding left'))
+      + eqRow('|j_t| ≤ μ j_n', go ? (split ? (one ? 'fits, so it grips' : 'too much, so it slides') : `${n(Math.abs(f.st))} ${one ? '≤' : '>'} ${n(v.mu * f.sn)} N·s`) : 'the friction limit', go ? (one ? 'inside the wedge: it grips' : 'outside the wedge: it slides') : 'grip if this is true')
+      + (split ? '' : eqRow('j_n = −(1 + e) v_n / (K_nn ± μ K_nt),  j_t = ± μ j_n', go && !one ? `${n(f.jn)} and ${n(f.jt)} N·s` : '', go && one ? 'not needed: it grips' : 'if it slides. The sign is the sign of the j_t that failed')) + eqRow('J = j_n n + j_t t', go ? `= ${pt(f.J, 'N·s')}` : 'the whole push', floor ? 'on the floor. The crate gets the opposite push' : 'on B. A gets the opposite push')
+      + eqRow(floor ? 'v′ = v − J / m,  ω′ = ω − (r × J) / I' : 'v_A′ = v_A − J / m_A,  v_B′ = v_B + J / m_B', '', floor ? 'one push changes both' : 'the same push, both ways') + (floor ? '' : eqRow('ω_A′ = ω_A − (r_A × J) / I_A,  ω_B′ = ω_B + (r_B × J) / I_B', '', ''));
+    if (!f) return { rows: [['hit', 'none', r.fine ? ', but smaller steps would find one' : '']], eqs, check: '' };
+    const mass = [[f.A, f.a], ...(floor ? [] : [[f.B, f.b]])], P = k => mass.reduce((s, [a, b]) => s + a.m * (a.v[k] - b.v[k]), 0), H = mass.reduce((s, [a, b]) => s + a.m * Spin.cross(a.p, [a.v[0] - b.v[0], a.v[1] - b.v[1]]) + (a.o - b.o) / a.ii, 0), tol = 1e-9 * Math.max(1, f.jn), z = r.fine;
+    return { rows: [['found at', `step ${f.i}`, ''], ['the point', v.mu === 0 ? 'slides freely' : one ? 'grips' : 'slides', ''], ...(both ? [['least μ to grip', n(Math.abs(f.st) / f.sn, '1'), '']] : []), ['j_n', n(f.jn), 'N·s'], ['j_t', n(f.jt), 'N·s'], ...(floor ? [['v′', pt(f.A.v, 'm/s').replace(/ m\/s$/, ''), 'm/s'], ['ω′', n(f.A.o), 'rad/s']] : [['v_A′', pt(f.A.v, 'm/s').replace(/ m\/s$/, ''), 'm/s'], ['ω_A′', n(f.A.o), 'rad/s'], ['v_B′', pt(f.B.v, 'm/s').replace(/ m\/s$/, ''), 'm/s'], ['ω_B′', n(f.B.o), 'rad/s']]), ['energy before', n(f.E0), 'J'], [f.gains ? 'energy added' : 'energy lost', n(Math.abs(f.E1 - f.E0)), f.gains ? 'J, which a real hit can\'t do' : 'J']], eqs,
+      check: checkRow('parting speed + e v_n', f.out + v.e * f.un, tol, split ? 'should be zero, but friction came later and changed it' : 'friction doesn\'t change the bounce') + (one ? checkRow('sliding speed after', f.slip, tol, 'it grips') : checkRow('|j_t| − μ j_n', Math.abs(f.jt) - v.mu * f.jn, tol, 'it slides, so friction is at its limit') + (split || v.mu === 0 ? '' : checkRow('friction that helps the sliding', Math.max(0, f.jt * f.slip), tol, 'friction works against the sliding that is left'))) + (floor ? checkRow('spin about the point of contact', f.A.m * Spin.cross([-f.rA[0], -f.rA[1]], [f.A.v[0] - f.a.v[0], f.A.v[1] - f.a.v[1]]) + (f.A.o - f.a.o) / f.A.ii, tol, 'angular momentum there can\'t change: the push has no arm') : checkRow('momentum, after − before', Math.hypot(P(0), P(1)), tol, 'both crates together') + checkRow('angular momentum, after − before', H, tol * Math.max(1, Spin.reach(f.A) + Math.hypot(...f.A.p)), 'both crates together, moving and spinning')) + (z ? eqRow('ω with 1000 steps each second', floor ? `${n(z.A.o)} rad/s` : `${n(z.A.o)} and ${n(z.B.o)} rad/s`, 'a box that already spins turns a little too far in a longer step') : '') };
+  },
+  ledger(S) {
+    if (!S.now) return null; const p = S.now, floor = S.w.kind === 'floor', bs = floor ? [['Crate', p.a, C.react]] : [['A', p.a, C.react], ['B', p.b, C.ke]], mv = b => b.m * (b.v[0] ** 2 + b.v[1] ** 2) / 2, sp = b => b.o * b.o / b.ii / 2, H = b => b.m * Spin.cross(b.p, b.v) + b.o / b.ii;
+    return { title: floor ? 'Energy' : 'Energy and momentum', groups: [{ name: 'Energy', unit: 'J', items: [...bs.flatMap(([k, b, c]) => [{ label: `${k}, moving`, value: mv(b), color: c }, { label: `${k}, spinning`, value: sp(b), color: C.mom }]), { label: 'All of it', value: Spin.energy(p.a, p.b), color: C.ink }] }, ...(floor ? [] : [{ name: 'Momentum to the right', unit: 'kg·m/s', items: [...bs.map(([k, b, c]) => ({ label: k, value: b.m * b.v[0], color: c })), { label: 'Both', value: p.a.m * p.a.v[0] + p.b.m * p.b.v[0], color: C.ink }] }, { name: 'Angular momentum', unit: 'kg·m²/s', items: [...bs.map(([k, b, c]) => ({ label: k, value: H(b), color: c })), { label: 'Both', value: H(p.a) + H(p.b), color: C.ink }] }])] };
+  },
+  series(S) { const p = S.now; if (!p) return []; return S.w.kind === 'floor' ? [{ label: 'Center, up', value: p.a.v[1], color: C.pe, unit: 'm/s' }, { label: 'Spin', value: p.a.o, color: C.mom, unit: 'rad/s', axis: 2 }] : [{ label: 'Spin of A', value: p.a.o, color: C.react, unit: 'rad/s' }, { label: 'Spin of B', value: p.b.o, color: C.ke, unit: 'rad/s' }]; },
+  _answers(r, w) { const f = x => +(+x).toPrecision(7), h = r.f; return h ? { found_at_step: h.i, contact_point_m: h.at.map(f), normal_from_A_to_B: h.n.map(f), tangent: h.t.map(f), grips: h.state === 'grip', ...(h.sn ? { least_friction_to_grip: f(Math.abs(h.st) / h.sn) } : {}), normal_impulse_Ns: f(h.jn), friction_impulse_Ns: f(h.jt), velocity_A_after_m_s: h.A.v.map(f), spin_A_after_rad_s: f(h.A.o), ...(w.kind === 'pair' ? { velocity_B_after_m_s: h.B.v.map(f), spin_B_after_rad_s: f(h.B.o) } : {}), energy_before_J: f(h.E0), energy_after_J: f(h.E1), bounces_in_this_run: r.hits.length, friction_after_bounce_by_mistake: w.v.split === 1 } : { bounce_found: false, found_too_late: !!r.late, smaller_steps_find_a_hit: !!r.fine }; },
+  hints: [['Watch the corner, not the center. Does it stop when it touches?', 'Compare the first three examples. Only the friction changes.'], ['Friction points along the surface, against the sliding of the point that touches.', 'The wedge gets wider as μ grows.'], ['There are two unknowns, j_n and j_t, so you need two equations.', 'Try the push that grips first. Then check it against the limit.'], ['If it slides, use j_t = ± μ j_n, and solve for j_n again.', 'If the energy went up, look at e. A big bounce with a lot of friction can do that.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench'; d.innerHTML = `<div class="b-row"><label for="fg-split">Bounce and Friction</label><select id="fg-split"><option value="0">Solve both together</option><option value="1">One after the other: a mistake</option></select></div><div class="b-row"><label for="fg-rate">Steps Each Second</label><select id="fg-rate">${SPIN_RATES.map(x => `<option value="${x}">${x}</option>`).join('')}</select></div>`; d.insertAdjacentHTML('beforeend', '<p class="small">A plus tilt or spin is counterclockwise.</p>'); box.appendChild(d);
+    for (const k of ['split', 'rate']) { const s = d.querySelector(`#fg-${k}`); s.value = String(v[k]); s.onchange = () => { Gripper.set(k, +s.value); const again = document.getElementById(`fg-${k}`); if (again) again.focus(); }; }
+    kindPanel(Gripper, box, 'fg', GRIP_STARTS, GRIP_SHOWN, GRIP_KINDS);
   },
 });
 /* ===== Fewer pairs to test: the solver =====
@@ -3087,6 +3229,68 @@ void resolve(Box& a, Box& b, float e) {
 }
 `;
   },
+  /* spin()'s boxes, overlap test, and contact point, with a push that has two parts */
+  grip(split) {
+    const top = this.spin(false); return `${top.slice(0, top.indexOf('// call this after both boxes'))}// call this after both boxes have moved
+void resolve(Box& a, Box& b,
+             float e, float mu) {
+  vec2 n;
+  float depth;
+  float im = a.im + b.im;
+  if (im == 0.0f || !overlap(a, b, n, depth))
+    return;
+
+  // 1. move them apart, the lighter one more
+  a.x -= n * (depth / im * a.im);
+  b.x += n * (depth / im * b.im);
+
+  // 2. the closing speed and sliding speed
+  vec2 p = contact(a, b, n);
+  vec2 t(-n.y, n.x);
+  vec2 ra = p - a.x, rb = p - b.x;
+  vec2 u = b.v + cross(b.w, rb) -
+           a.v - cross(a.w, ra);
+  float un = glm::dot(u, n);
+  float ut = glm::dot(u, t);
+  if (un >= 0.0f) return;
+
+  // 3. how each push changes each speed
+  float an = cross(ra, n), at = cross(ra, t);
+  float bn = cross(rb, n), bt = cross(rb, t);
+  float knn = im + an * an * a.ii +
+              bn * bn * b.ii;
+  float ktt = im + at * at * a.ii +
+              bt * bt * b.ii;
+  float knt = an * at * a.ii + bn * bt * b.ii;
+  float want = -(1.0f + e) * un;
+${split ? `
+  // 4. the bounce first, and friction after:
+  // a mistake, because jt also changes un
+  float jn = want / knn;
+  float jt = -(ut + knt * jn) / ktt;
+  jt = std::clamp(jt, -mu * jn, mu * jn);
+` : `
+  // 4. try to grip: two equations at once
+  float det = knn * ktt - knt * knt;
+  float jn = (want * ktt + ut * knt) / det;
+  float jt = -(ut * knn + want * knt) / det;
+
+  // 5. past the friction limit: it slides
+  if (std::abs(jt) > mu * jn) {
+    float s = jt > 0.0f ? mu : -mu;
+    jn = want / (knn + s * knt);
+    jt = s * jn;
+  }
+`}
+  // ${split ? 5 : 6}. one push changes speed and spin
+  vec2 J = n * jn + t * jt;
+  a.v -= J * a.im;
+  b.v += J * b.im;
+  a.w -= cross(ra, J) * a.ii;
+  b.w += cross(rb, J) * b.ii;
+}
+`;
+  },
   /* the same test as gap(), and then the clipping */
   points(bare) {
     const top = this.gap().replace('#include <optional>\n', '#include <vector>\n'), box = top.slice(0, top.indexOf('\n};\n') + 4);
@@ -3171,7 +3375,7 @@ ${bare ? `
 `;
   },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -3224,6 +3428,14 @@ const Algo = {
         [0, 'ref = side of R that faces m', on ? `${n(2 * r.ref.half)} m long` : '', on], [0, 'p1, p2 = ends of the side of I that faces -m', on ? `${n(2 * r.inc.half)} m long` : '', on],
         ...(bare ? [[0, '// no cutting: the mistake', '', on]] : [[0, 'for each end line of ref:'], [1, 'if p1 or p2 is past it:', on ? (cuts ? `yes, ${cuts === 1 ? 'one' : 'both'}` : 'no') : ''], [2, 'slide it along p1p2 back to the line', '', cuts > 0]]),
         [0, 'for each p in p1, p2:'], [1, 'd = dot(ref.middle - p, m)', on ? (bare ? r.ends : r.strip).map(q => n(q.depth)).join(' and ') + ' m' : ''], [1, 'if d >= 0:   // behind the side', on ? (r.points.length === 2 ? 'yes, both' : 'yes, one') : ''], [2, 'keep p with depth d', on ? `${r.points.length} kept` : '', on]], after: on ? `R owns the reference side. Here R is ${own}. An engine then pushes at every point it kept.` : 'R owns the reference side, and I is the other box.' };
+    },
+    grip(S) {
+      const r = S.r, v = S.w.v, p = S.now, floor = S.w.kind === 'floor', f = p.hit || (p.t === 0 && App.stage >= 1 ? r.f : null), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, on = !!f, split = v.split === 1, grips = on && f.state === 'grip';
+      return { name: split ? 'Bounce, Then Friction' : 'Bounce and Friction Together', lines: [[0, 'if separatingAxisTest(A, B, n, depth):', on ? `yes, at step ${f.i}` : 'not yet'], [1, 'move A and B apart along n', on ? `${n(f.depth)} m` : '', on], [1, 'p = contactPoint(A, B, n),  t = perp(n)', on ? vec(f.at, 'm') : '', on], [1, 'rA = p - A.x,  rB = p - B.x'], [1, 'u = speed of B at p - speed of A at p'], [1, 'un = dot(u, n),  ut = dot(u, t)', on ? `${n(f.un)}, ${n(f.ut)} m/s` : '', on], [1, 'if un >= 0: return   // already parting', on ? 'no' : ''],
+        [1, 'Knn = im + rAn*rAn*A.ii + rBn*rBn*B.ii', on ? `${n(f.K.nn)} 1/kg` : '', on], [1, 'Ktt = im + rAt*rAt*A.ii + rBt*rBt*B.ii', on ? `${n(f.K.tt)} 1/kg` : '', on], [1, 'Knt = rAn*rAt*A.ii + rBn*rBt*B.ii', on ? `${n(f.K.nt)} 1/kg` : '', on],
+        ...(split ? [[1, 'jn = -(1 + e) * un / Knn   // the bounce', on ? `${n(f.jn)} N·s` : '', on], [1, 'jt = -(ut + Knt * jn) / Ktt   // the mistake'], [1, 'jt = clamp(jt, -mu * jn, mu * jn)', on ? `${n(f.jt)} N·s` : '', on]]
+          : [[1, '// try to grip: solve both at once'], [1, 'Knn*jn + Knt*jt = -(1 + e) * un', on ? `jn = ${n(f.sn)} N·s` : '', on], [1, 'Knt*jn + Ktt*jt = -ut', on ? `jt = ${n(f.st)} N·s` : '', on], [1, 'if |jt| > mu * jn:   // too much: slide', on ? (grips ? 'no, it grips' : 'yes, it slides') : ''], [2, 's = sign(jt)', on && !grips ? (f.st > 0 ? '1' : '−1') : '', on && !grips], [2, 'jn = -(1 + e) * un / (Knn + s * mu * Knt)', on && !grips ? `${n(f.jn)} N·s` : '', on && !grips], [2, 'jt = s * mu * jn', on && !grips ? `${n(f.jt)} N·s` : '', on && !grips]]),
+        [1, 'J = n * jn + t * jt', on ? vec(f.J, 'N·s') : '', on], [1, 'A.v -= J * A.im,  A.w -= cross(rA, J) * A.ii', on ? `${n(f.A.o)} rad/s` : '', on], [1, 'B.v += J * B.im,  B.w += cross(rB, J) * B.ii', on && !floor ? `${n(f.B.o)} rad/s` : '', on]], after: `im is both inverse masses added together. rAn is cross(rA, n), rAt is cross(rA, t), and B is the same.${floor ? ' The floor is B. Its inverse mass and inverse inertia are 0.' : ''}` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -3287,6 +3499,10 @@ const NOTES = [
   { id: 'contact-point', title: 'Finding the point of contact', tags: 'contact point corner edge manifold flat landing middle clipping', text: 'The overlap test gives a direction, but not a place. Look for the corners of each box that reach farthest along that direction. If one box has a single such corner, that corner is the point. If both have two, the boxes meet along an edge, and one push at the middle of the shared part gives a flat landing with no spin. Engines that stack boxes keep both ends of the edge instead, and solve for two pushes.', sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
   { id: 'manifold', title: 'Two points of contact', tags: 'contact manifold clipping reference incident side two points depth resting stacking', text: 'To find every point where two boxes meet, take the side that gave the way out, called the reference side. The side of the other box that faces it most is the incident side. Cut the incident side at the two ends of the reference side, and keep the ends that lie behind it. One or two points are left, each with its own depth. The set of points is called a contact manifold. A resting box needs both points, so that the two pushes can differ and hold it level.',
     sources: [{ title: 'Contact Manifolds (slides, GDC 2007)', url: 'https://box2d.org/files/ErinCatto_ContactManifolds_GDC2007.pdf', by: 'Erin Catto' }] },
+  { id: 'friction-impulse', title: 'Bounce and friction in one push', tags: 'coulomb friction impulse tangent slip stick grip cone coupled solve limit', text: 'With friction, the push at the point of contact has two parts, j_n and j_t. Each part changes both the bounce and the sliding, because each one also turns the bodies. Solve two equations for the push that gives the right bounce and no sliding. If |j_t| ≤ μ j_n, the point grips. If not, it slides, and j_t = ± μ j_n takes the place of the second equation. Working out the bounce first and the friction after can leave the point still moving in.',
+    sources: [{ title: 'Collision Response and Coulomb Friction', url: 'https://gafferongames.com/post/collision_response_and_coulomb_friction/', by: 'Glenn Fiedler' }] },
+  { id: 'friction-energy', title: 'When friction adds energy', tags: 'energy gain newton restitution friction kane paradox weakness', text: 'Setting the parting speed to e times the closing speed is simple, and it always works without friction. With friction, some hits end with more energy than they started with, mostly when e is close to 1. It is a known weakness of this rule, not a slip in the algebra. Other rules for the bounce avoid it, and they take more work.',
+    sources: [{ title: 'A Brief Review and a New Treatment for Rigid Bodies Collision Models (2001)', url: 'https://scielo.br/scielo.php?pid=S0100-73862001000100006&script=sci_arttext', by: 'Edson Cataldo and Rubens Sampaio' }] },
   { id: 'restitution', title: 'Coefficient of restitution', tags: 'restitution bounce elastic separation approach', text: 'e is the parting speed divided by the closing speed, both along the contact normal. e = 1 loses no kinetic energy, and e = 0 leaves the bodies moving together along the normal.',
     sources: [{ title: 'Mechanics Map, 11.4 One Dimensional Particle Collisions', url: 'https://mechanicsmap.org/websites/11_impulse_momentum_particle/11-4_1D_collisions/1D_collisions.html', by: 'Moore et al.' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
