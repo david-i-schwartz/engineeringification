@@ -147,9 +147,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); }
 .stagecol { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--rule); }
+.picture { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .viewport { position: relative; flex: 1; min-height: 360px; background: var(--paper); overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .hud { position: absolute; pointer-events: none; }
+.hud[hidden] { display: none; }
 .hud > * { pointer-events: auto; }
 .hud-tl { top: 12px; left: max(14px, env(safe-area-inset-left, 0px)); max-width: min(520px, 60%); }
 .hud-tl .kind { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); background: var(--chip); border-radius: 4px; padding: 3px 6px 2px; }
@@ -160,7 +162,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tool svg { width: 15px; height: 15px; }
 .tool:hover { color: var(--ink); background: var(--chip); }
 .tool[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
-.hud-bc { left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 92%; }
+.hud-bc { left: 0; right: 0; bottom: 14px; margin: 0 auto; width: fit-content; max-width: min(92%, max(50%, 100% - 420px)); }
 .banner { font-weight: 700; font-size: 13px; padding: 7px 12px 6px; border-radius: 6px; background: var(--card); border: 1px solid var(--rule); box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; }
 .banner.warn { border-color: var(--bad); color: var(--bad); }
 .banner.ok { border-color: var(--good); color: var(--good); }
@@ -367,8 +369,8 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
   .hud-tl .engine { display: none; }
   .viewport { aspect-ratio: 1 / 1; }
   .tool span { display: none; }
-  .banner { font-size: 11.5px; padding: 5px 9px 4px; }
-  .hud-bc { bottom: 8px; }
+  .banner { font-size: 13px; padding: 7px 12px 6px; box-shadow: none; }
+  .hud-bc { position: static; width: auto; max-width: none; padding: 8px 12px; border-top: 1px solid var(--rule); box-sizing: border-box; }
   .hud-tr { flex-direction: column; }
   .layers { margin-left: 0; }
 }
@@ -409,11 +411,13 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
 
   <main class="workspace">
     <section class="stagecol" aria-label="Simulation">
+      <div class="picture">
       <div class="viewport" id="viewport">
         <canvas id="scene" aria-label="Interactive scene"></canvas>
         <div class="hud hud-tl" id="hud-tl"></div>
         <div class="hud hud-tr" id="tools" role="toolbar" aria-label="Tools"></div>
-        <div class="hud hud-bc" id="hud-banner" hidden></div>
+      </div>
+      <div class="hud hud-bc" id="hud-banner" hidden></div>
       </div>
       <div class="transport">
         <button class="btn" id="btn-play" type="button">Play</button>
@@ -499,6 +503,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Find the Gap: <code>collision.sat.2d-obb</code></li>
             <li>Too Fast to Catch: <code>collision.ccd.swept-aabb-2d</code></li>
             <li>Push Apart and Bounce: <code>collision.resolve.linear-2d</code></li>
+            <li>Boxes That Spin When They Hit: <code>collision.resolve.linear-angular-2d</code> and <code>collision.resolve.contact-point-convex-2d</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -509,7 +514,8 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
-            <li><b>1.0</b> (24 Dec 2026): The first public version, with six scenes: Time Steps, Do They Touch?, Find the Gap, Too Fast to Catch, Push Apart and Bounce, and Fewer Pairs to Test. The versions below were private drafts.</li>
+            <li><b>1.1</b> (25 Dec 2026): A seventh scene, Boxes That Spin When They Hit. A crate lands on a floor, or two crates meet off center, and the hit makes them spin.</li>
+            <li><b>1.0</b> (24 Dec 2026): The first public version, with six scenes: Time Steps, Do They Touch?, Find the Gap, Too Fast to Catch, Push Apart and Bounce, and Fewer Pairs to Test. The versions below it were private drafts.</li>
             <li><b>0.3.1</b> (24 Dec 2026): The app is now called Game Physics Tutorial. Until now it was Game Physics Lab. Nothing else changed.</li>
             <li><b>0.3</b> (24 Dec 2026): How It Works now has four views: the algorithm, the formulas, both together, or real C++ that you can copy.</li>
             <li><b>0.2</b> (24 Dec 2026): Every scene opens with its algorithm showing, with live numbers beside the lines and the branch that ran shaded. One tap switches to the formulas. On a phone, the panel sits under Play.</li>
@@ -540,7 +546,7 @@ const APP = {
     notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -576,8 +582,11 @@ function fixedPlain(x, d = 2) {
   return x.toFixed(d).replace(/^-/, '−');
 }
 function asGivenPlain(x, d) { const t = fixedPlain(x, d); return nearly(+t.replace('−', '-'), +x) ? t : String(+(+x).toPrecision(6)).replace('-', '−'); }
+/* a value the person set, as they would write it: 2, not 2.000 */
+function saidPlain(x) { return numPlain(x, 4).replace(/\.0+(?=×|$)|(\.\d*?[1-9])0+(?=×|$)/, '$1'); }
 /* What the scenes call. u is the metric unit, needed only where the unit isn't written beside the number: see units.js. */
-const num = (x, sig = 3, u) => Units.mark(numPlain(x, sig), x, 'n', sig, u), fixed = (x, d = 2, u) => Units.mark(fixedPlain(x, d), x, 'f', d, u), asGiven = (x, d, u) => Units.mark(asGivenPlain(x, d), +x, 'g', d, u);
+const num = (x, sig = 3, u) => Units.mark(numPlain(x, sig), x, 'n', sig, u), fixed = (x, d = 2, u) => Units.mark(fixedPlain(x, d), x, 'f', d, u), asGiven = (x, d, u) => Units.mark(asGivenPlain(x, d), +x, 'g', d, u),
+  said = (x, u) => Units.mark(saidPlain(x), x, 's', 4, u);
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 /* Mini math markup: T_1, F_{AB}, v^2, \cos stays upright, single letters italic, Σ Δ upright. */
@@ -661,7 +670,7 @@ function segDist(px, py, ax, ay, bx, by) {
 
 /* ===== Metric and US units =====
    Every scene works in metric units, always: the solver, saved work, the problem spec, and the AI helpers never see anything else.
-   In US units, num(), fixed(), and asGiven() hand back a hidden mark that carries the exact metric value. The mark travels through
+   In US units, num(), said(), fixed(), and asGiven() hand back a hidden mark that carries the exact metric value. The mark travels through
    the scene's own text, and turns into a number where the text is shown: Units.text() for plain text and canvases, Units.html() for panels.
    There the unit written after the number says how to convert it. A number whose unit isn't written beside it names it: num(x, 4, 'kN').
    A number that has no unit but stands before a letter that looks like one says so: num(x, 4, '1').
@@ -670,13 +679,13 @@ function segDist(px, py, ax, ay, bx, by) {
 const Units = (() => {
   const FT = 0.3048, IN = 0.0254, LBM = 0.45359237, LBF = LBM * 9.80665, SLUG = LBF / FT;
   const SI = { m: 1, mm: 1e-3, cm: 1e-2, km: 1e3, kg: 1, g: 1e-3, N: 1, kN: 1e3, 'N·m': 1, 'kN·m': 1e3, 'N/m': 1, 'kN/m': 1e3, J: 1, kJ: 1e3, W: 1, kW: 1e3, Pa: 1, kPa: 1e3, MPa: 1e6,
-    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3 };
+    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'km²/s²': 1e6, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3, 'kg·mm': 1e-3, 'm/s³': 1, 'm/s⁴': 1, '1/m': 1, '1/m²': 1, '1/(m·s²)': 1, 'N/s': 1, 'N/s²': 1, 'N/m²': 1, 'N·m/s': 1, 'N·m/s²': 1, 'N·m·s': 1 };
   const US = { ft: FT, in: IN, mi: 5280 * FT, slug: SLUG, lbm: LBM, lbf: LBF, kip: 1e3 * LBF, 'lbf·ft': LBF * FT, 'kip·ft': 1e3 * LBF * FT, 'lbf/ft': LBF / FT, 'kip/ft': 1e3 * LBF / FT, 'ft·lbf': LBF * FT, 'ft·lbf/s': LBF * FT, hp: 550 * LBF * FT,
-    psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, 'in/s': IN, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
-    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'gal/min': 231 * IN ** 3 / 60 };
+    psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, 'in/s': IN, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'mi²/s²': (5280 * FT) ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
+    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'lbm·in': LBM * IN, 'ft/s³': FT, 'ft/s⁴': FT, '1/ft': 1 / FT, '1/ft²': 1 / FT ** 2, '1/(ft·s²)': 1 / FT, 'lbf/s': LBF, 'lbf/s²': LBF, 'lbf/ft²': LBF / FT ** 2, 'lbf·ft/s': LBF * FT, 'lbf·ft/s²': LBF * FT, 'lbf·ft·s': LBF * FT, 'gal/min': 231 * IN ** 3 / 60 };
   const TO = { m: 'ft', mm: 'in', cm: 'in', km: 'mi', kg: 'slug', g: 'lbm', N: 'lbf', kN: 'kip', 'N·m': 'lbf·ft', 'kN·m': 'kip·ft', 'N/m': 'lbf/ft', 'kN/m': 'kip/ft', J: 'ft·lbf', kJ: 'ft·lbf', W: 'ft·lbf/s', kW: 'hp', Pa: 'psi', kPa: 'psi', MPa: 'psi',
-    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min' };
-  const LIST = Object.keys(SI), esc1 = s => s.replace(/[/]/g, '\\/'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
+    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'km²/s²': 'mi²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min', 'kg·mm': 'lbm·in', 'm/s³': 'ft/s³', 'm/s⁴': 'ft/s⁴', '1/m': '1/ft', '1/m²': '1/ft²', '1/(m·s²)': '1/(ft·s²)', 'N/s': 'lbf/s', 'N/s²': 'lbf/s²', 'N/m²': 'lbf/ft²', 'N·m/s': 'lbf·ft/s', 'N·m/s²': 'lbf·ft/s²', 'N·m·s': 'lbf·ft·s' };
+  const LIST = Object.keys(SI), esc1 = s => s.replace(/[/()]/g, '\\$&'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
   const END = '(?![A-Za-z0-9_·/²³⁴⁵′Α-Ωα-ω])';
   const key = 'gphys:units', S0 = '\uE000', S1 = '\uE001', OFF = 0xE100;
   const o = {
@@ -698,8 +707,9 @@ const Units = (() => {
     read(t) { const [a, u, x] = [...t.slice(1, -1)].map(c => String.fromCharCode(c.charCodeAt(0) - OFF)).join('').split('|'); return { kind: a[0], d: +a.slice(1), u: u === '' ? null : u === 'n' ? '1' : LIST[+u], x: +x }; },
     /* one number, shown: in unit u where there is one */
     show(k, u) {
-      const s = k.kind === 'n' ? numPlain(k.x, k.d) : k.kind === 'f' ? fixedPlain(k.x, k.d) : asGivenPlain(k.x, k.d);
+      const s = k.kind === 's' ? saidPlain(k.x) : k.kind === 'n' ? numPlain(k.x, k.d) : k.kind === 'f' ? fixedPlain(k.x, k.d) : asGivenPlain(k.x, k.d);
       if (!this.us || !u || u === '1' || !SI[u]) return s;
+      if (k.kind === 's') return saidPlain(k.x * this.f(u));
       return numPlain(k.x * this.f(u), k.kind === 'n' ? (k.u && k.d === 3 ? 4 : k.d) : Math.max(4, s.replace(/^[−0.]+/, '').replace(/\D/g, '').length));
     },
     /* a number typed into the text: at least four figures once converted, but no more than the text had for long ones */
@@ -715,7 +725,7 @@ const Units = (() => {
         return n + gap + this.to(u) + other;
       });
       s = s.replace(MARK, t => { const k = this.read(t); if (!k.u && this.missed && k.x !== 0) this.missed.push(s.replace(MARK, q => q === t ? `«${this.show(k, null)}»` : this.show(this.read(q), null))); return this.show(k, k.u); });
-      return s.replace(ALONE, (all, a, u) => a + this.to(u)).replace(LONG, u => this.to(u)).replace(/\b(each|every|per|a) metre\b/g, '$1 foot').replace(/\bper kilogram\b/g, 'per slug');
+      return s.replace(ALONE, (all, a, u) => a + this.to(u)).replace(LONG, u => this.to(u)).replace(/\b(each|every|per|a) meter\b/g, '$1 foot').replace(/\bper kilogram\b/g, 'per slug');
     },
     html(s, how) {
       s = String(s); if (!this.us || this.off) return this.text(s);
@@ -792,12 +802,12 @@ function alpha(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 const FONT = {
-  mono: (px, w = 400) => `${w} ${px}px "Overpass Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace`,
-  ui: (px, w = 600) => `${w} ${px}px "Overpass", system-ui, sans-serif`,
+  mono: (px, w = 400) => `${w} ${Math.max(11, px)}px "Overpass Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace`,
+  ui: (px, w = 600) => `${w} ${Math.max(11, px)}px "Overpass", system-ui, sans-serif`,
   math: (px, it = true) => `${it ? 'italic ' : ''}${px}px "STIX Two Text", Cambria, "Latin Modern Roman", Georgia, serif`,
 };
 
-/* ===== View (world metres <-> screen px) ===== */
+/* ===== View (world meters <-> screen px) ===== */
 const View = {
   s: 1, ox: 0, oy: 0, w: 0, h: 0, dpr: 1,
   fit(b, pad) {
@@ -814,6 +824,7 @@ const View = {
 };
 
 /* ===== Drawing (world coordinates unless a name ends in Px) ===== */
+const LABEL_WAYS = [[0, -1], [0, 1], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]];
 const D = {
   ctx: null,
   line(x1, y1, x2, y2, color, w = 1.5, dash = null) {
@@ -846,6 +857,10 @@ const D = {
   textPx(px, py, str, o = {}) {
     const c = this.ctx; c.save();
     c.font = o.font || FONT.mono(12); c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'middle';
+    if (this.queue) {
+      const w = c.measureText(str).width, h = +/([\d.]+)px/.exec(c.font)[1] * 1.1, x = c.textAlign === 'center' ? px - w / 2 : c.textAlign === 'right' ? px - w : px, y = c.textBaseline === 'top' ? py : c.textBaseline === 'middle' ? py - h / 2 : py - h * 0.85;
+      this.queue.push({ box: [x, y, w, h], at: [px, py], key: str, num: /^[−-]?\d/.test(Units.text(str)), a: c.globalAlpha, still: o.still ?? (c.textAlign === 'center' && !o.bg), far: o.far, put: (dx, dy) => this.textPx(px + dx, py + dy, str, o) }); c.restore(); return;
+    }
     if (o.bg) {
       const w = c.measureText(str).width, h = o.bgh || 16;
       let x0 = px; if (c.textAlign === 'center') x0 = px - w / 2; else if (c.textAlign === 'right') x0 = px - w;
@@ -853,24 +868,54 @@ const D = {
     }
     c.fillStyle = o.color || C.ink; c.fillText(str, px, py); c.restore();
   },
+  /* ----- Labels keep out of each other's way -----
+     While a scene draws, its labels wait in a line. Then each one is drawn where the scene put it, or as near to that
+     as it can be without covering another label, a handle, or the title, and without running off the edge.
+     A label centered on the thing it names, with no background, stays where it is. o.still says so for any other label,
+     and o.far lets one move further than usual. Text drawn inside now() doesn't wait. */
+  queue: null, was: new Map(),
+  terse: null, // a function that says when the picture is too small for numbers
+  now(f) { const q = this.queue; this.queue = null; try { f(); } finally { this.queue = q; } },
+  labels(taken) {
+    let q = this.queue || []; const W = View.w, H = View.h, was = this.was, next = new Map(), seen = {}; this.queue = null;
+    if (this.terse && this.terse()) q = q.filter(l => !l.num || l.still);
+    const over = (x, y, w, h) => { let s = 0; for (const t of taken) { const a = Math.min(x + w, t[0] + t[2]) - Math.max(x, t[0]), b = Math.min(y + h, t[1] + t[3]) - Math.max(y, t[1]); if (a > -3 && b > 1) s += (a + 3) * b; } return s; };
+    const put = (l, dx, dy) => { const c = this.ctx; c.save(); c.globalAlpha = l.a; l.put(dx, dy); c.restore(); taken.push([l.box[0] + dx, l.box[1] + dy, l.box[2], l.box[3]]); };
+    for (const l of q) if (l.still) put(l, 0, 0);
+    for (const l of [...q.filter(l => !l.still && !l.far), ...q.filter(l => !l.still && l.far)]) {
+      const [x, y, w, h] = l.box, key = l.key + (seen[l.key] = (seen[l.key] || 0) + 1);
+      if (l.at[0] < -90 || l.at[0] > W + 90 || l.at[1] < -90 || l.at[1] > H + 90) { put(l, 0, 0); continue; }
+      const cx = clamp(x, 4, Math.max(4, W - w - 4)) - x, cy = clamp(y, 4, Math.max(4, H - h - 4)) - y, inside = (dx, dy) => x + dx >= 3 && x + w + dx <= W - 3 && y + dy >= 3 && y + h + dy <= H - 3;
+      let best = [cx, cy], cost = over(x + cx, y + cy, w, h);
+      if (cost) {
+        for (let r = 4; r <= (l.far || 34) && cost; r += 4) for (const [ux, uy] of LABEL_WAYS) { const dx = cx + ux * r, dy = cy + uy * r; if (!inside(dx, dy)) continue; const k = over(x + dx, y + dy, w, h); if (k < cost - 12 || (!k && cost)) { best = [dx, dy]; cost = k; if (!k) break; } }
+        const old = was.get(key); /* a label that moved stays moved the same way while the picture plays */
+        if (old && inside(cx + old[0], cy + old[1]) && Math.hypot(...old) < Math.hypot(best[0] - cx, best[1] - cy) + 10 && over(x + cx + old[0], y + cy + old[1], w, h) <= cost) best = [cx + old[0], cy + old[1]];
+        next.set(key, [best[0] - cx, best[1] - cy]);
+      }
+      put(l, ...best);
+    }
+    this.was = next;
+  },
   round(x, y, w, h, r) { const c = this.ctx; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
   /* Label with an italic serif symbol, optional subscript, then mono value text: "T_1 = 223 N" */
   mathLabelPx(px, py, label, o = {}) {
     const c = this.ctx; c.save();
     const mm = /^([A-Za-zΑ-Ωα-ωΣΔ′']+)(?:_\{([^}]*)\}|_([A-Za-z0-9]+))?(.*)$/.exec(label) || [null, '', '', '', label];
     const base = mm[1] || '', sub = mm[2] || mm[3] || '', rest = mm[4] || '';
-    const fs = o.size || 15;
+    const fs = o.size || 15, small = Math.max(11, Math.round(fs * 0.8));
     c.font = FONT.math(fs); const wb = c.measureText(base).width;
-    c.font = FONT.math(fs * 0.68, false); const ws = sub ? c.measureText(sub).width + 1 : 0;
-    c.font = FONT.mono(Math.round(fs * 0.8)); const wr = c.measureText(rest).width;
+    c.font = FONT.math(Math.max(10, fs * 0.68), false); const ws = sub ? c.measureText(sub).width + 1 : 0;
+    c.font = FONT.mono(small); const wr = c.measureText(rest).width;
     const W = wb + ws + wr;
     let x0 = px; const al = o.align || 'left';
     if (al === 'center') x0 = px - W / 2; else if (al === 'right') x0 = px - W;
+    if (this.queue) { this.queue.push({ box: [x0, py - fs * 0.55, W, fs * 1.1], at: [px, py], key: base + sub, num: /\d/.test(Units.text(rest)), a: c.globalAlpha, still: o.still, far: o.far, put: (dx, dy) => this.mathLabelPx(px + dx, py + dy, label, o) }); c.restore(); return W; }
     if (o.bg !== false) { c.fillStyle = typeof o.bg === 'string' ? o.bg : alpha(C.paper, 0.86); this.round(x0 - 4, py - fs * 0.62, W + 8, fs * 1.24, 3); c.fill(); }
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = o.color || C.ink;
     c.font = FONT.math(fs); c.fillText(base, x0, py);
-    if (sub) { c.font = FONT.math(fs * 0.68, false); c.fillText(sub, x0 + wb + 0.5, py + fs * 0.28); }
-    if (rest) { c.font = FONT.mono(Math.round(fs * 0.8)); c.fillText(rest, x0 + wb + ws, py + 0.5); }
+    if (sub) { c.font = FONT.math(Math.max(10, fs * 0.68), false); c.fillText(sub, x0 + wb + 0.5, py + fs * 0.28); }
+    if (rest) { c.font = FONT.mono(small); c.fillText(rest, x0 + wb + ws, py + 0.5); }
     c.restore();
     return W;
   },
@@ -1009,7 +1054,7 @@ const D = {
     c.restore();
     if (o.label) {
       let minY = Infinity, X = 0; for (const p of hull) if (p[1] < minY) { minY = p[1]; X = p[0]; }
-      this.textPx(X, minY - padPx - 9, o.label, { font: FONT.ui(11.5, 700), color: o.color || C.bound, align: 'center', bg: alpha(C.paper, 0.85) });
+      this.textPx(X, minY - padPx - 9, o.label, { font: FONT.ui(11.5, 700), color: o.color || C.bound, align: 'center', bg: alpha(C.paper, 0.85), far: 90 });
     }
   },
   ballShade(x, y, r, base) {
@@ -1145,7 +1190,7 @@ function drawScaleBar() {
   const px = L * View.s, X = 16, Y = View.h - 16;
   const c = ctx; c.save(); c.strokeStyle = C.ink; c.lineWidth = 2;
   c.beginPath(); c.moveTo(X, Y); c.lineTo(X + px, Y); c.moveTo(X, Y - 5); c.lineTo(X, Y + 1); c.moveTo(X + px, Y - 5); c.lineTo(X + px, Y + 1); c.stroke(); c.restore();
-  D.textPx(X + px + 8, Y - 1, Units.us ? (L > 0.99 * ft ? `${Math.round(L / ft)} ft` : `${+(12 * L / ft).toFixed(1)} in`) : L >= 1 ? `${L} m` : `${Math.round(L * 1000)} mm`, { font: FONT.mono(11.5, 600), color: C['ink-2'] });
+  D.textPx(X + px + 8, Y - 1, Units.us ? (L > 0.99 * ft ? `${Math.round(L / ft)} ft` : `${+(12 * L / ft).toFixed(1)} in`) : L >= 1 ? `${L} m` : `${Math.round(L * 1000)} mm`, { font: FONT.mono(11.5, 600), color: C['ink-2'], still: true });
 }
 function draw() {
   const S = App.cur; if (!S) return;
@@ -1153,30 +1198,42 @@ function draw() {
   c.setTransform(View.dpr, 0, 0, View.dpr, 0, 0);
   c.fillStyle = C.paper; c.fillRect(0, 0, View.w, View.h);
   const narrow = View.w < 560;
-  const pad = S.def.pad ? S.def.pad(narrow) : { l: 24, r: 24, t: narrow ? 64 : 86, b: 40 };
-  const bnd = App.drag && S._bounds ? S._bounds : (S._bounds = S.def.bounds(S));
-  View.fit(bnd, pad);
-  if (!orAsk(S.def.noGrid, S)) drawGrid();
-  S.def.draw(S, D, { stage: App.stage, layers: App.layers, tool: App.tool, hover: App.hover, hl: App.hl, hlParam: App.hlParam, narrow });
-  if (App.tool === 'move' && S.def.handles) {
-    for (const h of S.def.handles(S)) {
-      const st = App.drag && App.drag.id === h.id ? 'drag' : (App.hover && App.hover.kind === 'handle' && App.hover.id === h.id ? 'hover' : null);
-      if (!h.still && (!h.quiet || st)) D.handle(h.x, h.y, st);
-    }
-  }
-  drawScaleBar();
-  $('#clock').textContent = `t = ${S.t.toFixed(3)} s${!S.warp || S.warp === 1 ? '' : S.warp < 1 ? `  (slow ×${+(1 / S.warp).toPrecision(2)})` : `  (fast ×${+S.warp.toPrecision(2)})`}`;
-  const b = S.banner;
-  const hb = $('#hud-banner');
-  if (b) { hb.hidden = false; const say = Units.text(b.text); if (hb.dataset.k !== say) { hb.innerHTML = `<div class="banner ${b.kind || ''}">${esc(say)}</div>`; hb.dataset.k = say; } }
-  else if (!hb.hidden) { hb.hidden = true; hb.dataset.k = ''; }
+  const pad = S.def.pad ? S.def.pad(narrow) : { l: 24, r: 24, t: narrow ? 64 : 86, b: 40 }, hb = $('#hud-banner'), tl = $('#hud-tl'), taken = [];
+  const below = View.below = getComputedStyle(hb).position === 'static'; /* on a phone the message goes under the picture, so the room kept for it is free */
+  if (below && pad.b > 60) pad.b = Math.max(40, pad.b - 56);
   const eng = S.def.engine ? Units.text(S.def.engine(S)) : '';
-  const tl = $('#hud-tl');
   const key = S.def.title + '|' + eng;
   if (tl.dataset.k !== key) {
     tl.innerHTML = `<span class="kind">${esc(S.def.group)} · ${esc(S.def.topic)}</span><h2>${esc(S.imported?.title || S.def.title)}</h2><div class="engine">${esc(eng)}</div>`;
     tl.dataset.k = key;
   }
+  if (below) pad.t = Math.max(pad.t, tl.offsetTop + tl.offsetHeight + 10);
+  if (!S.t && !App.drag) S.roomy = !!S.banner && S.banner.kind === 'ok';
+  const rooms = S.rooms ||= {}, sys = Units.sys; /* the tallest message so far, kept for each unit system so that switching back brings back the same picture */
+  const message = () => {
+    const b = S.banner;
+    if (b) { hb.hidden = false; const say = Units.text(b.text); if (hb.dataset.k !== say) { hb.innerHTML = `<div class="banner ${b.kind || ''}">${esc(say)}</div>`; hb.dataset.k = say; hb.style.minHeight = 0; const was = rooms[sys] || 0; rooms[sys] = Math.max(was, hb.offsetHeight); if (below) hb.style.minHeight = `${rooms[sys]}px`; else if (rooms[sys] > was) requestAnimationFrame(() => { App.dirty = true; }); } }
+    else if (!hb.hidden) { hb.hidden = true; hb.dataset.k = ''; }
+  };
+  message();
+  if (!below && S.roomy && rooms[sys]) pad.b = Math.max(pad.b, rooms[sys] + 22); /* on a wide screen it sits over the bottom of the picture */
+  const bnd = App.drag && S._bounds ? S._bounds : (S._bounds = S.def.bounds(S));
+  View.fit(bnd, pad);
+  if (!orAsk(S.def.noGrid, S)) drawGrid();
+  D.queue = [];
+  S.def.draw(S, D, { stage: App.stage, layers: App.layers, tool: App.tool, hover: App.hover, hl: App.hl, hlParam: App.hlParam, narrow });
+  if (App.tool === 'move' && S.def.handles) {
+    for (const h of S.def.handles(S)) {
+      const st = App.drag && App.drag.id === h.id ? 'drag' : (App.hover && App.hover.kind === 'handle' && App.hover.id === h.id ? 'hover' : null);
+      if (!h.still && (!h.quiet || st)) { D.handle(h.x, h.y, st); taken.push([View.X(h.x) - 8, View.Y(h.y) - 8, 16, 16]); }
+    }
+  }
+  drawScaleBar();
+  $('#clock').textContent = `t = ${S.t.toFixed(3)} s${!S.warp || S.warp === 1 ? '' : S.warp < 1 ? `  (slow ×${+(1 / S.warp).toPrecision(2)})` : `  (fast ×${+S.warp.toPrecision(2)})`}`;
+  message(); /* the scene may have changed it while drawing */
+  const v = canvas.getBoundingClientRect();
+  for (const e of [...tl.children, $('#tools'), ...(below || hb.hidden ? [] : [hb])]) { const r = e.getBoundingClientRect(); if (r.width) taken.push([r.left - v.left, r.top - v.top, r.width, r.height]); }
+  D.labels(taken);
   $('#btn-play').textContent = App.playing ? 'Pause' : 'Play';
 }
 
@@ -1229,8 +1286,9 @@ const TOOL_ICONS = {
 TOOL_ICONS.rope = TOOL_ICONS.connect; TOOL_ICONS.spring = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h2l1-4 2 8 2-8 2 8 2-8 1 4h2"/></svg>';
 const TOOL_NAMES = { rope: 'Rope', spring: 'Spring', move: 'Move', isolate: 'Isolate', break: 'Break', connect: 'Connect' };
 function buildToolsUI() {
-  const S = App.cur, box = $('#tools'); box.innerHTML = '';
-  for (const t of (S.def.tools || ['move'])) {
+  const S = App.cur, box = $('#tools'), tools = S.def.tools || ['move']; box.innerHTML = '';
+  box.hidden = tools.length < 2; // one tool leaves nothing to pick
+  for (const t of tools) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.dataset.tool = t;
     b.setAttribute('aria-pressed', String(App.tool === t)); b.title = S.def.toolTips?.[t] || TOOL_NAMES[t];
     b.setAttribute('aria-label', TOOL_NAMES[t]); b.innerHTML = `${TOOL_ICONS[t]}<span>${TOOL_NAMES[t]}</span>`;
@@ -1510,27 +1568,30 @@ const kindState = (kind, v) => ({ ver: 1, kind, v });
 /* ===== What the scenes that come in kinds share =====
    Each one is a picture you change by dragging points or typing values. It moves only if its solver has at(q, t), which says where
    everything is at time t; q.T is when the run ends, and q.warp, if it has one, plays it faster or slower.
+   A scene that moves in only some of its kinds says so with still(S): then Play explains that nothing moves here.
    kindScene fills in the parts that are the same: the store, the banner, the fix-first message, and what the tutor and the spec are told. */
 function kindScene(o) {
   const St = o.store, moves = !!o.solver.at;
   defineScenario({
     group: 'Build', params: {}, notes: [], tools: ['move'], toolTips: { move: 'Drag a pink ring to move a point' }, tall: !!o.space, noGrid: !!o.space,
-    idle: moves ? undefined : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
+    idle: moves ? S => (o.still && S.ok && o.still(S) ? 'Nothing moves here, so there is nothing to play. Change a value below.' : '') : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
     solve(S) {
       const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
-      const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; }
-       S.banner = r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
+      const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; if (r.ok) S.def.histDt = Math.min(Math.max(1 / 30, r.T / 600), r.T / 240); /* a smooth graph, for a run of any length */ }
+       const guess = r.ok && App.stage === 0 && o.guess && o.guess[w.kind]; /* a scene that asks for a guess holds its answer until the next step */
+      S.banner = guess ? { text: guess, kind: 'ok' } : r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
     },
     ...(moves ? { h: 1 / 240, step(S, h) { if (!S.ok) { S.stop = true; return; } const t = S.t; S.t = t + h; this.solve(S); S.t = t; if (S.over) S.stop = true; } } : {}),
+    ...(o.guess ? { onStage(S) { this.solve(S); } } : {}),
     ledger() { return null; }, targets() { return {}; },
     spec(S) { return { [o.specName]: S.w, solver: 'Built-in solver (exact)', results: this._results(S) }; },
     context(S) { return { family: o.family, scene: S.w, ...(o.space ? { view: Space.describe() } : {}), sign_convention: o.signs, results: this._results(S) }; },
     _results(S) { return S.r.ok ? this._answers(S.r, S.w) : { cannot_solve_yet: S.r.bad }; },
     statement(S) { const t = this._describe(S), q = this._ask(S.w.kind); return { text: esc(t), plain: t, ...q }; },
     work(S, st) { const k = S.w.kind; if (st === 0) return prompts(o.look[k]); if (!S.r.ok) return `<p><b>The solver needs a fix first.</b></p><ul>${S.r.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-      if (st === 1) return `<p>${o.idea[k]}</p>`; const e = this._eqs(S, st); return st === 2 ? `<div class="eqs">${e.eqs}</div>` : `${resRows(e.rows, true)}${moves ? `<p class="small">Right now, at t = ${num(S.now.t, 4)} s: ${this._now(S)} Press Play or Step and these follow the motion.</p>` : ''}<div class="eqs">${e.check}</div><div class="eqs" style="margin-top:10px">${e.eqs}</div>`; },
+      if (st === 1) return `<p>${o.idea[k]}</p>`; const e = this._eqs(S, st); return st === 2 ? `<div class="eqs">${e.eqs}</div>` : `${resRows(e.rows, true)}${moves && !(o.still && o.still(S)) ? `<p class="small">Right now, at t = ${num(S.now.t, 4)} s: ${this._now(S)} Press Play or Step and these follow the motion.</p>` : ''}<div class="eqs">${e.check}</div><div class="eqs" style="margin-top:10px">${e.eqs}</div>`; },
     paramsUI(S, box) {
       if (o.space) { const v = document.createElement('div'); v.className = 'bench'; v.innerHTML = Space.controlsHTML(); box.appendChild(v); Space.bind(v, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); }); }
       kindPanel(St, box, o.pre, o.starts, o.fields, o.kinds);
@@ -1572,6 +1633,20 @@ function dot2(D, p, name, o = {}) {
   const X = View.X(p[0]), Y = View.Y(p[1]); D.dotPx(X, Y, o.r || 4.5, o.color || C.ink); if (o.lab === false) return;
   const left = o.left ?? X > View.w - 150; D.textPx(X + (left ? -13 : 13), Y + (o.dy ?? -13), o.at && (o.key || View.w > 560) ? `${name} (${num(p[0], 3, 'm')}, ${num(p[1], 3, 'm')})` : name, { font: FONT.ui(12, 700), align: left ? 'right' : 'left', color: o.color || C.ink, bg: alpha(C.paper, 0.8) });
 }
+/* forces in newtons, all to one scale: big gets the longest arrow. Names show from the equations on, and values once there are numbers */
+function pushes(D, o, big) {
+  const st = o.stage, lab = o.layers.labels, show = o.layers.forces || st >= 1;
+  return (x, y, fx, fy, color, name, more = {}) => { const F = Math.hypot(fx, fy); if (show && F > 1e-6 * big) D.force(x, y, fx, fy, { scale: (View.w < 560 ? 54 : 72) / big, min: 18, max: 80, lsize: 13, color, label: lab && name ? (st >= 3 ? `${name} = ${num(F, 3)} N` : name) : null, ...more }); };
+}
+/* a line of text under the scene's title, and the room that it and the forces need around a picture of things at rest */
+const footNote = (D, t) => D.textPx(16, View.w < 560 ? 96 : 92, View.w < 560 ? t.split('. ')[0] : t, { font: FONT.ui(12, 700), color: C['ink-2'], bg: alpha(C.paper, 0.85), still: true });
+const restPad = narrow => ({ l: 30, r: 30, t: 122, b: narrow ? 84 : 136 });
+const boxFrame = ([[x0, y0], [x1, y1]]) => { const m = 0.03 * Math.max(x1 - x0, y1 - y0); return { x0: x0 - m, x1: x1 + m, y0: y0 - m, y1: y1 + m }; }, around = pts => [[Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1]))], [Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))]];
+/* an angle whose letter sits between its two lines, or just past the end of the arc when they are too close together */
+function slimAngle(D, X, Y, r, a0, a1, label, past = a1) {
+  const da = a1 - a0, tight = Math.abs(da) * (r + 13) < 24; D.anglePx(X, Y, r, a0, a1, C.ink, tight ? '' : label); if (!tight) return;
+  const a = past + (past === a1 ? 1 : -1) * Math.sign(da || 1) * 12 / r; D.mathLabelPx(X + Math.cos(a) * r, Y + Math.sin(a) * r, label, { color: C.ink, align: 'center', size: 14, bg: false });
+}
 /* ===== Find a Scene: one catalog, sorted by big idea or in course order ===== */
 const SCENES = { // scene id -> [label, other words to find it by]
   steps: ['Time Steps', 'euler verlet runge kutta rk4 integrator integration spring orbit projectile energy drift game loop'],
@@ -1579,16 +1654,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   gap: ['Find the Gap', 'collision detection separating axis theorem sat obb rotated oriented box projection dot product'],
   fast: ['Too Fast to Catch', 'collision detection tunneling continuous ccd swept bullet wall time of impact'],
   bounce: ['Push Apart and Bounce', 'collision response resolution impulse restitution infinite inverse mass penetration contact'],
+  spin: ['Boxes That Spin When They Hit', 'collision response resolution angular impulse rotation torque moment of inertia rigid body contact point corner tumble crate off center'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set([]);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap']], ['Fast Objects', ['fast']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'fast']], ['Respond', ['bounce', 'spin']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1677,20 +1753,23 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce"], "direction cosine"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin"], "direction cosine"],
     ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
+    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin"], "rotational rotation"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce"], "frame observer boat"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin"], "frame observer boat"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
+    ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin"], "torque turn lever arm"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
     ["Inertia", "", "A body’s tendency to keep the motion it has. More mass means more inertia.", [], "mass"],
@@ -1703,20 +1782,21 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce"], "speed"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
-    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce"], "momentum"],
+    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin"], "conservation"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce"], "bounce impact elastic"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin"], "bounce impact elastic"],
+    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
-    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce"], "inverse static wall"],
+    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin"], "inverse static wall"],
     ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce"], "impulse solver"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
@@ -1724,12 +1804,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce"], "collision normal"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap"], "sat gap projection obb"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin"], "collision normal"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin"], "sat gap projection obb"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce"], "penetration resolution push out"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin"], "penetration resolution push out"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
     ["Quadtree", "", "A square or rectangle cut into four, with crowded pieces cut again. It gives small cells where bodies crowd together, and big ones where there are few.", ["pairs"], "partition tree octree"],
@@ -2196,6 +2276,155 @@ defineScenario({
   context(S) { return { family: 'contact resolution for two discs: position correction and one impulse, both shared by inverse mass', parameters: S.p, results: this._results(S) }; }, targets() { return {}; },
   hints: [['Watch the two arrows before and after the hit.', 'Make A very light, and then very heavy.'], ['The overlap is a mistake made by the time step. The bounce is physics.', 'What must happen to one over the mass as the mass grows without end?'], ['Only the part of the velocity along n changes. Discs this smooth can\'t push sideways.', 'Check the sign of v_n first. If the discs are already moving apart, a second impulse would pull them back.'], ['The parting speed along n should be e times the closing speed.', 'Fixing only part of the overlap each step looks smoother, but takes more steps.']],
 });
+/* ===== Boxes that spin when they hit: the solver =====
+   A game loop with two boxes, or one box and a floor. Each step moves and turns them. When they overlap, the engine finds the way out with
+   the separating axis test (Gap), moves them apart by inverse mass, finds the point where they touch, and changes the velocities and
+   the spins with one impulse there. A floor is a very large box whose inverse mass and inverse inertia are both 0.
+   Units: m, s, kg, rad, rad/s, N·s, J; the angles in the state are in degrees. n points from A to B. No friction and no gravity. */
+const Spin = {
+  FAR: 1.04, NEAR: 1e-3, FINE: 1000, // the space between them at the start, how close two corners must be to count as level, and the steps used to check
+  cross: (a, b) => a[0] * b[1] - a[1] * b[0],
+  body(m, w, h, p, q, v, o) { return { m, w, h, p, q, v, o, im: m ? 1 / m : 0, ii: m ? 12 / (m * (w * w + h * h)) : 0 }; },
+  corners(b) { const c = Math.cos(b.q), s = Math.sin(b.q); return [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => { const x = i * b.w / 2, y = j * b.h / 2; return [b.p[0] + x * c - y * s, b.p[1] + x * s + y * c]; }); },
+  reach(b) { return Math.hypot(b.w, b.h) / 2; },
+  go(b, h) { return { ...b, p: [b.p[0] + b.v[0] * h, b.p[1] + b.v[1] * h], q: b.q + b.o * h }; },
+  /* the way out: Find the Gap's own test */
+  overlap(a, b) {
+    if (b.m && Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > this.reach(a) + this.reach(b)) return null;
+    const D = 180 / Math.PI, v = { ax: a.p[0], ay: a.p[1], aw: a.w, ah: a.h, aq: a.q * D, bx: b.p[0], by: b.p[1], bw: b.w, bh: b.h, bq: b.q * D }; let best = null;
+    for (const x of Gap.test(v)) { if (x.gap > 0) return null; if (!best || x.gap > best.gap + 1e-9) best = x; }
+    const s = best.d < 0 ? -1 : 1; return { n: [best.u[0] * s, best.u[1] * s], depth: -best.gap };
+  },
+  /* where two boxes that just touch meet: a corner of one on a side of the other, or the middle of the edge they share */
+  contact(a, b, n, one) {
+    const dot = (p, u) => p[0] * u[0] + p[1] * u[1], face = (box, u) => { const c = this.corners(box), top = Math.max(...c.map(p => dot(p, u))); return c.filter(p => dot(p, u) > top - this.NEAR); };
+    const A = face(a, n), B = face(b, [-n[0], -n[1]]); if (A.length === 1) return { at: A[0], flat: null }; if (B.length === 1) return { at: B[0], flat: null };
+    const t = [-n[1], n[0]], order = (p, q) => dot(p, t) - dot(q, t); A.sort(order); B.sort(order);
+    const lo = order(A[0], B[0]) > 0 ? A[0] : B[0], hi = order(A[1], B[1]) < 0 ? A[1] : B[1]; return { at: one ? lo : [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], flat: [lo, hi] };
+  },
+  /* what an engine does with one pair */
+  fix(a, b, e, one) {
+    const o = this.overlap(a, b); if (!o) return null; const { n, depth } = o, im = a.im + b.im, s = depth / im, A = { ...a, p: [a.p[0] - n[0] * s * a.im, a.p[1] - n[1] * s * a.im] }, B = { ...b, p: [b.p[0] + n[0] * s * b.im, b.p[1] + n[1] * s * b.im] };
+    const { at, flat } = this.contact(A, B, n, one), rA = [at[0] - A.p[0], at[1] - A.p[1]], rB = [at[0] - B.p[0], at[1] - B.p[1]], vP = (x, r) => [x.v[0] - x.o * r[1], x.v[1] + x.o * r[0]], pA = vP(a, rA), pB = vP(b, rB);
+    const vn = (pB[0] - pA[0]) * n[0] + (pB[1] - pA[1]) * n[1], cA = this.cross(rA, n), cB = this.cross(rB, n), k = im + cA * cA * a.ii + cB * cB * b.ii, j = vn < 0 ? -(1 + e) * vn / k : 0;
+    A.v = [a.v[0] - n[0] * j * a.im, a.v[1] - n[1] * j * a.im]; B.v = [b.v[0] + n[0] * j * b.im, b.v[1] + n[1] * j * b.im]; A.o = a.o - cA * j * a.ii; B.o = b.o + cB * j * b.ii;
+    const qA = vP(A, rA), qB = vP(B, rB); return { a, b, A, B, n, depth, at, flat, rA, rB, vn, cA, cB, k, j, out: (qB[0] - qA[0]) * n[0] + (qB[1] - qA[1]) * n[1], moveA: s * a.im, moveB: s * b.im };
+  },
+  begin(w) {
+    const v = w.v, R = Math.PI / 180, low = (b, k) => Math.min(...this.corners(b).map(p => p[k])), high = (b, k) => Math.max(...this.corners(b).map(p => p[k])), a = this.body(v.ma, v.aw, v.ah, [0, 0], v.aq * R, w.kind === 'floor' ? [0, -v.va] : [v.va, 0], v.ao);
+    if (w.kind === 'floor') { a.p[1] = this.FAR - low(a, 1); return [a, this.body(0, 100, 40, [0, -20], 0, [0, 0], 0)]; }
+    const b = this.body(v.mb, v.bw, v.bh, [0, 0], v.bq * R, [-v.vb, 0], v.bo); a.p = [low(b, 0) - this.FAR - high(a, 0), v.d]; return [a, b];
+  },
+  energy(...bs) { return bs.reduce((s, b) => s + (b.m ? (b.m * (b.v[0] ** 2 + b.v[1] ** 2) + b.o * b.o / b.ii) / 2 : 0), 0); },
+  /* the loop: it stops at the end of the run, or just before a third bounce */
+  loop(w, rate, first) {
+    const v = w.v, h = 1 / rate, close = v.va + (v.vb || 0), N = Math.max(2, Math.ceil(3.5 / close * rate - 1e-9)); let [a, b] = this.begin(w); const run = [{ a, b }], hits = []; let late = null;
+    for (let i = 1; i <= N; i++) { a = this.go(a, h); b = this.go(b, h); const f = this.fix(a, b, v.e, v.one === 1); if (f) { if (f.j > 0) { if (hits.length === 2) break; hits.push({ ...f, i }); if (first) return { hits, late }; } else if (!hits.length && !late) late = { ...f, i }; a = f.A; b = f.B; } run.push({ a, b }); }
+    return { h, run, hits, late, N: run.length - 1 };
+  },
+  solve(w) {
+    const r = this.loop(w, w.v.rate), f = r.hits[0] || null, fine = this.loop(w, this.FINE, true).hits[0] || null, [a0, b0] = [r.run[0].a, r.run[0].b], n3 = x => num(x, 3), turn = x => (Math.abs(x) < 5e-10 ? 'no spin' : `${num(Math.abs(x), 3)} rad/s ${x > 0 ? 'counterclockwise' : 'clockwise'}`);
+    const say = f && f.flat && w.v.one === 1 ? `Hit at step ${f.i}. It used one corner of a level edge, which gives ${turn(f.A.o)}. That is wrong` : f ? (w.kind === 'floor' ? `Hit at step ${f.i}. The push of ${n3(f.j)} N·s leaves it with ${turn(f.A.o)}` : `Hit at step ${f.i}. Push: ${n3(f.j)} N·s. A leaves with ${turn(f.A.o)}`) : r.late ? `Found too late, at step ${r.late.i}: they are already past each other, so nothing bounces` : fine ? 'Missed: the boxes jumped past each other between steps' : w.kind === 'floor' ? 'It never reaches the floor' : 'They pass each other without touching';
+    return { ok: true, bad: [], ...r, w, f, fine, T: r.N * r.h, warp: r.N * r.h / 3.5, K0: this.energy(a0, b0), K1: f ? this.energy(f.A, f.B) : null, IA: 1 / a0.ii, IB: b0.ii ? 1 / b0.ii : null, warn: !f && (!!r.late || !!fine) || (!!f && w.v.one === 1 && !!f.flat), say };
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)), q = r.run[i]; return { t, i, a: q.a, b: q.b, hit: r.hits.filter(f => f.i <= i).pop() || null }; },
+};
+const SPIN_KEY = 'gphys:spin', SPIN_KINDS = { floor: 'A crate and the floor', pair: 'Two crates' }, SPIN_RATES = [10, 20, 30, 60, 120, 240];
+const SPIN_BOX = (p, P) => [[`m${p}`, `${P}: mass`, 0.5, 50, 'kg'], [`${p}w`, `${P}: width`, 0.2, 3, 'm'], [`${p}h`, `${P}: height`, 0.2, 3, 'm'], [`${p}q`, `${P}: starting tilt`, -180, 180, '°'], [`${p}o`, `${P}: starting spin`, -15, 15, 'rad/s']];
+const SPIN_SHOWN = {
+  floor: [...SPIN_BOX('a', 'Crate'), ['va', 'Speed, straight down', 1, 15, 'm/s'], ['e', 'Bounce e', 0, 1, '']],
+  pair: [...SPIN_BOX('a', 'A'), ['va', 'A: speed, to the right', 1, 15, 'm/s'], ['d', 'A: off center by', -3, 3, 'm'], ...SPIN_BOX('b', 'B'), ['vb', 'B: speed, to the left', 0, 15, 'm/s'], ['e', 'Bounce e', 0, 1, '']],
+};
+const SPIN_FIELDS = Object.fromEntries(Object.entries(SPIN_SHOWN).map(([k, f]) => [k, [...f, ['rate', 'Steps each second', 5, 240, ''], ['one', 'One corner only', 0, 1, '']]]));
+const SPIN_CRATE = { ma: 2, aw: 1, ah: 1, aq: 20, ao: 0, va: 4, e: 0.5, rate: 60, one: 0 }, SPIN_PAIR = { ma: 2, aw: 1, ah: 1, aq: 0, ao: 0, va: 6, d: 0.3, mb: 4, bw: 1.5, bh: 1.5, bq: 0, bo: 0, vb: 0, e: 0.6, rate: 60, one: 0 };
+const SPIN_STARTS = {
+  corner: ['A crate lands on its corner', () => kindState('floor', { ...SPIN_CRATE })],
+  balance: ['The corner is right under the center', () => kindState('floor', { ...SPIN_CRATE, aq: 45 })],
+  flat: ['A crate lands flat', () => kindState('floor', { ...SPIN_CRATE, aq: 0 })],
+  wrong: ['A common mistake: one corner only', () => kindState('floor', { ...SPIN_CRATE, aq: 0, one: 1 })],
+  tumble: ['A plank that is already spinning', () => kindState('floor', { ...SPIN_CRATE, ma: 3, aw: 1.8, ah: 0.4, aq: 60, ao: -3, va: 3, e: 0.4 })],
+  off: ['Two crates, off center', () => kindState('pair', { ...SPIN_PAIR })],
+  square: ['Two crates, dead center', () => kindState('pair', { ...SPIN_PAIR, d: 0 })],
+  both: ['Two crates, both already spinning', () => kindState('pair', { ...SPIN_PAIR, aq: 45, ao: 2, d: -0.5, bq: -10, bo: 0.5, vb: 1, va: 5 })],
+};
+/* ===== Boxes that spin when they hit: the scene ===== */
+const Spinner = kindStore(SPIN_KEY, SPIN_STARTS, SPIN_FIELDS, 'corner', 'boxes');
+kindScene({
+  id: 'spin', group: 'Game Physics', topic: 'Answering a Hit', title: 'Boxes that spin when they hit', short: 'Boxes That Spin', specName: 'spinning_box_impact', atlas: ['collision.resolve.linear-angular-2d', 'collision.resolve.contact-point-convex-2d'], noGrid: true,
+  notes: ['spin-impulse', 'contact-point', 'resolve'], store: Spinner, solver: Spin, pre: 'sb', starts: SPIN_STARTS, fields: SPIN_FIELDS, kinds: SPIN_KINDS,
+  family: 'rigid boxes in 2D that collide without friction or gravity: one impulse at the contact point changes velocity and spin', signs: 'x right, y up; angles and spins counterclockwise; the normal n points from A to B, and B is the floor when there is one crate',
+  toolTips: { move: 'Drag a pink ring to turn a box, or to move A off center' },
+  questions: ['Why does a hit off center make a box spin?', 'What is the moment of inertia for?', 'Why does one corner give the wrong answer for a flat landing?'],
+  guess: { floor: 'Before you press Play: which way will it spin, and will its center go back up?', pair: 'Before you press Play: which way will each crate spin?' },
+  look: {
+    floor: ['Press Play. After the first hit, is the center of the crate moving up or down?', 'Turn the crate until the hit gives it no spin. Where is the corner then?', 'Try the examples called "A crate lands flat" and "A common mistake: one corner only". What goes wrong in the second one?'],
+    pair: ['Press Play. Do the two crates spin the same way?', 'Drag A until neither crate spins. Where is the push then?', 'Does a hit far off center move B more, or less?'],
+  },
+  idea: Object.fromEntries(['floor', 'pair'].map(k => [k, `A push that lines up with the center of a box only moves it. A push to one side of the center also turns it. The line from the center to the point of contact is called the arm. ${k === 'floor' ? 'A corner is easier to move than the whole crate, because the crate can turn out of the way. So a hit with a long arm needs a smaller push, and the center may keep going down while the corner bounces up.' : 'The same push acts on both crates, in opposite directions. Each one spins according to its own arm and its own moment of inertia. The farther off center they meet, the smaller the push.'} This scene leaves out friction and gravity, so only the hits change the motion. For a ball and a bar, solved exactly, see <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab/#offhit" rel="noopener">Off-Center Hits in Mechanics Overlay Tutorial</a>.`])),
+  bounds(S) {
+    const r = S.r, pts = []; for (const q of [r.run[0], r.run[Math.floor(r.N / 2)], r.run[r.N], ...r.hits.map(f => ({ a: f.A, b: f.B }))]) for (const b of [q.a, q.b]) if (b.m) { const d = Spin.reach(b); pts.push([b.p[0] - d, b.p[1] - d], [b.p[0] + d, b.p[1] + d]); }
+    const f = boxFrame(around(pts)); if (S.w.kind === 'floor') { f.y0 = Math.max(f.y0, -0.25); f.x0 = Math.min(f.x0, -1.6); f.x1 = Math.max(f.x1, 1.6); } return f;
+  },
+  _grip(b) { const d = b.w / 2; return [b.p[0] + d * Math.cos(b.q), b.p[1] + d * Math.sin(b.q)]; },
+  handles(S) {
+    if (S.t > 0) return []; const q = S.r.run[0], turn = (k, b) => { const g = this._grip(b); return { id: k, x: g[0], y: g[1], start: () => Spinner.mark(), end: () => Spinner.endDrag(), drag: (x, y) => { const p = S.r.run[0][k[0]].p, a = Math.atan2(y - p[1], x - p[0]) * 180 / Math.PI; if (isFinite(a)) Spinner.nudge(k, Math.round(a)); } }; };
+    return S.w.kind === 'floor' ? [turn('aq', q.a)] : [turn('aq', q.a), turn('bq', q.b), { id: 'd', x: q.a.p[0], y: q.a.p[1], start: () => Spinner.mark(), end: () => Spinner.endDrag(), drag: (x, y) => Spinner.nudge('d', Units.snap(y, 0.05)) }];
+  },
+  engine(S) { return `One impulse, no friction · ${Math.round(S.w.v.rate)} steps each second`; },
+  draw(S, D, o) {
+    const r = S.r, p = S.now, st = o.stage, lab = o.layers.labels, floor = S.w.kind === 'floor', plan = p.t === 0 && st >= 1, f = plan ? r.f : p.hit, small = View.w < 560, n = (x, u) => num(x, 3, u), cols = { a: C.react, b: C.ke };
+    const say = (X, Y, t, col, al = 'center') => { if (!lab) return; const half = 3.6 * t.length, x = al === 'center' ? clamp(X, 10 + half, View.w - 10 - half) : X; D.textPx(x, clamp(Y, 84, View.h - 30), t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    const box = (b, col, name, ghost) => { D.poly(Spin.corners(b), ghost ? { stroke: alpha(col, 0.85), w: 1.6, dash: [5, 4] } : { fill: alpha(col, 0.3), stroke: col, w: 2.4 }); if (!ghost) D.dotPx(View.X(b.p[0]), View.Y(b.p[1]), 3.5, C.ink); if (name && lab) D.textPx(View.X(b.p[0]) - 11, View.Y(b.p[1]) + 12, name, { font: FONT.ui(13, 800), align: 'center', color: C.ink }); };
+    if (floor) { D.ground(View.wx(0), 0, View.wx(View.w), { color: C.ink }); say(34, View.Y(0) + 20, 'floor', C['ink-2']); }
+    if (p.i > 0) for (const k of floor ? ['a'] : ['a', 'b']) D.poly(r.run.slice(0, p.i + 1).map(q => q[k].p), { close: false, stroke: alpha(cols[k], 0.7), w: 1.5 });
+    const names = floor ? { a: null } : { a: 'A', b: 'B' };
+    if (f && st >= 1) { // the hit itself: where they touch, the arms, and the push
+      box(f.A, cols.a, null, true); if (!floor) box(f.B, cols.b, null, true);
+      if (f.flat) D.line(f.flat[0][0], f.flat[0][1], f.flat[1][0], f.flat[1][1], C.hi, 6);
+      const arm = (b, col, t, c) => { D.line(b.p[0], b.p[1], f.at[0], f.at[1], col, 2.4, [3, 3]); if (Math.hypot(f.at[0] - b.p[0], f.at[1] - b.p[1]) * View.s > 34) { const dx = View.X(f.at[0]) - View.X(b.p[0]), dy = View.Y(f.at[1]) - View.Y(b.p[1]), L = Math.hypot(dx, dy), s = c; if (lab) D.mathLabelPx(View.X(b.p[0]) + dx * 0.5 - dy / L * 13 * s, View.Y(b.p[1]) + dy * 0.5 + dx / L * 13 * s, t, { color: col, align: 'center', size: 14 }); } };
+      const up = f.at[1] >= f.A.p[1] ? 1 : -1; arm(f.A, C.mom, floor ? 'r' : 'r_A', floor ? 1 : up); if (!floor) arm(f.B, C.mom, 'r_B', up);
+      if (o.layers.forces) { if (f.j > 0) { const t = lab ? 'j' : null; D.force(f.at[0], f.at[1], -f.n[0], -f.n[1], { scale: 58, min: 40, color: C.load, w: 3, lsize: 13, label: t }); if (!floor) D.force(f.at[0], f.at[1], f.n[0], f.n[1], { scale: 58, min: 40, color: C.load, w: 3, label: null }); } }
+      D.dotPx(View.X(f.at[0]), View.Y(f.at[1]), 5.5, C.ink); D.dotPx(View.X(f.at[0]), View.Y(f.at[1]), 3.5, C.hi);
+    }
+    box(p.a, cols.a, names.a); if (!floor) box(p.b, cols.b, names.b);
+    /* how each one moves and spins right now */
+    const now = floor ? [['a', p.a]] : [['a', p.a], ['b', p.b]], big = Math.max(...[r.run[0], ...r.hits.map(q => ({ a: q.A, b: q.B }))].flatMap(q => [q.a, q.b]).map(b => Math.hypot(...b.v)));
+    for (const [k, b] of now) {
+      if (o.layers.forces || st === 0) { const V = Math.hypot(...b.v); if (V > 1e-3 * big) D.force(b.p[0], b.p[1], b.v[0], b.v[1], { scale: (small ? 40 : 56) / big, min: 16, max: 60, color: C.pe, w: 2.6, lsize: 13, label: lab && st < 3 ? (floor ? 'v' : `v_${k.toUpperCase()}`) : null }); }
+      const spins = Math.abs(b.o) > 1e-3; if (spins) D.momentPx(View.X(b.p[0]), View.Y(b.p[1]), clamp(0.32 * Math.min(b.w, b.h) * View.s, 16, 34), b.o > 0, C.mom, '');
+      if (st >= 1 && (spins || st >= 3)) { const who = floor ? '' : `${k.toUpperCase()}: `, ys = Spin.corners(b).map(c => View.Y(c[1])); say(View.X(b.p[0]), k === 'b' ? Math.max(...ys) + 14 : Math.min(...ys) - 14, st >= 3 ? `${who}${n(Math.hypot(...b.v))} m/s, ${n(Math.abs(b.o))} rad/s` : `${who}spin`, C.mom); }
+    }
+    if (plan && f) say(small ? View.w / 2 : View.w - 16, View.h - (small ? 62 : 44), 'dashed: the first hit, moved apart until they touch', C['ink-2'], small ? 'center' : 'right');
+  },
+  _describe(S) {
+    const v = S.w.v, n = (x, u) => said(x, u), way = x => (x > 0 ? 'counterclockwise' : 'clockwise'), box = (p, P) => `${P} is ${n(v[`m${p}`])} kg, ${n(v[`${p}w`])} m wide, and ${n(v[`${p}h`])} m high.${v[`${p}q`] ? ` It starts turned ${n(Math.abs(v[`${p}q`]))}° ${way(v[`${p}q`])}.` : ''}${v[`${p}o`] ? ` It already spins ${way(v[`${p}o`])} at ${n(Math.abs(v[`${p}o`]))} rad/s.` : ''}`, end = `The bounce is e = ${n(v.e, '1')}, and the engine takes ${Math.round(v.rate)} steps each second.`;
+    return S.w.kind === 'floor' ? `${box('a', 'A crate')} It comes straight down at ${n(v.va)} m/s and hits a smooth floor. ${end} How does it move, and how does it spin?` : `Two crates slide on smooth ice, seen from above. ${box('a', 'Crate A')} It moves right at ${n(v.va)} m/s, with its center ${v.d ? `${n(Math.abs(v.d))} m ${v.d > 0 ? 'above' : 'below'}` : 'level with'} the center of B. ${box('b', 'Crate B')} It ${v.vb ? `moves left at ${n(v.vb)} m/s` : 'isn\'t moving along'}. ${end} How do they move, and how do they spin?`;
+  },
+  _ask: k => ({ given: 'The mass, the size, the angle, the speed, and the spin of each crate, and the bounce', find: 'The point of contact, the push, and the new speed and spin', assume: `Solid, even boxes, no friction${k === 'floor' ? ', no gravity, and a floor with infinite mass' : ''}, and a hit that takes no time` }),
+  _now(S) { const p = S.now, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), one = (b, P) => `${P} moves at ${n(Math.hypot(...b.v))} m/s and spins at ${n(b.o)} rad/s`; return `step ${p.i} of ${S.r.N}. ${S.w.kind === 'floor' ? one(p.a, 'The crate') : `${one(p.a, 'A')}, and ${one(p.b, 'B')}`}.`; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, f = r.f, go = st >= 3 && !!f, floor = S.w.kind === 'floor', n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), pt = (q, u) => `(${n(q[0], u)}, ${n(q[1], u)})${u === '1' ? '' : ' ' + u}`;
+    const eqs = eqRow('I = m (w² + h²) / 12', go ? (floor ? `= ${n(r.IA)} kg·m²` : `${n(r.IA)} and ${n(r.IB)} kg·m²`) : 'a solid box, about its center', 'how hard it is to spin') + eqRow('r = p − x', go ? (floor ? `= ${pt(f.rA, 'm')}` : `${pt(f.rA, 'm')} and ${pt(f.rB, 'm')}`) : 'the arm', f && f.flat && go ? (v.one === 1 ? 'one corner only: a mistake here' : 'from the center x to p, the middle of the edge that touches') : 'from the center x to p, the corner that touches, or the middle of the edge') + eqRow('v_p = v + ω × r', '', 'the speed of the point that touches, spin included')
+      + eqRow(floor ? 'v_n = (0 − v_p) · n' : 'v_n = (v_{pB} − v_{pA}) · n', go ? `= ${n(f.vn)} m/s` : 'negative while closing', go ? `n = (${n(f.n[0], '1')}, ${n(f.n[1], '1')}), ${floor ? 'into the floor' : 'from A to B'}` : 'n is the way out, from the overlap test') + eqRow(floor ? '1/M = 1/m + (r × n)² / I' : '1/M = 1/m_A + 1/m_B + (r_A × n)² / I_A + (r_B × n)² / I_B', go ? `M = ${n(1 / f.k)} kg` : 'M is the mass that the push feels', floor ? 'the last term is new. The floor adds nothing' : 'the last two terms are new')
+      + eqRow('j = −(1 + e) v_n M', go ? `= ${n(f.j)} N·s` : 'the push', 'with no arm, this is the answer for discs') + eqRow(floor ? 'v′ = v − (j / m) n' : 'v_A′ = v_A − (j / m_A) n,  v_B′ = v_B + (j / m_B) n', '', 'the same as for discs') + eqRow(floor ? 'ω′ = ω − (r × n) j / I' : 'ω_A′ = ω_A − (r_A × n) j / I_A,  ω_B′ = ω_B + (r_B × n) j / I_B', '', 'new: the hit turns it');
+    if (!f) return { rows: [['hit', 'none', r.fine ? ', but smaller steps would find one' : '']], eqs, check: '' };
+    const mass = [[f.A, f.a], ...(floor ? [] : [[f.B, f.b]])], P = k => mass.reduce((s, [a, b]) => s + a.m * (a.v[k] - b.v[k]), 0), H = mass.reduce((s, [a, b]) => s + a.m * Spin.cross(a.p, [a.v[0] - b.v[0], a.v[1] - b.v[1]]) + (a.o - b.o) / a.ii, 0), tol = 1e-9 * Math.max(1, f.j), z = r.fine;
+    return { rows: [['found at', `step ${f.i}`, ''], ['touch at', pt(f.at, 'm').replace(/ m$/, ''), 'm'], ['j', n(f.j), 'N·s'], ...(floor ? [['center after', n(f.A.v[1]), 'm/s, up is plus'], ['ω after', n(f.A.o), 'rad/s']] : [['v_A′', pt(f.A.v, 'm/s').replace(/ m\/s$/, ''), 'm/s'], ['ω_A′', n(f.A.o), 'rad/s'], ['v_B′', pt(f.B.v, 'm/s').replace(/ m\/s$/, ''), 'm/s'], ['ω_B′', n(f.B.o), 'rad/s']]), ['energy before', n(r.K0), 'J'], ['energy lost', n(r.K0 - r.K1), 'J']], eqs,
+      check: checkRow('parting speed + e v_n', f.out + v.e * f.vn, tol, 'the points that touch leave at e times the speed they met') + (floor ? checkRow('spin about the point of contact', f.A.m * Spin.cross([-f.rA[0], -f.rA[1]], [f.A.v[0] - f.a.v[0], f.A.v[1] - f.a.v[1]]) + (f.A.o - f.a.o) / f.A.ii, tol, 'angular momentum there can\'t change: the push has no arm') : checkRow('momentum, after − before', Math.hypot(P(0), P(1)), tol, 'both crates together') + checkRow('angular momentum, after − before', H, tol * Math.max(1, Spin.reach(f.A) + Math.hypot(...f.A.p)), 'both crates together, moving and spinning')) + (z ? eqRow('ω with 1000 steps each second', floor ? `${n(z.A.o)} rad/s` : `${n(z.A.o)} and ${n(z.B.o)} rad/s`, 'a box that already spins turns a little too far in a longer step') : '') };
+  },
+  ledger(S) {
+    if (!S.now) return null; const p = S.now, floor = S.w.kind === 'floor', bs = floor ? [['Crate', p.a, C.react]] : [['A', p.a, C.react], ['B', p.b, C.ke]], mv = b => b.m * (b.v[0] ** 2 + b.v[1] ** 2) / 2, sp = b => b.o * b.o / b.ii / 2, H = b => b.m * Spin.cross(b.p, b.v) + b.o / b.ii;
+    return { title: floor ? 'Energy' : 'Energy and momentum', groups: [{ name: 'Energy', unit: 'J', items: [...bs.flatMap(([k, b, c]) => [{ label: `${k}, moving`, value: mv(b), color: c }, { label: `${k}, spinning`, value: sp(b), color: C.mom }]), { label: 'All of it', value: Spin.energy(p.a, p.b), color: C.ink }] }, ...(floor ? [] : [{ name: 'Momentum to the right', unit: 'kg·m/s', items: [...bs.map(([k, b, c]) => ({ label: k, value: b.m * b.v[0], color: c })), { label: 'Both', value: p.a.m * p.a.v[0] + p.b.m * p.b.v[0], color: C.ink }] }, { name: 'Angular momentum', unit: 'kg·m²/s', items: [...bs.map(([k, b, c]) => ({ label: k, value: H(b), color: c })), { label: 'Both', value: H(p.a) + H(p.b), color: C.ink }] }])] };
+  },
+  series(S) { const p = S.now; if (!p) return []; return S.w.kind === 'floor' ? [{ label: 'Center, up', value: p.a.v[1], color: C.pe, unit: 'm/s' }, { label: 'Spin', value: p.a.o, color: C.mom, unit: 'rad/s', axis: 2 }] : [{ label: 'Spin of A', value: p.a.o, color: C.react, unit: 'rad/s' }, { label: 'Spin of B', value: p.b.o, color: C.ke, unit: 'rad/s' }]; },
+  _answers(r, w) { const f = x => +(+x).toPrecision(7), h = r.f; return h ? { found_at_step: h.i, contact_point_m: h.at.map(f), normal_from_A_to_B: h.n.map(f), arm_A_m: h.rA.map(f), ...(w.kind === 'pair' ? { arm_B_m: h.rB.map(f) } : {}), closing_speed_m_s: f(-h.vn), impulse_Ns: f(h.j), velocity_A_after_m_s: h.A.v.map(f), spin_A_after_rad_s: f(h.A.o), ...(w.kind === 'pair' ? { velocity_B_after_m_s: h.B.v.map(f), spin_B_after_rad_s: f(h.B.o) } : {}), energy_before_J: f(r.K0), energy_after_J: f(r.K1), bounces_in_this_run: r.hits.length, uses_one_corner_by_mistake: w.v.one === 1 && !!h.flat } : { bounce_found: false, found_too_late: !!r.late, smaller_steps_find_a_hit: !!r.fine }; },
+  hints: [['Watch the center of the box and its corner separately.', 'Turn the crate to 45°, and the spin is gone.'], ['Draw the push through the point of contact. Which side of the center does it pass?', 'The farther it passes from the center, the more the box spins.'], ['r × n in 2D is one number: r_x n_y − r_y n_x.', 'Use the speed of the corner, not the speed of the center.'], ['Two level corners share the push. Use the middle of the edge between them.', 'If the energy went up, check the sign of each spin change.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench'; d.innerHTML = `<div class="b-row"><label for="sb-one">Level Corners</label><select id="sb-one"><option value="0">Use the middle of the edge</option><option value="1">Use one corner: a mistake</option></select></div><div class="b-row"><label for="sb-rate">Steps Each Second</label><select id="sb-rate">${SPIN_RATES.map(x => `<option value="${x}">${x}</option>`).join('')}</select></div>`; d.insertAdjacentHTML('beforeend', '<p class="small">A plus tilt or spin is counterclockwise.</p>'); box.appendChild(d);
+    for (const k of ['one', 'rate']) { const s = d.querySelector(`#sb-${k}`); s.value = String(v[k]); s.onchange = () => { Spinner.set(k, +s.value); const again = document.getElementById(`sb-${k}`); if (again) again.focus(); }; }
+    kindPanel(Spinner, box, 'sb', SPIN_STARTS, SPIN_SHOWN, SPIN_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -2623,8 +2852,137 @@ ${list.replace('another cell', 'another leaf')}
 }
 `;
   },
+  spin(one) {
+    return `#include <glm/glm.hpp>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <vector>
+using glm::vec2;
+
+struct Box {
+  vec2 x, v;    // center, velocity
+  vec2 half;    // half sizes
+  float angle;  // radians
+  float w;      // spin, radians per second
+  float im;     // 1 / mass, 0 for a floor
+  float ii;     // 1 / inertia, 0 for a floor
+  vec2 right() const {
+    return {std::cos(angle), std::sin(angle)};
+  }
+  vec2 up() const {
+    return {-std::sin(angle),
+            std::cos(angle)};
+  }
+  float shadow(vec2 u) const {
+    float r = std::abs(glm::dot(right(), u));
+    float t = std::abs(glm::dot(up(), u));
+    return half.x * r + half.y * t;
+  }
+};
+
+// a solid box: mass over 12, times w² + h²
+Box solid(vec2 x, vec2 v, vec2 size, float a,
+          float spin, float mass) {
+  float I = mass * glm::dot(size, size) / 12;
+  return {x, v, size / 2.0f, a, spin,
+          1 / mass, 1 / I};
+}
+
+float cross(vec2 a, vec2 b) {
+  return a.x * b.y - a.y * b.x;
+}
+vec2 cross(float w, vec2 r) {
+  return {-w * r.y, w * r.x};
+}
+
+// the way out, from the separating axis test
+bool overlap(const Box& a, const Box& b,
+             vec2& n, float& depth) {
+  vec2 D = b.x - a.x;
+  float best =
+      -std::numeric_limits<float>::infinity();
+  for (vec2 u : {a.right(), a.up(),
+                 b.right(), b.up()}) {
+    float d = std::abs(glm::dot(D, u));
+    float gap = d - a.shadow(u) - b.shadow(u);
+    if (gap > 0.0f) return false;
+    if (gap > best) {
+      best = gap;
+      n = u;
+    }
+  }
+  if (glm::dot(D, n) < 0.0f) n = -n;
+  depth = -best;
+  return true;
+}
+
+// the corners that reach farthest along u:
+// two if they are level, within 1 mm
+std::vector<vec2> face(const Box& b, vec2 u) {
+  std::vector<vec2> out;
+  float top = b.shadow(u) - 0.001f;
+  for (float i : {-1.0f, 1.0f})
+    for (float j : {-1.0f, 1.0f}) {
+      vec2 c = b.right() * (i * b.half.x) +
+               b.up() * (j * b.half.y);
+      if (glm::dot(c, u) > top)
+        out.push_back(b.x + c);
+    }
+  return out;
+}
+
+vec2 contact(const Box& a, const Box& b,
+             vec2 n) {
+  auto p = face(a, n), q = face(b, -n);
+  if (p.size() == 1) return p[0];
+  if (q.size() == 1) return q[0];
+  // two level edges: find the part they share
+  vec2 t(-n.y, n.x);
+  auto less = [t](vec2 i, vec2 j) {
+    return glm::dot(i, t) < glm::dot(j, t);
+  };
+  std::sort(p.begin(), p.end(), less);
+  std::sort(q.begin(), q.end(), less);
+  vec2 lo = less(p[0], q[0]) ? q[0] : p[0];
+${one ? '  return lo;  // a mistake: just one corner' : `  vec2 hi = less(p[1], q[1]) ? p[1] : q[1];
+  return (lo + hi) / 2.0f;`}
+}
+
+// call this after both boxes have moved
+void resolve(Box& a, Box& b, float e) {
+  vec2 n;
+  float depth;
+  float im = a.im + b.im;
+  if (im == 0.0f || !overlap(a, b, n, depth))
+    return;
+
+  // 1. move them apart, the lighter one more
+  a.x -= n * (depth / im * a.im);
+  b.x += n * (depth / im * b.im);
+
+  // 2. the arms, and the speed at the contact
+  vec2 p = contact(a, b, n);
+  vec2 ra = p - a.x, rb = p - b.x;
+  vec2 va = a.v + cross(a.w, ra);
+  vec2 vb = b.v + cross(b.w, rb);
+  float vn = glm::dot(vb - va, n);
+  if (vn >= 0.0f) return;
+
+  // 3. one push changes speed and spin
+  float ca = cross(ra, n), cb = cross(rb, n);
+  float k = im + ca * ca * a.ii +
+            cb * cb * b.ii;
+  float j = -(1.0f + e) * vn / k;
+  a.v -= n * (j * a.im);
+  b.v += n * (j * b.im);
+  a.w -= ca * j * a.ii;
+  b.w += cb * j * b.ii;
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -2663,6 +3021,13 @@ const Algo = {
     bounce(S) {
       const p = S.p, r = S.r, f = r.first, i = S.def._i(S), q = r.run[i], n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, seen = !!f && (i >= f.i || (S.now === 0 && App.stage >= 1)), hit = seen && f.vn < 0, at = seen ? f : null, dist = Math.hypot(q.b.p[0] - q.a.p[0], q.b.p[1] - q.a.p[1]), s = at ? p.share / 100 * f.depth / (r.ia + r.ib) : 0;
       return { name: 'Collision Response', lines: [[0, `dt = 1 / ${p.rate}`, `${n(r.h)} s`], [0, 'for each step:', i ? `step ${i} of ${r.N}` : 'at the start'], [1, 'A.x += A.v * dt,  B.x += B.v * dt'], [1, 'd = B.x - A.x', at ? '' : `${n(dist)} m long`], [1, 'depth = A.r + B.r - length(d)', at ? `${n(f.depth)} m` : ''], [1, 'if depth > 0:', at ? `yes, at step ${f.i}` : 'not yet'], [2, 'n = d / length(d)', at ? vec(f.n, '1') : '', seen], [2, 's = share * depth / (A.im + B.im)', at ? `${n(s, '1')}` : '', seen], [2, 'A.x -= n * s * A.im', at ? `${n(f.moveA)} m` : '', seen], [2, 'B.x += n * s * B.im', at ? `${n(f.moveB)} m` : '', seen], [2, 'vn = dot(B.v - A.v, n)', at ? `${n(f.vn)} m/s` : '', seen], [2, 'if vn < 0:   // still closing', at ? (hit ? 'yes' : 'no') : ''], [3, 'j = -(1 + e) * vn / (A.im + B.im)', hit ? `${n(f.j)} N·s` : '', hit], [3, 'A.v -= n * j * A.im', hit ? vec(f.A.v, 'm/s') : '', hit], [3, 'B.v += n * j * B.im', hit ? vec(f.B.v, 'm/s') : '', hit]], after: `im is 1 / mass${p.kind === 'fixed' ? '. For B it is 0, so B never moves' : ', and 0 for a wall'}.` };
+    },
+    spin(S) {
+      const r = S.r, v = S.w.v, p = S.now, floor = S.w.kind === 'floor', f = p.hit || (p.t === 0 && App.stage >= 1 ? r.f : null), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, on = !!f, one = v.one === 1;
+      return { name: 'Collision Response With Spin', lines: [[0, `dt = 1 / ${Math.round(v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', p.i ? `step ${p.i} of ${r.N}` : 'at the start'], [1, 'x += v * dt,  angle += w * dt   // A and B'], [1, 'if separatingAxisTest(A, B, n, depth):', on ? `yes, at step ${f.i}` : 'not yet'], [2, 'move A and B apart along n', on ? `${n(f.depth)} m` : '', on],
+        [2, 'p = contactPoint(A, B, n)', on ? vec(f.at, 'm') : '', on], [2, 'rA = p - A.x', on ? vec(f.rA, 'm') : '', on], [2, `rB = p - B.x${floor ? '   // the floor: unused' : ''}`, on && !floor ? vec(f.rB, 'm') : '', on], [2, 'vA = A.v + cross(A.w, rA)   // B too', on ? vec([f.a.v[0] - f.a.o * f.rA[1], f.a.v[1] + f.a.o * f.rA[0]], 'm/s') : '', on], [2, 'vn = dot(vB - vA, n)', on ? `${n(f.vn)} m/s` : '', on], [2, 'if vn < 0:   // still closing', on ? 'yes' : ''],
+        [3, 'cA = cross(rA, n)', on ? `${n(f.cA)} m` : '', on], [3, 'cB = cross(rB, n)', on && !floor ? `${n(f.cB)} m` : '', on], [3, 'k = A.im + B.im + cA*cA*A.ii + cB*cB*B.ii', on ? `1/k = ${n(1 / f.k)} kg` : '', on], [3, 'j = -(1 + e) * vn / k', on ? `${n(f.j)} N·s` : '', on], [3, 'A.v -= n * j * A.im', on ? vec(f.A.v, 'm/s') : '', on], [3, 'B.v += n * j * B.im', on && !floor ? vec(f.B.v, 'm/s') : '', on], [3, 'A.w -= cA * j * A.ii', on ? `${n(f.A.o)} rad/s` : '', on], [3, 'B.w += cB * j * B.ii', on && !floor ? `${n(f.B.o)} rad/s` : '', on],
+        [0, 'contactPoint(A, B, n):'], [1, 'a = corners of A farthest along n', on ? (f.flat ? '2 corners' : floor ? '1 corner' : '') : ''], [1, 'b = corners of B farthest along -n'], [1, 'if a or b has just one: return it', '', on && !f.flat], [1, one ? 'return one end   // the mistake' : 'return the middle of the shared edge', '', on && !!f.flat]], after: `im is 1 / mass, ii is 1 / moment of inertia, and w is the spin.${floor ? ' The floor is B, and both are 0 for it, so it never moves.' : ''}` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -2721,6 +3086,9 @@ const NOTES = [
   { id: 'swept', title: 'Swept box tests', tags: 'swept aabb time of impact ray slab grow minkowski', text: 'Shrink the moving box to its center point and grow the wall by half the box on each side. The center then follows a straight line. Find when it enters and leaves the grown wall on each axis. It hits if the last entry comes before the first exit.', sources: [] },
   { id: 'resolve', title: 'Resolving a contact', tags: 'impulse inverse mass position correction penetration infinite wall resolution', text: 'An engine separates overlapping bodies along the contact normal, sharing the distance by inverse mass, and then applies equal and opposite impulses j = −(1 + e) v_n / (1/m_A + 1/m_B). A body with an inverse mass of zero is never moved. If the bodies are already separating, no impulse is needed.',
     sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
+  { id: 'spin-impulse', title: 'An impulse that also turns a box', tags: 'angular impulse moment of inertia spin rotation off center arm rigid body', text: 'At the point of contact, a body moves at v + ω × r, where r is the arm from its center. The impulse is j = −(1 + e) v_n / (1/m_A + 1/m_B + (r_A × n)²/I_A + (r_B × n)²/I_B). It changes each velocity by j/m, and each spin by (r × n) j/I. With no arm, the last two terms are zero, and the bodies only move. A solid box has I = m (w² + h²)/12.',
+    sources: [{ title: 'Collision Response and Coulomb Friction', url: 'https://gafferongames.com/post/collision_response_and_coulomb_friction/', by: 'Glenn Fiedler' }] },
+  { id: 'contact-point', title: 'Finding the point of contact', tags: 'contact point corner edge manifold flat landing middle clipping', text: 'The overlap test gives a direction, but not a place. Look for the corners of each box that reach farthest along that direction. If one box has a single such corner, that corner is the point. If both have two, the boxes meet along an edge, and one push at the middle of the shared part gives a flat landing with no spin. Engines that stack boxes keep both ends of the edge instead, and solve for two pushes.', sources: [{ title: 'Box2D Documentation: Simulation', url: 'https://box2d.org/documentation/md_simulation.html', by: 'Erin Catto' }] },
   { id: 'restitution', title: 'Coefficient of restitution', tags: 'restitution bounce elastic separation approach', text: 'e is the parting speed divided by the closing speed, both along the contact normal. e = 1 loses no kinetic energy, and e = 0 leaves the bodies moving together along the normal.',
     sources: [{ title: 'Mechanics Map, 11.4 One Dimensional Particle Collisions', url: 'https://mechanicsmap.org/websites/11_impulse_momentum_particle/11-4_1D_collisions/1D_collisions.html', by: 'Moore et al.' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
