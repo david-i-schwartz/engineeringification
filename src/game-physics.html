@@ -501,6 +501,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Where They Touch: <code>collision.resolve.contact-point-convex-2d</code> and <code>collision.sat.manifold</code></li>
             <li>Friction in a Hit: <code>physics.friction.linear-2d</code> and <code>physics.friction.rolling-2d</code></li>
             <li>Resting and Stacking: <code>collision.resolve.simultaneous-resting</code></li>
+            <li>Turning in 3-D: <code>math.frames</code> and <code>physics.integration.euler-angular</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -511,6 +512,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.6</b> (26 Dec 2026): A twelfth scene, and the first in 3D: Turning in 3-D. A box turns with nothing pushing on it, next to the true motion. You choose how the engine steps its spin, and whether it normalizes its quaternion.</li>
             <li><b>1.5</b> (25 Dec 2026): An eleventh scene, Any Convex Shape. Triangles, boxes, pentagons, hexagons, and ellipses all use the same test: GJK finds whether they touch, and EPA finds how deep.</li>
             <li><b>1.4</b> (25 Dec 2026): A tenth scene, Resting and Stacking. Up to eight crates stand in a stack, and you choose how the engine holds them up: how many passes it takes, what it remembers, and how it fixes overlap.</li>
             <li><b>1.3</b> (25 Dec 2026): A ninth scene, Friction in a Hit. A crate grips the floor or slides on it, and friction changes how it bounces and spins.</li>
@@ -544,10 +546,10 @@ const APP = {
   tutor: {
     intro: 'You are the tutor inside "Game Physics Tutorial", an interactive app that shows how game engines move things, find collisions, and answer them. The students are learning to program games.',
     ties: '- Tie every explanation to what the game loop does at each step, and to something visible in the scene. Say which numbers are the engine\'s approximation and which are exact.',
-    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, and the broad phase',
+    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning in 3D, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1650,6 +1652,144 @@ function slimAngle(D, X, Y, r, a0, a1, label, past = a1) {
   const da = a1 - a0, tight = Math.abs(da) * (r + 13) < 24; D.anglePx(X, Y, r, a0, a1, C.ink, tight ? '' : label); if (!tight) return;
   const a = past + (past === a1 ? 1 : -1) * Math.sign(da || 1) * 12 / r; D.mathLabelPx(X + Math.cos(a) * r, Y + Math.sin(a) * r, label, { color: C.ink, align: 'center', size: 14, bg: false });
 }
+/* ===== Small 3D vector and matrix helpers, and a pen for 3D scenes =====
+   Vectors are [x, y, z]; matrices are three rows. The solvers use V3; only pen3 draws. */
+const V3 = {
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len: a => Math.hypot(a[0], a[1], a[2]),
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  add: (...v) => [0, 1, 2].map(i => v.reduce((s, a) => s + a[i], 0)), sub: (a, b) => a.map((x, i) => x - b[i]), mul: (a, k) => a.map(x => x * k),
+  unit(a) { const n = this.len(a); return n ? this.mul(a, 1 / n) : [0, 0, 0]; },
+  app: (M, a) => M.map(r => r[0] * a[0] + r[1] * a[1] + r[2] * a[2]), turnBack: (M, a) => [0, 1, 2].map(i => M[0][i] * a[0] + M[1][i] * a[1] + M[2][i] * a[2]),
+  mm: (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j])), flip: A => [0, 1, 2].map(i => [0, 1, 2].map(j => A[j][i])),
+  plus: (A, B) => A.map((r, i) => r.map((x, j) => x + B[i][j])), diag: (a, b, c) => [[a, 0, 0], [0, b, 0], [0, 0, c]],
+  /* a turn by angle t about the unit vector n */
+  rot(n, t) { const c = Math.cos(t), s = Math.sin(t), k = 1 - c, [x, y, z] = n; return [[c + k * x * x, k * x * y - s * z, k * x * z + s * y], [k * x * y + s * z, c + k * y * y, k * y * z - s * x], [k * x * z - s * y, k * y * z + s * x, c + k * z * z]]; },
+  /* two unit vectors square to n and to each other, right-handed with it */
+  square(n) { const a = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], u = this.unit(this.cross(a, n)); return [u, this.cross(n, u)]; },
+  /* a mass m that sits at d adds this much inertia: the parallel-axis part */
+  shift: (m, d) => { const q = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; return [0, 1, 2].map(i => [0, 1, 2].map(j => m * ((i === j ? q : 0) - d[i] * d[j]))); },
+  /* principal values, smallest first, and their directions (Jacobi turns until nothing is left off the diagonal) */
+  eig(M) {
+    let A = M.map(r => r.slice()), W = this.diag(1, 1, 1); const size = Math.max(...A.flat().map(Math.abs)) || 1;
+    for (let n = 0; n < 60; n++) { let p = 0, q = 1; for (const [i, j] of [[0, 2], [1, 2]]) if (Math.abs(A[i][j]) > Math.abs(A[p][q])) { p = i; q = j; } if (Math.abs(A[p][q]) < 1e-15 * size) break;
+      const t = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), c = Math.cos(t), s = Math.sin(t), J = this.diag(1, 1, 1); J[p][p] = c; J[q][q] = c; J[p][q] = s; J[q][p] = -s; A = this.mm(this.flip(J), this.mm(A, J)); W = this.mm(W, J); }
+    const e = [0, 1, 2].map(i => ({ I: A[i][i], u: [W[0][i], W[1][i], W[2][i]] })).sort((a, b) => a.I - b.I); for (const x of e) { const k = [0, 1, 2].reduce((a, b) => (Math.abs(x.u[b]) > Math.abs(x.u[a]) + 1e-9 ? b : a), 0); if (x.u[k] < 0) x.u = this.mul(x.u, -1); }
+    return e;
+  },
+  inv(M) { const [a, b, c] = M, x = this.cross(b, c), k = 1 / this.dot(a, x); return this.flip([this.mul(x, k), this.mul(this.cross(c, a), k), this.mul(this.cross(a, b), k)]); },
+  /* the turning matrix of a quaternion of any length */
+  quat(y) { const L = 1 / (y[0] * y[0] + y[1] * y[1] + y[2] * y[2] + y[3] * y[3]), [w, a, b, c] = y; return [[1 - 2 * L * (b * b + c * c), 2 * L * (a * b - w * c), 2 * L * (a * c + w * b)], [2 * L * (a * b + w * c), 1 - 2 * L * (a * a + c * c), 2 * L * (b * c - w * a)], [2 * L * (a * c - w * b), 2 * L * (b * c + w * a), 1 - 2 * L * (a * a + b * b)]]; },
+  /* A body that turns, stepped by Runge-Kutta and kept in a table. I is its inertia in its own axes, w0 its turning rate at the start, and M a steady moment on it, both in its own axes (no moment if left out).
+     Or give wb(t), its turning rate at every moment, and only the direction is stepped. Start it at `from`, a quaternion. The rates are stepped in the body's own axes, so long and thin bodies stay exact too.
+     No step turns it more than about `fine` radians; ok is false if that would take too many steps. The last number of end is the work that M has done. */
+  turning({ I, w0, M = [0, 0, 0], wb, from = [1, 0, 0, 0], T, h, fine = 0.02 }) {
+    const J = I && this.inv(I), rate = (y, t) => { const w = wb ? wb(t) : y.slice(4, 7), [p, a, b, c] = y, q = [(-w[0] * a - w[1] * b - w[2] * c) / 2, (w[0] * p + w[2] * b - w[1] * c) / 2, (w[1] * p + w[0] * c - w[2] * a) / 2, (w[2] * p + w[1] * a - w[0] * b) / 2]; if (!wb) q.push(...this.app(J, this.sub(M, this.cross(w, this.app(I, w)))), this.dot(M, w)); return q; };
+    const step = (y, t, d) => { const u = (b, c) => y.map((x, i) => x + c * b[i]), a = rate(y, t), b = rate(u(a, d / 2), t + d / 2), c = rate(u(b, d / 2), t + d / 2), e = rate(u(c, d), t + d); return y.map((x, i) => x + d / 6 * (a[i] + 2 * b[i] + 2 * c[i] + e[i])); };
+    let n = Math.max(1, Math.min(40000, Math.ceil(T / h))), d, tab, big; for (let k = 0; ; k++) {
+      d = T / n; tab = [[...from, ...(wb ? [] : [...w0, 0])]]; for (let i = 0; i < n; i++) tab.push(step(tab[i], i * d, d));
+      big = wb ? 0 : d * tab.reduce((m, y) => { const w = Math.hypot(y[4], y[5], y[6]); return w > m || w !== w ? w : m; }, 0); if (big <= 1.5 * fine || n >= 40000 || k > 5) break; n = Math.min(40000, Math.ceil(n * (big < 1 ? big / fine : 50)));
+    }
+    return { T, ok: big < 2.5 * fine, end: tab[n], at: t => { const i = Math.min(n - 1, Math.floor(t / d)), y = step(tab[i], i * d, t - i * d), A = this.quat(y), b = wb ? wb(t) : y.slice(4, 7); return wb ? { A, w: this.app(A, b) } : { A, wb: b, H: this.app(A, this.app(I, b)), w: this.app(A, b) }; } };
+  },
+};
+/* everything a 3D scene draws in one pane: lines, arrows, names, and solid shapes */
+function pen3(D, pane, words) {
+  const P = q => Space.proj(q, pane), px = q => { const z = P(q); return [View.X(z[0]), View.Y(z[1])]; };
+  const T = {
+    P, px,
+    line(a, b, col, w = 1.5, dash) { const i = P(a), j = P(b); D.line(i[0], i[1], j[0], j[1], col, w, dash); },
+    path(pts, col, w = 1.5, dash) { D.poly(pts.map(P), { close: false, stroke: col, w, dash }); },
+    dot(q, r, col) { const z = px(q); D.dotPx(z[0], z[1], r, col); },
+    say(q, t, col, dx = 10, dy = -10) { if (!words || !t) return; const z = px(q); if (dx > 0 && z[0] > View.w - 110) dx = -dx; D.textPx(z[0] + dx, z[1] + dy, t, { font: FONT.ui(12.5, 750), align: dx < 0 ? 'right' : dx ? 'left' : 'center', color: col, bg: alpha(C.paper, 0.85) }); },
+    /* an arrow from a, along d, drawn `size` long whatever the length of d */
+    arrow(a, d, size, col, t, w = 2.8, dx, dy) { const m = V3.len(d); if (m < 1e-12 || size <= 0) return; const b = V3.add(a, V3.mul(d, size / m)), i = px(a), j = px(b); if (Math.hypot(j[0] - i[0], j[1] - i[1]) > 6) D.arrowPx(i[0], i[1], j[0], j[1], col, w); T.say(b, t, col, dx, dy); },
+    ring(c, n, R, m = 48) { const [u, v] = V3.square(n); return Array.from({ length: m }, (_, i) => { const a = i * 2 * Math.PI / m; return V3.add(c, V3.mul(u, R * Math.cos(a)), V3.mul(v, R * Math.sin(a))); }); },
+    /* flat faces, far ones first; a face turned toward you is filled more strongly */
+    solid(faces, col, o = {}) {
+      const f = faces.map(p => { const c = V3.mul(V3.add(...p), 1 / p.length), n = V3.cross(V3.sub(p[1], p[0]), V3.sub(p[2], p[0])); return { p, z: Space.depth(c, pane), up: Space.depth(n, pane) / (V3.len(n) || 1) }; }).sort((a, b) => a.z - b.z);
+      for (const q of f) D.poly(q.p.map(P), { fill: alpha(col, q.up > 0 ? (o.fill ?? 0.3) * (0.65 + 0.5 * q.up) : 0.06), stroke: o.edge === false ? undefined : q.up > 0 ? C.ink : alpha(C.ink, 0.3), w: o.w || (q.up > 0 ? 1.6 : 1) });
+    },
+    /* a box with its center at c; A holds its own x, y, and z directions as columns */
+    box(c, size, A, col, o) {
+      const q = (i, j, k) => V3.add(c, V3.app(A, [i * size[0] / 2, j * size[1] / 2, k * size[2] / 2])), g = -1; T.solid([[q(g, g, 1), q(1, g, 1), q(1, 1, 1), q(g, 1, 1)], [q(g, g, g), q(g, 1, g), q(1, 1, g), q(1, g, g)], [q(1, g, g), q(1, 1, g), q(1, 1, 1), q(1, g, 1)], [q(g, g, g), q(g, g, 1), q(g, 1, 1), q(g, 1, g)], [q(g, 1, g), q(g, 1, 1), q(1, 1, 1), q(1, 1, g)], [q(g, g, g), q(1, g, g), q(1, g, 1), q(g, g, 1)]], col, o);
+    },
+    /* a round bar or disk with its center at c, its axis along n, and an optional mark that turns with it */
+    drum(c, n, R, L, col, mark) {
+      const h = V3.mul(n, L / 2), A = T.ring(V3.add(c, h), n, R), B = T.ring(V3.sub(c, h), n, R), near = Space.depth(n, pane) >= 0, [a, b] = near ? [A, B] : [B, A]; D.poly(b.map(P), { fill: alpha(col, 0.16), stroke: alpha(C.ink, 0.35), w: 1.2 });
+      for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; D.poly([A[i], A[j], B[j], B[i]].map(P), { fill: alpha(col, 0.13) }); }
+      let hi = 0, lo = 0; const side = i => { const p = P(A[i]), o = P(V3.add(c, h)), d = Space.vec(n, pane); return (p[0] - o[0]) * -d[1] + (p[1] - o[1]) * d[0]; }; for (let i = 0; i < A.length; i++) { if (side(i) > side(hi)) hi = i; if (side(i) < side(lo)) lo = i; } for (const i of [hi, lo]) T.line(A[i], B[i], C.ink, 1.6);
+      D.poly(a.map(P), { fill: alpha(col, 0.34), stroke: C.ink, w: 2 }); if (mark) { const f = V3.add(c, V3.mul(h, near ? 1 : -1)); T.line(f, V3.add(f, V3.mul(mark, R)), C.load, 3); }
+    },
+  };
+  return T;
+}
+/* ===== The 3D view =====
+   One shared way to look at a 3D scene on the flat canvas. z is up. The view is orthographic, so parallel lines stay
+   parallel and the scale bar is true for anything that faces you. A scene asks for its panes, and each pane turns a
+   3D point into flat scene coordinates. One pane turns freely; Three Views adds Top, Front, and Right Side.
+   Nothing here knows about trusses. */
+const VIEW_KEY = 'gphys:view';
+const Space = {
+  a: 0.6, e: 0.5, mode: 'one', c: [0, 0, 0], R: 1, warned: false,
+  PRESETS: { iso: ['Isometric', Math.PI / 4, Math.atan(Math.SQRT1_2)], front: ['Front', -Math.PI / 2, 0], top: ['Top', -Math.PI / 2, Math.PI / 2], side: ['Right Side', 0, 0] },
+  load() { try { const d = JSON.parse(localStorage.getItem(VIEW_KEY)); if (d && typeof d.a === 'number' && isFinite(d.a) && typeof d.e === 'number' && isFinite(d.e)) { this.a = ((d.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; this.e = clamp(d.e, -Math.PI / 2, Math.PI / 2); this.mode = d.mode === 'quad' ? 'quad' : 'one'; return; } } catch (e) { /* use the start view */ } this.a = this.PRESETS.iso[1]; this.e = this.PRESETS.iso[2]; },
+  loadOnce() { if (!this.ready) { this.ready = true; this.load(); } },
+  save() { try { localStorage.setItem(VIEW_KEY, JSON.stringify({ a: this.a, e: this.e, mode: this.mode })); } catch (e) { /* the view is not worth a warning */ } },
+  /* right, up, and toward-you unit vectors for a view from azimuth a and elevation e */
+  basis(a, e) { const ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e); return { r: [-sa, ca, 0], u: [-ca * se, -sa * se, ce], n: [ca * ce, sa * ce, se] }; },
+  pane(key, name, a, e, ox, oy) { return { key, name, ox, oy, ...this.basis(a, e) }; },
+  panes() {
+    const R = this.R, P = this.PRESETS;
+    if (this.mode !== 'quad') return [this.pane('spin', '', this.a, this.e, 0, 0)];
+    return [this.pane('top', 'Top', P.top[1], P.top[2], -R, R), this.pane('spin', 'Turn This One', this.a, this.e, R, R), this.pane('front', 'Front', P.front[1], P.front[2], -R, -R), this.pane('side', 'Right Side', P.side[1], P.side[2], R, -R)];
+  },
+  /* fit a set of 3D points: the same scale from every direction, so turning never zooms */
+  frame(pts, least = 2, pad = 0.45) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const p of pts.length ? pts : [[0, 0, 0], [4, 4, 3]]) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    this.c = [0, 1, 2].map(k => (lo[k] + hi[k]) / 2); this.R = Math.max(least, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2) * 1.12 + pad;
+    const k = this.mode === 'quad' ? 2 : 1; return { x0: -k * this.R, x1: k * this.R, y0: -k * this.R, y1: k * this.R };
+  },
+  proj(p, v) { const c = this.c, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2]; return [v.ox + x * v.r[0] + y * v.r[1] + z * v.r[2], v.oy + x * v.u[0] + y * v.u[1] + z * v.u[2]]; },
+  vec(f, v) { return [f[0] * v.r[0] + f[1] * v.r[1] + f[2] * v.r[2], f[0] * v.u[0] + f[1] * v.u[1] + f[2] * v.u[2]]; },
+  depth(p, v) { return p[0] * v.n[0] + p[1] * v.n[1] + p[2] * v.n[2]; },
+  /* the two world axes a drag moves along in this pane: the plane that faces you most (the floor when it is a tie) */
+  plane(v) { const n = v.n.map(Math.abs), k = n[2] >= Math.max(n[0], n[1]) - 1e-6 ? 2 : n[0] >= n[1] ? 0 : 1; return [0, 1, 2].filter(q => q !== k); },
+  /* how far along those two axes a flat move (dx, dy) is */
+  slide(v, dx, dy) { const [i, j] = this.plane(v), a = v.r[i], b = v.r[j], c = v.u[i], d = v.u[j], det = a * d - b * c; if (Math.abs(det) < 1e-6) return null; return { i, j, s: (dx * d - b * dy) / det, t: (a * dy - c * dx) / det }; },
+  paneAt(x, y) { const P = this.panes(); if (P.length === 1) return P[0]; return P.find(v => Math.abs(x - v.ox) <= this.R && Math.abs(y - v.oy) <= this.R) || P[1]; },
+  turn(da, de) { this.a = ((this.a + da + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; this.e = clamp(this.e + de, -Math.PI / 2, Math.PI / 2); this.save(); },
+  preset(k) { const p = this.PRESETS[k]; if (!p) return; this.a = p[1]; this.e = p[2]; this.save(); },
+  isPreset() { return Object.keys(this.PRESETS).find(k => Math.abs(this.PRESETS[k][1] - this.a) < 1e-3 && Math.abs(this.PRESETS[k][2] - this.e) < 1e-3) || ''; },
+  describe() { const k = this.isPreset(); return k ? this.PRESETS[k][0] : `turned ${Math.round(this.a / DEG)}°, tilted ${Math.round(this.e / DEG)}°`; },
+  /* what every pane shares: its frame and name, the floor grid, and the x, y, z marker */
+  backdrop(D, v, o = {}) {
+    const R = this.R, quad = this.mode === 'quad', X0 = View.X(v.ox - R), X1 = View.X(v.ox + R), Y0 = View.Y(v.oy + R), Y1 = View.Y(v.oy - R), c = D.ctx;
+    c.save(); c.beginPath(); c.rect(X0, Y0, X1 - X0, Y1 - Y0); if (quad) c.clip();
+    const g = o.floor || { x0: -1, x1: 5, y0: -1, y1: 5 }, span = Math.max(g.x1 - g.x0, g.y1 - g.y0), p10 = 10 ** Math.floor(Math.log10(span / 20 || 1)), m10 = span / 20 / p10, /* a very wide or very small floor gets a step that fits it */ step = span > 200 || (span > 0 && span < 0.3) ? p10 * (m10 > 5 ? 10 : m10 > 2 ? 5 : m10 > 1 ? 2 : 1) : span > 24 ? 5 : span > 4 ? 1 : span > 1.2 ? 0.25 : 0.1, x0 = Math.floor(g.x0 / step) * step, x1 = Math.ceil(g.x1 / step) * step, y0 = Math.floor(g.y0 / step) * step, y1 = Math.ceil(g.y1 / step) * step;
+    const L = (a, b, col, w) => { const p = this.proj(a, v), q = this.proj(b, v); D.line(p[0], p[1], q[0], q[1], col, w); };
+    if (Math.abs(v.n[2]) > 0.02) { for (let x = x0; x <= x1 + 1e-9; x += step) L([x, y0, 0], [x, y1, 0], C['grid-major'], 1); for (let y = y0; y <= y1 + 1e-9; y += step) L([x0, y, 0], [x1, y, 0], C['grid-major'], 1); }
+    else L([x0, y0, 0], [x1, y1, 0], C['grid-major'], 1.4), L([x0, y1, 0], [x1, y0, 0], C['grid-major'], 1.4);
+    c.restore();
+    if (quad) { c.save(); c.strokeStyle = alpha(C.ink, 0.28); c.lineWidth = 1; c.strokeRect(Math.round(X0) + 0.5, Math.round(Y0) + 0.5, Math.round(X1 - X0), Math.round(Y1 - Y0)); c.restore(); D.textPx(X0 + 8, Y0 + 13, v.name, { font: FONT.ui(11.5, 800), color: C['ink-2'], align: 'left' }); }
+    const ox = X0 + 34, oy = Y1 - (quad ? 30 : 58), names = ['x', 'y', 'z'], cols = [C.load, C.react, C.mom];
+    for (let k = 0; k < 3; k++) { const ax = [0, 0, 0]; ax[k] = 1; const d = this.vec(ax, v), len = Math.hypot(d[0], d[1]);
+      if (len < 0.2) { D.dotPx(ox, oy, 3.5, cols[k]); D.textPx(ox - 9, oy + 10, names[k], { font: FONT.ui(11, 800), color: cols[k], align: 'center' }); continue; }
+      D.arrowPx(ox, oy, ox + d[0] * 24, oy - d[1] * 24, cols[k], 1.8, 6); D.textPx(ox + d[0] / len * (24 * len + 9), oy - d[1] / len * (24 * len + 9), names[k], { font: FONT.ui(11.5, 800), color: cols[k], align: 'center' }); }
+  },
+  /* the view buttons, the same in every 3D scene */
+  controlsHTML() {
+    const k = this.isPreset(), btn = (id, t, on, lab) => `<button type="button" class="b-chip" data-view="${id}"${on === undefined ? '' : ` aria-pressed="${on}"`}${lab ? ` aria-label="${lab}"` : ''}>${t}</button>`;
+    return `<fieldset class="sp-view"><legend>View</legend><div class="b-parts" role="group" aria-label="Choose a view">${Object.entries(this.PRESETS).map(([id, p]) => btn(id, p[0], k === id)).join('')}${btn('quad', 'Three Views', this.mode === 'quad')}</div>
+      <div class="b-parts" role="group" aria-label="Turn the view">${btn('left', '← Turn', undefined, 'Turn left')}${btn('right', 'Turn →', undefined, 'Turn right')}${btn('up', '↑ Tilt', undefined, 'Tilt up')}${btn('down', '↓ Tilt', undefined, 'Tilt down')}</div>
+      <p class="small" id="sp-say" role="status">Now: ${esc(this.describe())}${this.mode === 'quad' ? ', with Top, Front, and Right Side beside it' : ''}. Drag an empty part of the scene to turn it.</p></fieldset>`;
+  },
+  bind(wrap, after) {
+    const step = 15 * DEG, act = { left: () => this.turn(step, 0), right: () => this.turn(-step, 0), up: () => this.turn(0, step), down: () => this.turn(0, -step), quad: () => { this.mode = this.mode === 'quad' ? 'one' : 'quad'; this.save(); } };
+    wrap.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { const id = b.dataset.view; if (act[id]) act[id](); else this.preset(id); after(); const n = document.querySelector(`[data-view="${id}"]`); if (n) n.focus(); }; });
+  },
+};
+/* Three Views on a phone is four small pictures: the numbers are in the panel */
+D.terse = () => View.w < 560 && Space.mode === 'quad' && !!App.cur.def.spin;
 /* ===== Find a Scene: one catalog, sorted by big idea or in course order ===== */
 const SCENES = { // scene id -> [label, other words to find it by]
   steps: ['Time Steps', 'euler verlet runge kutta rk4 integrator integration spring orbit projectile energy drift game loop'],
@@ -1662,16 +1802,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   points: ['Where They Touch', 'collision response contact point manifold clipping clip reference incident side face edge penetration depth resting stacking sutherland hodgman'],
   grip: ['Friction in a Hit', 'collision response coulomb friction impulse tangent slide slip grip stick cone mu coefficient backspin english rough slick glancing'],
   stack: ['Resting and Stacking', 'collision response gravity resting contact stack pile crates tower jitter wobble sink topple fall balance solver iterations passes sequential impulses warm starting baumgarte slop mass ratio'],
+  turn3: ['Turning in 3-D', 'rotation orientation quaternion normalize matrix spin angular velocity momentum inertia tensor gyroscopic euler tumble flip middle intermediate axis tennis racket dzhanibekov frame world body rigid'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
-const IN_3D = new Set([]);
+const IN_3D = new Set(['turn3']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
-  ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']]]],
+  ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']], ['Turning', ['turn3']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
   ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1765,7 +1906,9 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
-    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip"], "rotational rotation"],
+    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip", "turn3"], "rotational rotation"],
+    ["Principal Axes", "", "The directions where a shape’s second moment of area, or a body’s moment of inertia, is largest and smallest. A body spun about one of them turns smoothly, with no wobble.", ["turn3"], "mohr rotate"],
+    ["Inertia Tensor", "", "The three moments of inertia and three products of inertia of a body, in one table. It turns any angular velocity into the angular momentum that goes with it.", ["turn3"], "matrix 3d"],
   ]],
   ["Motion", "Where will it go?", [
     ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "speed"],
@@ -1773,7 +1916,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
     ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip", "stack"], "frame observer boat"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack"], "rotation spin rpm omega"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack", "turn3"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
@@ -1796,16 +1939,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
     ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip", "stack"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "bounce", "spin", "grip", "stack"], "speed"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "turn3", "bounce", "spin", "grip", "stack"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
     ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip"], "conservation"],
     ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
     ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip", "stack"], "bounce impact elastic"],
-    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip"], "conservation spin skater"],
+    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "turn3", "fast", "bounce", "spin", "grip", "stack"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
     ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack"], "inverse static wall"],
     ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex"], "contact overlap"],
@@ -1815,13 +1958,15 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
     ["Verlet Integration", "", "An integrator that uses the acceleration at both the old and the new place. Halving the step cuts its error to about a quarter.", ["steps"], "velocity verlet leapfrog"],
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
-    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps"], "blow up explode stiff"],
+    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps", "turn3"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
     ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "overlap"],
     ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "collision normal"],
     ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin", "stack"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
     ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip", "convex"], "sat gap projection obb"],
+    ["Quaternion", "q", "Four numbers that say how something is turned in 3D. Its length has to be 1, so engines scale it back to 1 (normalize it) after each step. It has no angles where it gets stuck, and it is easy to step forward.", ["turn3"], "rotation orientation normalize hamilton gimbal lock"],
+    ["Gyroscopic Term", "−ω × (I ω)", "The part of a turning body’s motion that changes its spin even when nothing pushes on it. It makes an uneven box tumble. Many games leave it out to save time and stay steady.", ["turn3"], "gyroscope torque tumble euler precession"],
     ["Convex Shape", "", "A shape with no dents: a straight line between any two of its points stays inside it. Circles, triangles, and boxes are convex, and a star is not.", ["convex"], "concave dent hull"],
     ["Support Point", "", "The point of a shape that is farthest along a given direction. For a polygon, it is always a corner. GJK and EPA ask a shape for nothing else.", ["convex"], "support function farthest extreme"],
     ["Minkowski Difference", "A − B", "The shape made by subtracting every point of B from every point of A. Two shapes touch exactly when their difference holds the origin.", ["convex"], "minkowski sum configuration space cso"],
@@ -2967,6 +3112,115 @@ kindScene({
     kindPanel(Stacker, box, 'st', STACK_STARTS, STACK_SHOWN, STACK_KINDS);
   },
 });
+/* ===== Turning in 3-D: the solver =====
+   A solid box that nothing pushes on, turned the way a game engine does it: a quaternion q for how it is turned, a spin w in the world's axes, and
+   one small change to each at every step. The true motion runs beside it, from Euler's equations in much smaller steps (V3.turning).
+   Units: m, kg, s, rad/s. The box starts with its own x, y, and z along the world's. I holds its moments about its own axes. Nothing here draws. */
+const Turn3 = {
+  MAX: 1000, // rad/s: past this spin the engine has blown up, and the run stops
+  size: v => [v.a, v.b, v.c], moments: v => [v.m * (v.b ** 2 + v.c ** 2) / 12, v.m * (v.a ** 2 + v.c ** 2) / 12, v.m * (v.a ** 2 + v.b ** 2) / 12],
+  times: (I, w) => w.map((x, i) => x * I[i]), over: (I, L) => L.map((x, i) => x / I[i]), skew: v => [[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]],
+  /* the turning matrix of q, as engines work it out: it is only a pure turn if q has a length of 1 */
+  mat([w, x, y, z]) { return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]; },
+  /* q after a spin w for a time h, before anything fixes its length */
+  move([p, a, b, c], w, h) { const k = h / 2; return [p - k * (w[0] * a + w[1] * b + w[2] * c), a + k * (w[0] * p + w[1] * c - w[2] * b), b + k * (w[1] * p + w[2] * a - w[0] * c), c + k * (w[2] * p + w[0] * b - w[1] * a)]; },
+  /* what the gyroscopic term does to the spin in one step, in the box's own axes: 1 uses the old spin, and 2 looks for the new one with one Newton step */
+  gyro(I, wb, h, how) {
+    const L = this.times(I, wb), f = V3.mul(V3.cross(wb, L), h); if (how === 1) return V3.sub(wb, this.over(I, f));
+    const S = this.skew(wb).map(r => r.map((x, j) => x * I[j])), K = this.skew(L), J = S.map((r, i) => r.map((x, j) => (i === j ? I[i] : 0) + h * (x - K[i][j]))); return V3.sub(wb, V3.app(V3.inv(J), f));
+  },
+  /* the spin that goes with a fixed angular momentum L, for a box turned by q */
+  spinOf(q, s) { const R = this.mat(q); return V3.app(R, this.over(s.I, V3.turnBack(R, s.L))); },
+  step({ q, w }, s) {
+    if (s.how === 1 || s.how === 2) { const R = this.mat(q); w = V3.app(R, this.gyro(s.I, V3.turnBack(R, w), s.h, s.how)); }
+    if (s.how === 4) { let m = this.move(q, w, s.h / 2); if (s.fix) { const k = Math.hypot(...m); m = m.map(x => x / k); } w = this.spinOf(m, s); } // the spin halfway through the step
+    let z = this.move(q, w, s.h); const long = Math.hypot(...z); if (s.fix) z = z.map(x => x / long);
+    if (s.how >= 3) w = this.spinOf(z, s); return { q: z, w, long };
+  },
+  /* what one state of the engine means: its matrix, its spin in its own axes, its angular momentum, and its energy */
+  read(z, I) { const R = this.mat(z.q), wb = V3.turnBack(R, z.w), Lb = this.times(I, wb); return { ...z, R, wb, L: V3.app(R, Lb), E: V3.dot(wb, Lb) / 2, grow: Math.max(...[0, 1, 2].map(j => Math.hypot(R[0][j], R[1][j], R[2][j]))) }; },
+  /* the one angle that would turn A into B. This form stays exact when the angle is tiny. q may have any length */
+  apart(q, A) { const B = V3.quat(q), d = Math.sqrt([0, 1, 2].reduce((s, i) => s + [0, 1, 2].reduce((t, j) => t + (A[i][j] - B[i][j]) ** 2, 0), 0)); return 2 * Math.asin(Math.min(1, d / (2 * Math.SQRT2))); },
+  /* how many times the middle axis turned over: its share of the spin changes sign and gets well past zero */
+  flips(list, mid) { let side = 0, n = 0; for (const w of list) { const u = w[mid] / (V3.len(w) || 1); if (Math.abs(u) > 0.3 && Math.sign(u) !== side) { if (side) n++; side = Math.sign(u); } } return n; },
+  solve(w) {
+    const v = w.v, I = this.moments(v), w0 = [v.w1, v.w2, v.w3], W = V3.len(w0), how = Math.round(v.how), fix = Math.round(v.fix) === 1, rate = Math.round(v.rate), h = 1 / rate, L0 = this.times(I, w0); if (!W) return { ok: false, bad: ['It isn\'t turning. Give it some spin.'], w };
+    const N = Math.round(v.secs * rate), s = { I, h, how, fix, L: L0 }, true_ = V3.turning({ I: V3.diag(...I), w0, T: N * h, h: 1 / 500 }), run = [this.read({ q: [1, 0, 0, 0], w: w0, long: 1 }, I)]; let blow = false; if (!true_.ok) return { ok: false, bad: ['This spin is too fast to follow. Make it slower, or run it for less time.'], w };
+    for (let i = 0; i < N; i++) { const z = this.read(this.step(run[i], s), I), big = V3.len(z.w); if (!(big < this.MAX) || !(z.E < 1e6 * run[0].E) || !(z.grow < 20)) { blow = true; break; } run.push(z); }
+    const n = run.length - 1, order = [0, 1, 2].sort((a, b) => I[a] - I[b]), mid = order[1], even = I[order[1]] - I[order[0]] < 1e-9 * I[order[2]] || I[order[2]] - I[order[1]] < 1e-9 * I[order[2]], same = I[order[2]] - I[order[0]] < 1e-9 * I[order[2]], start = [0, 1, 2].reduce((a, b) => (Math.abs(w0[b]) > Math.abs(w0[a]) ? b : a), 0), steady = V3.len(V3.cross(w0, L0)) < 1e-9 * W * V3.len(L0);
+    const ref = run.map((z, i) => true_.at(i * h)), end = run[n], off = this.apart(end.q, ref[n].A) * 180 / Math.PI, dE = end.E / run[0].E - 1, stray = run.some(z => V3.len(V3.sub(z.L, L0)) > 0.02 * V3.len(L0)), watch = !even && start === mid && Math.abs(w0[mid]) > 0.9 * W, fE = watch ? this.flips(run.map(z => z.wb), mid) : null, fT = watch ? this.flips(ref.map(z => z.wb), mid) : null;
+    const pc = x => `${num(Math.abs(x) * 100, 3)}%`, t = num(n * h, 3), times = k => `${k} ${k === 1 ? 'time' : 'times'}`, tail = watch ? ` The true box flips ${times(fT)}, and this one flips ${times(fE)}.` : '', energy = Math.abs(dE) < 5e-4 ? 'its energy is about the same' : `it has ${dE > 0 ? 'gained' : 'lost'} ${pc(dE)} of its energy`;
+    const say = blow ? `The numbers blew up after ${t} s, because ${fix ? 'each step added energy' : 'its quaternion was never normalized'}.` : !fix ? `Its quaternion was never normalized, so after ${t} s the box is stretched to ${num(end.grow, 3)} times its size.` : how === 0 && !steady ? `Its spin never changes, so it can't tumble. After ${t} s it is ${num(off, 3)}° away from the true turn.${tail}` : `After ${t} s it is ${num(off, 3)}° away from the true turn, and ${energy}.${tail}`;
+    return { ok: true, bad: [], w, v, I, w0, W, how, fix, rate, h, N, n, run, ref, true: true_, blow, off, dE, stray, mid, even, same, start, steady, watch, fE, fT, E0: run[0].E, L0, T: Math.max(h, n * h), warp: 1, say, warn: blow || !fix || (how === 0 && !steady) || dE > 0.05 };
+  },
+  at(r, t) { const i = Math.min(r.n, Math.floor(t * r.rate + 1e-6)); return { t, i, ...r.run[i], ref: r.ref[i], off: this.apart(r.run[i].q, r.ref[i].A) * 180 / Math.PI }; },
+};
+const TURN3_KEY = 'gphys:turn3', TURN3_KINDS = { free: 'A box that turns freely' };
+const TURN3_SHOWN = { free: [['m', 'Mass', 0.1, 1000, 'kg'], ['a', 'Side along its own x, a', 0.1, 4, 'm'], ['b', 'Side along its own y, b', 0.1, 4, 'm'], ['c', 'Side along its own z, c', 0.1, 4, 'm'], ...['x', 'y', 'z'].map((k, i) => ['w' + (i + 1), `Spin at the start, about its own ${k}`, -30, 30, 'rad/s']), ['secs', 'Run for', 1, 12, 's']] };
+const TURN3_FIELDS = { free: [...TURN3_SHOWN.free, ['how', 'Gyroscopic term', 0, 4, ''], ['rate', 'Steps each second', 20, 240, ''], ['fix', 'Normalize q', 0, 1, ''], ['view', 'Show', 0, 1, '']] };
+const TURN3_LID = { m: 20, a: 1.6, b: 1, c: 0.3, w1: 0.05, w2: 5, w3: 0, secs: 8, how: 2, rate: 60, fix: 1, view: 0 };
+const TURN3_STARTS = {
+  flip: ['A crate lid, spun about its middle axis', () => kindState('free', { ...TURN3_LID })],
+  skip: ['The same lid, with no gyroscopic term', () => kindState('free', { ...TURN3_LID, how: 0 })],
+  gain: ['A thin plank that gains energy', () => kindState('free', { ...TURN3_LID, m: 10, a: 3, b: 0.4, c: 0.2, w1: 8, w2: 3, w3: 1, how: 1, rate: 30, secs: 6 })],
+  loose: ['A common mistake: q is never normalized', () => kindState('free', { ...TURN3_LID, w1: 1, w2: 2, w3: 6, how: 0, fix: 0, secs: 6 })],
+  keep: ['The lid again, with a look halfway', () => kindState('free', { ...TURN3_LID, how: 4 })],
+  drift: ['Keeping L alone is not enough', () => kindState('free', { ...TURN3_LID, how: 3 })],
+  flat: ['Spun like a flying disc: it only wobbles', () => kindState('free', { ...TURN3_LID, w1: 0.6, w2: 0.4, w3: 6, secs: 6 })],
+  cube: ['A cube: every way of doing it agrees', () => kindState('free', { ...TURN3_LID, a: 1, b: 1, c: 1, w1: 2, w2: 3, w3: 4, how: 1, secs: 6 })],
+};
+/* ===== Turning in 3-D: the scene ===== */
+const Turner3 = kindStore(TURN3_KEY, TURN3_STARTS, TURN3_FIELDS, 'flip', 'box');
+const TURN3_PICKS = { how: ['Spin Rule', [[0, 'Leave out the gyroscopic term'], [1, 'Add it, from the old spin'], [2, 'Add it, solving for the new spin'], [3, 'Keep the angular momentum'], [4, 'Keep it, and look halfway first']]], rate: ['Steps Each Second', [[30, '30'], [60, '60'], [120, '120'], [240, '240']]], fix: ['Quaternion', [[1, 'Normalize it every step'], [0, 'Never normalize: a mistake']]], view: ['Show', [[0, 'The engine and the true box'], [1, 'Only the engine']]] };
+const TURN3_RULES = ['no gyroscopic term', 'gyroscopic term from the old spin', 'gyroscopic term, solved for the new spin', 'angular momentum kept', 'angular momentum kept, with a look halfway'];
+kindScene({
+  id: 'turn3', group: 'Game Physics', topic: 'Turning', title: 'Turning in 3-D', short: 'Turning in 3-D', specName: 'free_turning_3d', atlas: ['math.frames', 'physics.integration.euler-angular'], space: true,
+  notes: ['quaternion', 'gyroscopic', 'middle-axis', 'integrators'], store: Turner3, solver: Turn3, pre: 't3', starts: TURN3_STARTS, fields: TURN3_FIELDS, kinds: TURN3_KINDS,
+  family: 'free rotation of a solid box in 3D, stepped as a game engine does it (quaternion and spin at a fixed time step), next to the true motion', signs: 'z up; the box starts with its own axes along the world\'s; the engine stores the spin ω in the world\'s axes; q is written (w, x, y, z)',
+  tools: ['move'], toolTips: { move: 'Drag to turn the view' },
+  questions: ['Why does the box flip over when nothing pushes on it?', 'Why does an engine use a quaternion?', 'What is the gyroscopic term?', 'Why does the box stretch without normalizing?'],
+  guess: { free: 'Before you press Play: nothing pushes on the box. Will it keep turning about the same line?' },
+  look: { free: ['Press Play, and watch the painted side. Does it always face the same way?', 'Solid is the engine\'s box. Dashed is the true box. When do they part?', 'Change Spin Rule, and play it again. Which rule stays closest to the true box?'] },
+  idea: { free: 'In 2-D, a turn is one number. In 3-D, it is a direction to turn about, and how far to turn. Engines keep that in a quaternion, q: four numbers with a total length of 1. At every step, the spin ω changes q a little. That also makes q a little too long, so the engine scales it back to 1. The mass is harder. A thin box is easy to spin one way and hard to spin another way, so I is a table, and it turns with the box. Nothing pushes on this box, so its angular momentum L = I ω never changes. But I turns, so ω has to change, or L would not stay the same. That change is the gyroscopic term. Many games leave it out. It costs time, and the simplest way of adding it, from the old spin, adds energy at each step until the box spins out of control. Solving for the new spin is steady, but it loses energy instead. Keeping L and working out ω from it sounds perfect, but it still reads the box\'s direction too early. Looking halfway through the step first makes it far closer.' },
+  _size: S => Math.hypot(S.w.v.a, S.w.v.b, S.w.v.c) / 2,
+  bounds(S) { const g = 0.76 * this._size(S); return Space.frame([[-g, -g, -g], [g, g, g]], 1e-3, 0); },
+  handles: () => [],
+  engine(S) { const v = S.w.v; return `${Math.round(v.rate)} steps each second · ${TURN3_RULES[Math.round(v.how)]}${Math.round(v.fix) ? '' : ' · q never normalized: a mistake'}`; },
+  /* where the middle of the painted side is: the side at the + end of the axis it starts spinning about */
+  _tip: (S, A) => { const k = S.r.start; return A.map(r => r[k] * S.r.half[k]); },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, st = o.stage, lab = o.layers.labels, s = this._size(S), O = [0, 0, 0], p = S.now, both = Math.round(v.view) === 0, small = View.w < 560; if (r.ok) r.half = [v.a / 2, v.b / 2, v.c / 2];
+    for (const pane of Space.panes()) {
+      const T = pen3(D, pane, lab && pane.key === 'spin'); Space.backdrop(D, pane, { floor: { x0: 0, x1: 0, y0: 0, y1: 0 } }); if (!r.ok) continue;
+      const at = (A, i, j, k) => V3.app(A, [i * r.half[0], j * r.half[1], k * r.half[2]]), k = r.start, [i, j] = [0, 1, 2].filter(q => q !== k), side = A => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const c = [0, 0, 0]; c[k] = 1; c[i] = x; c[j] = y; return at(A, ...c); });
+      if (p.i > 0) { const from = Math.max(0, p.i - Math.round(1.2 * r.rate)), list = q => Array.from({ length: p.i - from + 1 }, (_, n) => q(from + n)); if (both) T.path(list(n => this._tip(S, r.ref[n].A)), alpha(C.good, 0.8), 1.6, [4, 4]); T.path(list(n => this._tip(S, r.run[n].R)), C.mom, 2.2); }
+      T.box(O, [v.a, v.b, v.c], p.R, C.ke); { const f = side(p.R), n = V3.cross(V3.sub(f[1], f[0]), V3.sub(f[2], f[0])), out = V3.dot(n, f[0]) > 0 ? n : V3.mul(n, -1), near = Space.depth(out, pane) > 0; D.poly(f.map(T.P), { fill: alpha(C.mom, near ? 0.5 : 0.16), stroke: near ? C.ink : alpha(C.ink, 0.3), w: near ? 1.8 : 1 }); }
+      if (both && p.i > 0) { for (const a of [0, 1, 2]) for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const c = [0, 0, 0], [e, f] = [0, 1, 2].filter(q => q !== a); c[a] = -1; c[e] = x; c[f] = y; const d = c.slice(); d[a] = 1; T.line(at(p.ref.A, ...c), at(p.ref.A, ...d), C.good, 1.7, [5, 4]); } T.path([...side(p.ref.A), side(p.ref.A)[0]], C.good, 2.6, [5, 4]); }
+      if (o.layers.forces || st >= 1) { T.arrow(O, p.L, 1.12 * s, C.react, small ? 'L' : r.stray ? 'L should stay still' : 'L stays still', 3.2); T.arrow(O, p.w, 0.92 * s, C.load, 'ω', 2.8, -9, -8); }
+    }
+    if (r.ok && lab && both && Space.mode !== 'quad') { const x = View.w - 16, y = small ? 92 : 98, f = FONT.ui(12, 750); D.textPx(x, y, small ? 'solid: engine' : 'solid: the engine\'s box', { font: f, align: 'right', color: C.ke, bg: alpha(C.paper, 0.85) }); D.textPx(x, y + 18, small ? 'dashed: true' : 'dashed: the true box', { font: f, align: 'right', color: C.good, bg: alpha(C.paper, 0.85) }); }
+  },
+  _describe(S) { const v = S.w.v, n = (x, u) => said(x, u); return `A solid ${n(v.m)} kg box, ${n(v.a)} m by ${n(v.b)} m by ${n(v.c)} m, turns freely. At the start, it spins at ${n(v.w1, '1')}, ${n(v.w2, '1')}, and ${n(v.w3)} rad/s about its own x, y, and z axes. An engine follows it for ${n(v.secs)} s, with ${Math.round(v.rate)} steps each second. How close does it stay to the true motion?`; },
+  _ask: () => ({ given: 'The box, its spin at the start, and how the engine steps', find: 'How the box turns, and how far off the engine is', assume: 'A solid, even box. Nothing pushes on it or twists it, and there is no air' }),
+  _now(S) { const p = S.now; return `it is at step ${p.i} of ${S.r.n}, and it is ${num(p.off, 3)}° away from the true turn.`; },
+  _eqs(S, st) {
+    const r = S.r, p = S.now, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), vec = (a, u) => `(${a.map(x => n(x, '1')).join(', ')})${u ? ' ' + u : ''}`, Iw = [0, 1, 2].map(i => [0, 1, 2].reduce((t, j) => t + p.R[i][j] ** 2 * r.I[j], 0)), len = Math.hypot(...p.q), dE = p.E / r.E0 - 1, dL = V3.len(V3.sub(p.L, r.L0)) / V3.len(r.L0), last = [];
+    if (r.how === 0) last.push(eqRow('ω stays the same', go ? vec(p.w, 'rad/s') : '', 'the gyroscopic term is left out')); else if (r.how < 3) last.push(eqRow('I ω̇ = −ω × (I ω)', go ? `ω = ${vec(p.wb, 'rad/s')}` : '', `the gyroscopic term, in the box's own axes. This rule works it out from the ${r.how === 1 ? 'old' : 'new'} spin`)); else last.push(eqRow('ω = R I^{−1} R^T L', go ? vec(p.w, 'rad/s') : '', `L never changes, and R does${r.how === 4 ? '. This rule also finds ω halfway through the step' : ''}`));
+    const slow = r.true.at(p.i * r.h), turn = V3.mm(V3.flip(slow.A), slow.A);
+    return { rows: [['off by', `${n(p.off)}°`, 'from the true turn, now'], ['at the end', `${n(r.off)}°`, r.blow ? 'when the numbers blew up' : ''], ['energy', n(p.E, 'J'), `J, ${Math.abs(dE) < 5e-7 ? 'the same as at the start' : `${dE > 0 ? 'up' : 'down'} ${n(Math.abs(dE) * 100)}%`}`], ['L', `off by ${n(dL * 100)}%`, 'and it should never change'], ...(r.watch ? [['flips', `${r.fE}`, `and the true box flips ${r.fT}`]] : []), ['length of q', n(len, '1'), r.fix ? '' : 'and it should be 1'], ...(r.fix ? [] : [['stretched', `×${n(p.grow)}`, '']])],
+      eqs: eqRow('I_x = m (b² + c²)/12', go ? `I = (${r.I.map(x => n(x, 'kg·m²')).join(', ')}) kg·m²` : 'and the same for y and z', `the box's own axes, where I never changes${r.even ? '' : `. ${'xyz'[r.mid]} is the middle one`}`) + eqRow('R = the matrix of q', go ? `q = ${vec(p.q)}` : '', 'its columns are the box\'s own axes, in the world') + eqRow('I_{world} = R I R^T', go ? `${Iw.map(x => n(x, 'kg·m²')).join(', ')} kg·m²` : '', go ? 'the three numbers on its diagonal. They change as the box turns' : 'it changes as the box turns') + eqRow('L = I_{world} ω', go ? vec(p.L, 'kg·m²/s') : '', 'nothing twists the box, so L should stay still') + last.join('') + eqRow('q ← q + (Δt/2) (0, ω) q', go ? `Δt = ${n(r.h)} s` : '', 'one step. This makes q a little too long') + (r.fix ? eqRow('q ← q / |q|', go ? `|q| was ${num(p.long, 7, '1')}` : '', 'so R stays a pure turn') : eqRow('|q| is never put back to 1', go ? `|q| = ${n(len, '1')}` : '', 'so R also stretches the box')),
+      check: checkRow('energy of the true motion − at the start', V3.dot(slow.w, slow.H) / 2 - r.E0, 1e-6 * r.E0, 'the dashed box loses nothing') + checkRow('L of the true motion − at the start', V3.len(V3.sub(slow.H, r.L0)), 1e-6 * V3.len(r.L0), 'and its L stays still') + checkRow('R^T R − 1, for the true box', Math.max(...turn.flatMap((q, i) => q.map((x, j) => Math.abs(x - (i === j ? 1 : 0))))), 1e-9, 'a pure turn, with no stretch') };
+  },
+  series(S) { const p = S.now; return p ? [{ label: 'Away from the true turn', value: p.off, color: C.load, unit: '°' }, { label: 'Energy, engine', value: p.E, color: C.ke, unit: 'J', axis: 2 }] : []; },
+  _answers(r) { const f = x => +(+x).toPrecision(6), e = r.run[r.n]; return { moments_kg_m2: r.I.map(f), angular_momentum_kg_m2_s: r.L0.map(f), engine_rule: TURN3_RULES[r.how], steps: r.n, blew_up: r.blow, off_from_the_true_turn_deg: f(r.off), energy_change_percent: f(r.dE * 100), quaternion_at_the_end: e.q.map(f), stretched_by: f(e.grow), ...(r.watch ? { flips_engine: r.fE, flips_true: r.fT } : {}) }; },
+  hints: [['Watch the painted side, and count how often it turns over.', 'Which of the three moments of inertia is the middle one? Is the box spinning about that axis?'], ['ω and L point the same way only if the box spins about one of its own axes.', 'L stays still in the world. The box turns, so ω has to move.'], ['I is simplest in the box\'s own axes, so go there, change the spin, and come back.', 'R takes you from the box\'s axes to the world, and its transpose takes you back.'], ['Try 240 steps each second. Which errors shrink?', 'Compare the energy at the end with the energy at the start.']],
+  paramsUI(S, box) {
+    const w = document.createElement('div'); w.className = 'bench'; w.innerHTML = Space.controlsHTML(); box.appendChild(w); Space.bind(w, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); });
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench'; for (const [k, [t, list]] of Object.entries(TURN3_PICKS)) { const now = Math.round(v[k]), all = list.slice(); if (!all.some(x => x[0] === now)) all.push([now, String(now)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="t3-${k}">${t}</label><select id="t3-${k}">${all.map(([x, y]) => `<option value="${x}"${x === now ? ' selected' : ''}>${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); for (const k of Object.keys(TURN3_PICKS)) { const s = d.querySelector(`#t3-${k}`); s.onchange = () => { Turner3.set(k, +s.value); const again = document.getElementById(`t3-${k}`); if (again) again.focus(); }; }
+    kindPanel(Turner3, box, 't3', TURN3_STARTS, TURN3_SHOWN, TURN3_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -3936,8 +4190,78 @@ std::optional<Hit> test(const Shape& a,
 }
 `;
   },
+  /* turning in 3-D: one step of a body that nothing pushes on */
+  turn3(how, fix) {
+    return `#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+using glm::mat3;
+using glm::quat;
+using glm::vec3;
+
+struct Body {
+  quat q{1, 0, 0, 0};  // how it is turned
+  vec3 w{};  // spin, in the world's axes
+  vec3 I{};  // moments, in its own axes${how >= 3 ? `
+  vec3 L{};  // angular momentum: set it once,
+             // to I * w turned to the world` : ''}
+};
+
+// a solid box: its mass and its three sides
+vec3 moments(float m, vec3 s) {
+  vec3 d = s * s;
+  vec3 sum(d.y + d.z, d.x + d.z, d.x + d.y);
+  return m / 12.0f * sum;
+}
+${how === 2 ? `
+// the matrix that turns x into cross(v, x)
+mat3 skew(vec3 v) {
+  return mat3(0, v.z, -v.y,
+              -v.z, 0, v.x,
+              v.y, -v.x, 0);
+}
+` : ''}${how === 1 || how === 2 ? `
+// the gyroscopic term, from the ${how === 1 ? 'old' : 'new'} spin
+void gyro(Body& b, float dt) {
+  mat3 R = glm::mat3_cast(b.q);
+  vec3 u = glm::transpose(R) * b.w;
+  vec3 f = dt * glm::cross(u, b.I * u);
+${how === 1 ? `  u -= f / b.I;
+` : `  mat3 I(0.0f);
+  for (int k = 0; k < 3; ++k)
+    I[k][k] = b.I[k];
+  mat3 J = I + dt * (skew(u) * I -
+                     skew(b.I * u));
+  u -= glm::inverse(J) * f;  // Newton, once
+`}  b.w = R * u;
+}
+` : ''}${how >= 3 ? `
+// the spin that goes with L, for this turn
+vec3 spinOf(const Body& b, quat q) {
+  mat3 R = glm::mat3_cast(q);
+  vec3 u = glm::transpose(R) * b.L / b.I;
+  return R * u;
+}
+` : ''}
+// q after a spin w for a time dt
+quat turned(quat q, vec3 w, float dt) {
+  quat s(0, w.x, w.y, w.z);
+  q = q + s * q * (0.5f * dt);
+${fix ? `  return glm::normalize(q);
+` : `  return q;  // never normalized: a mistake
+`}}
+
+void step(Body& b, float dt) {
+${how === 0 ? `  // no gyroscopic term, so w stays the same
+` : how < 3 ? `  gyro(b, dt);
+` : how === 4 ? `  // the spin halfway through the step
+  b.w = spinOf(b, turned(b.q, b.w, dt / 2));
+` : ''}  b.q = turned(b.q, b.w, dt);
+${how >= 3 ? `  b.w = spinOf(b, b.q);
+` : ''}}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -4010,6 +4334,13 @@ const Algo = {
       return { name: 'GJK and EPA', lines: [[0, 'far(d): return A.farthest(d) - B.farthest(-d)', f ? vec(f.w, 'm') : '', !!f], [0, '// GJK: is the origin inside A - B?'], [0, 'd = unit(A.center - B.center),  T = {}'], [0, 'repeat:', G ? `round ${G.i}` : ''], [1, 'w = far(d)', G ? `d = ${vec(G.d, '1')}` : '', !!G], [1, 'if dot(w, d) < 0: return apart', G ? `${n(G.reach)} m` : '', (!!G && G.reach < 0) || (last && r.touch === false)], [1, 'add w to T', G ? `${G.pts.length} ${G.pts.length === 1 ? 'point' : 'points'}` : '', !!G && G.reach >= 0], [1, 'if triangle T holds the origin: go to EPA', G && G.pts.length === 3 ? (G.inside ? 'yes' : 'no') : '', !!G && !!G.inside], [1, 'keep the edge of T that the origin is past', G && G.drop ? 'dropped a point' : '', !!turn && G.pts.length === 3], [1, 'd = square to T, toward the origin', '', !!turn],
         [0, `// EPA: how deep?${m < 60 ? `   At most ${m} ${m === 1 ? 'round' : 'rounds'}` : ''}`], [0, 'repeat:', E ? `round ${E.i}` : ''], [1, 'find the edge of T nearest the origin', E ? `${E.pts.length} edges` : '', !!E], [1, 'n = its normal, pointing out', E ? vec(E.d, '1') : '', !!E], [1, 'dist = distance from the origin to it', E ? `${n(E.dist)} m` : '', !!E], [1, 'w = far(n)', E ? vec(E.w, 'm') : '', !!E], [1, 'if dot(w, n) - dist is almost 0:', E ? `${n(E.more)} m` : '', !!E && E.done], [2, 'return n, depth = dot(w, n)', last && r.e && !r.wrong ? `${n(r.depth)} m` : '', (!!E && E.done) || (last && !!r.e && !r.wrong)], [1, 'put w into T, between the ends of that edge', '', !!E && !E.done],
         ...(m < 60 ? [[0, 'return n, depth = dist   // too soon', last && r.wrong ? `${n(r.depth)} m` : '', last && r.wrong]] : [])], after: 'A.farthest(d) is the point of A with the largest dot(p, d). It is the only line that depends on the kind of shape.' };
+    },
+    turn3(S) {
+      const r = S.r, p = S.now, on = p.i > 0, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${a.map(x => n(x, '1')).join(', ')})${u ? ' ' + u : ''}`, h = r.how, was = on ? r.run[p.i - 1] : p;
+      const L = [1, 'w = R * (inverse(I) * transpose(R) * L)', on ? vec(p.w, 'rad/s') : '', on], norm = r.fix ? [1, 'q = q / length(q)', on ? `it was ${num(p.long, 7, '1')}` : '', on] : [1, '// q is never normalized: the mistake', `|q| = ${n(Math.hypot(...p.q), '1')}`, true];
+      return { name: 'Turning a Box, Step by Step', lines: [[0, `dt = 1 / ${r.rate}`, `${n(r.h)} s`], [0, 'I = m/12 * (b*b+c*c, a*a+c*c, a*a+b*b)', `(${r.I.map(x => n(x, 'kg·m²')).join(', ')}) kg·m²`], ...(h >= 3 ? [[0, 'L = I * w   // at the start, and it stays', vec(r.L0, 'kg·m²/s')]] : []), [0, 'for each step:', on ? `step ${p.i} of ${r.n}` : 'at the start'],
+        ...(h === 0 ? [[1, '// w stays the same: no gyroscopic term', vec(p.w, 'rad/s'), on]] : h < 3 ? [[1, 'R = matrix(q)   // its own axes'], [1, 'u = transpose(R) * w   // w in those axes', on ? vec(was.wb, 'rad/s') : '', on], [1, 'f = dt * cross(u, I * u)', on ? vec(V3.mul(V3.cross(was.wb, Turn3.times(r.I, was.wb)), r.h), 'kg·m²/s') : '', on], ...(h === 1 ? [[1, 'u = u - f / I   // from the old spin', '', on]] : [[1, 'J = I + dt * (skew(u) * I - skew(I * u))', '', on], [1, 'u = u - inverse(J) * f   // the new spin', '', on]]), [1, 'w = R * u', on ? vec(p.w, 'rad/s') : '', on]] : h === 4 ? [[1, 'q2 = unit(q + dt/4 * quat(0, w) * q)', 'halfway', on], [1, 'R = matrix(q2)', '', on], [1, L[1], '', on]] : []),
+        [1, 'q = q + dt/2 * quat(0, w) * q', on ? vec(p.q.map(x => (r.fix ? x * p.long : x))) : '', on], norm, ...(h >= 3 ? [[1, 'R = matrix(q)', '', on], L] : [])], after: `quat(0, w) is a quaternion made from the spin w, and * multiplies quaternions there.${h === 2 ? ' skew(v) is the matrix that turns x into cross(v, x).' : ''} The numbers for w are in the world's axes.` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -4089,6 +4420,12 @@ const NOTES = [
     sources: [{ title: 'Solver2D', url: 'https://box2d.org/posts/2024/02/solver2d/', by: 'Erin Catto' }, { title: 'Fast and Simple Physics using Sequential Impulses (slides, GDC 2006)', url: 'https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf', by: 'Erin Catto' }] },
   { id: 'restitution', title: 'Coefficient of restitution', tags: 'restitution bounce elastic separation approach', text: 'e is the parting speed divided by the closing speed, both along the contact normal. e = 1 loses no kinetic energy, and e = 0 leaves the bodies moving together along the normal.',
     sources: [{ title: 'Mechanics Map, 11.4 One Dimensional Particle Collisions', url: 'https://mechanicsmap.org/websites/11_impulse_momentum_particle/11-4_1D_collisions/1D_collisions.html', by: 'Moore et al.' }] },
+  { id: 'quaternion', title: 'Turning with a quaternion', tags: 'quaternion orientation rotation normalize matrix stretch skew drift 3d', text: 'A quaternion q holds a turn in four numbers. A spin ω changes it by Δt/2 (0, ω) q at each step. That small push is square to q, so q always comes out a little too long. Divide q by its length after every step. If you never do, the matrix made from q stretches the box, a little more each time.',
+    sources: [{ title: 'Physics in 3D', url: 'https://gafferongames.com/post/physics_in_3d/', by: 'Glenn Fiedler' }] },
+  { id: 'gyroscopic', title: 'The gyroscopic term', tags: 'gyroscopic term torque euler equations inertia tensor implicit explicit newton energy angular momentum', text: 'With no twist on a body, its angular momentum L = I ω stays the same. The body turns, and I turns with it, so ω has to change: I dω/dt = −ω × (I ω). Working this out from the old spin adds energy at every step. Solving for the new spin, with one Newton step in the body\'s own axes, stays steady but loses energy. Some engines let you leave the term out, to save time and to stay steady. Then an uneven box can\'t tumble.',
+    sources: [{ title: 'Numerical Methods (slides, GDC 2015)', url: 'https://box2d.org/files/ErinCatto_NumericalMethods_GDC2015.pdf', by: 'Erin Catto' }, { title: 'PhysX: Rigid Body Dynamics', url: 'https://nvidia-omniverse.github.io/PhysX/physx/5.4.1/docs/RigidBodyDynamics.html', by: 'NVIDIA' }] },
+  { id: 'middle-axis', title: 'The middle axis flips', tags: 'intermediate axis theorem tennis racket dzhanibekov flip unstable wobble tumble', text: 'A box with three different sides has three different moments of inertia. Spin it about the axis with the largest or the smallest one, and a small wobble stays small. Spin it about the middle one, and the wobble grows until the box flips over, again and again. Toss a book or a phone to see it. Mechanics Overlay Tutorial follows the same motion exactly.',
+    sources: [{ title: 'Tennis racket theorem', url: 'https://en.wikipedia.org/wiki/Tennis_racket_theorem', by: 'Wikipedia' }, { title: 'Mechanics Overlay Tutorial', url: 'https://david-i-schwartz.github.io/engineeringification/mechanics-lab/', by: 'David I. Schwartz' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
     sources: [{ title: 'Game Programming Patterns: Spatial Partition', url: 'https://www.gameprogrammingpatterns.com/spatial-partition.html', by: 'Robert Nystrom' }] },
 ];
