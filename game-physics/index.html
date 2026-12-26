@@ -584,6 +584,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Friction in a Hit: <code>physics.friction.linear-2d</code> and <code>physics.friction.rolling-2d</code></li>
             <li>Resting and Stacking: <code>collision.resolve.simultaneous-resting</code></li>
             <li>Turning in 3-D: <code>math.frames</code> and <code>physics.integration.euler-angular</code></li>
+            <li>Boxes That Hit in 3-D: <code>collision.sat.3d-obb</code> and <code>collision.resolve.convex-3d</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -594,6 +595,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.7</b> (26 Dec 2026): A thirteenth scene, Boxes That Hit in 3-D. A crate lands on a floor, or two boxes meet in the air. You see every point of contact, the push at each one, and what goes wrong when an engine leaves a step out.</li>
             <li><b>1.6</b> (26 Dec 2026): A twelfth scene, and the first in 3D: Turning in 3-D. A box turns with nothing pushing on it, next to the true motion. You choose how the engine steps its spin, and whether it normalizes its quaternion.</li>
             <li><b>1.5</b> (25 Dec 2026): An eleventh scene, Any Convex Shape. Triangles, boxes, pentagons, hexagons, and ellipses all use the same test: GJK finds whether they touch, and EPA finds how deep.</li>
             <li><b>1.4</b> (25 Dec 2026): A tenth scene, Resting and Stacking. Up to eight crates stand in a stack, and you choose how the engine holds them up: how many passes it takes, what it remembers, and how it fixes overlap.</li>
@@ -628,10 +630,10 @@ const APP = {
   tutor: {
     intro: 'You are the tutor inside "Game Physics Tutorial", an interactive app that shows how game engines move things, find collisions, and answer them. The students are learning to program games.',
     ties: '- Tie every explanation to what the game loop does at each step, and to something visible in the scene. Say which numbers are the engine\'s approximation and which are exact.',
-    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning in 3D, and the broad phase',
+    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1885,16 +1887,17 @@ const SCENES = { // scene id -> [label, other words to find it by]
   grip: ['Friction in a Hit', 'collision response coulomb friction impulse tangent slide slip grip stick cone mu coefficient backspin english rough slick glancing'],
   stack: ['Resting and Stacking', 'collision response gravity resting contact stack pile crates tower jitter wobble sink topple fall balance solver iterations passes sequential impulses warm starting baumgarte slop mass ratio'],
   turn3: ['Turning in 3-D', 'rotation orientation quaternion normalize matrix spin angular velocity momentum inertia tensor gyroscopic euler tumble flip middle intermediate axis tennis racket dzhanibekov frame world body rigid'],
+  hit3: ['Boxes That Hit in 3-D', 'collision detection response separating axis theorem sat obb 15 fifteen axes edge cross product contact manifold clipping impulse friction inertia tensor crate tumble land corner beam plank rigid body gravity rest 3d'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
-const IN_3D = new Set(['turn3']);
+const IN_3D = new Set(['turn3', 'hit3']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']], ['Turning', ['turn3']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']], ['Hits in 3-D', ['hit3']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1983,30 +1986,30 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip", "convex"], "direction cosine"],
-    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points", "convex"], "scalar product angle"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip", "convex", "hit3"], "direction cosine"],
+    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points", "convex", "hit3"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
-    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip", "turn3"], "rotational rotation"],
+    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["spin", "grip", "turn3", "hit3"], "rotational rotation"],
     ["Principal Axes", "", "The directions where a shape’s second moment of area, or a body’s moment of inertia, is largest and smallest. A body spun about one of them turns smoothly, with no wobble.", ["turn3"], "mohr rotate"],
-    ["Inertia Tensor", "", "The three moments of inertia and three products of inertia of a body, in one table. It turns any angular velocity into the angular momentum that goes with it.", ["turn3"], "matrix 3d"],
+    ["Inertia Tensor", "", "The three moments of inertia and three products of inertia of a body, in one table. It turns any angular velocity into the angular momentum that goes with it.", ["turn3", "hit3"], "matrix 3d"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip", "stack"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip", "stack"], "frame observer boat"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack", "turn3"], "rotation spin rpm omega"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip", "stack", "hit3"], "frame observer boat"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack", "turn3", "hit3"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
     ["Equilibrium", "ΣF = 0, ΣM = 0", "All the forces add up to zero, and so do all the moments. Nothing speeds up, slows down, or starts to turn.", ["stack"], "balance sum"],
-    ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin", "grip"], "torque turn lever arm"],
+    ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin", "grip", "hit3"], "torque turn lever arm"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["stack"], "contact"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["grip", "stack"], "static kinetic slip"],
-    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip", "stack"], "mu static kinetic"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["grip", "stack", "hit3"], "static kinetic slip"],
+    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip", "stack", "hit3"], "mu static kinetic"],
     ["Friction Angle", "φ", "The most a surface’s whole push can lean away from straight out of the surface before it slips. Its tangent is the coefficient of friction: tan φ = μ.", ["grip"], "cone of friction angle of repose"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
@@ -2020,21 +2023,21 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip", "stack"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "turn3", "bounce", "spin", "grip", "stack"], "speed"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
-    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack"], "momentum"],
+    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip", "hit3"], "conservation"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack", "hit3"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip", "stack"], "bounce impact elastic"],
-    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3"], "conservation spin skater"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip", "stack", "hit3"], "bounce impact elastic"],
+    ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3", "hit3"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "turn3", "fast", "bounce", "spin", "grip", "stack"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
-    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack"], "inverse static wall"],
-    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack"], "impulse solver"],
+    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack", "hit3"], "inverse static wall"],
+    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex", "hit3"], "contact overlap"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack", "hit3"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
@@ -2042,12 +2045,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps", "turn3"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex"], "collision normal"],
-    ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points.", ["points", "spin", "stack"], "contact points"],
-    ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points"], "clip cut sutherland hodgman"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing.", ["gap", "spin", "points", "grip", "convex"], "sat gap projection obb"],
-    ["Quaternion", "q", "Four numbers that say how something is turned in 3D. Its length has to be 1, so engines scale it back to 1 (normalize it) after each step. It has no angles where it gets stuck, and it is easy to step forward.", ["turn3"], "rotation orientation normalize hamilton gimbal lock"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "collision normal"],
+    ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points. In 3D, two boxes need up to eight.", ["points", "spin", "stack", "hit3"], "contact points"],
+    ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points", "hit3"], "clip cut sutherland hodgman"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing. In 3D, so do the directions square to an edge of each shape.", ["gap", "spin", "points", "grip", "convex", "hit3"], "sat gap projection obb"],
+    ["Quaternion", "q", "Four numbers that say how something is turned in 3D. Its length has to be 1, so engines scale it back to 1 (normalize it) after each step. It has no angles where it gets stuck, and it is easy to step forward.", ["turn3", "hit3"], "rotation orientation normalize hamilton gimbal lock"],
     ["Gyroscopic Term", "−ω × (I ω)", "The part of a turning body’s motion that changes its spin even when nothing pushes on it. It makes an uneven box tumble. Many games leave it out to save time and stay steady.", ["turn3"], "gyroscope torque tumble euler precession"],
     ["Convex Shape", "", "A shape with no dents: a straight line between any two of its points stays inside it. Circles, triangles, and boxes are convex, and a star is not.", ["convex"], "concave dent hull"],
     ["Support Point", "", "The point of a shape that is farthest along a given direction. For a polygon, it is always a corner. GJK and EPA ask a shape for nothing else.", ["convex"], "support function farthest extreme"],
@@ -2056,9 +2059,9 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["EPA Algorithm", "EPA", "The expanding polytope algorithm. It starts from the last triangle of GJK, and pushes out the edge nearest the origin until it reaches the outline. That gives the depth and the direction of the overlap.", ["convex"], "expanding polytope penetration depth"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack"], "penetration resolution push out"],
-    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["stack"], "iteration iterations solver sequential impulses gauss-seidel"],
-    ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["stack"], "warm start cache memory remember"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack", "hit3"], "penetration resolution push out"],
+    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["stack", "hit3"], "iteration iterations solver sequential impulses gauss-seidel"],
+    ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["stack", "hit3"], "warm start cache memory remember"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
     ["Quadtree", "", "A square or rectangle cut into four, with crowded pieces cut again. It gives small cells where bodies crowd together, and big ones where there are few.", ["pairs"], "partition tree octree"],
@@ -3303,6 +3306,192 @@ kindScene({
     kindPanel(Turner3, box, 't3', TURN3_STARTS, TURN3_SHOWN, TURN3_KINDS);
   },
 });
+/* ===== Boxes that hit in 3-D: the solver =====
+   A game loop with two solid boxes, or with one box, gravity, and a floor. Each step finds the way out with 15 directions, cuts one side against the other
+   to get up to eight points of contact, goes around the points several times to find the pushes, and then turns each box as Turn3 does.
+   Units: m, s, kg, rad/s, N·s, J. A box is { p, v, q, w, s, m, im, I, i }: s holds its three sides, I its moments about its own axes, and i one over each moment.
+   The floor is a wide box with im = 0 and i = 0. n points from A to B. Nothing here draws. */
+const Hit3 = {
+  G: 9.81, PASSES: 20, SHARE: 0.2, SLOP: 0.005, CALM: 0.5, NEAR: 0.05, TINY: 1e-9, // passes each step, the share of the overlap fixed each step, the overlap left alone, no bounce below this speed, and how far a remembered point may move
+  body(m, s, p, q, v, w) { const I = Turn3.moments({ m, a: s[0], b: s[1], c: s[2] }); return { m, im: 1 / m, s, I, i: I.map(x => 1 / x), p, q, v, w }; },
+  floor: () => ({ m: 0, im: 0, s: [80, 80, 20], I: [0, 0, 0], i: [0, 0, 0], p: [0, 0, -10], q: [1, 0, 0, 0], v: [0, 0, 0], w: [0, 0, 0] }),
+  /* a turn about the world's x, then y, then z, in degrees */
+  tilt(x, y, z) { const k = Math.PI / 360, by = (a, p) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] - s * p[3], c * p[1] - s * p[2], c * p[2] + s * p[1], c * p[3] + s * p[0]]; }; const cx = Math.cos(x * k), sx = Math.sin(x * k), cy = Math.cos(y * k), sy = Math.sin(y * k); return by(z * k, [cy * cx, cy * sx, sy * cx, -sy * sx]); },
+  col: (R, k) => [R[0][k], R[1][k], R[2][k]], reach: b => Math.hypot(...b.s) / 2,
+  half(b, R, u) { return [0, 1, 2].reduce((t, k) => t + Math.abs(V3.dot(this.col(R, k), u)) * b.s[k] / 2, 0); },
+  /* the gap along each direction: 3 from the sides of A, 3 from the sides of B, and 9 square to one edge of each */
+  gaps(a, b, RA, RB, edges = true) {
+    const d = V3.sub(b.p, a.p), A = [0, 1, 2].map(k => this.col(RA, k)), B = [0, 1, 2].map(k => this.col(RB, k)), out = [], add = (k, u) => { const far = V3.dot(d, u); out.push({ k, n: far < 0 ? V3.mul(u, -1) : u, gap: Math.abs(far) - this.half(a, RA, u) - this.half(b, RB, u) }); };
+    A.forEach((u, k) => add(k, u)); B.forEach((u, k) => add(3 + k, u)); if (edges) A.forEach((u, i) => B.forEach((w, j) => { const c = V3.cross(u, w), l = V3.len(c); if (l > 1e-4) add(6 + 3 * i + j, V3.mul(c, 1 / l)); })); return out;
+  },
+  /* the way out: the direction with the smallest overlap. An edge direction must win clearly, because a side gives more points */
+  way(list) { let f = null, e = null; for (const g of list) { if (g.gap > 0) return { ...g, touch: false, top: list.reduce((m, x) => (x.gap > m.gap ? x : m)) }; if (g.k < 6 ? !f || g.gap > f.gap + this.TINY : !e || g.gap > e.gap + this.TINY) g.k < 6 ? (f = g) : (e = g); } return { ...(e && -e.gap < -0.95 * f.gap - 0.002 ? e : f), touch: true }; },
+  /* one side of a box, the one that faces most nearly along d */
+  side(b, R, d) {
+    let k = 0, best = 0; for (let i = 0; i < 3; i++) { const x = V3.dot(this.col(R, i), d); if (Math.abs(x) > Math.abs(best) + this.TINY) { best = x; k = i; } } const n = V3.mul(this.col(R, k), best < 0 ? -1 : 1), mid = V3.add(b.p, V3.mul(n, b.s[k] / 2)), [i, j] = [(k + 1) % 3, (k + 2) % 3], u = this.col(R, i), w = this.col(R, j), hu = b.s[i] / 2, hw = b.s[j] / 2;
+    return { k, n, mid, u, w, hu, hw, ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => V3.add(mid, V3.mul(u, x * hu), V3.mul(w, y * hw))) };
+  },
+  /* cut a flat shape: keep the part where dot(p, u) <= most */
+  cut(ring, u, most) { const out = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], x = V3.dot(p, u) - most, y = V3.dot(q, u) - most; if (x <= 0) out.push(p); if ((x < 0 && y > 0) || (x > 0 && y < 0)) out.push(V3.add(p, V3.mul(V3.sub(q, p), x / (x - y)))); }); return out; },
+  /* the edge of a box that reaches farthest along d, among the four along its own axis k */
+  edge(b, R, k, d) { let mid = b.p; for (let i = 0; i < 3; i++) if (i !== k) { const u = this.col(R, i); mid = V3.add(mid, V3.mul(u, (V3.dot(u, d) < 0 ? -1 : 1) * b.s[i] / 2)); } const u = this.col(R, k), h = V3.mul(u, b.s[k] / 2); return { mid, u, ends: [V3.sub(mid, h), V3.add(mid, h)] }; },
+  /* every point where two boxes meet, with a depth each */
+  meet(a, b, s = { edges: true }) {
+    if (a.im && V3.len(V3.sub(a.p, b.p)) > this.reach(a) + this.reach(b)) return null; if (!a.im && b.p[2] - this.reach(b) > 0) return null;
+    const RA = Turn3.mat(a.q), RB = Turn3.mat(b.q), g = this.way(this.gaps(a, b, RA, RB, s.edges)); if (!g.touch) return null; const n = g.n;
+    if (g.k >= 6) { // two edges cross: one point, halfway between them
+      const e = this.edge(a, RA, Math.floor((g.k - 6) / 3), n), f = this.edge(b, RB, (g.k - 6) % 3, V3.mul(n, -1)), d = V3.sub(f.mid, e.mid), c = V3.dot(e.u, f.u), x = (V3.dot(d, e.u) - c * V3.dot(d, f.u)) / (1 - c * c), y = (c * V3.dot(d, e.u) - V3.dot(d, f.u)) / (1 - c * c);
+      return { ...g, e, f, points: [{ p: V3.mul(V3.add(e.mid, V3.mul(e.u, x), f.mid, V3.mul(f.u, y)), 0.5), depth: -g.gap, n }] };
+    }
+    const own = g.k < 3, m = own ? n : V3.mul(n, -1), ref = this.side(own ? a : b, own ? RA : RB, m), inc = this.side(own ? b : a, own ? RB : RA, V3.mul(m, -1)); let ring = inc.ring;
+    for (const [u, h] of [[ref.u, ref.hu], [ref.w, ref.hw]]) for (const z of [1, -1]) { const t = V3.mul(u, z); ring = this.cut(ring, t, V3.dot(ref.mid, t) + h); }
+    let points = ring.map(p => ({ p, depth: -V3.dot(V3.sub(p, ref.mid), m), n })).filter(c => c.depth >= -this.TINY).map(c => ({ ...c, depth: Math.max(0, c.depth) })); const all = points.length;
+    if (s.one && all > 1) points = [points.reduce((x, y) => (y.depth > x.depth + this.TINY ? y : x))]; return { ...g, own, ref, inc, all, points };
+  },
+  /* how one push changes a spin: R (1/I) R^T, or 1/I alone if the engine forgets to turn it */
+  turnI(b, s) { const R = Turn3.mat(b.q); return s.turn ? V3.mm(V3.mm(R, V3.diag(...b.i)), V3.flip(R)) : V3.diag(...b.i); },
+  rel(c, a, b) { return V3.sub(V3.add(b.v, V3.cross(b.w, c.rB)), V3.add(a.v, V3.cross(a.w, c.rA))); },
+  give(c, a, b, J) { a.v = V3.sub(a.v, V3.mul(J, a.im)); b.v = V3.add(b.v, V3.mul(J, b.im)); a.w = V3.sub(a.w, V3.app(a.iw, V3.cross(c.rA, J))); b.w = V3.add(b.w, V3.app(b.iw, V3.cross(c.rB, J))); },
+  /* what stays the same through the passes. kn tells how much a push along n changes the speed along n. kt is the same for friction: the most that a push along the surface changes the speed there */
+  most: (p, q, r) => (p + r) / 2 + Math.hypot((p - r) / 2, q), // the larger of the two principal values of [[p, q], [q, r]]
+  ready(M, a, b, old, s) {
+    return M.points.map(z => {
+      const [t, u] = V3.square(z.n), rA = V3.sub(z.p, a.p), rB = V3.sub(z.p, b.p), k = (x, y) => (a.im + b.im) * V3.dot(x, y) + V3.dot(V3.cross(rA, x), V3.app(a.iw, V3.cross(rA, y))) + V3.dot(V3.cross(rB, x), V3.app(b.iw, V3.cross(rB, y))), c = { ...z, t, u, rA, rB, kn: k(z.n, z.n), kt: this.most(k(t, t), k(t, u), k(u, u)), jn: 0, jt: [0, 0] };
+      const vn = V3.dot(this.rel(c, a, b), z.n), out = this.SHARE / s.h * Math.max(0, z.depth - this.SLOP), up = -vn > this.CALM ? -s.e * vn : 0; c.vn = vn; c.want = Math.max(out, up); c.bounce = up > out; let d = this.NEAR; for (const o of old) { const g = V3.len(V3.sub(o.p, z.p)); if (g < d && V3.dot(o.n, z.n) > 0.9) { d = g; c.jn = o.jn; const J = V3.add(V3.mul(o.t, o.jt[0]), V3.mul(o.u, o.jt[1])); c.jt = [V3.dot(J, t), V3.dot(J, u)]; } } return c;
+    });
+  },
+  push: c => V3.add(V3.mul(c.n, c.jn), V3.mul(c.t, c.jt[0]), V3.mul(c.u, c.jt[1])),
+  /* one visit to one point: friction first, straight against the slide and up to its limit, and then the push along n, whose total never pulls */
+  visit(c, a, b, mu) {
+    const v = this.rel(c, a, b), x = V3.dot(v, c.t), y = V3.dot(v, c.u); let j = c.jt[0] - x / c.kt, k = c.jt[1] - y / c.kt; const size = Math.hypot(j, k), most = mu * c.jn; c.slides = size > most; if (c.slides) { const f = size ? most / size : 0; j *= f; k *= f; }
+    this.give(c, a, b, V3.add(V3.mul(c.t, j - c.jt[0]), V3.mul(c.u, k - c.jt[1]))); c.jt = [j, k]; const jn = Math.max(0, c.jn + (c.want - V3.dot(this.rel(c, a, b), c.n)) / c.kn); this.give(c, a, b, V3.mul(c.n, jn - c.jn)); c.jn = jn;
+  },
+  spinL(b) { const R = Turn3.mat(b.q); return V3.app(R, Turn3.times(b.I, V3.turnBack(R, b.w))); },
+  /* move with the new speeds, and turn with the angular momentum kept and a look halfway: the best rule of Turning in 3-D */
+  move(b, h) { if (!b.im) return b; const z = Turn3.step({ q: b.q, w: b.w }, { I: b.I, h, how: 4, fix: true, L: this.spinL(b) }); return { ...b, p: V3.add(b.p, V3.mul(b.v, h)), q: z.q, w: z.w }; },
+  step([a0, b0], old, s) {
+    const a = { ...a0 }, b = { ...b0 }; for (const x of [a, b]) if (x.im) x.v = V3.add(x.v, [0, 0, -s.g * s.h]); const M = this.meet(a, b, s); let all = [], hit = null;
+    if (M) { a.iw = this.turnI(a, s); b.iw = this.turnI(b, s); const was = { a: { ...a }, b: { ...b } }; all = this.ready(M, a, b, old, s); for (const c of all) if (c.jn) this.give(c, a, b, this.push(c)); for (let k = 0; k < s.passes; k++) for (const c of all) this.visit(c, a, b, s.mu); hit = { ...M, was, now: { a: { ...a }, b: { ...b } } }; }
+    return { B: [this.move(a, s.h), this.move(b, s.h)], all, hit };
+  },
+  energy(B, g) { return B.reduce((t, b) => (b.im ? t + b.m * V3.dot(b.v, b.v) / 2 + V3.dot(b.w, this.spinL(b)) / 2 + b.m * g * b.p[2] : t), 0); },
+  momentum: B => V3.add([0, 0, 0], ...B.map(b => V3.mul(b.v, b.m))),
+  spinAll(B) { return V3.add([0, 0, 0], ...B.filter(b => b.im).map(b => V3.add(this.spinL(b), V3.mul(V3.cross(b.p, b.v), b.m)))); },
+  low(b) { const R = Turn3.mat(b.q); return b.p[2] - this.half(b, R, [0, 0, 1]); },
+  begin(w) {
+    const v = w.v, q = p => this.tilt(v[p + 'x'], v[p + 'y'], v[p + 'z']), s = p => [v[p + 'a'], v[p + 'b'], v[p + 'c']];
+    if (w.kind === 'drop') { const b = this.body(v.am, s('a'), [0, 0, 0], q('a'), [v.va, 0, 0], [0, 0, v.o]); b.p[2] = v.up - this.low(b); return [this.floor(), b]; }
+    const a = this.body(v.am, s('a'), [0, 0, 0], q('a'), [v.va, 0, 0], [0, 0, 0]), b = this.body(v.bm, s('b'), [0, v.dy, v.dz], q('b'), [-v.vb, 0, 0], [0, 0, 0]), far = 0.513 * (v.va + v.vb), d = this.half(a, Turn3.mat(a.q), [1, 0, 0]) + this.half(b, Turn3.mat(b.q), [1, 0, 0]), x = v.va / (v.va + v.vb); a.p[0] = -(d / 2 + far * x); b.p[0] = d / 2 + far * (1 - x); return [a, b];
+  },
+  settings(w) { const v = w.v; return { h: 1 / Math.round(v.rate), g: w.kind === 'drop' ? this.G : 0, passes: this.PASSES, e: v.e, mu: v.mu, edges: Math.round(v.edges) === 1, one: Math.round(v.one) === 1, turn: Math.round(v.turn) === 1 }; },
+  NAMES: ['x', 'y', 'z'],
+  /* the way out, in words */
+  told(k, floor) { return k < 3 ? (floor ? 'the floor\'s own top' : `a side of A, along its own ${this.NAMES[k]}`) : k < 6 ? `a side of ${floor ? 'the crate' : 'B'}, along its own ${this.NAMES[k - 3]}` : `an edge of ${floor ? 'the floor' : 'A'} along ${this.NAMES[Math.floor((k - 6) / 3)]}, and an edge of ${floor ? 'the crate' : 'B'} along ${this.NAMES[(k - 6) % 3]}`; },
+  solve(w) {
+    const v = w.v, s = this.settings(w), drop = w.kind === 'drop', T = drop ? 4 : 2.4, N = Math.round(T / s.h), run = [{ B: this.begin(w), all: [], hit: null }]; for (let i = 1; i <= N; i++) { const q = run[i - 1]; run.push(this.step(q.B, q.all, s)); }
+    const first = run.findIndex(q => q.hit), f = first < 0 ? null : run[first], E = run.map(q => this.energy(q.B, s.g)), E0 = E[0], end = run[N], n3 = x => num(x, 3); let ghost = 0; if (f && !s.edges) { const h = f.hit.was, g = this.gaps(h.a, h.b, Turn3.mat(h.a.q), Turn3.mat(h.b.q)); ghost = Math.max(0, ...g.map(x => x.gap)); }
+    const pts = f ? f.all.length : 0, kind = !f ? '' : f.hit.k >= 6 ? 'edge' : 'side', where = !f ? '' : kind === 'edge' ? 'an edge meets an edge, at one point' : `it finds ${pts} ${pts === 1 ? 'point' : 'points'} of contact`;
+    const spinErr = drop ? 0 : V3.len(V3.sub(this.spinAll(end.B), this.spinAll(run[0].B))), scale = drop ? 1 : [0, 1].reduce((t, i) => t + run[0].B[i].m * V3.len(run[0].B[i].v) * (this.reach(run[0].B[0]) + this.reach(run[0].B[1])), 0), slip = spinErr > 1e-6 * scale;
+    let up = 0, quick = 0, fast = 0, rests = -1; if (drop) { const b = end.B[1], R = Turn3.mat(b.q); up = Math.acos(Math.min(1, Math.max(...R[2].map(Math.abs)))) * 180 / Math.PI; const q = x => V3.len(x.B[1].v) + V3.len(x.B[1].w) * this.reach(x.B[1]); fast = Math.max(...run.slice(Math.floor(0.9 * N)).map(q)); for (let i = N; i > 0 && q(run[i]) < 0.05; i--) rests = i; quick = fast; }
+    const still = drop && fast < 0.05 && rests > 0, most = Math.max(...E), gains = most > E0 * (1 + 1e-9) + 1e-9 ? most / E0 - 1 : 0, wild = gains > 0.02;
+    const hitAt = f ? `First hit at step ${first}: ${where}. ` : '';
+    const say = !f ? (drop ? 'It hasn\'t reached the floor yet' : 'They pass each other without touching') : ghost > this.TINY ? `A hit that isn't real, at step ${first}: the boxes are still ${n3(ghost)} m apart, along a direction this engine never tried${wild ? `. Later it pushes the wrong way, and the energy grows by ${n3(100 * gains)}%` : ''}` : !s.turn && (slip || wild) ? `${hitAt}${wild ? `Its energy has grown by ${n3(100 * gains)}%` : 'The total angular momentum has changed'}. That can't be right` : drop ? `${hitAt}${still ? `It comes to rest after ${n3(rests * s.h)} s${up < 1 ? ', flat on a side' : ''}` : 'It is still moving at the end'}` : `${hitAt}The push is ${n3(f.all.reduce((t, c) => t + V3.len(this.push(c)), 0))} N·s`;
+    return { ok: true, bad: [], w, v, s, drop, h: s.h, N, T: N * s.h, warp: drop ? 1 : 0.6, run, first, f, kind, pts, ghost, E, E0, gains, slip, spinErr, scale, still, up, fast, rests, end, say, warn: ghost > this.TINY || wild || (!s.turn && slip) || (drop && !still && s.one) };
+  },
+  /* last: the last step with a push, or the last one that says hit */
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)); const back = f => { let k = i; while (k > 0 && !f(r.run[k])) k--; return k > 0 ? k : -1; }, k = back(q => q.all.some(c => c.jn > 0)); return { t, i, ...r.run[i], last: k > 0 ? k : back(q => q.hit) }; },
+};
+const HIT3_KEY = 'gphys:hit3', HIT3_KINDS = { drop: 'A crate and the floor', pair: 'Two boxes, with no gravity' };
+const HIT3_BOX = (p, n) => [[p + 'm', `${n}: mass`, 0.1, 1000, 'kg'], ...['a', 'b', 'c'].map((k, i) => [p + k, `${n}: side along its own ${'xyz'[i]}`, 0.1, 3, 'm']), ...['x', 'y', 'z'].map((k, i) => [p + k, `${n}: turned about ${k}${i ? ', next' : ', first'}`, -180, 180, '°'])];
+const HIT3_SHOWN = {
+  drop: [...HIT3_BOX('a', 'Crate'), ['up', 'Starts above the floor by', 0, 3, 'm'], ['va', 'Speed, along x', -5, 5, 'm/s'], ['o', 'Spin about the upright line', -15, 15, 'rad/s'], ['e', 'Bounce e', 0, 1, ''], ['mu', 'Friction μ', 0, 2, '']],
+  pair: [...HIT3_BOX('a', 'A'), ['va', 'A: speed, along x', 0.5, 10, 'm/s'], ...HIT3_BOX('b', 'B'), ['vb', 'B: speed, back along x', 0, 10, 'm/s'], ['dy', 'B: off center by, along y', -3, 3, 'm'], ['dz', 'B: off center by, up', -3, 3, 'm'], ['e', 'Bounce e', 0, 1, ''], ['mu', 'Friction μ', 0, 2, '']],
+};
+const HIT3_FIELDS = Object.fromEntries(Object.entries(HIT3_SHOWN).map(([k, f]) => [k, [...f, ['edges', 'Edge directions', 0, 1, ''], ['one', 'Only one point', 0, 1, ''], ['turn', 'Turn the inertia', 0, 1, ''], ['rate', 'Steps each second', 30, 240, '']]]));
+const HIT3_DROP = { am: 10, aa: 1.2, ab: 0.8, ac: 0.6, ax: 0, ay: 0, az: 20, up: 1, va: 0, o: 0, e: 0.3, mu: 0.5, edges: 1, one: 0, turn: 1, rate: 60 }, HIT3_PAIR = { am: 4, aa: 0.6, ab: 0.6, ac: 2, ax: 0, ay: 0, az: 45, va: 3, bm: 4, ba: 0.6, bb: 2, bc: 0.6, bx: 0, by: 45, bz: 0, vb: 3, dy: 0, dz: 0.3, e: 0.5, mu: 0.4, edges: 1, one: 0, turn: 1, rate: 60 };
+const HIT3_STARTS = {
+  corner: ['A crate lands on one corner', () => kindState('drop', { ...HIT3_DROP, ax: 35, ay: 30 })],
+  flat: ['A crate lands flat: four points', () => kindState('drop', { ...HIT3_DROP })],
+  edge: ['A crate lands on an edge: two points', () => kindState('drop', { ...HIT3_DROP, ax: 40 })],
+  skid: ['It slides, spins, and tumbles', () => kindState('drop', { ...HIT3_DROP, aa: 1, ab: 1, ac: 1, ay: 20, va: 4, o: 6, e: 0.4 })],
+  one: ['A common mistake: only one point', () => kindState('drop', { ...HIT3_DROP, one: 1 })],
+  cross: ['Two beams: an edge meets an edge', () => kindState('pair', { ...HIT3_PAIR })],
+  ghost: ['A common mistake: no edge directions', () => kindState('pair', { ...HIT3_PAIR, edges: 0 })],
+  side: ['Two crates, off center', () => kindState('pair', { ...HIT3_PAIR, aa: 1, ab: 1, ac: 1, az: 0, ba: 1.2, bb: 1.2, bc: 1.2, bm: 8, by: 0, vb: 1, dy: 0.5, dz: 0.4 })],
+  plank: ['A plank hits a crate', () => kindState('pair', { ...HIT3_PAIR, aa: 2, ab: 0.4, ac: 0.2, ay: 60, az: 20, ba: 1, bb: 1, bc: 1, by: 0, dz: 0.5, e: 0.8 })],
+  stuck: ['A common mistake: I never turns', () => kindState('pair', { ...HIT3_PAIR, aa: 2, ab: 0.4, ac: 0.2, ay: 60, az: 20, ba: 1, bb: 1, bc: 1, by: 0, dz: 0.5, e: 0.8, turn: 0 })],
+};
+/* ===== Boxes that hit in 3-D: the scene ===== */
+const Hitter3 = kindStore(HIT3_KEY, HIT3_STARTS, HIT3_FIELDS, 'corner', 'boxes');
+const HIT3_PICKS = { edges: ['Directions It Tries', [[1, 'All 15'], [0, 'Only the 6 from sides: a mistake']]], one: ['Points It Pushes On', [[0, 'Every point it finds'], [1, 'Only the deepest: a mistake']]], turn: ['Moment of Inertia', [[1, 'Turns with the box'], [0, 'Never turns: a mistake']]], rate: ['Steps Each Second', [[30, '30'], [60, '60'], [120, '120'], [240, '240']]] };
+kindScene({
+  id: 'hit3', group: 'Game Physics', topic: 'Hits in 3-D', title: 'Boxes that hit in 3-D', short: 'Boxes That Hit in 3-D', specName: 'box_hits_3d', atlas: ['collision.sat.3d-obb', 'collision.resolve.convex-3d'], space: true,
+  notes: ['fifteen', 'manifold-3d', 'world-inertia', 'sequential-impulses'], store: Hitter3, solver: Hit3, pre: 'h3', starts: HIT3_STARTS, fields: HIT3_FIELDS, kinds: HIT3_KINDS,
+  family: 'rigid boxes in 3D hitting each other or a floor, stepped by a game loop: a separating axis test with 15 directions, clipped contact points, sequential impulses with Coulomb friction, and a full inertia matrix', signs: 'z up; n points from A to B, and the floor is A in the crate scene; spins are in the world\'s axes; the three turns are about the world\'s x, then y, then z',
+  tools: ['move'], toolTips: { move: 'Drag to turn the view' },
+  questions: ['Why are there 15 directions to try?', 'When do two edges meet at one point?', 'Why does a flat landing need more than one point?', 'Why does the moment of inertia have to turn with the box?'],
+  guess: { drop: 'Before you press Play: how many points of the crate will touch the floor first?', pair: 'Before you press Play: will a side, a corner, or an edge hit first? Will the boxes spin?' },
+  look: {
+    drop: ['Press Play, and use Step near the floor. How many points does the first hit have?', 'Try the examples that land on a corner, on an edge, and flat. Which one spins the most?', 'Try the example with only one point. Does the crate ever rest?'],
+    pair: ['Press Play, and use Step near the hit. Does an edge hit, or a side?', 'Try the example with no edge directions. How far apart are the beams when the engine says they hit?', 'Move B off center. Which way does each box spin after the hit?'],
+  },
+  idea: {
+    drop: 'A hit in 3-D takes the same steps as in 2-D, and each step grows. First, find the way out: the direction with the smallest overlap. Next, find where they touch. The engine takes the side of the crate that faces the floor most and cuts it at the four edges of the other side. What lies below the floor is kept. A corner leaves one point, an edge leaves two, and a flat side leaves four. Then it goes around the points and gives each one a push, up to its friction limit. In 3-D, friction can point any way along the surface, so it has two parts. Last, the pushes turn the crate. Its moment of inertia is a table of numbers that turns with it, so the same push can spin it quickly one way and slowly another way. With only one point, a flat crate is always pushed at one corner, so it rocks and can\'t rest.',
+    pair: 'In 2-D, two boxes have four directions to try. In 3-D, they have fifteen. Three come from the sides of A, and three from the sides of B. The other nine come from the edges: each one is square to an edge of A and to an edge of B. Without them, an engine can say that two crossed beams touch while there is still air between them. If a side wins, the engine cuts one side against the other, and finds up to eight points. If two edges win, they cross at one point. The push there changes how both boxes move, and how they spin. How easily a box spins depends on how it is turned, so its moment of inertia has to be turned to match: R I R^T. An engine that forgets this can add energy. Nothing else pushes on these two boxes, so their total momentum and total angular momentum must stay the same through any hit.',
+  },
+  bounds(S) {
+    const r = S.r, pts = [], round = (b, k = 1) => { const q = Hit3.reach(b) * k; pts.push(V3.add(b.p, [-q, -q, -q]), V3.add(b.p, [q, q, q])); }; if (!r.ok) return Space.frame([[-1, -1, 0], [1, 1, 1]]);
+    if (r.drop) { const b = r.run[0].B[1]; round(b, 0.6); for (let i = 0; i <= 8; i++) { const p = r.run[Math.floor(i * r.N / 8)].B[1]; if (V3.len(p.p) < 12) round(p, 0.7); } return Space.frame(pts.map(p => [p[0], p[1], Math.max(0, p[2])]), 0.5, 0); }
+    for (const b of r.run[0].B) round(b, 0.38); return Space.frame(pts, 0.5, 0);
+  },
+  handles: () => [],
+  engine(S) { const s = S.r.s; return `${Math.round(S.w.v.rate)} steps each second · ${s.edges ? 15 : 6} directions · ${s.one ? 'only the deepest point' : 'every point'}${s.turn ? '' : ' · I never turns: a mistake'}`; },
+  _name: (S, i) => (S.r.drop ? 'Crate' : 'AB'[i]),
+  draw(S, D, o) {
+    const r = S.r, st = o.stage, lab = o.layers.labels, p = S.now, small = View.w < 560, quad = Space.mode === 'quad'; if (!r.ok) { for (const pane of Space.panes()) Space.backdrop(D, pane, {}); return; }
+    const hit = p.last >= 0 ? r.run[p.last] : null, ago = hit ? (p.i - p.last) * r.h : 9, held = hit && ago < 0.45, show = held && (o.layers.forces || st >= 1), big = r.most || (r.most = Math.max(1e-9, ...r.run.map(q => Math.max(0, ...q.all.map(c => V3.len(Hit3.push(c)))))));
+    const mv = [0, 1].filter(i => p.B[i].im), f = Math.max(2, ...mv.map(i => Hit3.reach(r.run[0].B[i]))), x = r.drop ? r.run.reduce((m, q) => [Math.min(m[0], q.B[1].p[0]), Math.max(m[1], q.B[1].p[0])], [0, 0]) : null;
+    for (const pane of Space.panes()) {
+      const T = pen3(D, pane, lab && pane.key === 'spin'); Space.backdrop(D, pane, { floor: r.drop ? { x0: Math.max(x[0], -9) - f, x1: Math.min(x[1], 9) + f, y0: -f, y1: f } : { x0: 0, x1: 0, y0: 0, y1: 0 } });
+      if (p.i > 0) for (const i of mv) { const path = []; for (let k = 0; k <= p.i; k += 2) path.push(r.run[k].B[i].p); path.push(p.B[i].p); T.path(path, alpha(i ? C.ke : C.react, 0.6), 1.5, [4, 4]); }
+      for (const i of mv.slice().sort((a, b) => Space.depth(p.B[a].p, pane) - Space.depth(p.B[b].p, pane))) { const b = p.B[i]; T.box(b.p, b.s, Turn3.mat(b.q), i ? C.ke : C.react); }
+      if (show) {
+        const h = hit.hit, c = hit.all, dim = alpha(C.load, 1 - ago); if (h.k >= 6 && ago < 0.2) for (const e of [h.e, h.f]) T.line(e.ends[0], e.ends[1], C.hi, 4);
+        if (c.length > 2) D.poly(c.map(q => T.P(q.p)), { fill: alpha(C.hi, 0.3), stroke: C.hi, w: 2 }); else if (c.length === 2) T.line(c[0].p, c[1].p, C.hi, 3);
+        for (const q of c) { const J = Hit3.push(q), k = V3.len(J) / big; if (k > 0.01) T.arrow(q.p, J, k * 0.36 * Space.R, dim, '', 3); T.dot(q.p, 5, C.ink); T.dot(q.p, 3, C.hi); }
+        if (c.length && st >= 1) { const m = V3.mul(V3.add(...c.map(q => q.p), [0, 0, 0]), 1 / c.length), J = V3.add(...c.map(Hit3.push), [0, 0, 0]); T.say(m, st >= 3 ? `${num(V3.len(J), 3)} N·s` : `${c.length} ${c.length === 1 ? 'point' : 'points'}`, C.load, 14, 28); }
+      }
+      if (!r.drop) for (const i of mv) T.say(p.B[i].p, 'AB'[i], C.ink, 0, 0);
+      if (r.ghost > Hit3.TINY && p.i >= r.first && !hit?.all.length && !quad) T.say(p.B[1].p, small ? 'not touching' : 'The engine says "hit"', C.load, 0, -34);
+    }
+  },
+  _box: (v, p) => `${said(v[p + 'a'])} m by ${said(v[p + 'b'])} m by ${said(v[p + 'c'])} m, with a mass of ${said(v[p + 'm'])} kg`,
+  _turned(v, p) { const t = ['x', 'y', 'z'].filter(k => v[p + k]).map(k => `${said(v[p + k], '°')}° about ${k}`); return t.length ? `turned ${t.join(', then ')}` : 'not turned'; },
+  _describe(S) {
+    const v = S.w.v, n = (x, u) => said(x, u), end = `The bounce is e = ${n(v.e, '1')}, and the friction is μ = ${n(v.mu, '1')}. The engine takes ${Math.round(v.rate)} steps each second.`;
+    if (S.r.drop) return `A solid crate is ${this._box(v, 'a')}. It is ${this._turned(v, 'a')}, and it starts ${n(v.up)} m above a floor.${v.va ? ` It also moves at ${n(v.va)} m/s along x.` : ''}${v.o ? ` It spins at ${n(v.o)} rad/s about an upright line.` : ''} ${end} Where does it touch first, and does it come to rest?`;
+    return `Box A is ${this._box(v, 'a')}. It is ${this._turned(v, 'a')}, and it moves at ${n(v.va)} m/s along x. Box B is ${this._box(v, 'b')}. It is ${this._turned(v, 'b')}, and it ${v.vb ? `moves the other way at ${n(v.vb)} m/s` : 'starts at rest'}.${v.dy || v.dz ? ` Its center is off by ${[[v.dy, 'along y'], [v.dz, 'up']].filter(q => q[0]).map(q => `${n(q[0])} m ${q[1]}`).join(' and ')}.` : ''} ${end} There is no gravity. Where do they touch, and how do they move after the hit?`;
+  },
+  _ask: k => ({ given: k === 'drop' ? 'The crate, how it is turned, how it starts, the bounce, and the friction' : 'The two boxes, how they are turned, how they move, the bounce, and the friction', find: 'Where they touch, how hard they push, and how they move after it', assume: `Solid, even boxes, the same μ for gripping and sliding, ${k === 'drop' ? 'a floor that never moves, and no air' : 'no gravity, and no air'}` }),
+  _now(S) { const p = S.now, n = x => num(Math.abs(x) < 1e-12 ? 0 : x, 3), b = p.B[1]; return `step ${p.i} of ${S.r.N}, with ${p.all.length} ${p.all.length === 1 ? 'point' : 'points'} of contact. ${S.r.drop ? `The crate's center is ${n(b.p[2])} m up.` : `Box B spins at ${n(V3.len(b.w))} rad/s.`}`; },
+  _eqs(S, st) {
+    const r = S.r, s = r.s, go = st >= 3, f = r.f, h = f && f.hit, c = f && f.all[0], n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), vec = (a, u) => `(${a.map(x => n(x, '1')).join(', ')})${u ? ' ' + u : ''}`, sum = f ? V3.add([0, 0, 0], ...f.all.map(Hit3.push)) : null, W = r.drop ? r.run[0].B[1].m * Hit3.G : 0, hold = r.drop ? r.end.all.reduce((t, q) => t + V3.dot(Hit3.push(q), [0, 0, 1]), 0) / r.h : 0;
+    const dP = r.drop ? 0 : V3.len(V3.sub(Hit3.momentum(r.end.B), Hit3.momentum(r.run[0].B))), P = r.drop ? 1 : r.run[0].B.reduce((t, b) => t + b.m * V3.len(b.v), 0), near = f ? Math.max(0, ...f.all.filter(q => q.jn > 0).map(q => Math.abs(V3.dot(Hit3.rel(q, h.now.a, h.now.b), q.n) - q.want))) : 0;
+    const eqs = eqRow('gap = |(p_B − p_A) · u| − half_A − half_B', go && h ? `= ${n(h.gap)} m` : '', go && h ? `along ${Hit3.told(h.k, r.drop)}` : 'one direction u. Any gap above 0 means no hit') + eqRow('half = (a |x · u| + b |y · u| + c |z · u|)/2', '', 'how far a box reaches along u. Here x, y, and z are its own axes') + eqRow('u = x_A × x_B', s.edges ? 'and 8 more like it' : 'left out: a mistake', 'the edge directions, one from A and one from B') + eqRow('I_{world}^{−1} = R I^{−1} R^T', s.turn ? '' : 'R is left out: a mistake', 'how easily each box spins, in the world\'s axes')
+      + eqRow('v = v_B + ω_B × r_B − v_A − ω_A × r_A', go && c ? `v · n = ${n(c.vn)} m/s` : '', go && c ? 'at the first point, before the push. Minus means closing' : 'how fast a point of B leaves the point of A') + eqRow('K_n = 1/m_A + 1/m_B + (r_A × n) · I_A^{−1} (r_A × n) + the same for B', go && c ? `= ${n(c.kn)} 1/kg` : '', 'how much a push along n changes that speed') + eqRow('j_n′ = max(0, j_n + (s − v · n)/K_n)', go && c ? `= ${n(c.jn)} N·s` : '', 'one visit to one point. s is the speed to reach, such as −e v · n') + eqRow('|j_t| ≤ μ j_n', go && c ? `${n(Math.hypot(...c.jt))}, limit ${n(s.mu * c.jn)} N·s` : '', 'friction has two parts, and the limit is on their combined length') + eqRow('J = j_n n + j_1 t_1 + j_2 t_2', go && c ? vec(Hit3.push(c), 'N·s') : '', 'the push on B. A gets the opposite push') + eqRow('ω_B′ = ω_B + I_B^{−1} (r_B × J)', go && c ? vec(h.now.b.w, 'rad/s') : '', 'the push also spins the box');
+    const rows = [['first hit', f ? `step ${r.first}` : 'none', ''], ...(f ? [['way out', h.k >= 6 ? 'two edges' : 'a side', Hit3.told(h.k, r.drop)], ...(r.ghost > Hit3.TINY ? [['real gap', n(r.ghost), 'm, so this hit is false']] : [['overlap', n(-h.gap), 'm']]), ['points', `${r.pts}`, ''], ['total push', n(V3.len(sum)), 'N·s, at the first hit']] : []), ['energy', n(r.E[r.N], 'J'), `J at the end. It started with ${n(r.E0, 'J')} J`], ...(r.drop ? [['at the end', r.still ? 'it rests' : 'it still moves', ''], ...(r.still ? [['floor push', n(hold), 'N']] : [])] : [['spin of A', n(V3.len(r.end.B[0].w)), 'rad/s, at the end'], ['spin of B', n(V3.len(r.end.B[1].w)), 'rad/s, at the end']])];
+    return { rows, eqs, check: (r.drop ? '' : checkRow('total momentum, end − start', dP, 1e-9 * P, 'nothing else pushes') + checkRow('total angular momentum, end − start', r.spinErr, 1e-6 * r.scale, s.turn ? 'and nothing else twists' : 'the mistake breaks this')) + (f && r.pts ? checkRow('parting speed − the speed to reach', near, 0.02 * Math.max(1, ...f.all.map(q => Math.abs(q.vn))), 'at the points that push, right after the first hit') : '') + (r.still ? checkRow('floor push − weight, in N', hold - W, 0.02 * W, `the weight is ${n(W)} N`) : '') };
+  },
+  series(S) { const p = S.now, r = S.r; return p ? [{ label: 'Energy', value: r.E[p.i], color: C.mom, unit: 'J' }, { label: r.drop ? 'Height of the center' : 'Spin of B', value: r.drop ? p.B[1].p[2] : V3.len(p.B[1].w), color: C.ke, unit: r.drop ? 'm' : 'rad/s', axis: 2 }] : []; },
+  _answers(r) { const f = x => +(+x).toPrecision(6); return { first_hit_step: r.first < 0 ? null : r.first, ...(r.f ? { way_out: Hit3.told(r.f.hit.k, r.drop), points_of_contact: r.f.all.map(c => ({ at_m: c.p.map(f), depth_m: f(c.depth), push_N_s: Hit3.push(c).map(f) })) } : {}), false_hit_gap_m: f(r.ghost), energy_start_J: f(r.E0), energy_end_J: f(r.E[r.N]), ...(r.drop ? { comes_to_rest: r.still } : { spin_A_end_rad_s: r.end.B[0].w.map(f), spin_B_end_rad_s: r.end.B[1].w.map(f), angular_momentum_kept: !r.slip }) }; },
+  hints: [['Which part of each box gets there first: a corner, an edge, or a side?', 'Turn the view to Front, Top, or Right Side to see it.'], ['The way out is the direction with the smallest overlap.', 'A push away from the center also spins the box.'], ['One gap along any direction is enough to say no hit.', 'The speed at a point has two parts: the box moving, and the box spinning.'], ['Compare the energy before and after. Can a hit add any?', 'With no gravity, check the total momentum and the total angular momentum.']],
+  paramsUI(S, box) {
+    const w = document.createElement('div'); w.className = 'bench'; w.innerHTML = Space.controlsHTML(); box.appendChild(w); Space.bind(w, () => { App.cur._bounds = null; buildParamsUI(); renderAll(); });
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench'; for (const [k, [t, list]] of Object.entries(HIT3_PICKS)) { const now = Math.round(v[k]), all = list.slice(); if (!all.some(x => x[0] === now)) all.push([now, String(now)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="h3-${k}">${t}</label><select id="h3-${k}">${all.map(([x, y]) => `<option value="${x}"${x === now ? ' selected' : ''}>${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); for (const k of Object.keys(HIT3_PICKS)) { const s = d.querySelector(`#h3-${k}`); s.onchange = () => { Hitter3.set(k, +s.value); const again = document.getElementById(`h3-${k}`); if (again) again.focus(); }; }
+    kindPanel(Hitter3, box, 'h3', HIT3_STARTS, HIT3_SHOWN, HIT3_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -4342,8 +4531,325 @@ ${how >= 3 ? `  b.w = spinOf(b, b.q);
 ` : ''}}
 `;
   },
+  hit3(edges, one, turn) {
+    return `#include <algorithm>
+#include <cmath>
+#include <vector>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+using glm::cross;
+using glm::dot;
+using glm::mat3;
+using glm::quat;
+using glm::vec2;
+using glm::vec3;
+
+struct Body {
+  vec3 x{}, v{};       // place, speed
+  quat q{1, 0, 0, 0};  // how it is turned
+  vec3 w{};            // spin, in the world
+  vec3 half{};         // half of each side
+  float im = 0;        // 1 / mass (floor: 0)
+  vec3 ii{};           // 1 / each moment
+  mat3 R{1.0f};        // the matrix of q
+  mat3 iI{0.0f};       // ii, in the world
+};
+
+struct Contact {
+  vec3 p;          // where
+  float depth;
+  vec3 n;          // from a to b
+  vec3 t{}, u{};   // along the surface
+  vec3 ra{}, rb{};
+  float kn = 0, kt = 0;
+  float want = 0;  // parting speed to reach
+  float jn = 0;    // the pushes so far
+  vec2 jt{0.0f};
+};
+
+struct Settings {
+  float g, h;     // gravity, time step
+  int passes;
+  float mu, e;    // friction, bounce
+  float calm;     // no bounce below this
+  float share;    // of the overlap to fix
+  float allowed;  // overlap left alone
+};
+
+// how far a box reaches along u
+float reach(const Body& b, vec3 u) {
+  return dot(b.half, glm::abs(u * b.R));
+}
+
+struct Way {  // the way out
+  bool touch = false;
+  int k = -1;  // which direction it was
+  vec3 n{};
+  float depth = 0;
+};
+Way wayOut(const Body& a, const Body& b) {
+  vec3 d = b.x - a.x;
+  Way side, edge;
+  side.depth = edge.depth = 1e9f;
+  auto gap = [&](int k, vec3 u, Way& best) {
+    float far = dot(d, u);
+    float deep = reach(a, u) + reach(b, u) -
+                 std::abs(far);
+    if (deep < best.depth - 1e-6f)
+      best = {true, k, far < 0 ? -u : u,
+              deep};
+    return deep < 0;  // a gap: no hit
+  };
+  for (int i = 0; i < 3; ++i)
+    if (gap(i, a.R[i], side)) return {};
+  for (int i = 0; i < 3; ++i)
+    if (gap(3 + i, b.R[i], side)) return {};
+${edges ? `  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j) {
+      vec3 u = cross(a.R[i], b.R[j]);
+      float len = glm::length(u);
+      if (len < 1e-4f) continue;  // parallel
+      int k = 6 + 3 * i + j;
+      if (gap(k, u / len, edge)) return {};
+    }
+  // an edge has to win clearly
+  float most = 0.95f * side.depth - 0.002f;
+  if (edge.depth < most) return edge;
+` : `  // the 9 edge directions are left out:
+  // a mistake
+`}  return side;
+}
+
+// one side of a box
+struct Side {
+  vec3 n, mid;
+  vec3 u, w;  // along it, half its size long
+};
+Side facing(const Body& b, vec3 d) {
+  int k = 0;
+  float best = 0;
+  for (int i = 0; i < 3; ++i) {
+    float x = dot(b.R[i], d);
+    float more = std::abs(x) - std::abs(best);
+    if (more > 1e-6f) {
+      best = x;
+      k = i;
+    }
+  }
+  int i = (k + 1) % 3, j = (k + 2) % 3;
+  vec3 n = best < 0 ? -b.R[k] : b.R[k];
+  return {n, b.x + n * b.half[k],
+          b.R[i] * b.half[i],
+          b.R[j] * b.half[j]};
+}
+
+// keep the part where dot(p, u) <= most
+std::vector<vec3> cut(
+    const std::vector<vec3>& ring, vec3 u,
+    float most) {
+  std::vector<vec3> out;
+  for (size_t i = 0; i < ring.size(); ++i) {
+    vec3 p = ring[i];
+    vec3 q = ring[(i + 1) % ring.size()];
+    float x = dot(p, u) - most;
+    float y = dot(q, u) - most;
+    if (x <= 0) out.push_back(p);
+    if (x * y < 0)
+      out.push_back(p +
+                    (q - p) * (x / (x - y)));
+  }
+  return out;
+}
+${edges ? `
+// the middle of the edge along axis k that
+// reaches farthest along d
+vec3 edgeMid(const Body& b, int k, vec3 d) {
+  vec3 m = b.x;
+  for (int i = 0; i < 3; ++i)
+    if (i != k) {
+      vec3 out = b.R[i] * b.half[i];
+      m += dot(out, d) < 0 ? -out : out;
+    }
+  return m;
+}
+` : ''}
+std::vector<Contact> contacts(const Body& a,
+                              const Body& b) {
+  Way way = wayOut(a, b);
+  std::vector<Contact> out;
+  if (!way.touch) return out;
+  vec3 n = way.n;
+${edges ? `  if (way.k >= 6) {
+    // two edges: one point, halfway between
+    int i = (way.k - 6) / 3;
+    int j = (way.k - 6) % 3;
+    vec3 u = a.R[i], w = b.R[j];
+    vec3 p = edgeMid(a, i, n);
+    vec3 q = edgeMid(b, j, -n);
+    vec3 d = q - p;
+    float c = dot(u, w), s = 1 - c * c;
+    float x = dot(d, u), y = dot(d, w);
+    p += u * ((x - c * y) / s);
+    q += w * ((c * x - y) / s);
+    p = (p + q) * 0.5f;
+    return {{p, way.depth, n}};
+  }
+` : ''}  // cut one side at the other's four edges
+  bool own = way.k < 3;
+  vec3 m = own ? n : -n;
+  Side ref = facing(own ? a : b, m);
+  Side in = facing(own ? b : a, -m);
+  std::vector<vec3> ring = {
+      in.mid - in.u - in.w,
+      in.mid + in.u - in.w,
+      in.mid + in.u + in.w,
+      in.mid - in.u + in.w};
+  for (vec3 e :
+       {ref.u, -ref.u, ref.w, -ref.w}) {
+    float most = dot(ref.mid + e, e);
+    ring = cut(ring, e, most);
+  }
+  for (vec3 p : ring) {
+    float depth = dot(ref.mid - p, m);
+    if (depth >= 0)
+      out.push_back({p, depth, n});
+  }
+${one ? `  // only the deepest point: a mistake
+  if (out.size() > 1) {
+    Contact c = out[0];
+    for (const Contact& q : out)
+      if (q.depth > c.depth + 1e-6f) c = q;
+    out = {c};
+  }
+` : ''}  return out;
+}
+
+// how fast the point of b leaves a's
+vec3 parting(const Contact& c, const Body& a,
+             const Body& b) {
+  return b.v + cross(b.w, c.rb) -
+         a.v - cross(a.w, c.ra);
+}
+void give(const Contact& c, vec3 J, Body& a,
+          Body& b) {
+  a.v -= J * a.im;
+  b.v += J * b.im;
+  a.w -= a.iI * cross(c.ra, J);
+  b.w += b.iI * cross(c.rb, J);
+}
+
+// turn a box, with its angular momentum kept
+quat turned(quat q, vec3 w, float h) {
+  quat s(0, w.x, w.y, w.z);
+  q = q + s * q * (0.5f * h);
+  return glm::normalize(q);
+}
+void turn(Body& b, float h) {
+  mat3 R = glm::mat3_cast(b.q);
+  vec3 L = R * ((b.w * R) / b.ii);
+  auto spin = [&](quat q) {
+    mat3 M = glm::mat3_cast(q);
+    return M * ((L * M) * b.ii);
+  };
+  b.w = spin(turned(b.q, b.w, h / 2));
+  b.q = turned(b.q, b.w, h);
+  b.w = spin(b.q);
+}
+
+// one step. Pass in the last one's contacts
+void step(Body& a, Body& b,
+          std::vector<Contact>& last,
+          const Settings& s) {
+  // 1. gravity, and how easily each box spins
+  for (Body* o : {&a, &b}) {
+    if (o->im > 0) o->v.z -= s.g * s.h;
+    o->R = glm::mat3_cast(o->q);
+    mat3 D(0.0f);
+    for (int k = 0; k < 3; ++k)
+      D[k][k] = o->ii[k];
+${turn ? `    o->iI = o->R * D * glm::transpose(o->R);
+` : `    o->iI = D;  // R is left out: a mistake
+`}  }
+
+  // 2. every point of contact
+  std::vector<Contact> all = contacts(a, b);
+  for (Contact& c : all) {
+    vec3 z(0, 0, 1);
+    if (std::abs(c.n.z) >= 0.9f)
+      z = vec3(1, 0, 0);
+    c.t = glm::normalize(cross(z, c.n));
+    c.u = cross(c.n, c.t);
+    c.ra = c.p - a.x;
+    c.rb = c.p - b.x;
+    auto K = [&](vec3 x, vec3 y) {
+      return (a.im + b.im) * dot(x, y) +
+             dot(cross(c.ra, x),
+                 a.iI * cross(c.ra, y)) +
+             dot(cross(c.rb, x),
+                 b.iI * cross(c.rb, y));
+    };
+    c.kn = K(c.n, c.n);
+    // for friction, take the worst direction
+    float p = K(c.t, c.t), r = K(c.u, c.u);
+    float o = K(c.t, c.u);
+    vec2 e((p - r) / 2, o);
+    c.kt = (p + r) / 2 + glm::length(e);
+    float vn = dot(parting(c, a, b), c.n);
+    float deep = c.depth - s.allowed;
+    c.want = s.share / s.h *
+             std::max(0.0f, deep);
+    if (-vn > s.calm)
+      c.want = std::max(c.want, -s.e * vn);
+
+    // start from the last step's push
+    float best = 0.05f;
+    for (const Contact& o : last) {
+      float d = glm::length(o.p - c.p);
+      if (d < best && dot(o.n, c.n) > 0.9f) {
+        best = d;
+        c.jn = o.jn;
+        vec3 J = o.t * o.jt.x + o.u * o.jt.y;
+        c.jt = {dot(J, c.t), dot(J, c.u)};
+      }
+    }
+  }
+  for (const Contact& c : all)
+    give(c, c.n * c.jn + c.t * c.jt.x +
+                c.u * c.jt.y, a, b);
+
+  // 3. the passes
+  for (int i = 0; i < s.passes; ++i)
+    for (Contact& c : all) {
+      // friction: two parts, one shared limit
+      vec3 v = parting(c, a, b);
+      vec2 slip(dot(v, c.t), dot(v, c.u));
+      vec2 jt = c.jt - slip / c.kt;
+      float size = glm::length(jt);
+      float most = s.mu * c.jn;
+      if (size > most) jt *= most / size;
+      vec2 d = jt - c.jt;
+      give(c, c.t * d.x + c.u * d.y, a, b);
+      c.jt = jt;
+      // the push: its total never pulls
+      float vn = dot(parting(c, a, b), c.n);
+      float jn = std::max(
+          0.0f, c.jn + (c.want - vn) / c.kn);
+      give(c, c.n * (jn - c.jn), a, b);
+      c.jn = jn;
+    }
+
+  // 4. move and turn, with the new speeds
+  for (Body* o : {&a, &b})
+    if (o->im > 0) {
+      o->x += o->v * s.h;
+      turn(*o, s.h);
+    }
+  last = all;
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'hit3' ? this.hit3(S.r.s.edges, S.r.s.one, S.r.s.turn) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -4423,6 +4929,14 @@ const Algo = {
       return { name: 'Turning a Box, Step by Step', lines: [[0, `dt = 1 / ${r.rate}`, `${n(r.h)} s`], [0, 'I = m/12 * (b*b+c*c, a*a+c*c, a*a+b*b)', `(${r.I.map(x => n(x, 'kg·m²')).join(', ')}) kg·m²`], ...(h >= 3 ? [[0, 'L = I * w   // at the start, and it stays', vec(r.L0, 'kg·m²/s')]] : []), [0, 'for each step:', on ? `step ${p.i} of ${r.n}` : 'at the start'],
         ...(h === 0 ? [[1, '// w stays the same: no gyroscopic term', vec(p.w, 'rad/s'), on]] : h < 3 ? [[1, 'R = matrix(q)   // its own axes'], [1, 'u = transpose(R) * w   // w in those axes', on ? vec(was.wb, 'rad/s') : '', on], [1, 'f = dt * cross(u, I * u)', on ? vec(V3.mul(V3.cross(was.wb, Turn3.times(r.I, was.wb)), r.h), 'kg·m²/s') : '', on], ...(h === 1 ? [[1, 'u = u - f / I   // from the old spin', '', on]] : [[1, 'J = I + dt * (skew(u) * I - skew(I * u))', '', on], [1, 'u = u - inverse(J) * f   // the new spin', '', on]]), [1, 'w = R * u', on ? vec(p.w, 'rad/s') : '', on]] : h === 4 ? [[1, 'q2 = unit(q + dt/4 * quat(0, w) * q)', 'halfway', on], [1, 'R = matrix(q2)', '', on], [1, L[1], '', on]] : []),
         [1, 'q = q + dt/2 * quat(0, w) * q', on ? vec(p.q.map(x => (r.fix ? x * p.long : x))) : '', on], norm, ...(h >= 3 ? [[1, 'R = matrix(q)', '', on], L] : [])], after: `quat(0, w) is a quaternion made from the spin w, and * multiplies quaternions there.${h === 2 ? ' skew(v) is the matrix that turns x into cross(v, x).' : ''} The numbers for w are in the world's axes.` };
+    },
+    hit3(S) {
+      const r = S.r, s = r.s, p = S.now, k = p.last, q = k > 0 ? r.run[k] : null, h = q && q.hit, c = q && q.all[0], on = !!h, got = !!c, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${a.map(x => n(x, '1')).join(', ')})${u ? ' ' + u : ''}`, edge = on && h.k >= 6;
+      return { name: r.drop ? 'A Box Hits the Floor' : 'Two Boxes Hit', lines: [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', p.i ? `step ${p.i} of ${r.N}` : 'at the start'], ...(r.drop ? [[1, 'v.z -= g * dt', `${n(Hit3.G * r.h)} m/s`]] : []),
+        [1, 'for each u in 3 sides of A, 3 sides of B:'], ...(s.edges ? [[1, '  and 9 of cross(edge of A, edge of B):']] : [[1, '// the 9 edge directions are left out: a mistake', '', true]]), [2, 'gap = |dot(B.x - A.x, u)| - half(A) - half(B)'], [2, 'if gap > 0: no hit', on ? 'no gap found' : ''], [1, 'n = the u with the smallest overlap', on ? vec(h.n) : '', on],
+        ...(s.edges ? [[1, 'if n came from two edges:', on ? (edge ? 'yes' : 'no') : ''], [2, 'one point, halfway between the edges', edge ? `${n(-h.gap)} m deep` : '', edge]] : []), [1, s.edges ? 'else:' : '// one side against the other'], [2, 'cut one side at the 4 edges of the other', on && !edge ? `${h.all} ${h.all === 1 ? 'point' : 'points'}` : '', on && !edge], ...(s.one ? [[2, 'keep only the deepest point   // a mistake', '', on && !edge]] : []),
+        [1, s.turn ? 'iI = R * inverse(I) * transpose(R)' : 'iI = inverse(I)   // R left out: a mistake', '', got], [1, 'want = max(push out, -e * vn)   // each point', got ? `${n(c.want)} m/s` : '', got], [1, `repeat ${s.passes} times:   // the passes`, '', got], [2, 'for each point:'], [3, 'jt = jt - vt / Kt   // two parts each', got ? `(${n(c.jt[0], '1')}, ${n(c.jt[1], '1')}) N·s` : '', got], [3, 'if length(jt) > mu * jn: shorten jt to it', got ? (c.slides ? 'yes, it slides' : 'no, it grips') : ''], [3, 'jn = max(0, jn + (want - vn) / Kn)', got ? `${n(c.jn)} N·s` : '', got], [3, 'v += J / m,  w += iI * cross(r, J)', '', got],
+        [1, 'x += v * dt'], [1, 'turn q, with L = I * w kept   // Turning in 3-D']], after: `${on ? `The numbers are from the last hit, at step ${k}${got ? ', for its first point' : ''}. ` : ''}half(A) is how far A reaches along u. J is what one visit adds to the push, and A gets the opposite. Pushes carry over from the last step, as in Resting and Stacking.` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -4508,6 +5022,12 @@ const NOTES = [
     sources: [{ title: 'Numerical Methods (slides, GDC 2015)', url: 'https://box2d.org/files/ErinCatto_NumericalMethods_GDC2015.pdf', by: 'Erin Catto' }, { title: 'PhysX: Rigid Body Dynamics', url: 'https://nvidia-omniverse.github.io/PhysX/physx/5.4.1/docs/RigidBodyDynamics.html', by: 'NVIDIA' }] },
   { id: 'middle-axis', title: 'The middle axis flips', tags: 'intermediate axis theorem tennis racket dzhanibekov flip unstable wobble tumble', text: 'A box with three different sides has three different moments of inertia. Spin it about the axis with the largest or the smallest one, and a small wobble stays small. Spin it about the middle one, and the wobble grows until the box flips over, again and again. Toss a book or a phone to see it. Mechanics Overlay Tutorial follows the same motion exactly.',
     sources: [{ title: 'Tennis racket theorem', url: 'https://en.wikipedia.org/wiki/Tennis_racket_theorem', by: 'Wikipedia' }, { title: 'Mechanics Overlay Tutorial', url: 'https://david-i-schwartz.github.io/engineeringification/mechanics-lab/', by: 'David I. Schwartz' }] },
+  { id: 'fifteen', title: 'Fifteen directions in 3-D', tags: 'separating axis theorem sat obb 3d fifteen 15 cross product edge edge face oriented box ghost false hit', text: 'Two boxes in 3-D are apart exactly when one of 15 directions shows a gap: 3 from the sides of A, 3 from the sides of B, and 9 that are each square to an edge of A and an edge of B. The 6 side directions alone can miss a gap between two crossed edges, so the engine says "hit" too early. If an edge of A runs along an edge of B, their direction has no length. Skip it, because the side directions already cover that case.',
+    sources: [{ title: 'Dynamic Collision Detection using Oriented Bounding Boxes', url: 'https://www.geometrictools.com/Documentation/DynamicCollisionDetection.pdf', by: 'David Eberly' }] },
+  { id: 'manifold-3d', title: 'Up to eight points of contact', tags: 'contact manifold 3d clipping polygon reference incident side eight four points edge', text: 'In 3-D, a side of a box is a rectangle. Cut the incident side at the four edges of the reference side, one after the other, and keep the corners that lie behind the reference side. A rectangle cut four times has at most eight corners. If an edge direction gave the way out, use one point instead: halfway between the places where the two edges pass closest. This scene picks an edge only if its overlap is clearly smaller, because a side gives more points, and more points hold a box steady.',
+    sources: [{ title: 'Contact Manifolds (slides, GDC 2007)', url: 'https://box2d.org/files/ErinCatto_ContactManifolds_GDC2007.pdf', by: 'Erin Catto' }] },
+  { id: 'world-inertia', title: 'The moment of inertia turns too', tags: 'inertia tensor world inverse rotation matrix impulse spin transform 3d r i r transpose', text: 'A box has three moments of inertia about its own axes, and they never change. A push at a point is given in the world\'s axes, so the engine needs the table in those axes: I_world = R I R^T, where R is how the box is turned now. Work it out again at every step. If you skip this, a hit changes the spin by the wrong amount or about the wrong line, and it can add energy. A cube hides the mistake, because its three moments are equal.',
+    sources: [{ title: 'Physics in 3D', url: 'https://gafferongames.com/post/physics_in_3d/', by: 'Glenn Fiedler' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
     sources: [{ title: 'Game Programming Patterns: Spatial Partition', url: 'https://www.gameprogrammingpatterns.com/spatial-partition.html', by: 'Robert Nystrom' }] },
 ];
