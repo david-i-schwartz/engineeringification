@@ -495,6 +495,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.37</b> (26 Dec 2026): Six new scenes, with 54 examples, on loads in beams, cables, and plates: cables whose load grows, curves, or sits on one part; the pull, shear, bending, and torque inside beams that turn corners or curve in 3D; beams joined by a pin; two materials that share a load between walls, in a tube, in a tightened bolt, or in a shaft, with heat; pressure that changes both ways across a plate, and footings that lift; and gates that curve under the water. Two new glossary words. In four older scenes (the truss bridge, two-cart collision, two-cable support, and ballistic pendulum), labels no longer cover lines or each other.</li>
             <li><b>1.36</b> (26 Dec 2026): Twelve new scenes, with 110 examples, in three groups. More shapes and solids: solids turned from a curve, eggs, hollows, and layered balls; second moments moved to any point and turned; and the inertia a game engine needs for its colliders. Streams, explosions, and fading forces: pushes that die away, streams that push (sand, balls, light, and thin air), pile drivers and heavy wheels, sprinklers, tanks, and canals, and glancing hits and break-ups. Machines at rest: blocks, tackles, and pulleys that rub; beams and rods that lean in odd places; round bottoms that rock; and elastic bands and slingshots. Two new glossary words.</li>
             <li><b>1.35</b> (26 Dec 2026): Gravity and orbits: five new scenes, with 46 examples. Orbits Around Any Planet or Moon: launch, throw, or drop something, find its speed at any height, or weigh a planet by its moon. Changing Orbits: two burns to a new orbit, one push that bends the path, and how to catch a station ahead of you. Two That Pull Each Other: two lead balls that fall together, the Earth and the Moon, and worlds that crash or part. The Pull of Small Things: the pull of up to three balls, how the Earth was weighed, and the calm spot between two worlds. Rings, Flat Worlds, and Tunnels: fall through a ring, a flat world, or a tunnel through a planet that may be hollow. Four new glossary words.</li>
             <li><b>1.34</b> (26 Dec 2026): Bobbing, floating, and springs with gaps: five new scenes, with 42 examples. Floating and Bobbing: a buoy, a post that jumps out of the water, and a raft that comes back or tips over. Water in a Tube: how long a slosh takes, in one tube, or between two tanks. Springs with a Gap: a cart between two bumpers, a suspension that hits its stops, and a trampoline. Back and Forth with No Spring: a board on two spinning rollers, a wheel that rolls on its axle, and a bar twisted on two cords. Oil Films and Belts: a block and a disk slowed by oil, and a wheel on a belt that can go slack.</li>
@@ -1761,7 +1762,7 @@ defineScenario({
     const bx = View.w - box - (o.narrow ? 18 : 34), by = View.h - box - 58;
     const ox = bx + (box - w * s) / 2 - Math.min(...xs) * s, oy = by + (box - h * s) / 2 + Math.max(...ys) * s;
     c.save(); c.fillStyle = alpha(C.card, 0.9); c.strokeStyle = C.rule; D.round(bx - 14, by - 30, box + 28, box + 48, 6); c.fill(); c.stroke(); c.restore();
-    D.textPx(bx - 4, by - 16, 'Force triangle: closes, so ΣF = 0', { font: FONT.ui(11, 700), color: C['ink-2'] });
+    D.textPx(bx + box / 2, by - 16, o.narrow ? 'Closes, so ΣF = 0' : 'Force triangle closes: ΣF = 0', { font: FONT.ui(11, 700), color: C['ink-2'], align: 'center' });
     let x0 = 0, y0 = 0;
     for (const v of vecs) {
       const X1 = ox + x0 * s, Y1 = oy - y0 * s; x0 += v.x; y0 += v.y; const X2 = ox + x0 * s, Y2 = oy - y0 * s;
@@ -2109,7 +2110,10 @@ defineScenario({
       if (o.hl === j.id) D.glowPx(X, Y, 18);
       c.save(); c.beginPath(); c.arc(X, Y, hov ? 7 : 4.6, 0, Math.PI * 2); c.fillStyle = sel ? C.bound : (S.from === i ? C.handle : C.paper); c.fill();
       c.lineWidth = 1.8; c.strokeStyle = hov ? C.handle : C.ink; c.stroke(); c.restore();
-      if (o.layers.labels) D.textPx(X + (j.y > 0 ? 0 : 0), Y + (j.y > 0 ? -15 : 17), j.id, { font: FONT.ui(11.5, 800), color: C['ink-2'], align: 'center' });
+      if (!o.layers.labels) return;
+      const name = { font: FONT.ui(11.5, 800), color: C['ink-2'] };
+      if (S.sup[j.id]) D.textPx(X + (x < 8 ? -31 : 31), Y + 15, j.id, { ...name, align: x < 8 ? 'right' : 'left', bg: alpha(C.paper, 0.85) }); // beside the support, not behind it
+      else D.textPx(X, Y + (j.y > 0 ? -15 : 17), j.id, { ...name, align: 'center' });
     });
     if (S.from !== null && o.hover && o.hover.id && o.hover.id.startsWith('j:')) {
       const a = S.J[S.from], b = S.J[+o.hover.id.slice(2)];
@@ -2145,8 +2149,10 @@ defineScenario({
             const f = assumeT ? 1 : it.val;
             const mag = assumeT ? Math.max(20, Math.abs(it.val)) : Math.abs(it.val);
             const lab = o.layers.labels ? (showVal ? `F_{${it.id}} = ${num(Math.abs(it.val), 3)} kN ${it.val > 0 ? '(T)' : it.val < 0 ? '(C)' : ''}` : `F_{${it.id}}`) : null;
-            if (f >= 0) D.force(qx, qy, it.ux * mag, it.uy * mag, { mode: 'tail', color: assumeT ? C['ink-2'] : C.tension, scale: sc, min: 26, max: 95, label: lab, lsize: 13.5 });
-            else D.force(qx, qy, -it.ux * mag, -it.uy * mag, { mode: 'head', color: C.compress, scale: sc, min: 26, max: 95, label: lab, lsize: 13.5 });
+            // a level member's label goes outside the truss, clear of the member and the next joint
+            const dir = f >= 0 ? 1 : -1, level = Math.abs(it.uy) < 1e-9 ? { align: it.ux > 0 ? 'left' : 'right', loff: ((it.y > 0 ? -32 : 32) + 7 * it.ux) / (0.6 * dir * it.ux) } : {};
+            if (f >= 0) D.force(qx, qy, it.ux * mag, it.uy * mag, { mode: 'tail', color: assumeT ? C['ink-2'] : C.tension, scale: sc, min: 26, max: 95, label: lab, lsize: 13.5, ...level });
+            else D.force(qx, qy, -it.ux * mag, -it.uy * mag, { mode: 'head', color: C.compress, scale: sc, min: 26, max: 95, label: lab, lsize: 13.5, ...level });
           } else if (it.kind === 'load') {
             D.force(it.x, it.y, 0, -it.val, { mode: 'head', color: C.load, scale: sc, min: 24, max: 95, gap: 6, label: o.layers.labels ? `${it.sym} = ${num(it.val, 3)} kN` : null, align: 'left' });
           } else if (Math.abs(it.val) > 1e-9 || o.stage < 3) {
@@ -2831,13 +2837,13 @@ defineScenario({
   inset(S, c, w, h) {
     const p = S.p, r = S.r;
     const vals = [p.vA, p.vB, r.el.vA2, r.el.vB2, r.pl.vc, 0.5].map(Math.abs);
-    const R = 1.22 * Math.max(...vals), side = Math.min(w - 40, h - 78, 300), x0 = Math.max(32, (w - side) / 2), y0 = 6;
+    const R = 1.22 * Math.max(...vals), side = Math.min(w - 40, h - 84, 300), x0 = Math.max(32, (w - side) / 2), y0 = 6;
     const ox = x0 + side / 2, oy = y0 + side / 2;
     const X = v => ox + v / R * side / 2, Y = v => oy - v / R * side / 2;
     c.strokeStyle = C.rule; c.lineWidth = 1;
     c.strokeRect(x0, y0, side, side);
     c.beginPath(); c.moveTo(X(-R), Y(0)); c.lineTo(X(R), Y(0)); c.moveTo(X(0), Y(-R)); c.lineTo(X(0), Y(R)); c.stroke();
-    c.font = FONT.math(13); c.fillStyle = C['ink-2']; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('v′A', x0 + side - 3, Y(0) + 3);
+    c.font = FONT.math(13); c.fillStyle = C['ink-2'];
     c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('v′B', X(0) + 5, y0 + 3);
     c.font = FONT.mono(10); c.fillStyle = C['ink-3']; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(`axes ±${num(R, 2)} m/s`, x0 + side, y0 + side + 4);
     c.save(); c.beginPath(); c.rect(x0, y0, side, side); c.clip();
@@ -2849,12 +2855,37 @@ defineScenario({
     c.beginPath(); c.moveTo(X(r.pl.vA2), Y(r.pl.vB2)); c.lineTo(X(r.el.vA2), Y(r.el.vB2)); c.strokeStyle = alpha(C.mom, 0.35); c.lineWidth = 7; c.stroke();
     c.restore();
     c.textBaseline = 'alphabetic';
-    const dot = (vx, vy, col, lab, dx, dy, fill = true) => { c.beginPath(); c.arc(X(vx), Y(vy), 4.5, 0, Math.PI * 2); if (fill) { c.fillStyle = col; c.fill(); } else { c.fillStyle = C.card; c.fill(); c.strokeStyle = col; c.lineWidth = 1.8; c.stroke(); } c.font = FONT.ui(11, 700); c.fillStyle = col; c.textAlign = dx < 0 ? 'right' : 'left'; c.fillText(lab, X(vx) + dx, Y(vy) + dy); };
+    const labs = [];
+    const dot = (vx, vy, col, lab, dx, dy, fill = true) => { c.beginPath(); c.arc(X(vx), Y(vy), 4.5, 0, Math.PI * 2); if (fill) { c.fillStyle = col; c.fill(); } else { c.fillStyle = C.card; c.fill(); c.strokeStyle = col; c.lineWidth = 1.8; c.stroke(); } labs.push({ x: X(vx), y: Y(vy), col, lab, dx, dy }); };
     dot(p.vA, p.vB, C.ink, 'before', -8, 14, false);
     dot(r.pl.vA2, r.pl.vB2, C['ink-2'], 'stick, e = 0', 8, 13);
     dot(r.el.vA2, r.el.vB2, C['ink-2'], 'elastic, e = 1', -8, -7);
     dot(r.en.vA2, r.en.vB2, C.handle, `after, e = ${fixed(r.eff, 2)}`, 8, -8);
-    const ly = y0 + side + 22, items = [[C.mom, [], 'momentum line: every outcome with the same Σp'], [C.ke, [], 'energy ellipse: no kinetic energy lost'], [alpha(C.ke, 0.8), [4, 3], 'dashed ellipse: kinetic energy after this impact']];
+    // each label takes the nearest spot that is clear of the curves, the axes, the dots, and the labels before it
+    const ink = [], taken = [[X(0) + 2, y0 + 2, 26, 18]];
+    for (let i = 0; i < 180; i++) for (const KE of [r.KE0, r.KE1]) ink.push([X(Math.sqrt(2 * KE / p.mA) * Math.cos(i * Math.PI / 90)), Y(Math.sqrt(2 * KE / p.mB) * Math.sin(i * Math.PI / 90))]);
+    for (let i = 0; i <= 120; i++) { const v = R * (i / 60 - 1); ink.push([X(v), Y((P - p.mA * v) / p.mB)], [X(v), Y(0)], [X(0), Y(v)]); }
+    for (const l of labs) for (let i = 0; i < 4; i++) ink.push([l.x + 5 * Math.cos(i * Math.PI / 2), l.y + 5 * Math.sin(i * Math.PI / 2)]);
+    const place = (l, font) => {
+      c.font = font; const tw = c.measureText(l.lab).width, th = 13; let best = null;
+      const spots = [[l.dx < 0 ? l.dx - tw : l.dx, l.dy - 9]];
+      for (let d = 8; d <= 44; d += 6) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, ux = Math.cos(a), uy = Math.sin(a); spots.push([ux * d + (ux - 1) * tw / 2, uy * d + (uy - 1) * th / 2]); }
+      for (const [sx, sy] of spots) {
+        const bx = clamp(l.x + sx, x0 + 2, x0 + side - tw - 2), by = clamp(l.y + sy, y0 + 2, y0 + side - th - 2);
+        const far = hyp(Math.max(bx - l.x, 0, l.x - bx - tw), Math.max(by - l.y, 0, l.y - by - th));
+        let cost = far * 0.4;
+        for (const [ix, iy] of ink) if (ix > bx - 2 && ix < bx + tw + 2 && iy > by - 1 && iy < by + th + 1) cost += 4;
+        for (const t of taken) if (bx < t[0] + t[2] + 3 && bx + tw + 3 > t[0] && by < t[1] + t[3] + 1 && by + th + 1 > t[1]) cost += 200;
+        if (!best || cost < best.cost - 1e-9) best = { cost, bx, by, far };
+      }
+      const { bx, by, far } = best; taken.push([bx, by, tw, th]);
+      if (far > 16 && l.dot !== false) { c.beginPath(); c.moveTo(l.x, l.y); c.lineTo(clamp(l.x, bx, bx + tw), clamp(l.y, by, by + th)); c.strokeStyle = alpha(l.col, 0.6); c.lineWidth = 1; c.stroke(); }
+      c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = C.card; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.strokeText(l.lab, bx, by + 10);
+      c.fillStyle = l.col; c.fillText(l.lab, bx, by + 10);
+    };
+    for (const l of [labs[3], labs[0], labs[1], labs[2]]) place(l, FONT.ui(11, 700));
+    place({ x: x0 + side - 12, y: Y(0), col: C['ink-2'], lab: 'v′A', dx: -8, dy: 13, dot: false }, FONT.math(13));
+    const ly = y0 + side + 28, items = [[C.mom, [], 'momentum line: every outcome with the same Σp'], [C.ke, [], 'energy ellipse: no kinetic energy lost'], [alpha(C.ke, 0.8), [4, 3], 'dashed ellipse: kinetic energy after this impact']];
     c.font = FONT.ui(11, 600); c.textAlign = 'left';
     items.forEach(([col, dash, t], i) => { const yy = ly + i * 15; c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash); c.beginPath(); c.moveTo(4, yy - 4); c.lineTo(22, yy - 4); c.stroke(); c.setLineDash([]); c.fillStyle = C['ink-2']; c.fillText(t, 28, yy); });
   },
@@ -3307,7 +3338,8 @@ defineScenario({
       if (S.sel.has('block')) pts.push([cx - BP.bw / 2, cy - BP.bh / 2], [cx + BP.bw / 2, cy + BP.bh / 2], [cx - BP.bw / 2, cy + BP.bh / 2], [cx + BP.bw / 2, cy - BP.bh / 2]);
       if (S.sel.has('bullet') && (S.phase === 'ready' || S.phase === 'flight')) pts.push([S.bx, gy]);
       const lab = S.sel.size === 2 ? 'System: bullet + block' : S.sel.has('block') ? 'System: block' : 'System: bullet';
-      if (pts.length) D.boundary(pts, 14, { label: lab });
+      if (pts.length) D.boundary(pts, 14, { label: S.sel.has('block') ? null : lab });
+      if (S.sel.has('block')) D.textPx(View.X(cx) - 16, View.Y(cy - BP.bh / 2) + 25, lab, { font: FONT.ui(11.5, 700), color: C.bound, align: 'right', bg: alpha(C.paper, 0.85) }); // under the block, clear of the cords
     }
     if (o.layers.forces && o.stage >= 1 && S.sel.has('block')) {
       const W = (r.mb + r.M) * G, T = S.loose ? 0 : (r.mb + r.M) * (G * Math.cos(S.phi) + L * S.w * S.w);
@@ -4549,6 +4581,12 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   rest: ['Leaning in Odd Places', 'beam between two slopes v groove inclined planes equilibrium three force body rod leaning on drum barrel cylinder log plank ladder roller corner wall floor torque rope friction cone two contacts'],
   wobble: ['Round Bottoms That Rock', 'stability hemisphere half ball cone cylinder composite body rocking roly poly toy metacenter center of mass potential energy rolling on a sphere dome bowl critical height weeble'],
   band: ['Elastic Bands and Slingshots', 'elastic band rubber cord bungee slingshot catapult net bow transverse side load deflection stretch stiffness nonlinear spring string energy'],
+  drape: ['Cables With Uneven Loads', 'cable uneven load triangular linearly varying parabolic distributed snow drift deck suspension bridge funicular sag tension length support slope general cable theorem beam moment'],
+  bend3: ['Forces Inside 3D Beams', 'curved beam bent bar pipe crank bracket balcony circular arc torque twist torsion bending moment shear axial section cut cross product space cantilever'],
+  pinned: ['Beams Joined by a Pin', 'gerber beam internal hinge pin compound beam cantilever hung span suspended bridge drawbridge multi span statics indeterminate moment release'],
+  clad: ['Two Materials, One Load', 'statically indeterminate axial thermal stress temperature expansion composite bar tube core sleeve bolt nut preload gap walls stepped shaft torsion compatibility stiffness steel aluminum brass'],
+  plate: ['Pressure on a Plate', 'pressure surface plate double integral volume centroid resultant footing eccentric load middle third kern soil uplift bilinear corner panel wind center of pressure'],
+  bulge: ['Water on a Curved Gate', 'curved gate hydrostatic quarter circle radial tainter dam parabola water above surface weight center of pressure hinge submerged tank corner'],
   cent: ['A Valley Made of Spin', 'central force motion effective potential angular momentum orbit turning points apsidal precession perihelion spring string hole kepler'],
   bodies: ['Three Bodies, No Formula', 'many body three-body problem n-body gravity orbit chaos figure eight lagrange triangle trojan conservation sensitive'],
   pieces: ['Many Pieces, One Center', 'system of particles center of mass explosion burst projectile fragments baton rod boat person walking internal forces conservation linear momentum angular momentum kinetic energy koenig'],
@@ -4563,11 +4601,11 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   offhit: ['Hits That Move and Spin', 'impulse angular momentum conservation eccentric impact center of percussion sweet spot bat rod bullet rigid body collision game physics'],
   orbit: ['Strings, Spins, and Orbits', 'conservation angular momentum gravity satellite kepler impulse skater'],
 };
-const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro', 'prin', 'tumble', 'balance', 'move3', 'pappus', 'torsion', 'along', 'rod3', 'spins', 'twist', 'smack', 'change', 'circle', 'burst3', 'governor', 'collider']);
+const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro', 'prin', 'tumble', 'balance', 'move3', 'pappus', 'torsion', 'along', 'rod3', 'spins', 'twist', 'smack', 'change', 'circle', 'burst3', 'governor', 'collider', 'bend3', 'plate']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
   ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'under', 'solid', 'turned', 'pappus', 'mass', 'moved', 'collider', 'prin']]]],
   ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'given', 'curve', 'polar', 'path', 'aim', 'haul']], ['Space and Moving Observers', ['motion3', 'move3', 'spins', 'rod3', 'rel', 'probe', 'ride']], ['Machines That Turn', ['planar', 'duo', 'linkage', 'guides', 'slotrod', 'gears', 'belt']]]],
-  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'band', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine', 'hoist']], ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'rest', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge', 'wobble', 'tongs', 'sprung']], ['Fluids at Rest', ['fluid', 'hatch']]]],
+  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'band', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine', 'hoist']], ['Beams and Cables', ['beam', 'girder', 'pinned', 'spread', 'plate', 'within', 'bend3', 'shaft', 'extra', 'clad', 'hang', 'drape']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'rest', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge', 'wobble', 'tongs', 'sprung']], ['Fluids at Rest', ['fluid', 'hatch', 'bulge']]]],
   ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn', 'vary', 'fade', 'drag', 'carry']], ['Turning and Rolling', ['spin', 'governor', 'roll', 'pull', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Springs and Vibrations', ['vibe', 'shake', 'bob', 'gaps', 'afloat', 'utube', 'unsprung', 'oil', 'torsion', 'pair']], ['Lagrange and Hamilton', ['quick', 'lagr', 'phase', 'slow']], ['Orbits and Many Bodies', ['globe', 'swap', 'duet', 'tug', 'hoop', 'cent', 'bodies']]]],
   ['Conservation Laws', 'What stays the same?', [['Mass in Motion', ['flow', 'rocket', 'stream', 'sprinkler']], ['Energy, Work, and Power', ['power', 'field', 'springs', 'collar', 'pan']], ['Linear Momentum', ['pieces', 'aboard', 'burst3', 'collision', 'scatter', 'cradle', 'ballistic', 'piledrive', 'hit']], ['Angular Momentum', ['orbit', 'whirl', 'change', 'offhit', 'smack', 'letgo']]]],
   ['Game Physics', 'How does an engine fake it?', []],
@@ -4576,7 +4614,7 @@ const COURSES = { // textbook order
   statics: [
     ['Math Tools', ['coords', 'coords3', 'rays', 'planes', 'centers']],
     ['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'band', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine', 'hoist']],
-    ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'rest', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'under', 'solid', 'turned', 'pappus', 'mass', 'moved', 'collider', 'fluid', 'hatch']], ['Virtual Work and Stability', ['nudge', 'wobble', 'tongs', 'sprung']]],
+    ['Beams and Cables', ['beam', 'girder', 'pinned', 'spread', 'plate', 'within', 'bend3', 'shaft', 'extra', 'clad', 'hang', 'drape']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'rest', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'under', 'solid', 'turned', 'pappus', 'mass', 'moved', 'collider', 'fluid', 'hatch', 'bulge']], ['Virtual Work and Stability', ['nudge', 'wobble', 'tongs', 'sprung']]],
   dynamics: [
     ['Motion of a Particle', ['line', 'given', 'curve', 'path', 'aim', 'polar', 'motion3', 'rel', 'haul', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'vary', 'fade', 'drag', 'power', 'field', 'springs', 'collar', 'pan']], ['Impulse and Momentum', ['pieces', 'aboard', 'burst3', 'collision', 'scatter', 'cradle', 'ballistic', 'piledrive', 'hit', 'orbit', 'whirl', 'change', 'offhit', 'smack', 'flow', 'rocket', 'stream', 'sprinkler']],
     ['Rigid Bodies in Motion', ['planar', 'duo', 'linkage', 'guides', 'slotrod', 'gears', 'belt', 'ride', 'probe', 'move3', 'spins', 'rod3', 'carry', 'spin', 'governor', 'roll', 'pull', 'letgo', 'prin', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Vibrations', ['vibe', 'shake', 'bob', 'gaps', 'afloat', 'utube', 'unsprung', 'oil', 'torsion', 'pair']], ['Gravity and Orbits', ['globe', 'swap', 'duet', 'tug', 'hoop']], ['Modern Methods', ['quick', 'lagr', 'phase', 'slow', 'cent', 'bodies']]],
@@ -4756,12 +4794,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Truss", "", "A frame of straight members joined at their ends and loaded only at the joints, so each member is a two-force member.", ["truss", "frame", "space"], "bridge joints"],
     ["Zero-Force Member", "", "A truss member that carries nothing under the present load. It may still keep another member from buckling, or carry a load that moves.", ["frame"], "truss"],
     ["Method of Joints", "", "Solving a truss one joint at a time, with the forces at each joint adding up to zero.", ["truss", "frame"], "truss"],
-    ["Method of Sections", "", "Cutting a truss in two and balancing one side, to find a member’s force without solving every joint.", ["frame", "within", "shaft"], "truss cut"],
+    ["Method of Sections", "", "Cutting a truss in two and balancing one side, to find a member’s force without solving every joint.", ["frame", "within", "shaft", "bend3"], "truss cut"],
     ["Statically Determinate", "", "Having just enough supports and members that balance alone gives every force. With more, the answer depends on how the parts stretch and bend. With fewer, it can move.", ["frame", "girder"], "unstable"],
-    ["Distributed Load", "w", "A load spread along a length, in N/m or lbf/ft. It acts like one force, equal to the area of the load diagram, through that area’s centroid.", ["girder", "hang", "spread"], "beam uniform"],
-    ["Shear Force", "V", "The force inside a beam that keeps one side of a cut from sliding past the other.", ["beam", "girder", "within"], "beam diagram"],
-    ["Bending Moment", "M", "The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.", ["beam", "girder", "within"], "beam diagram"],
-    ["Catenary", "", "The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.", ["hang"], "cable parabola sag"],
+    ["Distributed Load", "w", "A load spread along a length, in N/m or lbf/ft. It acts like one force, equal to the area of the load diagram, through that area’s centroid.", ["girder", "hang", "spread", "drape", "plate"], "beam uniform"],
+    ["Shear Force", "V", "The force inside a beam that keeps one side of a cut from sliding past the other.", ["beam", "girder", "within", "bend3", "pinned"], "beam diagram"],
+    ["Bending Moment", "M", "The moment inside a beam that keeps it from folding at a cut. Where it is largest, the beam works hardest.", ["beam", "girder", "within", "bend3", "pinned"], "beam diagram"],
+    ["Catenary", "", "The curve of a cable that hangs under its own weight. If the load is spread evenly along the level instead, as on many bridges, the curve is a parabola.", ["hang", "drape"], "cable parabola sag"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["incline", "turn"], "contact"],
     ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["incline", "grip", "stack", "contact", "wedges", "shoe", "cone", "tip", "belt", "pull", "vary"], "static kinetic slip"],
     ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["incline", "grip", "stack", "hoist", "rest"], "mu static kinetic"],
@@ -4772,14 +4810,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Impending Motion", "", "The last moment before something slips. Only then is friction at its limit, μs N, and only at the places that are about to slip.", ["contact", "stack", "wedges"], "about to slip verge static friction limit"],
     ["Uniform Wear", "", "A way to treat a clutch or bearing that has worn in. The parts farther from the shaft move faster and wear more, until the pressure times the radius is the same everywhere.", ["cone"], "pressure clutch bearing collar"],
     ["Tipping", "tan θ = b / h", "A body tips when its support would have to push from outside the base. A block on a ramp tips when its weight points past the lower corner. It slides first if that takes less.", ["tip", "grip", "carry"], "rollover overturn stability topple base"],
-    ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["fluid", "flow", "hatch"], "fluid pascal psi hydrostatic"],
+    ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["fluid", "flow", "hatch", "plate", "bulge"], "fluid pascal psi hydrostatic"],
     ["Density", "ρ", "Mass per volume. Fresh water is about 1,000 kg/m³, 62.4 lbm/ft³, or 1.94 slug/ft³.", ["fluid", "flow", "afloat", "utube", "turned"], "mass volume rho"],
     ["Specific Weight", "γ", "Weight per volume: ρ g. Fresh water is about 9.81 kN/m³, or 62.4 lbf/ft³.", ["fluid"], "gamma density"],
-    ["Center of Pressure", "", "The point where the whole push of a fluid on a surface seems to act. On an upright gate it is below the centroid, because deeper water pushes harder.", ["fluid", "hatch"], "centre hydrostatic gate"],
+    ["Center of Pressure", "", "The point where the whole push of a fluid on a surface seems to act. On an upright gate it is below the centroid, because deeper water pushes harder.", ["fluid", "hatch", "plate", "bulge"], "centre hydrostatic gate"],
+    ["Middle Third", "", "The part of a footing where a load can stand without lifting an edge. Along one side, it is the middle third of the length. With both sides together, it is a diamond.", ["plate"], "kern eccentric footing uplift soil pressure"],
     ["Buoyancy", "", "The upward push of a fluid on a body in it, equal to the weight of the fluid pushed aside.", [], "float archimedes"],
     ["Virtual Work", "", "A test for balance: imagine a tiny movement, and add up the work of every force. If the total is zero for every movement the parts allow, the body is in equilibrium.", ["nudge", "lagr", "tongs"], "energy method"],
     ["Stable Equilibrium", "", "Balance that comes back after a nudge, like a ball in a bowl. A ball on a hilltop is in balance too, but it is unstable.", ["nudge", "sprung", "afloat", "wobble", "rest"], "stability potential energy"],
-    ["Statically Indeterminate", "", "Having more supports or members than balance alone can solve for. How the parts stretch and bend supplies the missing equations.", ["extra", "frame", "girder"], "redundant support compatibility hyperstatic"],
+    ["Statically Indeterminate", "", "Having more supports or members than balance alone can solve for. How the parts stretch and bend supplies the missing equations.", ["extra", "frame", "girder", "clad", "pinned"], "redundant support compatibility hyperstatic"],
+    ["Thermal Stress", "", "The stress in a part that wants to grow or shrink as its temperature changes, but is held back. A part that is free to grow has none.", ["clad"], "temperature heat expansion cold gap"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
     ["Dynamics", "", "The study of bodies in motion and the forces that change it. Kinetics is the part about forces.", ["build", "spin"], "kinetics"],
@@ -4809,7 +4849,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Nutation", "", "The quick nodding of a spinning body’s axis on top of its slow precession.", ["tumble", "gyro"], "gyroscope top wobble"],
     ["Euler’s Equations", "", "The rule for how a rigid body turns, written along its own principal axes. They show why a spin about the middle axis isn’t steady.", ["tumble", "balance", "twist"], "rigid body rotation moment 3d"],
     ["Static and Dynamic Balance", "", "A wheel in static balance has its center of mass on the axle. In dynamic balance, its mass is also spread so that the axle isn’t rocked when it spins.", ["balance"], "shake unbalance rotor wheel weights"],
-    ["Torsional Stiffness", "k_t", "The moment it takes to twist a shaft or a wire by one radian.", ["torsion"], "spring shaft twist vibration"],
+    ["Torsional Stiffness", "k_t", "The moment it takes to twist a shaft or a wire by one radian.", ["torsion", "clad"], "spring shaft twist vibration"],
     ["Compound Pendulum", "", "A swinging body whose mass is spread out, not gathered in one small ball. Its period depends on its moment of inertia about the pivot.", ["torsion", "hit"], "physical pendulum"],
     ["Calculus of Variations", "", "Finding the best whole path or shape, not just the best number, by asking that a tiny change anywhere along it makes no difference at first.", ["quick"], "euler lagrange functional brachistochrone"],
     ["Lagrangian", "L", "Kinetic energy minus potential energy. Lagrange’s equations turn it into the motion, with no need for forces that do no work.", ["lagr", "quick"], "lagrange energy method"],
@@ -20077,6 +20117,611 @@ kindScene({
     ['The tension is the stiffness times the stretch, and never below 0.', 'If something moves, try energy instead of forces.'],
     ['Only the sideways part of each tension counts: T y / ℓ.', 'If the band starts out stretched, some energy stays in it.'],
     ['Is the band longer than it was? It must be, to pull.', 'Double the force. If y doubled too, something is wrong.'],
+  ],
+});
+/* ===== Cables with uneven loads: the solver =====
+   A light cable hangs from A at (0, 0) and B at (L, d) and carries a load that changes along the level. Its own weight has to be a small part, or be counted in the load.
+   Cut the cable anywhere: the level part of the pull, T₀, is the same all along. So moments give y = d x / L − M(x) / T₀, where M(x) is the bending moment that a plain level beam would feel under the same load. The cable is that beam's moment diagram, upside down.
+   ramp: the load changes in a straight line from w₁ at A to w₂ at B. bowl: w₀ at midspan and w₁ at both ends, along a parabola. part: w all along, and more, w₂, from p to q.
+   x is to the right and y is up. Lengths in m, loads in kN per level meter, forces in kN. Nothing here draws. */
+const Swag = {
+  /* the load at x, all the load from A to x, and that load's turning effect about x */
+  load(v, k, x) {
+    const L = v.L; if (k === 'ramp') { const s = (v.w2 - v.w1) / L; return [v.w1 + s * x, v.w1 * x + s * x * x / 2, v.w1 * x * x / 2 + s * x ** 3 / 6]; }
+    if (k === 'bowl') { const c = v.w1 - v.w0, t = x / L; /* (2t − 1)² = 1 − 4t + 4t² */ return [v.w0 + c * (2 * t - 1) ** 2, v.w0 * x + c * L * t * (1 - 2 * t + 4 * t * t / 3), v.w0 * x * x / 2 + c * L * L * t * t * (1 / 2 - 2 * t / 3 + t * t / 3)]; }
+    const m = a => Math.max(0, x - a), a = m(v.p), b = m(v.q); return [v.w + (x >= v.p && x <= v.q ? v.w2 : 0), v.w * x + v.w2 * (a - b), v.w * x * x / 2 + v.w2 * (a * a - b * b) / 2];
+  },
+  here(q, x) { const [w, W, m] = this.load(q.v, q.kind, x); let V = q.RA - W, M = q.RA * x - m; if (q.kind === 'bowl') { /* from the middle, so that a middle with no load stays exact */ const s = x - q.v.L / 2, c = (q.v.w1 - q.v.w0) / q.v.L ** 2; V = 0 - q.v.w0 * s - 4 * c * s ** 3 / 3; M = q.Mh - q.v.w0 * s * s / 2 - c * s ** 4 / 3; } const sl = q.v.d / q.v.L - V / q.T0; return { x, w, V, M, y: q.v.d * x / q.v.L - M / q.T0, sl, T: q.T0 * Math.hypot(1, sl) }; },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), L = v.L, no = t => { bad.push(t); return q; };
+    if (k === 'part' && !(v.q > v.p)) return no('The extra load has to end farther along than it starts. Raise q, or lower p.'); if (k === 'part' && v.q > L) return no(`The extra load runs past B. Keep q at ${n4(L, 'm')} m or less.`);
+    const [, W, m] = this.load(v, k, L); if (!(W > 0)) return no('There is no load, so the shape isn’t decided. Give the cable something to carry.');
+    q.W = W; q.RA = m / L; q.RB = W - q.RA; const Mh = q.RA * L / 2 - this.load(v, k, L / 2)[2]; q.Mh = Mh; q.T0 = Mh / v.h;
+    q.A = this.here(q, 0); q.B = this.here(q, L); q.VA = -q.T0 * q.A.sl; q.VB = q.T0 * q.B.sl; q.TA = q.A.T; q.TB = q.B.T; q.Tmax = Math.max(q.TA, q.TB); q.even = W * L / 8 / v.h;
+    /* the slope only grows from A to B, so each of these is crossed at most once */
+    const find = g => { let a = 0, b = L; if (g(a) > 0 || g(b) < 0) return null; for (let i = 0; i < 80; i++) { const c = (a + b) / 2; if (g(c) < 0) a = c; else b = c; } return (a + b) / 2; }; const xl = find(x => this.here(q, x).sl), xd = find(x => -this.here(q, x).V); q.low = xl === null ? null : this.here(q, xl); q.deep = this.here(q, xd ?? L / 2); q.sag = q.deep.M / q.T0;
+    /* a stretch with no load is straight; if it is also level, all of it is lowest */ const lvl = 1e-10 * Math.max(Math.abs(q.A.sl), Math.abs(q.B.sl)); q.flat = k !== 'part' || v.w ? null : v.p > 0 && Math.abs(q.A.sl) < lvl ? [0, v.p] : v.q < L && Math.abs(q.B.sl) < lvl ? [v.q, L] : null; if (q.flat) q.low = this.here(q, (q.flat[0] + q.flat[1]) / 2);
+    const cuts = [...new Set([0, L, ...(k === 'part' ? [v.p, v.q] : [])])].sort((a, b) => a - b), G = [[0, 128 / 225], [0.5384693101056831, 0.47862867049936647], [0.9061798459386640, 0.23692688505618908]]; let len = 0; for (let i = 0; i + 1 < cuts.length; i++) { const h = (cuts[i + 1] - cuts[i]) / 60; for (let j = 0; j < 60; j++) { const c = cuts[i] + h * (j + 0.5); for (const [z, u] of G) for (const s of z ? [-1, 1] : [1]) len += u * h / 2 * Math.hypot(1, this.here(q, c + s * z * h / 2).sl); } } q.len = len; q.chord = Math.hypot(L, v.d);
+    q.pts = [...new Set([...cuts, ...Array.from({ length: 121 }, (_, i) => L * i / 120)])].sort((a, b) => a - b).map(x => this.here(q, x)); q.wm = Math.max(...q.pts.map(p => p.w));
+    q.say = `The level part of the pull is ${n4(q.T0)} kN all along. The cable pulls hardest at ${Math.abs(q.TA - q.TB) < 1e-9 * q.Tmax ? 'both ends' : q.TA > q.TB ? 'A' : 'B'}, with ${n4(q.Tmax)} kN.`; q.ok = true; return q;
+  },
+};
+const DRP_KEY = 'mol:drape';
+const DRP_KINDS = { ramp: 'The load grows from one end to the other', bowl: 'The load is different in the middle', part: 'More load on one part' };
+const DRP_G = [['L', 'Span, from A to B, L', 0.1, 10000, 'm'], ['d', 'B is higher than A by, d', -5000, 5000, 'm'], ['h', 'Sag at midspan, below the line AB, h', 0.001, 5000, 'm']], DRP_W = (f, t) => [f, t, 0, 100000, 'kN/m'];
+const DRP_FIELDS = {
+  ramp: [...DRP_G, DRP_W('w1', 'Load at A, w₁'), DRP_W('w2', 'Load at B, w₂')],
+  bowl: [...DRP_G, DRP_W('w0', 'Load at midspan, w₀'), DRP_W('w1', 'Load at both ends, w₁')],
+  part: [...DRP_G, DRP_W('w', 'Load all along, w'), DRP_W('w2', 'Extra load on one part, w₂'), ['p', 'The extra load starts at x = p', 0, 10000, 'm'], ['q', 'It ends at x = q', 0, 10000, 'm']],
+};
+const DRP_STARTS = {
+  drift: ['Snow that drifted toward one end', () => kindState('ramp', { L: 30, d: 0, h: 3, w1: 1, w2: 4 })],
+  wedge: ['A load that grows from nothing', () => kindState('ramp', { L: 24, d: 0, h: 4, w1: 0, w2: 6 })],
+  climb: ['One end higher, and less load up there', () => kindState('ramp', { L: 40, d: 8, h: 5, w1: 5, w2: 2 })],
+  towers: ['A deck that is heavier near the towers', () => kindState('bowl', { L: 120, d: 0, h: 12, w0: 20, w1: 50 })],
+  lights: ['Lights bunched in the middle', () => kindState('bowl', { L: 16, d: 0, h: 1.2, w0: 0.3, w1: 0.05 })],
+  slope: ['A steep pipe bridge', () => kindState('bowl', { L: 50, d: 20, h: 3, w0: 4, w1: 8 })],
+  train: ['A train on half of a light bridge', () => kindState('part', { L: 80, d: 0, h: 8, w: 6, w2: 12, p: 0, q: 40 })],
+  crowd: ['A crowd in the middle of a footbridge', () => kindState('part', { L: 36, d: 0, h: 2.4, w: 1.5, w2: 4, p: 14, q: 22 })],
+};
+/* ===== Cables with uneven loads: the scene ===== */
+const Draper = kindStore(DRP_KEY, DRP_STARTS, DRP_FIELDS, 'drift', 'uneven_cable');
+kindScene({
+  id: 'drape', topic: 'Cables With Uneven Loads', title: 'What shape does the cable take?', short: 'Cables With Uneven Loads', specName: 'uneven_cable', noGrid: true, insetHeight: 230,
+  store: Draper, solver: Swag, pre: 'dp', starts: DRP_STARTS, fields: DRP_FIELDS, kinds: DRP_KINDS, toolTips: { move: 'Drag the pink ring to change the sag, or change a value below' }, notes: ['rigid-eq'],
+  family: 'a light cable between two supports that carries a load that changes along the level: along a straight line, along a parabola, or with more on one part', signs: 'A is at (0, 0), x is to the right, and y is up; the load is for each level meter; the supports’ pulls on the cable are positive outward and upward',
+  questions: ['Why is the level part of the pull the same all along?', 'Where does the cable pull the hardest?', 'What does a cable have in common with a beam?'],
+  look: {
+    ramp: ['Is the lowest point nearer to the light end or the heavy end?', 'Which end pulls harder?', 'Cut the sag in half. What happens to the pull?'],
+    bowl: ['Move the load from the middle to the ends. Does the cable get more pointed, or flatter in the middle?', 'With the same total load, which shape pulls harder?', 'Raise B. Is there still a lowest point between the supports?'],
+    part: ['Where is the cable straightest?', 'Slide the extra load toward one end. Which way does the lowest point go?', 'Set the load all along to 0. What shape do the empty parts take?'],
+  },
+  idea: {
+    ramp: 'Nothing pushes the cable sideways between its ends, so the level part of its pull, T₀, is the same everywhere. A cable can’t hold a bending moment. So at every cut, T₀ times the sag has to equal the bending moment that a level beam would feel there. The cable hangs in the shape of that beam’s moment diagram, upside down.',
+    bowl: 'The cable curves the most where the load is the heaviest: y″ = w / T₀. A load that is heavier at the ends leaves the middle flatter than a parabola. A load that is heavier in the middle makes it more pointed. The moment diagram of a level beam gives the shape either way.',
+    part: 'Take the supports’ upward forces from a plain level beam first. Then add up the load from A. Where the extra load sits, the cable curves more. Between loads it runs almost straight. T₀ comes from the one place where you know the sag.',
+  },
+  pad: narrow => ({ l: narrow ? 44 : 66, r: narrow ? 44 : 66, t: narrow ? 186 : 190, b: narrow ? 90 : 120 }),
+  bounds(S) { const r = S.r, v = S.w.v; if (!r.ok) return { x0: 0, x1: v.L, y0: -v.L / 2, y1: 0 }; const lo = Math.min(...r.pts.map(p => p.y)), hi = Math.max(0, v.d), m = Math.max(0, 0.12 * v.L - (hi - lo)); return { x0: 0, x1: v.L, y0: lo - m, y1: hi }; },
+  handles(S) { const v = S.w.v; if (!S.r.ok) return []; return [{ id: 'h', x: v.L / 2, y: v.d / 2 - v.h, start: () => Draper.mark(), end: () => Draper.endDrag(), drag: (x, y) => Draper.nudge('h', Math.max(0.001, +(Units.snap(v.d / 2 - y, gridStep(v.h * 4))).toPrecision(6))) }]; },
+  engine() { return 'Built-in solver · T₀ times the sag is a beam’s bending moment · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, G = pen2(D, lab), X = G.X, Y = G.Y, n = (x, u) => num(x, 3, u), small = View.w < 560, L = v.L; if (!r.ok) return;
+    const post = (x, y) => { D.linePx(X(x), Y(y), X(x), Math.min(View.h, Y(Math.min(0, v.d, r.low ? r.low.y : 0)) + 46), alpha(C.ink, 0.4), 6); D.dotPx(X(x), Y(y), 6, C.ink); }; post(0, 0); post(L, v.d);
+    /* the load, over the supports: its height follows w */ const base = Y(Math.max(0, v.d)) - 18, H = 42, h = w => w / r.wm * H, c = D.ctx, col = C.load, P = []; r.pts.forEach((p, i) => { const jump = k === 'part' && (p.x === v.p || p.x === v.q); if (jump) { const a = v.w, b = v.w + v.w2; P.push(...(p.x === v.p ? [[p.x, a], [p.x, b]] : [[p.x, b], [p.x, a]])); } else P.push([p.x, p.w]); }); D.poly([[View.wx(X(0)), View.wy(base)], ...P.map(([x, w]) => [x, View.wy(base - h(w))]), [View.wx(X(L)), View.wy(base)]], { fill: alpha(col, 0.16), stroke: col, w: 1.6 });
+    const m = Math.max(6, Math.min(16, Math.round((X(L) - X(0)) / 34))); for (let i = 0; i <= m; i++) { const x = L * i / m, w = h(Swag.load(v, k, x)[0]); if (w > 9) D.arrowPx(X(x), base - w, X(x), base - 1, alpha(col, 0.75), 1.5, 6); }
+    const wt = (x, w, al) => { const near = Swag.load(v, k, al === 'left' ? Math.min(L, x + 70 / View.s) : al === 'right' ? Math.max(0, x - 70 / View.s) : x)[0]; if (w > 0 || k !== 'part') G.tag(X(x), base - h(k === 'part' ? w : Math.max(w, near)) - 11, st >= 3 ? `${n(w, 'kN/m')} kN/m` : '', col, al); }; if (k === 'ramp') { wt(0, v.w1, 'left'); wt(L, v.w2, 'right'); } else if (k === 'bowl') { wt(L / 2, v.w0, 'center'); if (!small) { wt(0, v.w1, 'left'); wt(L, v.w1, 'right'); } } else wt((v.p + v.q) / 2, v.w + v.w2, v.p + v.q < 0.4 * L ? 'left' : v.p + v.q > 1.6 * L ? 'right' : 'center'); if (st < 3) G.tag(X(L / 2), base - H - 13, 'load, spread along the level', col);
+    if (st >= 1) { D.line(0, 0, L, v.d, alpha(C.ink, 0.45), 1.3, [6, 5]); D.line(L / 2, v.d / 2, L / 2, v.d / 2 - v.h, C['ink-2'], 1.3); if (Y(v.d / 2 - v.h) - Y(v.d / 2) > 20) G.tag(X(L / 2) + 8, Y(v.d / 2 - v.h / 2), 'h', C['ink-2'], 'left'); }
+    for (let i = 1; i < r.pts.length; i++) D.line(r.pts[i - 1].x, r.pts[i - 1].y, r.pts[i].x, r.pts[i].y, C.tension, 3.4); G.tag(X(0) - 10, Y(0) + 18, 'A', C.ink, 'right'); G.tag(X(L) + 10, Y(v.d) + 18, 'B', C.ink, 'left');
+    if (st >= 2) { const len = small ? 34 : 52; [[0, 0, r.A, -1, 'T_A', r.TA], [L, v.d, r.B, 1, 'T_B', r.TB]].forEach(([x, y, p, s, t, T]) => { const l = Math.max(18, len * T / r.Tmax), u = [s / Math.hypot(1, p.sl), s * p.sl / Math.hypot(1, p.sl)], a = [X(x), Y(y)], b = [a[0] + u[0] * l, a[1] - u[1] * l]; D.arrowPx(...a, ...b, C.react, 3.2, 10); G.tag(X(x) - s * 4, Y(Math.min(0, v.d, r.low ? r.low.y : 0)) + 62, st >= 3 ? `${t === 'T_A' ? 'A' : 'B'} pulls ${n(T, 'kN')} kN` : t === 'T_A' ? 'T at A' : 'T at B', C.react, s < 0 ? 'left' : 'right'); });
+      if (r.low) { D.dotPx(X(r.low.x), Y(r.low.y), 5, C.tension); const near = Math.abs(X(r.low.x) - X(L / 2)) < 60; G.tag(X(r.low.x) + (near ? 16 : 0), Y(r.low.y) + 18, st >= 3 ? `lowest: ${n(r.T0, 'kN')} kN` : 'lowest point: T₀', C.tension, near ? 'left' : 'center'); } }
+  },
+  inset(S, c, wd, h) {
+    const r = S.r; if (!r.ok) { c.font = FONT.ui(12, 600); c.fillStyle = C['ink-3']; c.textBaseline = 'top'; c.fillText('The graphs appear when the cable can be solved.', 0, 6); return; } const at = r.low || r.deep;
+    barGraphs(c, wd, h, S.w.v.L, at.x, [['Pull in the cable, T', 'kN', C.tension, r.pts.map(p => [p.x, p.T]), at.T], ['A level beam’s bending moment, M', 'kN·m', C.mom, r.pts.map(p => [p.x, p.M]), at.M]]);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), q = 'kN/m', u = z => `${n(z, q)} kN/m`, load = k === 'ramp' ? `It carries a load that goes in a straight line from ${u(v.w1)} at A to ${u(v.w2)} at B.` : k === 'bowl' ? `It carries ${u(v.w0)} at midspan and ${u(v.w1)} at both ends, along a parabola.` : `It carries ${u(v.w)} all along, and ${u(v.w2)} more from ${n(v.p, 'm')} m to ${n(v.q, 'm')} m from A.`;
+    return `A light cable hangs between A and B, ${n(v.L, 'm')} m apart${v.d ? `. B is ${n(Math.abs(v.d), 'm')} m ${v.d > 0 ? 'higher' : 'lower'} than A` : ' at the same height'}. ${load} At midspan, the cable is ${n(v.h, 'm')} m below the straight line from A to B. How hard does it pull, and what is its shape?`;
+  },
+  _ask: () => ({ given: 'The supports, the load, and the sag at midspan', find: 'The pull in the cable, its lowest point, and its length', assume: 'The cable bends freely, and the load hangs from it, spread along the level, not along the cable. The cable’s own weight is small, or part of the load' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n, fig } = figs(st), N = 400, L = v.L, sum = f => { let s = 0; const cuts = k === 'part' ? [0, v.p, v.q, L] : [0, L]; for (let j = 0; j + 1 < cuts.length; j++) { const h = (cuts[j + 1] - cuts[j]) / N; for (let i = 0; i < N && h; i++) { const x = cuts[j] + h * (i + 0.5); s += f(x) * h; } } return s; }, w = x => Swag.load(v, k, x)[0], W = sum(w), MB = sum(x => w(x) * (L - x)), z = flat0(r.VA, r.W), zb = flat0(r.VB, r.W);
+    const total = { ramp: 'W = ½ (w_1 + w_2) L', bowl: 'W = (2 w_0 + w_1) L / 3', part: 'W = w L + w_2 (q − p)' }[k], beam = { ramp: 'R_A = (2 w_1 + w_2) L / 6', bowl: 'R_A = W / 2', part: 'R_A L = ½ w L² + w_2 (q − p) (L − ½ (p + q))' }[k], mid = { ramp: 'M_{mid} = (w_1 + w_2) L² / 16', bowl: 'M_{mid} = (5 w_0 + w_1) L² / 48', part: 'M_{mid} = R_A L / 2 − (load left of midspan) (its distance)' }[k];
+    return { rows: [['T_0', n(r.T0, 'kN'), 'kN, the level part, the same all along'], ['T_A', n(r.TA, 'kN'), 'kN at A'], ['T_B', n(r.TB, 'kN'), 'kN at B'], ['up at A', n(z, 'kN'), 'kN'], ['up at B', n(zb, 'kN'), 'kN'], ['lowest point', r.flat ? `${n(r.flat[0], 'm')} to ${n(r.flat[1], 'm')}` : r.low ? n(flat0(r.low.x, L), 'm') : '—', r.flat ? `m from A: this empty stretch is level, ${n(Math.abs(flat0(r.low.y, L)), 'm')} m ${r.low.y > 0 ? 'above' : 'below'} A` : r.low ? `m from A, ${n(Math.abs(flat0(r.low.y, L)), 'm')} m ${r.low.y > 0 ? 'above' : 'below'} A` : 'none between A and B: it only rises or only falls'], ['deepest below AB', n(r.sag, 'm'), `m, at ${n(r.deep.x, 'm')} m from A`], ['length', n(r.len, 'm'), 'm of cable'], ['an even load would pull', n(r.even, 'kN'), 'kN for T₀, with the same total and sag']],
+      eqs: fig(total, r.W, 'kN', 'the whole load') + fig(beam, r.RA, 'kN', 'up at A, for a level beam', 'moments about B') + fig(mid, r.Mh, 'kN·m', 'the beam’s bending moment at midspan') + fig('T_0 = M_{mid} / h', r.T0, 'kN', 'a cable holds no moment', 'the sag is known here') + eqRow('y = d x / L − M(x) / T_0', 'the shape', 'the moment diagram, upside down') + eqRow('dy/dx = d / L − V(x) / T_0', go ? `${n(flat0(r.A.sl, 1), '1')} at A, ${n(flat0(r.B.sl, 1), '1')} at B` : 'the slope', 'V is the beam’s shear force') + fig('T = T_0 √(1 + (dy/dx)²)', r.Tmax, 'kN', 'largest at the steeper end', Math.abs(r.TA - r.TB) < 1e-9 * r.Tmax ? 'at both ends' : r.TA > r.TB ? 'at A' : 'at B') + fig('s = ∫ √(1 + (dy/dx)²) dx', r.len, 'm', 'the length', 'added up in small pieces'),
+      check: checkRow('up at A + up at B − (strips of load)', (r.VA + r.VB - W) / r.W, 1e-4, 'as a part of the load') + checkRow('moments about B, with strips', (r.VA * L + r.T0 * v.d - MB) / (r.W * L), 1e-4, 'as a part of W L') + checkRow('T_A² − T_0² − (up at A)²', (r.TA ** 2 - r.T0 ** 2 - r.VA ** 2) / r.TA ** 2, 1e-9, 'as a part of T_A²') };
+  },
+  _answers(r) { const f = sig7; return { level_pull_kN: f(r.T0), pull_at_A_kN: f(r.TA), pull_at_B_kN: f(r.TB), up_at_A_kN: f(r.VA), up_at_B_kN: f(r.VB), ...(r.flat ? { level_stretch_m: r.flat.map(f) } : {}), lowest_point_m: r.low ? [f(r.low.x), f(r.low.y)] : null, length_m: f(r.len) }; },
+  hints: [
+    ['Hold a chain by its ends, and hang something near one end. Where does it bend the most?', 'Does anything push the cable sideways between its ends?'],
+    ['Cut the cable, and look at the part from A to the cut. Which forces act on it?', 'The level part of the pull is the same at every cut.'],
+    ['Find the bending moment at midspan of a level beam under the same load.', 'Divide it by the sag there to get T₀.'],
+    ['Is the cable steepest at the end that pulls hardest?', 'Make the load even. Do you get w L² / (8 h)?'],
+  ],
+});
+/* ===== Forces inside curved and 3D beams: the solver =====
+   A bar is built into a wall at O and carries a load at its free end, and maybe its own weight, w on each meter of its length. Cut it anywhere, and look at the outer part. Whatever pushes on that part has to come through the cut:
+   N along the bar (positive pulls), V across it, a bending moment M_b, and a torque T about the bar's own line.
+   pipe: three straight legs, a along x, then b along y, then c along z. bow: part of a level circle that leaves the wall along x and bends toward y.
+   x points out from the wall, z is up. Lengths in m, forces in kN, moments in kN·m. Nothing here draws. */
+const Elbow = {
+  /* the place s meters along the bar, and which way the bar runs there: just before a corner, or just after it */
+  spot(q, s, after = true) {
+    if (q.kind === 'bow') { const a = s / q.v.R; return { p: [q.v.R * Math.sin(a), q.v.R * (1 - Math.cos(a)), 0], t: [Math.cos(a), Math.sin(a), 0], leg: 0 }; }
+    let i = 0; while (i < q.legs.length - 1 && (after ? s >= q.legs[i].s1 : s > q.legs[i].s1)) i++; const g = q.legs[i]; return { p: V3.add(g.p, V3.mul(g.t, s - g.s0)), t: g.t, leg: i };
+  },
+  /* everything that comes through the cut at s, as the outer part's push on the inner part */
+  cut(q, s, after = true) {
+    const at = this.spot(q, s, after), { p, t } = at, w = q.v.w; let F = q.F.slice(), M = V3.cross(V3.sub(q.end, p), q.F);
+    const more = (W, c) => { F = V3.add(F, [0, 0, -W]); M = V3.add(M, V3.cross(V3.sub(c, p), [0, 0, -W])); };
+    if (w) { if (q.kind === 'bow') { const R = q.v.R, a = s / R, f = q.S / R; if (f > a) more(w * R * (f - a), [R * (Math.cos(a) - Math.cos(f)) / (f - a), R * (1 - (Math.sin(f) - Math.sin(a)) / (f - a)), 0]); } else for (const g of q.legs) { const u = Math.max(s, g.s0); if (u < g.s1) more(w * (g.s1 - u), V3.add(g.p, V3.mul(g.t, (u + g.s1) / 2 - g.s0))); } }
+    const N = V3.dot(F, t), T = V3.dot(M, t), Vv = V3.sub(F, V3.mul(t, N)), Mv = V3.sub(M, V3.mul(t, T)); return { s, ...at, F, M, N, T, Vv, V: V3.len(Vv), Mv, Mb: V3.len(Mv) };
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u);
+    if (k === 'bow') { q.S = v.R * v.ph * Math.PI / 180; q.F = [0, 0, 0 - v.P]; q.legs = [{ s0: 0, s1: q.S }]; }
+    else { q.legs = []; let p = [0, 0, 0], s = 0; [['a', 0], ['b', 1], ['c', 2]].forEach(([f, i]) => { const l = Math.abs(v[f]); if (!l) return; const t = [0, 0, 0]; t[i] = Math.sign(v[f]); q.legs.push({ p, t, s0: s, s1: s + l, l }); p = V3.add(p, V3.mul(t, l)); s += l; }); q.S = s; q.F = [v.Fx, v.Fy, v.Fz]; }
+    if (!V3.len(q.F) && !v.w) { bad.push('Nothing pushes on the bar. Give it a force or a weight.'); return q; }
+    q.end = this.spot(q, q.S, false).p; q.s = q.S * v.cut / 100; const turn = q.legs.find(g => g.s0 > 0 && Math.abs(q.s - g.s0) < 1e-9 * q.S); if (turn) q.s = turn.s0; q.corner = !!turn; q.c = this.cut(q, q.s); q.O = this.cut(q, 0); const z = x => (x === 0 ? 0 : -x); q.RO = q.O.F.map(z); q.MO = q.O.M.map(z);
+    q.pts = q.legs.flatMap(g => Array.from({ length: 121 }, (_, i) => this.cut(q, i === 120 ? g.s1 : g.s0 + (g.s1 - g.s0) * i / 120, i < 120)));
+    /* the largest of each: look closer around the best point of the list */ const most = f => { let j = 0; q.pts.forEach((p, i) => { if (f(p) > f(q.pts[j]) * (1 + 1e-12)) j = i; }); let best = q.pts[j], g = q.legs.find(l => best.s >= l.s0 && best.s <= l.s1), h = (g.s1 - g.s0) / 120, a = Math.max(g.s0, best.s - h), b = Math.min(g.s1, best.s + h); if (q.kind !== 'bow' && (best.s === g.s0 || best.s === g.s1)) return best; for (let i = 0; i < 60; i++) { const c = a + (b - a) / 3, d = b - (b - a) / 3; if (f(this.cut(q, c)) < f(this.cut(q, d))) a = c; else b = d; } const c = this.cut(q, (a + b) / 2, false); return f(c) > f(best) ? c : best; };
+    q.mB = most(p => p.Mb); q.mT = most(p => Math.abs(p.T)); q.size = Math.max(V3.len(q.F), q.O.V, Math.abs(q.O.N)); const tw = Math.abs(q.mT.T) > 1e-9 * q.size * q.S;
+    q.say = `${q.corner ? 'Just past the corner' : 'At the cut'}, the bar carries a bending moment of ${n4(flat0(q.c.Mb, q.size * q.S))} kN·m and ${flat0(q.c.T, q.size * q.S) ? `a torque of ${n4(Math.abs(q.c.T))} kN·m` : 'no torque'}. ${tw ? '' : 'Nothing twists this bar anywhere. '}The bending is largest ${q.mB.s < 1e-9 * q.S ? 'at the wall' : `${n4(q.mB.s, 'm')} m from the wall, measured along the bar`}, at ${n4(q.mB.Mb)} kN·m.`; q.ok = true; return q;
+  },
+};
+const BN3_KEY = 'mol:bend3';
+const BN3_KINDS = { pipe: 'A bar with square corners', bow: 'A level curve, loaded from above' };
+const BN3_W = ['w', 'Weight of each meter of the bar, w', 0, 100000, 'kN/m'], BN3_C = ['cut', 'Cut, as a part of the way from the wall', 0, 100, '%'];
+const BN3_FIELDS = {
+  pipe: [['a', 'First leg, along x, a', 0.01, 1000, 'm'], ['b', 'Second leg, along y, b', -1000, 1000, 'm'], ['c', 'Third leg, along z, c', -1000, 1000, 'm'], ['Fx', 'Force at the end, x part', -100000, 100000, 'kN'], ['Fy', 'Force at the end, y part', -100000, 100000, 'kN'], ['Fz', 'Force at the end, z part (minus is down)', -100000, 100000, 'kN'], BN3_W, BN3_C],
+  bow: [['R', 'Radius of the curve, R', 0.01, 1000, 'm'], ['ph', 'How far around it goes, φ', 1, 340, '°'], ['P', 'Load at the free end, down, P', -100000, 100000, 'kN'], BN3_W, BN3_C],
+};
+const BN3_STARTS = {
+  bracket: ['A bracket that turns a corner', () => kindState('pipe', { a: 0.8, b: 0.5, c: 0, Fx: 0, Fy: 0, Fz: -2, w: 0, cut: 30 })],
+  crank: ['The handle of a crank', () => kindState('pipe', { a: 0.3, b: 0, c: 0.25, Fx: 0, Fy: 0.4, Fz: 0, w: 0, cut: 50 })],
+  pipe: ['A pipe with three legs', () => kindState('pipe', { a: 1.2, b: 0.9, c: -0.6, Fx: 0.3, Fy: -0.5, Fz: -0.8, w: 0.1, cut: 40 })],
+  sign: ['A sign post, laid on its side', () => kindState('pipe', { a: 4, b: 1.5, c: 0, Fx: 0, Fy: 0, Fz: -0.6, w: 0.2, cut: 0 })],
+  pull: ['Pulled straight out from the wall', () => kindState('pipe', { a: 0.6, b: 0.4, c: 0, Fx: 3, Fy: 0, Fz: 0, w: 0, cut: 80 })],
+  balcony: ['A balcony beam: a quarter circle', () => kindState('bow', { R: 2, ph: 90, P: 5, w: 0, cut: 0 })],
+  rail: ['The same beam, with only its own load', () => kindState('bow', { R: 2, ph: 90, P: 0, w: 3, cut: 50 })],
+  half: ['A half circle', () => kindState('bow', { R: 1.5, ph: 180, P: 2, w: 0, cut: 50 })],
+  loop: ['Almost a full loop', () => kindState('bow', { R: 0.8, ph: 300, P: 0.5, w: 0.2, cut: 40 })],
+};
+/* ===== Forces inside curved and 3D beams: the scene ===== */
+const Bender = kindStore(BN3_KEY, BN3_STARTS, BN3_FIELDS, 'bracket', 'beam_3d');
+kindScene({
+  id: 'bend3', topic: 'Forces Inside Curved and 3D Beams', title: 'Does it bend, or does it twist?', short: 'Forces Inside 3D Beams', specName: 'beam_3d', space: true, insetHeight: 330,
+  store: Bender, solver: Elbow, pre: 'b3', starts: BN3_STARTS, fields: BN3_FIELDS, kinds: BN3_KINDS, toolTips: { move: 'Drag the scene to turn the view, or change a value below' }, notes: ['section-cut', 'rigid-eq'],
+  family: 'a bar built into a wall that turns corners in 3D, or follows part of a level circle, with a force at its free end and its own weight: the axial force, the shear force, the bending moment, and the torque at any cut', signs: 'x points out from the wall and z is up; the forces and moments at a cut are what the outer part does to the inner part; N is positive when it pulls; T is positive when it turns by the right-hand rule about the direction from the wall to the free end',
+  questions: ['Why does a bent bar twist?', 'How do I split a moment into bending and torque?', 'Where is a curved balcony beam worked the hardest?'],
+  look: {
+    pipe: ['Which leg twists, and which one only bends?', 'Point the force along a leg. What is left in that leg?', 'Move the cut past a corner. What do bending and twisting trade?'],
+    bow: ['At the free end, does the bar feel any moment?', 'Go around 180°. Is the bending at the wall large or small?', 'Which grows faster along the curve, the bending or the torque?'],
+  },
+  idea: {
+    pipe: 'Cut the bar, and keep only the outer part. Add up its forces, and add up their moments about the cut, with cross products. Then split both along the bar and across it. Along the bar they are the pull N and the torque T. Across it, they are the shear V and the bending moment. At a square corner, the moment stays the same, but its split changes.',
+    bow: 'The load at the free end has two distances from the cut: one across the bar’s line, and one along it. The distance along the bar’s line gives bending, P R sin θ. The distance across it gives torque, P R (1 − cos θ). A straight bar has no distance across, so it never twists.',
+  },
+  _pts(S) { const r = S.r, v = S.w.v; if (!r.ok) return [[0, 0, 0], [v.a || v.R, v.b || v.R, 0.3 * (v.a || v.R)]]; const m = 0.16 * r.S; return [[0, -m, -m], [0, m, m], ...r.pts.filter((_, i) => i % 12 === 0).map(p => p.p), r.end]; },
+  bounds(S) { return Space.frame(this._pts(S), 1e-3, 0); },
+  handles() { return []; },
+  engine() { return 'Built-in solver · forces and moments of the part past the cut · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, st = o.stage, lab = o.layers.labels, R = Space.R, n = (x, u) => num(x, 3, u);
+    for (const pane of Space.panes()) {
+      const T = pen3(D, pane, lab && pane.key === 'spin'); Space.backdrop(D, pane, { floor: { x0: 0, x1: 0, y0: 0, y1: 0 } }); if (!r.ok) continue; const m = Math.min(0.17 * r.S, 0.42 * R);
+      D.poly([[0, -m, -m], [0, m, -m], [0, m, m], [0, -m, m]].map(T.P), { fill: alpha(C.ink, 0.16), stroke: alpha(C.ink, 0.6), w: 1.4 });
+      const inn = r.pts.filter(p => p.s <= r.s).map(p => p.p), out = r.pts.filter(p => p.s >= r.s).map(p => p.p), pipe = (pts, col, w) => { if (pts.length > 1) { T.path(pts, C.ink, w + 3); T.path(pts, C.paper, w); T.path(pts, alpha(col, 0.75), w); } }; pipe([...inn, r.c.p], C.ke, 8); pipe([r.c.p, ...out], st >= 2 ? C['ink-3'] : C.ke, st >= 2 ? 5 : 8);
+      const F = r.F, top = Math.max(V3.len(F), v.w * r.S); if (V3.len(F)) T.arrow(r.end, F, (0.16 + 0.24 * V3.len(F) / top) * R, C.load, st >= 3 ? `${n(V3.len(F), 'kN')} kN` : r.kind === 'bow' ? 'P' : 'F', 3.4, 10, 12); if (v.w) { const c = Math.max(5, Math.min(12, Math.round(r.S / R * 6))); for (let i = 0; i <= c; i++) { const p = Elbow.spot(r, r.S * (i + (i ? 0 : 0.03)) / c).p; T.arrow(V3.add(p, [0, 0, 0.13 * R]), [0, 0, -1], 0.11 * R, alpha(C.load, 0.6), '', 1.5); } T.say(V3.add(Elbow.spot(r, r.S * (v.cut > 35 ? 0.2 : 0.62)).p, [0, 0, 0.13 * R]), st >= 3 ? `${n(v.w, 'kN/m')} kN/m` : 'w', C.load, 0, -12); }
+      const c = r.c, big = r.size, wide = big * r.S; T.dot(c.p, 6, C.mom); if (st < 2) T.say(c.p, 'cut', C.mom, -12, -14); T.say([0, m, -m], 'wall', C['ink-2'], 0, 12); T.say(r.legs[0].p || [0, 0, 0], 'O', C.ink, -12, 14);
+      if (st >= 2) { const f = Math.max(Math.abs(c.N), c.V), M = Math.max(Math.abs(c.T), c.Mb), len = (x, y) => (0.14 + 0.24 * x / y) * R, small = View.w < 560; if (Math.abs(c.N) > 1e-9 * big) T.arrow(c.p, V3.mul(c.t, c.N), len(Math.abs(c.N), f), C.react, 'N', 3, 10, -12); if (c.V > 1e-9 * big) T.arrow(c.p, c.Vv, len(c.V, f), C.react, 'V', 3, -10, 10); if (c.Mb > 1e-9 * wide) T.arrow(c.p, c.Mv, len(c.Mb, M), C.mom, st >= 3 && !small ? `bending ${n(c.Mb, 'kN·m')} kN·m` : 'M', 3.2, 12, -10); if (Math.abs(c.T) > 1e-9 * wide) T.arrow(c.p, V3.mul(c.t, c.T), len(Math.abs(c.T), M), C.pe, st >= 3 && !small ? `torque ${n(Math.abs(c.T), 'kN·m')} kN·m` : 'T', 3.2, 12, 12); }
+    }
+    if (st >= 2 && lab && r.ok) footNote(D, View.w < 560 ? 'M and T turn about their arrows' : 'The bending moment and the torque turn about their arrows, by the right-hand rule');
+  },
+  inset(S, c, wd, h) {
+    const r = S.r; if (!r.ok) { c.font = FONT.ui(12, 600); c.fillStyle = C['ink-3']; c.textBaseline = 'top'; c.fillText('The graphs appear when the bar can be solved.', 0, 6); return; } const z = (x, b) => (Math.abs(x) < 1e-10 * b ? 0 : x), M = r.size * r.S, row = (t, u, col, f, b) => [t, u, col, r.pts.map(p => [p.s, z(f(p), b)]), z(f(r.c), b)];
+    barGraphs(c, wd, h, r.S, r.s, [row('Across the bar, V', 'kN', C.react, p => p.V, r.size), row('Bending moment', 'kN·m', C.mom, p => p.Mb, M), row('Torque, T', 'kN·m', C.pe, p => p.T, M)]);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), own = v.w ? ` The bar weighs ${n(v.w, 'kN/m')} kN/m.` : ' The bar’s own weight is small.', cut = ` The bar is cut ${v.cut === 0 ? 'at the wall' : v.cut === 100 ? 'at its free end' : `${n(v.cut)}% of the way along${S.r && S.r.corner ? ', just past a corner' : ''}`}. What does it carry there?`;
+    if (k === 'bow') return `A level beam is built into a wall and curves through ${n(v.ph)}° of a circle with a radius of ${n(v.R, 'm')} m. ${v.P ? `A force of ${n(Math.abs(v.P), 'kN')} kN pushes straight ${v.P > 0 ? 'down' : 'up'} on its free end.` : 'Nothing pushes on its free end.'}${own}${cut}`;
+    const legs = [`${n(v.a, 'm')} m straight out from the wall, along x`, ...(v.b ? [`${n(Math.abs(v.b), 'm')} m along ${v.b < 0 ? 'minus ' : ''}y`] : []), ...(v.c ? [`${n(Math.abs(v.c), 'm')} m straight ${v.c > 0 ? 'up' : 'down'}`] : [])]; return `A bar is built into a wall. It runs ${legs.length === 1 ? legs[0] : legs.length === 2 ? legs.join(', and then ') : `${legs[0]}, then ${legs[1]}, and then ${legs[2]}`}. The force on its free end is (${n(v.Fx, 'kN')}, ${n(v.Fy, 'kN')}, ${n(v.Fz, 'kN')}) kN.${own}${cut}`;
+  },
+  _ask: k => ({ given: `The ${k === 'bow' ? 'curve' : 'legs'}, the load, and the place of the cut`, find: 'The pull N, the shear V, the bending moment, and the torque at the cut, and what the wall holds', assume: 'The bar is at rest, and it is much thinner than it is long' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n, fig } = figs(st), c = r.c, F = r.size, M = F * r.S, u = 'kN·m', f = x => n(flat0(x, F), 'kN'), m = x => n(flat0(x, M), u), v3 = (a, b, q) => `(${a.map(x => n(flat0(x, b), q)).join(', ')})`;
+    let G = r.F.slice(), Q = V3.cross(V3.sub(r.end, c.p), r.F); const N = 400, h = (r.S - r.s) / N; if (v.w && h > 0) for (let i = 0; i < N; i++) { const p = Elbow.spot(r, r.s + h * (i + 0.5)).p, g = [0, 0, -v.w * h]; G = V3.add(G, g); Q = V3.add(Q, V3.cross(V3.sub(p, c.p), g)); }
+    const th = (r.S - r.s) / v.R, bow = k === 'bow' ? eqRow('θ = φ − (where the cut is)', go ? `= ${n(th * 180 / Math.PI, '1')}°` : 'from the free end back to the cut') + fig(v.w ? 'M_b = P R sin θ + w R² (1 − cos θ)' : 'M_b = P R sin θ', c.Mb, u, 'bending', 'its size') + fig(v.w ? 'T = P R (1 − cos θ) + w R² (θ − sin θ)' : 'T = P R (1 − cos θ)', Math.abs(flat0(c.T, M)), u, 'torque', 'its size, with θ in radians') : '';
+    return { rows: [...(r.corner ? [['the cut', 'just past a corner', 'before the corner, the forces and moments are the same, but they split differently']] : []), ['N', f(c.N), `kN along the bar${Math.abs(c.N) > 1e-9 * F ? (c.N > 0 ? ', a pull' : ', a squeeze') : ''}`], ['V', f(c.V), 'kN across the bar'], ['M_b', m(c.Mb), 'kN·m of bending'], ['T', m(c.T), 'kN·m of torque'], ['largest bending', m(r.mB.Mb), `kN·m, ${n(flat0(r.mB.s, r.S), 'm')} m from the wall`], ['largest torque', m(Math.abs(r.mT.T)), Math.abs(r.mT.T) > 1e-9 * M ? `kN·m, ${n(flat0(r.mT.s, r.S), 'm')} m from the wall` : 'kN·m'], ['wall force', v3(r.RO, F, 'kN'), 'kN on the bar'], ['wall moment', v3(r.MO, M, u), 'kN·m on the bar']],
+      eqs: eqRow('F = (force at the end) + (weight past the cut)', go ? `= ${v3(c.F, F, 'kN')} kN` : 'everything past the cut') + eqRow('M = Σ r × F', go ? `= ${v3(c.M, M, u)} kN·m` : 'moments about the cut', 'r goes from the cut to each force') + eqRow('t', go ? `= ${v3(c.t, 1, '1')}` : 'the bar’s direction at the cut', 'one unit long') + eqRow('N = F · t,  V = |F − N t|', go ? `${f(c.N)} kN and ${f(c.V)} kN` : 'split the force') + eqRow('T = M · t,  M_b = |M − T t|', go ? `${m(c.T)} kN·m and ${m(c.Mb)} kN·m` : 'split the moment') + bow,
+      check: checkRow('F − (400 pieces of the bar)', V3.len(V3.sub(c.F, G)) / F, 1e-9, 'as a part of the load') + checkRow('M − (400 pieces of the bar)', V3.len(V3.sub(c.M, Q)) / M, 1e-3, 'as a part of the load times the length') + checkRow('T² + M_b² − |M|²', (c.T ** 2 + c.Mb ** 2 - V3.dot(c.M, c.M)) / M ** 2, 1e-9, 'the split loses nothing') };
+  },
+  _answers(r) { const f = sig7, c = r.c, z = (x, b) => f(flat0(x, b)), M = r.size * r.S; return { at_the_cut: { axial_kN: z(c.N, r.size), shear_kN: z(c.V, r.size), bending_kN_m: z(c.Mb, M), torque_kN_m: z(c.T, M) }, largest_bending_kN_m: f(r.mB.Mb), largest_torque_kN_m: f(Math.abs(r.mT.T)), wall_force_kN: r.RO.map(x => z(x, r.size)), wall_moment_kN_m: r.MO.map(x => z(x, M)) }; },
+  hints: [
+    ['Hold a bent wire by one end, and push on the other. Which part twists in your fingers?', 'Turn the view until you look straight along the leg with the cut.'],
+    ['Keep the part past the cut, because its only support is the cut itself.', 'Draw r from the cut to each force.'],
+    ['Use a cross product for each moment. Then take the part along the bar.', 'What is left over, square to the bar, is bending.'],
+    ['Straighten the bar. Does the torque go away?', 'At a corner, the moment must be the same on both sides of it.'],
+  ],
+});
+/* ===== Beams joined by a pin: the solver =====
+   Two level beams meet at a pin. The pin passes a push from one to the other, but no moment, so M = 0 there. That is one more equation, which pays for one more support.
+   wall: built into a wall at A, with a pin at C, and a roller at B. over: a pin at A, a roller at R, then the pin at C past it, and a roller at B. share: built into walls at both ends, with the pin between. In share there is still one unknown too many, and the missing fact is that both beams bend down by the same amount at the pin; both have the same EI, so it cancels.
+   X is how hard the right beam pushes down on the left one through the pin. Loads are down, supports push up, and M is positive when the beam sags. Lengths in m, forces in kN. Nothing here draws. */
+const Gerber = {
+  here(q, x, after = true) { const v = q.v, on = a => (after ? x >= a : x > a), m = a => Math.max(0, x - a); let V = -v.w * x - (on(v.a) ? v.P : 0), M = q.MA - v.w * x * x / 2 - v.P * m(v.a); for (const [a, F] of q.ups) { if (on(a)) V += F; M += F * m(a); } return { x, V, M }; },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), { L, c, a, P } = v, no = t => { bad.push(t); return q; };
+    if (a > L) return no('The load P is past the end of the beams. Move it back.'); if (c >= L) return no('The pin has to be between the two ends.'); if (k === 'over' && v.b >= c) return no('The pin has to be farther along than the middle support. Move one of them.'); if (!v.w && !P) return no('Nothing pushes on the beams. Give them a load.');
+    const e = L - c, left = a <= c, PL = left ? P : 0, PR = left ? 0 : P, Wr = v.w * e, Wl = v.w * c, z = L - a; q.left = left; q.e = e; q.Wl = Wl; q.Wr = Wr; q.PL = PL; q.PR = PR;
+    if (k === 'share') { q.dl = v.w * c ** 4 / 8 + PL * a * a * (3 * c - a) / 6; q.dr = v.w * e ** 4 / 8 + PR * z * z * (3 * e - z) / 6; q.X = 3 * (q.dr - q.dl) / (c ** 3 + e ** 3); q.RB = Wr + PR - q.X; q.MB = -(Wr * e / 2 + PR * z - q.X * e); } else { q.RB = (Wr * e / 2 + PR * (a - c)) / e; q.X = Wr + PR - q.RB; q.MB = 0; }
+    if (k === 'over') { q.R = (Wl * c / 2 + PL * a + q.X * c) / v.b; q.RA = Wl + PL + q.X - q.R; q.MA = 0; q.ups = [[0, q.RA], [v.b, q.R], [L, q.RB]]; } else { q.RA = Wl + PL + q.X; q.MA = -(Wl * c / 2 + PL * a + q.X * c); q.ups = [[0, q.RA], [L, q.RB]]; }
+    const cuts = [...new Set([0, a, c, L, ...(k === 'over' ? [v.b] : [])])].sort((x, y) => x - y); q.pts = []; const mid = []; for (let i = 0; i + 1 < cuts.length; i++) { const [s, t] = [cuts[i], cuts[i + 1]], V = this.here(q, s).V, x0 = v.w ? s + V / v.w : -1; if (x0 > s && x0 < t) mid.push(x0); const xs = [...Array.from({ length: 41 }, (_, j) => (j === 40 ? t : s + (t - s) * j / 40)), ...(x0 > s && x0 < t ? [x0] : [])].sort((x, y) => x - y); xs.forEach((x, j) => q.pts.push(this.here(q, x, j < xs.length - 1))); }
+    q.big = v.w * L + P + Math.abs(q.R || 0); q.tight = 1e-9 * q.big * L; q.top = q.pts.reduce((m, p) => (Math.abs(p.M) > Math.abs(m.M) + q.tight * 1e-3 ? p : m)); q.vm = q.pts.reduce((m, p) => (Math.abs(p.V) > Math.abs(m.V) * (1 + 1e-12) ? p : m)); q.sagM = Math.max(0, ...q.pts.map(p => p.M)); q.hogM = Math.min(0, ...q.pts.map(p => p.M));
+    const flat = q.flat = Math.abs(q.top.M) <= q.tight; const up = k === 'over' && q.RA < -1e-9 * q.big; q.warn = up; q.lift = up; const X = Math.abs(q.X) < 1e-9 * q.big ? 0 : q.X;
+    q.say = up ? `The overhang tries to lift the beam off A, so A has to pull down with ${n4(-q.RA)} kN. A pin can do that, but a plain rest can’t.` : `The pin passes ${X === 0 ? 'nothing from one beam to the other here' : `${n4(Math.abs(X))} kN `}${X === 0 ? '' : X > 0 ? 'from the right beam down onto the left one' : 'from the left beam down onto the right one'}. ${flat ? 'Neither beam bends.' : `The largest bending moment is ${n4(Math.abs(q.top.M))} kN·m, ${q.top.x === 0 ? 'at A' : q.top.x === v.L ? 'at B' : `${n4(q.top.x, 'm')} m from A`}.`}`; q.ok = true; return q;
+  },
+};
+const PND_KEY = 'mol:pinned';
+const PND_KINDS = { wall: 'Built into a wall, with a pin and a roller', over: 'A bridge with a pinned-in span', share: 'Built into walls at both ends, with a pin' };
+const PND_L = ['L', 'Whole length, from A to B, L', 0.1, 1000, 'm'], PND_C = ['c', 'The pin is at x = c', 0.01, 1000, 'm'], PND_W = [['w', 'Load spread along both beams, w', 0, 100000, 'kN/m'], ['P', 'Point load, P', 0, 100000, 'kN'], ['a', 'P is at x = a', 0, 1000, 'm']];
+const PND_FIELDS = { wall: [PND_L, PND_C, ...PND_W], over: [PND_L, ['b', 'The middle support is at x = b', 0.01, 1000, 'm'], PND_C, ...PND_W], share: [PND_L, PND_C, ...PND_W] };
+const PND_STARTS = {
+  ramp: ['A ramp pinned to a balcony', () => kindState('wall', { L: 8, c: 3, w: 4, P: 0, a: 5 })],
+  right: ['A load on the pinned part', () => kindState('wall', { L: 8, c: 3, w: 0, P: 20, a: 5 })],
+  close: ['A load on the part in the wall', () => kindState('wall', { L: 6, c: 4, w: 0, P: 15, a: 2.5 })],
+  bridge: ['A bridge with a hung span', () => kindState('over', { L: 30, b: 14, c: 18, w: 12, P: 0, a: 24 })],
+  truck: ['A truck on the hung span', () => kindState('over', { L: 30, b: 14, c: 18, w: 2, P: 150, a: 19 })],
+  first: ['The same truck on the first span', () => kindState('over', { L: 30, b: 14, c: 18, w: 2, P: 150, a: 7 })],
+  draw: ['A closed drawbridge', () => kindState('share', { L: 24, c: 12, w: 10, P: 0, a: 6 })],
+  bus: ['A bus on one half of it', () => kindState('share', { L: 24, c: 12, w: 0, P: 120, a: 9 })],
+  uneven: ['A long half and a short half', () => kindState('share', { L: 10, c: 7, w: 5, P: 0, a: 7 })],
+};
+/* ===== Beams joined by a pin: the scene ===== */
+const Hinger = kindStore(PND_KEY, PND_STARTS, PND_FIELDS, 'right', 'pinned_beams');
+kindScene({
+  id: 'pinned', topic: 'Beams Joined by a Pin', title: 'What does the pin pass along?', short: 'Beams Joined by a Pin', specName: 'pinned_beams', noGrid: true, noScale: true, tall: true, insetHeight: 250,
+  store: Hinger, solver: Gerber, pre: 'pj', starts: PND_STARTS, fields: PND_FIELDS, kinds: PND_KINDS, toolTips: { move: 'Drag a pink ring to move the pin or the load, or change a value below' }, notes: ['section-cut', 'vm', 'rigid-eq'],
+  family: 'two level beams joined by a pin: one built into a wall with the other on a roller, a bridge whose last span hangs from an overhang, or two beams built into walls that share a load through the pin', signs: 'loads down and support forces up are positive; a moment is positive when the beam sags; X is how hard the right beam pushes down on the left one through the pin; A is the left end',
+  questions: ['Why can I take the beams apart at the pin?', 'Why would a bridge have a pin in the middle of a span?', 'What if both ends are built in?'],
+  look: {
+    wall: ['Which beam could stand without the other?', 'Put the load exactly on the pin. What does the roller carry?', 'Move the pin toward the wall. Where does the bending go?'],
+    over: ['Which beam holds up the other one?', 'Put the truck on the hung span. Does A push up, or pull down?', 'What is the bending moment at the pin, whatever you do?'],
+    share: ['Count the unknowns. Is one missing?', 'Load only one half. Does the other half help?', 'Make one half much shorter. Which one is stiffer?'],
+  },
+  idea: {
+    wall: 'Take the beams apart at the pin. The right one can’t stand by itself, but it needs only its roller and the pin, so solve it first. It passes a push, X, down onto the left beam. Then the left beam is a plain beam built into a wall, with one more load at its end.',
+    over: 'Start with the span that hangs from the pin: it is a plain beam on two supports. Its push on the pin loads the overhang. The overhang bends the first span the other way, which can even lift it off its end support.',
+    share: 'Forces and moments leave one unknown too many: X, the push through the pin. The missing fact is about shape. The pin holds the two tips together, so both beams have to bend down by the same amount there. The stiffer one takes more of the load.',
+  },
+  pad: narrow => ({ l: 44, r: 44, t: narrow ? 96 : 110, b: narrow ? 146 : 110 }),
+  bounds(S) { const L = S.w.v.L; return { x0: 0, x1: L, y0: -0.52 * L, y1: 0.24 * L }; },
+  handles(S) { const v = S.w.v, L = v.L, g = gridStep(L), one = (f, y, lo) => ({ id: f, x: v[f], y, start: () => Hinger.mark(), end: () => Hinger.endDrag(), drag: x => { const was = v[f]; Hinger.nudge(f, Math.min(L, Math.max(lo, Units.snap(x, g)))); if (!S.r.ok) Hinger.nudge(f, was); } }); return S.r.ok ? [one('c', 0, 0.01), ...(v.P ? [one('a', 0.17 * L, 0)] : [])] : []; },
+  engine(S) { return S.w.kind === 'share' ? 'Built-in solver · equilibrium, and equal bending at the pin · exact' : 'Built-in solver · each beam at rest by itself · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, L = v.L, G = pen2(D, lab), X = G.X, Y = G.Y, n = (x, u) => num(x, 3, u), small = View.w < 560; if (!r.ok) return; const half = 7, y0 = Y(0), z = x => flat0(x, r.big), xp = X(v.c);
+    const beam = (a, b) => D.rect(View.wx(a), View.wy(y0 + half), (b - a) / View.s, 2 * half / View.s, { fill: alpha(C.ke, 0.7), stroke: C.ink, w: 1.8 }), wall = (x, s) => D.rect(View.wx(s < 0 ? X(x) - 18 : X(x)), View.wy(y0 + 34), 18 / View.s, 68 / View.s, { fill: alpha(C.ink, 0.22), stroke: C.ink, w: 1.6 }), rest = x => { const a = X(x), b = y0 + half; D.poly([[View.wx(a), View.wy(b)], [View.wx(a - 11), View.wy(b + 17)], [View.wx(a + 11), View.wy(b + 17)]], { fill: alpha(C.ink, 0.15), stroke: C.ink, w: 1.8 }); D.groundPx(a - 16, b + 17, a + 16, C.ink); };
+    beam(X(0), xp - 6); beam(xp + 6, X(L)); D.dotPx(xp, y0, 8, C.ink); D.dotPx(xp, y0, 4, C.paper); if (k === 'over') { rest(0); rest(v.b); rest(L); } else { wall(0, -1); if (k === 'share') wall(L, 1); else rest(L); }
+    if (v.w) { const t0 = y0 - half - 28; D.linePx(X(0), t0, X(L), t0, C.load, 2); const m = Math.max(5, Math.round((X(L) - X(0)) / 42)); for (let i = 0; i <= m; i++) D.arrowPx(X(L * i / m), t0, X(L * i / m), y0 - half - 2, alpha(C.load, 0.8), 1.7, 7); G.tag(X(v.P ? (v.a > L / 2 ? L / 5 : 0.8 * L) : L / 2), t0 - 13, st >= 3 ? `${n(v.w, 'kN/m')} kN/m` : 'w', C.load); }
+    if (v.P) { D.arrowPx(X(v.a), Y(0.17 * L), X(v.a), y0 - half - 2, C.load, 3.4); const left = v.a > 0.7 * L; G.tag(X(v.a) + (left ? -14 : 14), Y(0.17 * L), st >= 3 ? `${n(v.P, 'kN')} kN` : 'P', C.load, left ? 'right' : 'left'); }
+    const len = small ? 20 : 30, up = (x, F, y, t, dx = 0) => { const f = z(F); if (!f) return; if (f > 0) D.arrowPx(X(x) + dx, y + len, X(x) + dx, y, C.react, 3); else D.arrowPx(X(x) + dx, y, X(x) + dx, y + len, C.load, 3); const a = x < 0.12 * L ? 'left' : x > 0.88 * L ? 'right' : 'center'; G.tag(X(x) + dx + (a === 'left' ? -14 : a === 'right' ? 14 : 0), y + len + 12, st >= 3 ? `${n(Math.abs(f), 'kN')} kN${f < 0 ? ' down' : ''}` : t, f > 0 ? C.react : C.load, a); };
+    if (st >= 1) { const low = y0 + half + 25; up(0, r.RA, k === 'over' ? low : y0 + 38, 'A'); up(L, r.RB, k === 'share' ? y0 + 38 : low, 'B'); if (k === 'over') up(v.b, r.R, low, 'R'); }
+    if (v.w) D.linePx(xp, y0 - half - 50, xp, y0 - 9, alpha(C.ink, 0.6), 1.2, [3, 3]); G.tag(xp, y0 - half - (v.w ? 58 : 16), 'pin', C.ink); if (st >= 2 && z(r.X)) { const s = Math.sign(r.X), q = y0 + half + 6, a = small ? 24 : 32; D.arrowPx(xp - 8, s > 0 ? q : q + a, xp - 8, s > 0 ? q + a : q, C.pe, 3); D.arrowPx(xp + 8, s > 0 ? q + a : q, xp + 8, s > 0 ? q : q + a, C.pe, 3); G.tag(xp + 18, q + a / 2 + 2, st >= 3 ? `${n(Math.abs(r.X), 'kN')} kN` : 'X', C.pe, 'left'); }
+    if (st >= 2) { const base = Math.max(Y(-0.38 * L), y0 + 138), h = Math.max(20, 0.09 * L * View.s), m = r.flat ? 1 : Math.abs(r.top.M), c = D.ctx, P = r.pts.map(p => [X(p.x), base - (r.flat ? 0 : p.M / m * h)]); D.linePx(X(0), base, X(L), base, C.ink, 1.4); c.save(); c.beginPath(); c.moveTo(X(0), base); P.forEach(p => c.lineTo(...p)); c.lineTo(X(L), base); c.closePath(); c.fillStyle = alpha(C.mom, 0.2); c.fill(); c.restore(); for (let i = 1; i < P.length; i++) D.linePx(...P[i - 1], ...P[i], C.mom, 2.4); D.linePx(xp, y0 + 14, xp, base, alpha(C.ink, 0.35), 1.2, [4, 4]); D.dotPx(xp, base, 4.5, C.pe); const x = X(r.top.x), y = base - (r.flat ? 0 : r.top.M / m * h), right = r.top.x > 0.75 * L, left = r.top.x < 0.25 * L; D.dotPx(x, y, 4.5, C.mom); G.tag(x + (left ? 10 : right ? -10 : 0), y + (r.top.M < 0 ? 13 : -13), st >= 3 ? `${n(r.flat ? 0 : r.top.M, 'kN·m')} kN·m` : 'largest M', C.mom, left ? 'left' : right ? 'right' : 'center'); }
+  },
+  inset(S, c, wd, h) {
+    const r = S.r; if (!r.ok) { c.font = FONT.ui(12, 600); c.fillStyle = C['ink-3']; c.textBaseline = 'top'; c.fillText('The graphs appear when the beams can be solved.', 0, 6); return; } const at = Gerber.here(r, S.w.v.c, false), z = (x, b) => flat0(x, b), L = S.w.v.L; barGraphs(c, wd, h, L, at.x, [['Across the beam, V (the line marks the pin)', 'kN', C.react, r.pts.map(p => [p.x, z(p.V, r.big)]), z(at.V, r.big)], ['Bending moment, M', 'kN·m', C.mom, r.pts.map(p => [p.x, z(p.M, r.big * L)]), z(at.M, r.big * L)]]);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), m = x => `${n(x, 'm')} m`, load = [v.w ? `${n(v.w, 'kN/m')} kN/m along their whole length` : '', v.P ? `${n(v.P, 'kN')} kN at ${m(v.a)} from A` : ''].filter(Boolean).join(', and ');
+    const how = k === 'wall' ? `Two beams reach ${m(v.L)} from A to B. The left one is built into a wall at A, and the right one rests on a roller at B. A pin joins them ${m(v.c)} from A.` : k === 'over' ? `A bridge is ${m(v.L)} long. Its first beam rests on supports at A and at R, ${m(v.b)} from A, and reaches out to a pin ${m(v.c)} from A. A second beam goes from the pin to a roller at B.` : `Two beams reach ${m(v.L)} between two walls, and each one is built into its wall. A pin joins their free ends, ${m(v.c)} from A. Both have the same bending stiffness.`; return `${how} They carry ${load}. Find what the pin passes along, and what every support holds.`;
+  },
+  _ask: k => ({ given: 'The beams, the pin, and the loads', find: 'The push through the pin, every support force and moment, and the largest bending moment', assume: k === 'share' ? 'The beams bend only a little, and both have the same EI. The pin turns freely' : 'The pin turns freely, so it passes no moment' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n } = figs(st), B = r.big, L = v.L, f = x => n(flat0(x, B), 'kN'), m = x => n(flat0(x, B * L), 'kN·m'), row = (l, x, w, why = '') => eqRow(l, go ? `= ${f(x)} kN` : w, why), rm = (l, x, w, why = '') => eqRow(l, go ? `= ${m(x)} kN·m` : w, why), left = r.left, Pr = v.P && !left ? ' + P' : '', Pl = v.P && left ? ' + P' : '', w = !!v.w, j = (...a) => a.filter(Boolean).join(' + ') || '0';
+    const rows = [['X', f(r.X), 'kN through the pin'], ['A', f(r.RA), 'kN up'], ...(k === 'over' ? [['R', f(r.R), 'kN up']] : []), ['B', f(r.RB), 'kN up'], ...(k !== 'over' ? [['M_A', m(r.MA), 'kN·m at the wall']] : []), ...(k === 'share' ? [['M_B', m(r.MB), 'kN·m at the wall']] : []), ['largest M', m(r.top.M), `kN·m, ${n(r.top.x, 'm')} m from A`], ['largest V', f(Math.abs(r.vm.V)), `kN, ${n(r.vm.x, 'm')} m from A`]];
+    const part = k === 'share' ? eqRow('left tip, without X: w c⁴ / (8 EI)' + (Pl ? ' + P a² (3c − a) / (6 EI)' : ''), 'how far it bends down', 'take the pin out') + eqRow('right tip, without X: w e⁴ / (8 EI)' + (Pr ? ' + P z² (3e − z) / (6 EI)' : ''), 'how far it bends down', 'e = L − c' + (Pr ? ', and z = L − a' : '')) + eqRow('X c³ / (3 EI) + (left) = (right) − X e³ / (3 EI)', 'the pin holds the tips together', 'this is the missing one, and EI cancels') + row('X = 3 (right − left) EI / (c³ + e³)', r.X, 'solve for it') + row(`B = w e${Pr} − X`, r.RB, 'the right beam') + rm(`M_B = X e − ½ w e²${Pr ? ' − P z' : ''}`, r.MB, 'the right beam, at its wall')
+      : row(`B e = ${j(w && '½ w e²', Pr && 'P (a − c)')}`, r.RB, 'the right beam alone, about the pin', 'e = L − c. Here B is given') + row(`X = ${j(w && 'w e', Pr && 'P')} − B`, r.X, 'the right beam, up and down', 'the same push, turned around, loads the left beam');
+    const rest = k === 'over' ? row(`R b = ${j(w && '½ w c²', Pl && 'P a', 'X c')}`, r.R, 'the left beam, about A', 'here R is given') + row(`A = ${j(w && 'w c', Pl && 'P', 'X')} − R`, r.RA, 'the left beam, up and down') : row(`A = ${j(w && 'w c', Pl && 'P', 'X')}`, r.RA, 'the left beam, up and down') + rm(`M_A = −(${j(w && '½ w c²', Pl && 'P a', 'X c')})`, r.MA, 'the left beam, at the wall', 'minus: it bends the other way');
+    const N = 4000, sag = (len, M) => { let s = 0, y = 0; const h = len / N; for (let i = 0; i < N; i++) { const q = M((i + 0.5) * h) * h; y += (s + q / 2) * h; s += q; } return y; };
+    return { rows, eqs: eqRow('M = 0 at the pin', 'one more equation', 'so take the beams apart there') + part + rest, check: checkRow('ΣF_y, for both beams together', (r.RA + r.RB + (r.R || 0) - v.w * L - v.P) / B, 1e-9, 'as a part of the loads') + checkRow('ΣM about A, for both together', (r.RB * L + (r.R || 0) * (v.b || 0) + r.MB - r.MA - v.w * L * L / 2 - v.P * v.a) / (B * L), 1e-9, 'as a part of the loads times L') + (k === 'share' ? checkRow('left tip − right tip', (sag(v.c, x => Gerber.here(r, x).M) - sag(r.e, x => Gerber.here(r, L - x).M)) / (B * L ** 3), 1e-6, 'from bending each beam, M / EI added up twice') : checkRow('M at the pin, from the wall or support side', Gerber.here(r, v.c).M / (B * L), 1e-9, 'as a part of the loads times L')) };
+  },
+  _answers(r) { const f = sig7, z = x => f(flat0(x, r.big)), m = x => f(flat0(x, r.big * r.v.L)); return { pin_push_on_left_beam_down_kN: z(r.X), supports_up_kN: { A: z(r.RA), ...(r.kind === 'over' ? { R: z(r.R) } : {}), B: z(r.RB) }, ...(r.kind !== 'over' ? { moment_at_A_kN_m: m(r.MA) } : {}), ...(r.kind === 'share' ? { moment_at_B_kN_m: m(r.MB) } : {}), largest_moment_kN_m: m(r.top.M), largest_moment_at_m: f(r.top.x) }; },
+  hints: [
+    ['Take away the left beam. Does the right one still stand? Now take away the right one.', 'Can a pin stop a beam from turning?'],
+    ['Draw each beam by itself, with the same push X on both, in opposite directions.', 'Which one has only two unknowns?'],
+    ['Solve the beam that is held up by the other one first.', 'With two walls, find how far each tip would bend, and make them equal.'],
+    ['Is the bending moment zero at the pin?', 'Do all the supports together carry the whole load?'],
+  ],
+});
+/* ===== Two materials that share a load: the solver =====
+   Forces alone can't say how two pieces share a load. The missing fact is about shape: together, their stretches have to fit between whatever holds them.
+   end: two bars end to end between two walls, pushed at the joint, warmed, or both. With no gap, both walls hold on, and can also pull. With a gap, the right wall can only push. side: two bars side by side, such as a core in a tube, that must stretch by the same amount. bolt: a bolt through a sleeve, tightened by turning its nut. twist: two round shafts end to end between two walls, with a torque at the joint.
+   Pulls and stretches are positive. Units: m, mm, mm², MPa, kN, N·m, and growth in millionths of the length for each °C. Nothing here draws. */
+const Bimetal = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), no = t => { bad.push(t); return q; }, pull = (N, big) => { const z = flat0(N, big); return !z ? 'feels no force' : `is ${z > 0 ? 'pulled' : 'squeezed'} with ${n4(Math.abs(z))} kN`; };
+    if (k === 'twist') { const J = d => Math.PI * d ** 4 / 32; q.J = [J(v.d1), J(v.d2)]; q.k = [v.G1 * q.J[0] / (v.L1 * 1e6), v.G2 * q.J[1] / (v.L2 * 1e6)]; /* N·m for each radian */ const s = q.k[0] + q.k[1]; q.ph = v.T / s; q.T = q.k.map(x => x * q.ph); q.tau = [v.d1, v.d2].map((d, i) => 16000 * q.T[i] / (Math.PI * d ** 3)); q.say = `Shaft 1 takes ${n4(q.T[0])} N·m, and shaft 2 takes ${n4(q.T[1])} N·m. The joint turns by ${n4(q.ph * 180 / Math.PI)}°.`; q.ok = true; return q; }
+    if (k === 'end') {
+      if (!v.P && !v.dT) return no('Nothing pushes on the bars, and nothing warms them. Give them a load, or a change in temperature.'); q.f = [1, 2].map(i => v['L' + i] * 1e6 / (v['E' + i] * v['A' + i])); /* mm for each kN */ q.g = [1, 2].map(i => v['al' + i] * 1e-3 * v.dT * v['L' + i]); q.push = v.P * q.f[0]; q.free = q.push + q.g[0] + q.g[1];
+      q.hit = v.gap === 0 || q.free > v.gap; q.R = q.hit ? (q.free - v.gap) / (q.f[0] + q.f[1]) : 0; q.N = [v.P - q.R, 0 - q.R]; q.u = q.N[0] * q.f[0] + q.g[0]; q.end = q.u + q.N[1] * q.f[1] + q.g[1]; q.big = Math.max(Math.abs(v.P), (Math.abs(q.g[0]) + Math.abs(q.g[1])) / (q.f[0] + q.f[1]), q.R);
+      q.say = q.hit && !v.P ? `Both bars ${pull(q.N[0], q.big).replace('is ', 'are ').replace('feels', 'feel')}.` : q.hit ? `Bar 1 ${pull(q.N[0], q.big)}, and bar 2 ${pull(q.N[1], q.big)}.` : `The bars don’t reach the right wall. They end ${n4(v.gap - q.free)} mm short of it, so bar 2 feels no force.`;
+    } else if (k === 'side') {
+      if (!v.P && !v.dT) return no('Nothing pulls on the bars, and nothing warms them. Give them a load, or a change in temperature.'); q.s = [1, 2].map(i => v['E' + i] * v['A' + i] / 1000); /* kN for a stretch of one length */ q.g = [1, 2].map(i => v['al' + i] * 1e-6 * v.dT); const s = q.s[0] + q.s[1]; q.e = (v.P + q.s[0] * q.g[0] + q.s[1] * q.g[1]) / s; const h = q.s[0] * q.s[1] / s * (q.g[1] - q.g[0]); q.lock = h; q.N = [v.P * q.s[0] / s + h, v.P * q.s[1] / s - h]; q.u = q.e * v.L * 1000; q.big = Math.abs(v.P) + q.s[0] * q.s[1] / s * (Math.abs(q.g[0]) + Math.abs(q.g[1]));
+      q.say = `The core ${pull(q.N[0], q.big)}, and the tube ${pull(q.N[1], q.big)}. Together they get ${n4(Math.abs(q.u))} mm ${q.u < 0 ? 'shorter' : 'longer'}.`;
+    } else {
+      if (!v.n && !v.dT) return no('The nut is only snug, so nothing is squeezed yet. Turn it.'); q.f = [1, 2].map(i => v.L * 1e6 / (v['E' + i] * v['A' + i])); q.g = [1, 2].map(i => v['al' + i] * 1e-3 * v.dT * v.L); q.turn = v.n * v.pt; q.need = q.turn + q.g[1] - q.g[0]; if (Math.abs(q.need) < 1e-9 * (q.turn + Math.abs(q.g[0]) + Math.abs(q.g[1]))) q.need = 0; q.F = Math.max(0, q.need) / (q.f[0] + q.f[1]); q.tight = q.need > 0; q.N = [q.F, 0 - q.F]; q.d = [q.F * q.f[0], q.F * q.f[1]]; q.F0 = q.turn / (q.f[0] + q.f[1]); const d = (v.al1 - v.al2) * 1e-3 * v.L; q.loose = d && q.turn ? q.turn / d : null; q.big = q.F0 + q.F;
+      q.say = q.tight ? `The bolt is pulled with ${n4(q.F)} kN, and the sleeve is squeezed just as hard.${v.dT && v.n ? ` Before the temperature changed, it was ${n4(q.F0)} kN.` : ''}` : !q.need ? 'The bolt is just about to come loose. The sleeve fits its space exactly, and nothing is squeezed.' : `The bolt has come loose. The sleeve is now ${n4(-q.need)} mm shorter than the space for it.`; q.warn = !q.tight;
+    }
+    q.sig = q.N.map((N, i) => 1000 * N / v['A' + (i + 1)]); q.ok = true; return q;
+  },
+};
+const CLD_KEY = 'mol:clad';
+const CLD_KINDS = { end: 'Two bars end to end, between walls', side: 'A core inside a tube', bolt: 'A bolt through a sleeve', twist: 'Two shafts end to end, between walls' };
+const CLD_B = (i, t, len) => [...(len ? [['L' + i, `${t}: length`, 0.001, 10000, 'm']] : []), ['A' + i, `${t}: area`, 0.01, 10000000, 'mm²'], ['E' + i, `${t}: stiffness, E`, 1, 1000000, 'MPa'], ['al' + i, `${t}: growth for each °C, in millionths`, 0, 1000, '']], CLD_T = ['dT', 'Warms up by (minus cools down)', -1000, 3000, '°C'], CLD_S = i => [['L' + i, `Shaft ${i}: length`, 0.001, 1000, 'm'], ['d' + i, `Shaft ${i}: diameter`, 0.1, 10000, 'mm'], ['G' + i, `Shaft ${i}: shear stiffness, G`, 1, 1000000, 'MPa']];
+const CLD_FIELDS = {
+  end: [...CLD_B(1, 'Bar 1', 1), ...CLD_B(2, 'Bar 2', 1), ['P', 'Push on the joint, P (plus is to the right)', -100000, 100000, 'kN'], CLD_T, ['gap', 'Gap at the right wall', 0, 1000, 'mm']],
+  side: [['L', 'Length', 0.001, 10000, 'm'], ...CLD_B(1, 'Core'), ...CLD_B(2, 'Tube'), ['P', 'Pull on both, P (minus is a squeeze)', -100000, 100000, 'kN'], CLD_T],
+  bolt: [['L', 'Length', 0.001, 100, 'm'], ...CLD_B(1, 'Bolt'), ...CLD_B(2, 'Sleeve'), ['pt', 'The nut moves this far each turn', 0.01, 100, 'mm'], ['n', 'Turns past snug', 0, 100, ''], CLD_T],
+  twist: [...CLD_S(1), ...CLD_S(2), ['T', 'Torque at the joint, T', 0.001, 1e9, 'N·m']],
+};
+const CLD_STARTS = {
+  joint: ['A load where steel meets aluminum', () => kindState('end', { L1: 0.6, A1: 400, E1: 200000, al1: 12, L2: 0.4, A2: 900, E2: 70000, al2: 23, P: 60, dT: 0, gap: 0 })],
+  warm: ['The same bars on a hot day', () => kindState('end', { L1: 0.6, A1: 400, E1: 200000, al1: 12, L2: 0.4, A2: 900, E2: 70000, al2: 23, P: 0, dT: 40, gap: 0 })],
+  gap: ['A gap that closes', () => kindState('end', { L1: 0.5, A1: 1200, E1: 100000, al1: 17, L2: 0.7, A2: 1500, E2: 70000, al2: 23, P: 0, dT: 80, gap: 0.5 })],
+  cold: ['Held at both ends, and cooled', () => kindState('end', { L1: 1, A1: 300, E1: 200000, al1: 12, L2: 1, A2: 300, E2: 110000, al2: 17, P: 0, dT: -30, gap: 0 })],
+  column: ['A steel tube full of concrete', () => kindState('side', { L: 3, A1: 30000, E1: 30000, al1: 10, A2: 4000, E2: 200000, al2: 12, P: -900, dT: 0 })],
+  core: ['A copper core in a steel tube, heated', () => kindState('side', { L: 0.5, A1: 200, E1: 120000, al1: 17, A2: 300, E2: 200000, al2: 12, P: 0, dT: 100 })],
+  bolt: ['A quarter turn of the nut', () => kindState('bolt', { L: 0.25, A1: 300, E1: 200000, al1: 12, A2: 800, E2: 100000, al2: 19, pt: 2, n: 0.25, dT: 0 })],
+  loose: ['The same bolt in the cold', () => kindState('bolt', { L: 0.25, A1: 300, E1: 200000, al1: 12, A2: 800, E2: 100000, al2: 19, pt: 0.2, n: 0.25, dT: -40 })],
+  twist: ['A steel shaft joined to a brass one', () => kindState('twist', { L1: 0.8, d1: 40, G1: 80000, L2: 0.5, d2: 50, G2: 39000, T: 900 })],
+  thin: ['Same metal, but one part is thinner', () => kindState('twist', { L1: 0.3, d1: 60, G1: 80000, L2: 0.3, d2: 30, G2: 80000, T: 1500 })],
+};
+/* ===== Two materials that share a load: the scene ===== */
+const Welder = kindStore(CLD_KEY, CLD_STARTS, CLD_FIELDS, 'joint', 'two_materials');
+kindScene({
+  id: 'clad', topic: 'Two Materials That Share a Load', title: 'Which one works harder?', short: 'Two Materials, One Load', specName: 'two_materials', noGrid: true, noScale: true, tall: true,
+  store: Welder, solver: Bimetal, pre: 'tm', starts: CLD_STARTS, fields: CLD_FIELDS, kinds: CLD_KINDS, toolTips: { move: 'Change a value below' }, notes: ['rigid-eq'],
+  family: 'two elastic pieces that share a load, statically indeterminate: bars end to end between walls, a core in a tube, a bolt that is tightened through a sleeve, and shafts end to end between walls; with changes of temperature', signs: 'pulls and stretches are positive, and squeezes are negative; the push at the joint is positive to the right; piece 1 is on the left, or is the core or the bolt',
+  questions: ['Why isn’t equilibrium enough here?', 'Why does heat make a force?', 'How hard does a tightened bolt pull?'],
+  look: {
+    end: ['Both bars change length. What has to be true about the two changes together?', 'Make bar 1 much stiffer. Where does the load go?', 'Set the load to 0, and warm the bars. Is the stress the same in both?'],
+    side: ['They stretch by the same amount. Do they carry the same force?', 'Heat them with no load. Which one is squeezed?', 'Give both the same E. What decides the shares now?'],
+    bolt: ['Which gets longer as you turn the nut, the bolt or the sleeve?', 'Is the bolt pulled exactly as hard as the sleeve is squeezed?', 'Cool it. Why might it come loose?'],
+    twist: ['The joint turns by one angle. Which shaft resists more?', 'Make one shaft half as thick. How much of the torque does it keep?', 'Which one has the larger stress?'],
+  },
+  idea: {
+    end: 'Cut out the joint: the load is held by a pull on its left and a push on its right. That is one equation for two unknowns. The missing fact is that the walls don’t move, so the two changes in length must add up to nothing, or to the gap. Take the right wall away, see how far the end would go, and then push it back.',
+    side: 'The two forces add up to the load. The end plates keep both the same length, so their stretches are equal, heat and all. Each one takes a share in step with its stiffness, E A. If one of them wants to grow more than the other, it gets squeezed while the other gets pulled.',
+    bolt: 'Turning the nut takes room away. The bolt stretches a little, and the sleeve squeezes a little, and together they make up for what the nut took. Nothing else pulls on them, so the bolt’s pull equals the sleeve’s squeeze. A softer sleeve gives a smaller force for the same turn.',
+    twist: 'The joint turns by one angle, and both shafts have to twist by that much. So each takes a share in step with its own stiffness, G J / L. J grows with the fourth power of the diameter, so a thin shaft takes almost nothing.',
+  },
+  pad: narrow => ({ l: 40, r: 40, t: narrow ? 100 : 110, b: narrow ? 60 : 110 }),
+  bounds() { return { x0: -0.1, x1: 1.1, y0: -0.36, y1: 0.36 }; },
+  handles() { return []; },
+  engine(S) { return S.w.kind === 'twist' ? 'Built-in solver · equal turns at the joint · exact' : 'Built-in solver · forces, and lengths that have to fit · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, G = pen2(D, lab), X = G.X, Y = G.Y, n = (x, u) => num(x, 3, u), small = View.w < 560; if (!r.ok) return; const c1 = C.ke, c2 = C.heat, go = st >= 3, box = (x0, x1, h, col, f = 0.42) => { D.rect(x0, -h, x1 - x0, 2 * h, { fill: C.paper }); D.rect(x0, -h, x1 - x0, 2 * h, { fill: alpha(col, f), stroke: C.ink, w: 1.8 }); }, wall = (x, s) => D.rect(s < 0 ? x - 0.06 : x, -0.27, 0.06, 0.54, { fill: alpha(C.ink, 0.22), stroke: C.ink, w: 1.8 }), force = N => (N ? `${n(Math.abs(N), 'kN')} kN ${N > 0 ? 'pull' : 'squeeze'}` : 'no force');
+    const inner = (x, y, N, col, len = 26) => { /* two arrows that show a pull or a squeeze in a piece */ const s = Math.sign(flat0(N, r.big)); if (!s) return; for (const q of [-1, 1]) { const a = X(x) + q * (s > 0 ? 8 : 8 + len), b = X(x) + q * (s > 0 ? 8 + len : 8); D.arrowPx(a, Y(y), b, Y(y), col, 2.8, 9); } };
+    if (k === 'end' || k === 'twist') {
+      const d = k === 'twist', L = v.L1 + v.L2, m = clamp(v.L1 / L, 0.14, 0.86), g = !d && v.gap ? 0.045 : 0, sz = d ? [v.d1, v.d2] : [Math.sqrt(v.A1), Math.sqrt(v.A2)], big = Math.max(...sz), h = sz.map(z => 0.03 + 0.11 * z / big), jx = m * (1 - g), shut = g && st >= 1 && r.hit, e1 = 1 - (shut ? 0 : g); wall(0, -1); wall(1, 1); box(0, jx, h[0], c1); box(jx, e1, h[1], c2); if (g && lab) { D.line(1 - g, -0.2, 1 - g, 0.2, alpha(C.ink, 0.6), 1.4, [5, 4]); G.tag(X(1 - g) - 6, Y(-0.21), st < 1 ? 'gap, drawn larger' : r.hit ? 'the gap has closed' : 'still a gap', C['ink-2'], 'right'); }
+      const a = Y(0.17) - 6; G.tag(X(jx / 2), a, d ? 'shaft 1' : 'bar 1', C.ink); G.tag(X((jx + e1) / 2), a, d ? 'shaft 2' : 'bar 2', C.ink); if (!d && v.dT) G.tag(X(0.5), Y(0.17) - 34, `${n(Math.abs(v.dT))}°C ${v.dT > 0 ? 'warmer' : 'cooler'}`, v.dT > 0 ? C.load : C.react);
+      const low = Y(-0.17) + 12; if (d) { D.momentPx(X(jx), Y(0), Math.max(20, 0.19 * View.s), true, C.load, ''); G.tag(X(jx), Y(-0.22) + 14, go ? `${n(v.T, 'N·m')} N·m` : 'T', C.load); if (st >= 1) [0, 1].forEach(i => { const x = i ? (jx + 1) / 2 : jx / 2; G.tag(X(x), Y(0), go ? `${n(r.T[i], 'N·m')} N·m` : `T${'₁₂'[i]}`, C.react); }); return; }
+      if (v.P) { const s = Math.sign(v.P), l = small ? 40 : 56; D.arrowPx(X(jx) - s * l / 2, Y(0.2) - 6 + 14, X(jx) + s * l / 2, Y(0.2) - 6 + 14, C.load, 3.6); G.tag(X(jx), Y(0.2) - 12, go ? `${n(Math.abs(v.P), 'kN')} kN` : 'P', C.load); }
+      if (st >= 1) { [0, 1].forEach(i => { const x = i ? (jx + e1) / 2 : jx / 2; inner(x, 0, r.N[i], C.react, small ? 14 : 26); if (st >= 2) G.tag(X(x), low + (small ? 16 * i : 0), go ? force(flat0(r.N[i], r.big)) : `N${'₁₂'[i]}`, C.react); }); }
+      return;
+    }
+    if (k === 'side') {
+      const t = v.A1 + v.A2, h1 = 0.05 + 0.07 * Math.sqrt(v.A1 / t), h2 = 0.19; box(0.06, 0.94, h2, c2); box(0.06, 0.94, h1, c1, 0.5); D.rect(0.03, -0.24, 0.03, 0.48, { fill: alpha(C.ink, 0.3), stroke: C.ink, w: 1.6 }); D.rect(0.94, -0.24, 0.03, 0.48, { fill: alpha(C.ink, 0.3), stroke: C.ink, w: 1.6 }); G.tag(X(0.2), Y(0), 'core', C.ink); G.tag(X(0.2), Y((h1 + h2) / 2), 'tube', C.ink);
+      if (v.dT) G.tag(X(0.5), Y(0.24) - 14, `${n(Math.abs(v.dT))}°C ${v.dT > 0 ? 'warmer' : 'cooler'}`, v.dT > 0 ? C.load : C.react); if (v.P) { const s = Math.sign(v.P), l = small ? 22 : 40; for (const q of [-1, 1]) { const x = q < 0 ? X(0.03) - 3 : X(0.97) + 3; D.arrowPx(...(s > 0 ? [x, Y(0), x + q * l, Y(0)] : [x + q * l, Y(0), x, Y(0)]), C.load, 3.6); } G.tag(X(0.97) + 2, Y(-0.24) + 16, go ? `${n(Math.abs(v.P), 'kN')} kN on each end` : 'P on each end', C.load, 'right'); }
+      if (st >= 1) { inner(0.55, 0, r.N[0], C.react, small ? 18 : 30); for (const q of [-1, 1]) inner(0.55, q * (h1 + h2) / 2, r.N[1], C.react, small ? 18 : 30); if (st >= 2) { G.tag(X(0.03), Y(-0.24) + (v.P ? 36 : 16), go ? `core: ${force(flat0(r.N[0], r.big))}` : 'N₁ in the core', C.react, 'left'); G.tag(X(0.97), Y(-0.24) + (v.P ? 36 : 16) + (small ? 20 : 0), go ? `tube: ${force(flat0(r.N[1], r.big))}` : 'N₂ in the tube', C.react, 'right'); } } return;
+    }
+    /* the bolt: its sleeve is cut open, so that the bolt shows inside */
+    const nut = 0.92, lo = r.tight ? 0 : 0.018, hs = 0.17, hb = 0.05; for (const s of [-1, 1]) { D.rect(0.1, s > 0 ? hb + 0.025 : -hs, nut - 0.1 - lo, hs - hb - 0.025, { fill: alpha(c2, 0.42), stroke: C.ink, w: 1.8 }); } box(0.02, 1.0, hb, c1, 0.55); D.rect(0.02, -0.12, 0.08, 0.24, { fill: alpha(c1, 0.75), stroke: C.ink, w: 1.8 }); D.rect(nut, -0.12, 0.07, 0.24, { fill: alpha(c1, 0.75), stroke: C.ink, w: 1.8 }); for (let i = 0; i < 5; i++) D.line(0.93 + i * 0.013, -hb, 0.936 + i * 0.013, hb, C.ink, 1.1); G.tag(X(0.22), Y(0), 'bolt', C.ink); G.tag(X(0.22), Y((hb + hs) / 2 + 0.01), 'sleeve', C.ink); G.tag(X(nut + 0.035), Y(0.12) - 13, 'nut', C.ink);
+    if (v.dT) G.tag(X(0.5), Y(hs) - 16, `${n(Math.abs(v.dT))}°C ${v.dT > 0 ? 'warmer' : 'cooler'}`, v.dT > 0 ? C.load : C.react); if (st >= 1 && r.tight) { inner(0.56, 0, 1, C.react, small ? 18 : 30); for (const s of [-1, 1]) inner(0.56, s * (hb + hs) / 2, -1, C.react, small ? 18 : 30); } if (st >= 2) G.tag(X(0.5), Y(-hs) + 18, r.tight ? (go ? `${n(r.F, 'kN')} kN of pull in the bolt, and of squeeze in the sleeve` : 'the same force, N, in both') : 'loose: no force', C.react);
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), heat = v.dT ? `${v.dT > 0 ? 'warm up' : 'cool down'} by ${n(Math.abs(v.dT))}°C` : '', bar = i => `an area of ${n(v['A' + i], 'mm²')} mm² and E = ${n(v['E' + i], 'MPa')} MPa`, grows = i => n(v['al' + i]);
+    if (k === 'twist') return `Two round shafts are joined end to end, and built into walls at their far ends. Shaft 1 is ${n(v.L1, 'm')} m long and ${n(v.d1, 'mm')} mm thick, with G = ${n(v.G1, 'MPa')} MPa. Shaft 2 is ${n(v.L2, 'm')} m long and ${n(v.d2, 'mm')} mm thick, with G = ${n(v.G2, 'MPa')} MPa. A torque of ${n(v.T, 'N·m')} N·m turns the joint. How much does each shaft take?`;
+    const al = v.dT ? ` For each °C, they grow by ${grows(1)} and ${grows(2)} millionths of their length.` : ''; if (k === 'end') return `Two bars are joined end to end between two stiff walls. Bar 1, on the left, is ${n(v.L1, 'm')} m long, with ${bar(1)}. Bar 2 is ${n(v.L2, 'm')} m long, with ${bar(2)}. ${v.gap ? `There is a gap of ${n(v.gap, 'mm')} mm at the right wall. ` : 'Both walls hold on to them. '}${v.P ? `A force of ${n(Math.abs(v.P), 'kN')} kN pushes the joint to the ${v.P > 0 ? 'right' : 'left'}. ` : ''}${heat ? `Both bars ${heat}.` : ''}${al}`.trim() + ' What force does each bar carry?';
+    if (k === 'side') return `A core fills a tube ${n(v.L, 'm')} m long, and stiff plates cover both ends, so they always have the same length. The core has ${bar(1)}. The tube has ${bar(2)}. ${v.P ? `The plates are ${v.P > 0 ? 'pulled apart' : 'squeezed together'} with ${n(Math.abs(v.P), 'kN')} kN. ` : ''}${heat ? `Both parts ${heat}.` : ''}${al}`.trim() + ' What force does each part carry?';
+    return `A bolt goes through a sleeve ${n(v.L, 'm')} m long, with a nut at its end. The bolt has ${bar(1)}. The sleeve has ${bar(2)}. The nut moves ${n(v.pt, 'mm')} mm for each turn. It is snug, and then it is turned ${v.n ? `${n(v.n)} turns more` : 'no more'}.${heat ? ` Then both parts ${heat}.` : ''}${al} How hard is the bolt pulled?`;
+  },
+  _ask: k => ({ given: k === 'twist' ? 'Both shafts, and the torque' : 'Both pieces, and what loads them', find: k === 'twist' ? 'The torque and the stress in each shaft, and how far the joint turns' : 'The force and the stress in each piece, and how far things move', assume: k === 'twist' ? 'The walls don’t turn, and both shafts stay elastic' : 'Both pieces stay straight and elastic, and whatever holds them is stiff' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n, fig } = figs(st), z = x => flat0(x, r.big), N = x => n(z(x), 'kN'), s2 = i => n(z(r.N[i]) * 1000 / v['A' + (i + 1)], 'MPa'), way = x => (z(x) > 0 ? 'pull' : z(x) < 0 ? 'squeeze' : 'force'), mm = x => n(Math.abs(x) < 1e-13 ? 0 : x, 'mm');
+    if (k === 'twist') { const t = r.k.map((x, i) => r.T[i] / x); return { rows: [['T_1', n(r.T[0], 'N·m'), 'N·m'], ['T_2', n(r.T[1], 'N·m'), 'N·m'], ['φ', n(r.ph * 180 / Math.PI, '1'), '° at the joint'], ['τ_1', n(r.tau[0], 'MPa'), 'MPa at the surface of shaft 1'], ['τ_2', n(r.tau[1], 'MPa'), 'MPa at the surface of shaft 2']], eqs: eqRow('T_1 + T_2 = T', 'one equation', 'two unknowns') + eqRow('T_1 L_1 / (G_1 J_1) = T_2 L_2 / (G_2 J_2) = φ', 'one joint, one angle', 'this is the missing one') + eqRow('J = π d⁴ / 32', go ? `${num(r.J[0], 4, 'mm⁴')} mm⁴ and ${num(r.J[1], 4, 'mm⁴')} mm⁴` : 'for each shaft') + eqRow('k = G J / L', go ? `${n(r.k[0], 'N·m')} N·m and ${n(r.k[1], 'N·m')} N·m` : 'the torque for one radian') + eqRow('T_1 = T k_1 / (k_1 + k_2)', go ? `= ${n(r.T[0], 'N·m')} N·m` : 'the stiffer one takes more') + eqRow('T_2 = T k_2 / (k_1 + k_2)', go ? `= ${n(r.T[1], 'N·m')} N·m` : '') + eqRow('τ = 16 T / (π d³)', go ? `${n(r.tau[0], 'MPa')} MPa and ${n(r.tau[1], 'MPa')} MPa` : 'at the surface'), check: checkRow('T_1 + T_2 − T', (r.T[0] + r.T[1] - v.T) / v.T, 1e-9, 'as a part of T') + checkRow('turn of shaft 1 − turn of shaft 2', (t[0] - t[1]) / r.ph, 1e-9, 'as a part of the turn') }; }
+    const forces = [['N_1', N(r.N[0]), `kN of ${way(r.N[0])}`], ['N_2', N(r.N[1]), `kN of ${way(r.N[1])}`], ['stress 1', s2(0), 'MPa'], ['stress 2', s2(1), 'MPa']];
+    if (k === 'end') { const u = [r.N[0] * r.f[0] + r.g[0], r.N[1] * r.f[1] + r.g[1]], big = Math.abs(r.push) + Math.abs(r.g[0]) + Math.abs(r.g[1]) + v.gap; return { rows: [...forces, ['joint moves', mm(r.u), `mm${Math.abs(r.u) > 1e-13 ? (r.u > 0 ? ' to the right' : ' to the left') : ''}`], ['with no right wall', mm(r.free), 'mm longer'], ...(v.gap && !r.hit ? [['gap left', mm(v.gap - r.free), 'mm']] : [])],
+      eqs: eqRow('N_1 − N_2 = P', 'one equation', 'two unknowns') + eqRow('f = L / (E A)', go ? `${n(r.f[0], 'mm/kN')} and ${n(r.f[1], 'mm/kN')} mm for each kN`.replace(/ mm for/, ' mm for') : 'the stretch for each kN') + eqRow('free = P f_1 + (α_1 L_1 + α_2 L_2) ΔT', go ? `= ${mm(r.free)} mm` : 'with no right wall') + eqRow(`free − R (f_1 + f_2) = ${v.gap ? 'gap' : '0'}`, r.hit ? (go ? `R = ${N(r.R)} kN` : 'the wall pushes it back') : 'it never touches, so R = 0', 'this is the missing one') + eqRow('N_2 = −R', go ? `= ${N(r.N[1])} kN` : 'bar 2') + eqRow('N_1 = P − R', go ? `= ${N(r.N[0])} kN` : 'bar 1') + eqRow('stress = N / A', go ? `${s2(0)} MPa and ${s2(1)} MPa` : 'for each bar'),
+      check: checkRow('N_1 − N_2 − P', (r.N[0] - r.N[1] - v.P) / (r.big || 1), 1e-9, 'as a part of the forces') + (r.hit ? checkRow('the two changes in length − the gap', (u[0] + u[1] - v.gap) / (big || 1), 1e-9, 'as a part of the changes') : checkRow('the force on bar 2', r.N[1], 1e-12, 'it doesn’t touch')) }; }
+    if (k === 'side') { const e = [0, 1].map(i => r.N[i] / r.s[i] + r.g[i]), big = Math.abs(e[0]) + Math.abs(r.g[0]) + Math.abs(r.g[1]) + Math.abs(v.P) / (r.s[0] + r.s[1]); return { rows: [...forces, ['stretch', mm(r.u), 'mm, both the same']], eqs: eqRow('N_1 + N_2 = P', 'one equation', 'two unknowns') + eqRow('N_1 / (E_1 A_1) + α_1 ΔT = N_2 / (E_2 A_2) + α_2 ΔT', 'the same length, always', 'this is the missing one') + eqRow('E A', go ? `${n(r.s[0], 'kN')} kN and ${n(r.s[1], 'kN')} kN` : 'the stiffness of each') + eqRow('N = P (E A) / (sum of both)', go ? `${N(v.P * r.s[0] / (r.s[0] + r.s[1]))} kN and ${N(v.P * r.s[1] / (r.s[0] + r.s[1]))} kN` : 'each one’s share of the load') + eqRow('from heat: (α_2 − α_1) ΔT / (1 / (E_1 A_1) + 1 / (E_2 A_2))', go ? `= ${N(r.lock)} kN` : 'pull in the core, squeeze in the tube') + eqRow('N_1 = share + heat,  N_2 = share − heat', go ? `${N(r.N[0])} kN and ${N(r.N[1])} kN` : 'add them') + eqRow('stretch = (N_1 / (E_1 A_1) + α_1 ΔT) L', go ? `= ${mm(r.u)} mm` : 'the same for both'), check: checkRow('N_1 + N_2 − P', (r.N[0] + r.N[1] - v.P) / (r.big || 1), 1e-9, 'as a part of the forces') + checkRow('stretch of the core − stretch of the tube', (e[0] - e[1]) / (big || 1), 1e-9, 'as a part of the stretch') }; }
+    return { rows: [...forces, ['bolt stretches', mm(r.d[0]), 'mm from the force'], ['sleeve squeezes', mm(r.d[1]), 'mm from the force'], ['before the change in temperature', n(r.F0, 'kN'), 'kN'], ...(r.loose !== null ? [['comes loose after', n(Math.abs(r.loose), '1'), `°C of ${r.loose > 0 ? 'warming' : 'cooling'}`]] : [])],
+      eqs: eqRow('pull in the bolt = squeeze in the sleeve = N', 'one equation', 'two unknowns') + eqRow('N f_1 + N f_2 = n p + (α_2 − α_1) ΔT L', 'what the nut takes, they make up', 'this is the missing one') + eqRow('f = L / (E A)', go ? `${n(r.f[0], '1')} and ${n(r.f[1], '1')} mm for each kN` : 'the stretch for each kN') + eqRow('n p', go ? `= ${mm(r.turn)} mm` : 'how far the nut moves') + eqRow('(α_2 − α_1) ΔT L', go ? `= ${mm(r.g[1] - r.g[0])} mm` : 'how much more the sleeve grows') + eqRow('N', r.tight ? (go ? `= ${n(r.F, 'kN')} kN` : 'divide by f₁ + f₂') : '= 0, because they come apart', '') + eqRow('stress = N / A', go ? `${s2(0)} MPa and ${s2(1)} MPa` : 'for each part'), check: r.tight ? checkRow('stretch + squeeze − what the nut and the heat took', (r.d[0] + r.d[1] - r.need) / (r.turn + Math.abs(r.g[0]) + Math.abs(r.g[1])), 1e-9, 'as a part of it') : checkRow('the force', r.F, 1e-12, 'they are loose') };
+  },
+  _answers(r) { const f = sig7, z = x => f(flat0(x, r.big || 1)), k = r.kind; return k === 'twist' ? { torque_in_shaft_1_N_m: f(r.T[0]), torque_in_shaft_2_N_m: f(r.T[1]), joint_turns_deg: f(r.ph * 180 / Math.PI), stress_MPa: r.tau.map(f) } : { force_1_kN: z(r.N[0]), force_2_kN: z(r.N[1]), stress_MPa: r.sig.map((x, i) => f(z(r.N[i]) ? x : 0)), ...(k === 'end' ? { joint_moves_right_mm: f(r.u), touches_the_right_wall: r.hit } : k === 'side' ? { stretch_mm: f(r.u) } : { tight: r.tight }) }; },
+  hints: [
+    ['Count the unknown forces, and count the equations.', 'What do both pieces have to agree about: a length, a gap, or an angle?'],
+    ['Cut between the pieces, and draw each one alone.', 'Then write how much each one stretches, in terms of its force.'],
+    ['Let one end go free. How far would it move? Then push it back to where it has to be.', 'Heat stretches a piece with no force at all.'],
+    ['The stiffer path takes more of the load. Does yours?', 'Put the forces back in: do the lengths still fit?'],
+  ],
+});
+/* ===== Pressure on a plate: the solver =====
+   A flat plate, a long (along x) and b wide (along y), with a pressure that changes from place to place. One force can stand in for it all: its size is the volume under the pressure surface, and it acts through that volume's centroid.
+   corners: the pressure is typed at the four corners, and runs straight along both sides. grow: p = p₀ (x / a)ᵐ (y / b)ⁿ. foot: the other way around. A column pushes down on a stiff plate on soft ground, off its middle, and the ground's pressure has to match. Soft ground can't pull, so part of the plate may lift.
+   x and y start at one corner for the first two, and at the middle for foot. Lengths in m, pressures in kPa, forces in kN. Nothing here draws. */
+const Pressing = {
+  /* what the area under a plane does: the part of the square (−½ to ½ both ways) where t · (1, x, y) is above 0, and its sums of 1, x, y, x², x y, and y² */
+  wet(t) {
+    const f = p => t[0] + t[1] * p[0] + t[2] * p[1], sq = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], out = []; sq.forEach((p, i) => { const q = sq[(i + 1) % 4], a = f(p), b = f(q); if (a >= 0) out.push(p); if ((a > 0 && b < 0) || (a < 0 && b > 0)) { const s = a / (a - b); out.push([p[0] + s * (q[0] - p[0]), p[1] + s * (q[1] - p[1])]); } });
+    const H = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; let A = 0; for (let i = 1; i + 1 < out.length; i++) { const c = [out[0], out[i], out[i + 1]], S = ((c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[1][1] - c[0][1]) * (c[2][0] - c[0][0])) / 2; A += S; const z = c.map(p => [1, ...p]), s = [0, 1, 2].map(j => z[0][j] + z[1][j] + z[2][j]); for (let j = 0; j < 3; j++) for (let l = 0; l < 3; l++) H[j][l] += S / 12 * (s[j] * s[l] + z.reduce((u, r) => u + r[j] * r[l], 0)); } return { out, H, A };
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), { a, b } = v; q.area = a * b;
+    if (k === 'foot') {
+      const ex = q.ex = v.ex, ey = q.ey = v.ey, X = ex / a, Y = ey / b; if (Math.abs(X) >= 0.5 - 1e-9 || Math.abs(Y) >= 0.5 - 1e-9) { bad.push('The column stands at the edge of the plate or past it, so the plate tips over. Move the column in.'); return q; }
+      q.avg = v.N / q.area; q.whole = 6 * (Math.abs(X) + Math.abs(Y)) <= 1 + 1e-12; let t = [1, 12 * X, 12 * Y]; const g = [1, X, Y];
+      /* near an edge or a corner, the part that touches is a strip or a triangle, and its size has a formula; far from them, it takes steps */
+      const sx = ex < 0 ? -1 : 1, sy = ey < 0 ? -1 : 1, cx = a / 2 - Math.abs(ex), cy = b / 2 - Math.abs(ey), Ax = sx * a / 2, Ay = sy * b / 2; let near = null;
+      const strip = (A, B, c, e, s0) => { /* c from the edge, e along it: the strip is U (1 + m · 2 y / B) wide */ if (Math.abs(e) > B / 4) return null; const m = e ? (B - Math.sqrt(B * B - 12 * e * e)) / (2 * e) : 0, U = c * (3 + m * m) / (1 + m * m); return U * (1 + Math.abs(m)) <= A ? { m, U, K: 2 * v.N / (U * U * B * (1 + m * m / 3)), s0 } : null; };
+      if (!q.whole) { if (cx <= a / 4 && cy <= b / 4) { const P = 3 * v.N / (8 * cx * cy), u = 4 * cx, w1 = 4 * cy; near = { p: (x, y) => P * (1 - (a / 2 - sx * x) / u - (b / 2 - sy * y) / w1), t: [P * (1 - a / 2 / u - b / 2 / w1), P * sx * a / u, P * sy * b / w1], touch: [[Ax, Ay], [Ax - sx * u, Ay], [Ax, Ay - sy * w1]], part: 8 * cx * cy / q.area }; }
+        else { const h = strip(a, b, cx, ey), z = h ? null : strip(b, a, cy, ex); if (h) near = { p: (x, y) => h.K * (h.U * (1 + 2 * h.m * y / b) - (a / 2 - sx * x)), t: [h.K * (h.U - a / 2), h.K * sx * a, 2 * h.K * h.U * h.m], touch: [[Ax, -b / 2], [Ax, b / 2], [Ax - sx * h.U * (1 + h.m), b / 2], [Ax - sx * h.U * (1 - h.m), -b / 2]], part: h.U / a }; else if (z) near = { p: (x, y) => z.K * (z.U * (1 + 2 * z.m * x / a) - (b / 2 - sy * y)), t: [z.K * (z.U - b / 2), 2 * z.K * z.U * z.m, z.K * sy * b], touch: [[-a / 2, Ay], [a / 2, Ay], [a / 2, Ay - sy * z.U * (1 + z.m)], [-a / 2, Ay - sy * z.U * (1 - z.m)]], part: z.U / b }; } }
+      if (near) t = near.t.map(x => x / q.avg); else if (!q.whole) { /* the pressure that works is the one that makes this sum smallest; each step solves for the part that touches now */ const cost = s => { const { H } = this.wet(s); return s.reduce((e, x, i) => e + x * (V3.dot(H[i], s) / 2 - g[i]), 0); }; let now = cost(t); for (let i = 0; i < 200; i++) { const { H } = this.wet(t), to = V3.app(V3.inv(H), g), d = V3.sub(to, t); let s = 1, nx = to, c = cost(nx); while (!(c <= now) && s > 1e-9) { s /= 2; nx = V3.add(t, V3.mul(d, s)); c = cost(nx); } const small = Math.max(...d.map(Math.abs)) < 1e-13 * Math.max(...t.map(Math.abs)); if (c <= now) { t = nx; now = c; } if (small || s <= 1e-9) break; } }
+      q.t = t; const p = near ? (x, y) => Math.max(0, near.p(x, y)) : (x, y) => Math.max(0, q.avg * (t[0] + t[1] * x / a + t[2] * y / b)), z = this.wet(t); q.p = p; q.touch = near ? near.touch : z.out.map(c => [c[0] * a, c[1] * b]); q.part = q.whole ? 1 : near ? near.part : z.A; q.c = [p(-a / 2, -b / 2), p(a / 2, -b / 2), p(-a / 2, b / 2), p(a / 2, b / 2)]; q.most = Math.max(...q.c); q.F = v.N; q.at = [ex, ey]; q.back = [z.H[0], z.H[1], z.H[2]].map(r => V3.dot(r, t));
+      q.warn = !q.whole; q.say = q.whole ? `The whole plate presses on the ground. The pressure runs from ${n4(flat0(Math.min(...q.c), q.most))} to ${n4(q.most)} kPa.` : `Part of the plate lifts. Only ${n4(100 * q.part)}% of it presses on the ground, with up to ${n4(q.most)} kPa ${q.c.filter(x => x > q.most * (1 - 1e-9)).length > 1 ? 'along one edge' : 'at one corner'}.`; q.ok = true; return q;
+    }
+    if (k === 'corners') { const c = q.c = [v.p1, v.p2, v.p3, v.p4], s = c.reduce((x, y) => x + y, 0); if (!s) { bad.push('There is no pressure at any corner. Raise one of them.'); return q; } q.avg = s / 4; q.F = q.area * s / 4; q.at = [a * (c[0] + c[2] + 2 * (c[1] + c[3])) / (3 * s), b * (c[0] + c[1] + 2 * (c[2] + c[3])) / (3 * s)]; q.p = (x, y) => (1 - x / a) * ((1 - y / b) * c[0] + y / b * c[2]) + x / a * ((1 - y / b) * c[1] + y / b * c[3]); }
+    else { q.F = v.p0 * q.area / ((v.m + 1) * (v.n + 1)); q.avg = q.F / q.area; q.at = [a * (v.m + 1) / (v.m + 2), b * (v.n + 1) / (v.n + 2)]; const up = (x, m) => (m === 0 ? 1 : Math.max(0, x) ** m); q.p = (x, y) => v.p0 * up(x / a, v.m) * up(y / b, v.n); q.c = [q.p(0, 0), q.p(a, 0), q.p(0, b), q.p(a, b)]; }
+    q.most = Math.max(...q.c); q.Mx = q.F * q.at[1]; q.My = q.F * q.at[0]; q.R = q.My / a; q.H = q.F - q.R;
+    q.say = `The pressure adds up to ${n4(q.F)} kN. It acts ${n4(q.at[0], 'm')} m along the plate and ${n4(q.at[1], 'm')} m across it.`; q.ok = true; return q;
+  },
+};
+const PLT_KEY = 'mol:plate';
+const PLT_KINDS = { corners: 'The pressure at each corner is known', grow: 'The pressure grows both ways', foot: 'A column on a footing' };
+const PLT_AB = [['a', 'Length along x, a', 0.001, 1000, 'm'], ['b', 'Width along y, b', 0.001, 1000, 'm']], PLT_C = (i, t) => ['p' + i, `Pressure at corner ${i}, ${t}`, 0, 1000000, 'kPa'];
+const PLT_FIELDS = {
+  corners: [...PLT_AB, PLT_C(1, '(0, 0)'), PLT_C(2, '(a, 0)'), PLT_C(3, '(0, b)'), PLT_C(4, '(a, b)')],
+  grow: [...PLT_AB, ['p0', 'Pressure at the corner (a, b), p₀', 0.001, 1000000, 'kPa'], ['m', 'Power along x, m', 0, 20, ''], ['n', 'Power along y, n', 0, 20, '']],
+  foot: [['a', 'Length along x, a', 0.01, 1000, 'm'], ['b', 'Width along y, b', 0.01, 1000, 'm'], ['N', 'The column pushes down with N', 0.001, 1000000, 'kN'], ['ex', 'Column, along x from the middle', -500, 500, 'm'], ['ey', 'Column, along y from the middle', -500, 500, 'm']],
+};
+const PLT_STARTS = {
+  wind: ['Wind on a panel, different at each corner', () => kindState('corners', { a: 4, b: 3, p1: 0.4, p2: 0.9, p3: 0.8, p4: 1.6 })],
+  slab: ['Sand piled along one edge', () => kindState('corners', { a: 5, b: 2, p1: 0, p2: 12, p3: 0, p4: 12 })],
+  spike: ['One corner carries the load', () => kindState('corners', { a: 2, b: 2, p1: 0, p2: 0, p3: 0, p4: 20 })],
+  both: ['It grows with x and with y', () => kindState('grow', { a: 3, b: 2, p0: 9, m: 1, n: 1 })],
+  curve: ['It curves up one way only', () => kindState('grow', { a: 4, b: 2, p0: 6, m: 2, n: 0 })],
+  root: ['Fast at first, then slower', () => kindState('grow', { a: 2, b: 3, p0: 5, m: 0.5, n: 1.5 })],
+  foot: ['A column near the middle of its footing', () => kindState('foot', { a: 3, b: 2, N: 600, ex: 0.2, ey: 0.1 })],
+  limit: ['Just before one corner lifts', () => kindState('foot', { a: 3, b: 2.4, N: 720, ex: 0.25, ey: 0.2 })],
+  lift: ['One corner lifts', () => kindState('foot', { a: 3, b: 2, N: 600, ex: 0.7, ey: 0.4 })],
+  sign: ['The foot of a tall sign in the wind', () => kindState('foot', { a: 1.6, b: 1.6, N: 40, ex: 0.55, ey: 0 })],
+};
+/* ===== Pressure on a plate: the scene ===== */
+const Paver = kindStore(PLT_KEY, PLT_STARTS, PLT_FIELDS, 'wind', 'plate_pressure');
+kindScene({
+  id: 'plate', topic: 'Pressure on a Plate', title: 'Where does it all act?', short: 'Pressure on a Plate', specName: 'plate_pressure', space: true, us: () => ({ kN: 'lbf', 'kN·m': 'lbf·ft', kPa: 'psf' }),
+  store: Paver, solver: Pressing, pre: 'pp', starts: PLT_STARTS, fields: PLT_FIELDS, kinds: PLT_KINDS, toolTips: { move: 'Drag the scene to turn the view, or change a value below' }, notes: ['rigid-eq'],
+  family: 'a flat rectangular plate under a pressure that changes along both of its sides, and the one force that can stand in for it; or a stiff footing on soft ground under a column that isn’t at its middle, whose edge may lift', signs: 'x runs along the plate and y across it, from corner 1, or from the middle of a footing; pressures push down on the plate, or up on a footing',
+  questions: ['How do I add up a pressure that changes both ways?', 'What is the middle third of a footing?', 'When does a footing start to lift?'],
+  look: {
+    corners: ['Picture the pressure as a hill on the plate. Where is the middle of the hill?', 'Make all four corners equal. Where does the force act now?', 'Load only one corner. How far from it does the force act?'],
+    grow: ['Set both powers to 0. What shape is the hill?', 'Raise m. Which way does the force move, and does it ever reach the edge?', 'Does changing n move the force along x?'],
+    foot: ['Move the column toward a corner. Where does the pressure grow?', 'How far can it go along x before an edge lifts?', 'Once it lifts, does the pressure grow slowly or quickly?'],
+  },
+  idea: {
+    corners: 'The force is the volume under the pressure surface, and it acts under the volume’s centroid. For straight edges that is easy: the average of the four corners gives the force. Then weigh each corner by its place to find where it acts.',
+    grow: 'The pressure is a power of x times a power of y, so the double integral splits into two plain ones. That also means that the place along x depends only on m, and the place along y depends only on n.',
+    foot: 'The ground pushes back with a pressure that runs straight across the stiff plate. It has to add up to the column’s push, and act right under it. While 6 |e_x| / a + 6 |e_y| / b is at most 1, the whole plate presses. Past that, the formula would need the ground to pull, and it can’t, so a corner or an edge lifts.',
+  },
+  _hill(S) { const v = S.w.v; return 0.42 * Math.min(Math.max(v.a, v.b), 3 * Math.min(v.a, v.b)); },
+  _pts(S) { const v = S.w.v, h = this._hill(S), f = S.w.kind === 'foot'; return f ? [[-v.a / 2, -v.b / 2, -h], [v.a / 2, v.b / 2, h]] : [[0, 0, 0], [v.a, v.b, 1.5 * h]]; },
+  bounds(S) { return Space.frame(this._pts(S), 1e-4, 0); },
+  handles() { return []; },
+  engine(S) { return S.w.kind === 'foot' ? 'Built-in solver · the part that touches, found step by step' : 'Built-in solver · volume and centroid under the pressure · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, R = Space.R, h = this._hill(S), foot = k === 'foot', n = (x, u) => num(x, 3, u), { a, b } = v, x0 = foot ? -a / 2 : 0, y0 = foot ? -b / 2 : 0, small = View.w < 560;
+    for (const pane of Space.panes()) {
+      const T = pen3(D, pane, lab && pane.key === 'spin'); Space.backdrop(D, pane, { floor: { x0: 0, x1: 0, y0: 0, y1: 0 } }); if (!r.ok) continue; const s = foot ? -1 : 1, z = (x, y) => s * h * r.p(x, y) / r.most, cor = [[x0, y0], [x0 + a, y0], [x0, y0 + b], [x0 + a, y0 + b]], N = 14, col = C.react;
+      const plate = () => D.poly([cor[0], cor[1], cor[3], cor[2]].map(c => T.P([...c, 0])), { fill: alpha(C.ke, 0.4), stroke: C.ink, w: 2 }), hill = () => { const F = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, l]) => { const x = x0 + a * m / N, y = y0 + b * l / N; return [x, y, z(x, y)]; }); if (q.every(p => !p[2])) continue; const c = V3.mul(V3.add(...q), 0.25); F.push([Space.depth(c, pane), q, Math.abs(c[2]) / h]); } F.sort((p, q) => p[0] - q[0]).forEach(([, q, t]) => D.poly(q.map(T.P), { fill: alpha(col, 0.1 + 0.3 * t), stroke: alpha(col, 0.35), w: 0.7 })); cor.forEach(c => { const t = z(...c); if (t) T.line([...c, 0], [...c, t], alpha(col, 0.8), 1.5); }); };
+      const above = Space.depth([0, 0, 1], pane) >= 0; if (above !== foot) { plate(); hill(); } else { hill(); plate(); }
+      if (foot && !r.whole && r.touch.length > 2) { D.poly(r.touch.map(c => T.P([...c, 0])), { fill: alpha(C.react, 0.2), stroke: C.react, w: 1.6, dash: [5, 4] }); }
+      if (st < 3) cor.forEach((c, i) => T.say([...c, foot ? 0 : z(...c)], k === 'corners' || k === 'grow' ? String(i + 1) : '', C['ink-2'], i % 2 ? 9 : -9, -8)); else cor.forEach((c, i) => T.say([...c, z(...c)], small && i === 0 && !r.c[i] ? '' : `${n(r.c[i], 'kPa')} kPa`, col, i % 2 ? 9 : -9, foot ? 10 : -8));
+      const at = [...r.at, 0]; if (foot) { const w = 0.07 * Math.min(a, b); T.box([v.ex, v.ey, 0.18 * h], [2 * w, 2 * w, 0.36 * h], V3.diag(1, 1, 1), C.ink, { fill: 0.3 }); T.dot([0, 0, 0], 3.5, C.mom); T.arrow([v.ex, v.ey, h], [0, 0, -1], 0.6 * h, C.load, '', 3.6); T.say([v.ex, v.ey, h], st >= 3 ? `${n(v.N, 'kN')} kN` : 'N', C.load, 12, -4); if (st >= 1 && st < 3) T.say([0, 0, 0], 'middle', C.mom, -12, 14); if (st >= 2) { /* the middle part where the column can stand without lifting anything */ D.poly([[a / 6, 0], [0, b / 6], [-a / 6, 0], [0, -b / 6]].map(c => T.P([...c, 0])), { fill: alpha(C.mom, 0.3), stroke: C.mom, w: 1.5 }); } }
+      else if (st >= 1) { T.dot(at, 4.5, C.load); if (st >= 2) { T.arrow([r.at[0], r.at[1], 1.5 * h], [0, 0, -1], 1.5 * h, C.load, '', 3.8); T.say([r.at[0], r.at[1], 1.5 * h], st >= 3 ? `${n(r.F, 'kN')} kN` : 'F', C.load, 12, -4); T.line([r.at[0], 0, 0], at, alpha(C.ink, 0.6), 1.3, [4, 4]); T.line([0, r.at[1], 0], at, alpha(C.ink, 0.6), 1.3, [4, 4]); } }
+    }
+    if (lab && r.ok && foot && st >= 2) footNote(D, 'Inside the diamond, nothing lifts');
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), size = `${n(v.a, 'm')} m by ${n(v.b, 'm')} m`; if (k === 'foot') { const off = (x, t) => (x ? `${n(Math.abs(x), 'm')} m from the middle along ${x < 0 ? 'minus ' : ''}${t}` : ''), w = [off(v.ex, 'x'), off(v.ey, 'y')].filter(Boolean).join(', and '); return `A stiff footing, ${size}, rests on soft ground. A column pushes down on it with ${n(v.N, 'kN')} kN, ${w || 'right at its middle'}. What pressure does the ground push back with, and does any part of the footing lift?`; }
+    if (k === 'corners') return `A flat plate is ${size}. The pressure on it is ${n(v.p1, 'kPa')} kPa at corner 1, ${n(v.p2, 'kPa')} kPa at corner 2, ${n(v.p3, 'kPa')} kPa at corner 3, and ${n(v.p4, 'kPa')} kPa at corner 4. It changes in a straight line along every edge, and along every line that is parallel to an edge. What one force can stand in for it, and where?`;
+    const up = (t, m) => (m === 0 ? `It is the same all along ${t}` : `It grows with ${t} to the power ${n(m)}`); return `A flat plate is ${size}. The pressure is ${n(v.p0, 'kPa')} kPa at the corner that is farthest from corner 1. ${up('x', v.m)}. ${up('y', v.n)}. What one force can stand in for it, and where?`;
+  },
+  _ask: k => (k === 'foot' ? { given: 'The footing, the column’s push, and where it stands', find: 'The pressure at each corner, and how much of the footing presses on the ground', assume: 'The footing is stiff, and the ground pushes back in step with how far it is pressed. It can’t pull. The footing’s own weight is part of N, or small' } : { given: 'The plate, and its pressure', find: 'The force, where it acts, and what would hold the plate if it were hinged along x = 0', assume: 'The pressure pushes square to a flat plate' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n, fig } = figs(st), { a, b } = v, foot = k === 'foot', x0 = foot ? -a / 2 : 0, y0 = foot ? -b / 2 : 0, N = 200; let F = 0, X = 0, Y = 0; const q = k === 'grow' ? [v.m < 1 ? 3 : 1, v.n < 1 ? 3 : 1] : [1, 1], box = foot && !r.whole ? [0, 1].map(i => { const c = r.touch.map(t => t[i]); return [Math.min(...c), Math.max(...c)]; }) : [[x0, x0 + a], [y0, y0 + b]], [[xa, xb], [ya, yb]] = box; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { /* for small powers, finer squares near corner 1 */ const u0 = (i / N) ** q[0], u1 = ((i + 1) / N) ** q[0], w0 = (j / N) ** q[1], w1 = ((j + 1) / N) ** q[1], x = xa + (xb - xa) * (u0 + u1) / 2, y = ya + (yb - ya) * (w0 + w1) / 2, p = r.p(x, y) * (xb - xa) * (yb - ya) * (u1 - u0) * (w1 - w0); F += p; X += p * x; Y += p * y; } X /= F; Y /= F;
+    const chk = checkRow(`${foot ? 'N' : 'F'} − (40,000 small squares)`, (r.F - F) / r.F, 2e-3, 'as a part of the force') + checkRow(foot ? 'e_x − (where the squares act)' : 'x̄ − (where the squares act)', (r.at[0] - X) / a, 2e-3, 'as a part of a') + checkRow(foot ? 'e_y − (where the squares act)' : 'ȳ − (where the squares act)', (r.at[1] - Y) / b, 2e-3, 'as a part of b');
+    if (foot) { const out = 6 * (Math.abs(v.ex) / a + Math.abs(v.ey) / b); return { rows: [['average', n(r.avg, 'kPa'), 'kPa, if the column stood at the middle'], ['largest', n(r.most, 'kPa'), 'kPa'], ['smallest', n(flat0(Math.min(...r.c), r.most), 'kPa'), 'kPa'], ...['(−, −)', '(+, −)', '(−, +)', '(+, +)'].map((t, i) => [`corner ${t}`, n(flat0(r.c[i], r.most), 'kPa'), 'kPa']), ['presses on the ground', n(100 * r.part), '% of the footing']],
+      eqs: fig('p_0 = N / (a b)', r.avg, 'kPa', 'the average') + eqRow('6 |e_x| / a + 6 |e_y| / b', go ? `= ${n(out)}${r.whole ? ', so nothing lifts' : ', which is more than 1'}` : 'at most 1, or it lifts') + (r.whole ? eqRow('p = p_0 (1 + 12 e_x x / a² + 12 e_y y / b²)', go ? `up to ${n(r.most, 'kPa')} kPa` : 'a tilted plane', 'x and y from the middle') + fig('p_{max} = p_0 (1 + 6 |e_x| / a + 6 |e_y| / b)', r.most, 'kPa', 'at the nearest corner') : eqRow('p = p_0 (t_0 + t_1 x / a + t_2 y / b), but never below 0', go ? `t = ${r.t.map(x => n(x)).join(', ')}` : 'a tilted plane, cut off at 0', 'x and y from the middle') + eqRow('∫ p dA = N,  ∫ p x dA = N e_x,  ∫ p y dA = N e_y', go ? `up to ${n(r.most, 'kPa')} kPa` : 'three equations for three numbers', 'over the part that touches, so solve step by step')), check: chk }; }
+    const own = k === 'corners' ? fig('F = a b (p_1 + p_2 + p_3 + p_4) / 4', r.F, 'kN', 'the average, times the area') + fig('x̄ = a (p_1 + p_3 + 2 (p_2 + p_4)) / (3 Σp)', r.at[0], 'm', 'the far corners count twice') + fig('ȳ = b (p_1 + p_2 + 2 (p_3 + p_4)) / (3 Σp)', r.at[1], 'm', 'the same, the other way') : eqRow('F = ∫∫ p_0 (x / a)^m (y / b)^n dx dy', 'one integral for x, one for y', '') + fig('F = p_0 a b / ((m + 1) (n + 1))', r.F, 'kN', 'multiply them') + fig('x̄ = a (m + 1) / (m + 2)', r.at[0], 'm', 'only m matters') + fig('ȳ = b (n + 1) / (n + 2)', r.at[1], 'm', 'only n matters');
+    return { rows: [['F', n(r.F, 'kN'), 'kN'], ['x̄', n(r.at[0], 'm'), 'm along the plate'], ['ȳ', n(r.at[1], 'm'), 'm across it'], ['average', n(r.avg, 'kPa'), 'kPa'], ['F x̄', n(r.My, 'kN·m'), 'kN·m about the edge x = 0'], ['F ȳ', n(r.Mx, 'kN·m'), 'kN·m about the edge y = 0'], ['hold at x = a', n(r.R, 'kN'), 'kN, if it is hinged along x = 0'], ['the hinge carries', n(r.H, 'kN'), 'kN']], eqs: own + fig('hold = F x̄ / a', r.R, 'kN', 'moments about the hinge at x = 0'), check: chk };
+  },
+  _answers(r) { const f = sig7; return r.kind === 'foot' ? { average_pressure_kPa: f(r.avg), corner_pressures_kPa: r.c.map(x => f(flat0(x, r.most))), largest_pressure_kPa: f(r.most), part_that_presses: f(r.part) } : { force_kN: f(r.F), acts_at_m: r.at.map(f), hold_at_far_edge_kN: f(r.R), hinge_kN: f(r.H) }; },
+  hints: [
+    ['Where would you put one finger to balance the whole hill of pressure?', 'Is the pressure larger toward one side? The force acts closer to that side.'],
+    ['The size of the force is a volume: area times average pressure.', 'For a footing, the ground’s force acts right under the column.'],
+    ['Do one direction at a time. First add up strips along x, and then add up the strips.', 'To find where it acts, weigh each bit of force by its x, and then by its y.'],
+    ['An even pressure must act at the middle. Does yours?', 'Can the ground pull on the footing? If a pressure comes out below 0, that part has lifted.'],
+  ],
+});
+/* ===== Water on a curved gate: the solver =====
+   Water pushes square to a surface everywhere. On a curved gate those pushes point many ways, so add them up in two parts. Level: the same as on an upright flat gate of that height. Up and down: the weight of the water straight above the gate.
+   The gate is hinged at its lower end, A, and held at its top end, B, by a level push. The water is above the gate, on its left side or on its hollow side.
+   hump: a quarter circle that bulges into the water; its center is on the floor, under B. bowl: a quarter circle that is hollow toward the water, like the rounded corner of a tank; its center is level with B, over A. power: y = H (x / B)ⁿ from A, with the water above it.
+   A is at (0, 0), x is to the right, and y is up. Lengths in m, densities in kg/m³, pressures in kPa, forces in kN. Nothing here draws. */
+const Scoop = {
+  g: 9.81,
+  /* a point of the gate, for t from 0 (at A) to 1 (at B) */
+  spot(q, t) { const v = q.v, a = t * Math.PI / 2; if (q.kind === 'hump') return [v.R * (1 - Math.cos(a)), v.R * Math.sin(a)]; if (q.kind === 'bowl') return [0 - v.R * Math.sin(a), v.R * (1 - Math.cos(a))]; const s = t ** Math.max(1, 1 / v.n); return [v.B * s, v.H * s ** v.n]; },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), gam = q.gam = v.rho * this.g / 1000, b = v.b;
+    if (k === 'power') {
+      if (v.h < v.H) { bad.push(`The water doesn’t reach the top of the gate. Make it at least ${n4(v.H, 'm')} m deep.`); return q; } const { B, H, h, n } = v; q.top = h; q.high = H; q.wide = B; q.d = h - H; q.Aw = h * B - H * B / (n + 1); q.xV = (h * B * B / 2 - H * B * B / (n + 2)) / q.Aw; q.side = 1;
+    } else { const R = v.R, d = q.d = v.d; q.high = R; q.wide = R; q.top = R + d; q.Aq = Math.PI * R * R / 4; if (k === 'hump') { q.Aw = R * (R + d) - q.Aq; q.xV = (R * R * (R + d) / 2 - q.Aq * (R - 4 * R / (3 * Math.PI))) / q.Aw; q.side = 1; } else { q.Aw = R * d + q.Aq; q.xV = -(R * R * d / 2 + q.Aq * 4 * R / (3 * Math.PI)) / q.Aw; q.side = -1; } }
+    const H = q.high, d = q.d; q.pt = gam * d; q.pb = gam * (d + H); q.FH = gam * b * H * (d + H / 2); q.yH = H * (d / 2 + H / 6) / (d + H / 2); q.FV = gam * b * q.Aw; q.F = Math.hypot(q.FH, q.FV); q.ang = Math.atan2(q.FV, q.FH) * 180 / Math.PI;
+    /* the water's turning effect about A, clockwise for a push to the right */ q.M = q.FH * q.yH + q.side * q.FV * q.xV; q.P = q.M / H; q.Ax = q.FH - q.P; q.Ay = q.FV; q.arc = k !== 'power'; q.O = k === 'hump' ? [v.R, 0] : k === 'bowl' ? [0, v.R] : null;
+    q.pts = Array.from({ length: 81 }, (_, i) => this.spot(q, i / 80)); q.say = `The water pushes with ${n4(q.F)} kN: ${n4(q.FH)} kN level, and ${n4(q.FV)} kN down, which is the weight of the water above the gate. It takes ${n4(q.P)} kN at the top to hold it.`; q.ok = true; return q;
+  },
+  /* a second way: add the pushes on many short pieces, [level toward the dry side, down, and the turning effect about A] */
+  sum(q, N = 2000) { let X = 0, Y = 0, M = 0; const s = q.side; for (let i = 0; i < N; i++) { const [x0, y0] = this.spot(q, i / N), [x1, y1] = this.spot(q, (i + 1) / N), p = q.gam * (q.top - (y0 + y1) / 2) * q.v.b, dx = Math.abs(x1 - x0), dy = y1 - y0; X += p * dy; Y += p * dx; M += p * dy * (y0 + y1) / 2 + s * p * dx * (x0 + x1) / 2; } return [X, Y, M]; },
+};
+const BLG_KEY = 'mol:bulge';
+const BLG_KINDS = { hump: 'A quarter circle that bulges into the water', bowl: 'A quarter circle, hollow toward the water', power: 'A gate shaped like a power curve' };
+const BLG_W = [['b', 'Width into the page, b', 0.01, 1000, 'm'], ['rho', 'Density of the liquid, ρ', 1, 20000, 'kg/m³']], BLG_A = [['R', 'Radius of the gate, R', 0.01, 100, 'm'], ['d', 'Water above the top of the gate, d', 0, 1000, 'm']];
+const BLG_FIELDS = { hump: [...BLG_A, ...BLG_W], bowl: [...BLG_A, ...BLG_W], power: [['B', 'Width of the curve, B', 0.01, 100, 'm'], ['H', 'Height of the curve, H', 0.01, 100, 'm'], ['n', 'Power, n', 0.2, 10, ''], ['h', 'Depth of the water at the hinge, h', 0.01, 1000, 'm'], ...BLG_W] };
+const BLG_STARTS = {
+  hump: ['A round gate that lies in the river', () => kindState('hump', { R: 2, d: 0, b: 5, rho: 1000 })],
+  drown: ['The same gate, deep under water', () => kindState('hump', { R: 2, d: 4, b: 5, rho: 1000 })],
+  bowl: ['The rounded corner of a tank', () => kindState('bowl', { R: 1.5, d: 0, b: 3, rho: 1000 })],
+  pool: ['The corner of a deep pool', () => kindState('bowl', { R: 0.6, d: 2.4, b: 8, rho: 1000 })],
+  parab: ['A gate shaped like a parabola', () => kindState('power', { B: 2, H: 3, n: 2, h: 3, b: 4, rho: 1000 })],
+  steep: ['A curve that rises fast, then levels off', () => kindState('power', { B: 3, H: 2, n: 0.5, h: 2.5, b: 2, rho: 1000 })],
+  flat: ['A flat gate, as a check', () => kindState('power', { B: 2, H: 2, n: 1, h: 2, b: 1, rho: 1000 })],
+  oil: ['An oil tank with a curved end', () => kindState('bowl', { R: 1.2, d: 0.8, b: 2, rho: 870 })],
+};
+/* ===== Water on a curved gate: the scene ===== */
+const Sluicer = kindStore(BLG_KEY, BLG_STARTS, BLG_FIELDS, 'hump', 'curved_gate');
+kindScene({
+  id: 'bulge', topic: 'Water on a Curved Gate', title: 'How do you add pushes that point many ways?', short: 'Water on a Curved Gate', specName: 'curved_gate', noGrid: true,
+  store: Sluicer, solver: Scoop, pre: 'cg', starts: BLG_STARTS, fields: BLG_FIELDS, kinds: BLG_KINDS, toolTips: { move: 'Drag the pink ring to change the depth, or change a value below' }, notes: ['rigid-eq'], us: () => ({ kN: 'lbf', 'kN·m': 'lbf·ft', kPa: 'psf' }),
+  family: 'a curved gate with still water above it: a quarter circle that bulges into the water, a quarter circle that is hollow toward it, or a power curve; hinged at its lower end A and held at its top end B by a level push', signs: 'A is at (0, 0), x is to the right, and y is up; the level push of the water is given toward the dry side, and its other part is down',
+  questions: ['Why is the downward push the weight of the water above the gate?', 'Why does the push on a round gate go through its center?', 'Which shape is easier to hold shut?'],
+  look: {
+    hump: ['Which way does the water push at the bottom of the gate, and at the top?', 'Where is the center of the circle? Where do all the pushes point?', 'Add water above the gate. Does the level push change, or only the weight?'],
+    bowl: ['Which part of the gate carries the most weight of water?', 'Compare the level push with the hold at B. Is that luck?', 'Which carries more here, the curved floor or an upright wall of the same height?'],
+    power: ['Set n to 1. Do you get the flat gate?', 'Raise n. Does the water above the gate grow, or shrink?', 'Does the level push care about the shape at all?'],
+  },
+  idea: {
+    hump: 'Look at the block of water straight above the gate. It is at rest, so the gate holds up its weight. From the side, the water pushes as it would on an upright wall of the same height. Every push on a circle points at its center, so the total does too. Here the center is level with the hinge, so the level push has no turning effect about it.',
+    bowl: 'The gate holds up all the water that stands above it, like a floor. The level push is the same as on an upright wall of the same height. The total goes through the center of the circle, which is straight above the hinge. So the weight has no turning effect about the hinge, and the hold at B equals the level push.',
+    power: 'Take the two parts one at a time. The level part depends only on the height and the depth. The downward part is the weight of the water between the curve and the surface: a rectangle, less the area under the curve. Each acts through its own centroid. Then take moments about the hinge.',
+  },
+  pad: restPad,
+  bounds(S) { const v = S.w.v, k = S.w.kind, r = S.r, H = k === 'power' ? v.H : v.R, W = k === 'power' ? v.B : v.R, top = r.ok ? Math.min(r.top, 2.1 * Math.max(H, 0.6 * W)) : H, s = Math.max(top, W); return k === 'bowl' ? boxFrame([[-1.25 * W - 0.25 * s, -0.16 * s], [0.75 * s, top + 0.1 * s]]) : boxFrame([[-0.7 * s, -0.16 * s], [1.15 * W + 0.35 * s, top + 0.1 * s]]); },
+  handles(S) { const v = S.w.v, k = S.w.kind, r = S.r; if (!r.ok) return []; const b = S._bounds || this.bounds(S), g = gridStep(r.top), f = k === 'power' ? 'h' : 'd', H = k === 'power' ? 0 : v.R; if (r.top > b.y1) return []; return [{ id: f, x: k === 'bowl' ? 0.45 * r.wide : -0.4 * r.wide, y: r.top, start: () => Sluicer.mark(), end: () => Sluicer.endDrag(), drag: (x, y) => { const was = v[f]; Sluicer.nudge(f, Math.max(0, Units.snap(y - H, g))); if (!S.r.ok) Sluicer.nudge(f, was); } }]; },
+  engine() { return 'Built-in solver · level push, and the weight of the water above · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, lab = o.layers.labels, G = pen2(D, lab), X = G.X, Y = G.Y, n = (x, u) => num(x, 3, u), small = View.w < 560; if (!r.ok) return; const s = r.side, xl = View.wx(0), xr = View.wx(View.w), wet = s > 0 ? xl : xr, P = r.pts, B = P[80], seen = Y(r.top) > 118, top = seen ? r.top : View.wy(134), water = alpha(C.react, 0.2);
+    D.poly([[wet, 0], ...P, [B[0], top], [wet, top]], { fill: water }); if (seen) { D.line(wet, r.top, B[0], r.top, C.react, 2); G.tag(s > 0 ? 12 : View.w - 12, Y(r.top) - 11, 'surface', C['ink-2'], s > 0 ? 'left' : 'right'); } else if (lab) G.tag(12, 120, `the surface is ${n(r.d, 'm')} m above the top of the gate`, C['ink-2'], 'left'); D.ground(xl, 0, xr); D.line(B[0], B[1], B[0], top, alpha(C.ink, 0.75), 4);
+    if (st >= 1) { /* the water straight above the gate */ if (st >= 2) D.poly([...P, [B[0], top], [0, top]], { fill: alpha(C.react, 0.2), stroke: alpha(C.react, 0.7), w: 1.4, dash: [5, 4] }); const m = small ? 7 : 11, l = small ? 30 : 42; for (let i = 0; i <= m; i++) { const t = (i + 0.0) / m, j = Math.min(79, Math.max(1, Math.round(t * 80))), p = Scoop.spot(r, t), a = P[j - 1], b = P[j + 1], dx = b[0] - a[0], dy = b[1] - a[1], q = Math.hypot(dx, dy) || 1, u = [s * dy / q, -Math.abs(dx) / q], pr = (r.top - p[1]) / r.top * l; if (pr > 7) D.arrowPx(X(p[0]) - u[0] * pr, Y(p[1]) + u[1] * pr, X(p[0]), Y(p[1]), alpha(C.load, 0.65), 1.7, 7); } }
+    D.poly(P, { close: false, stroke: C.ink, w: 6 }); D.circle(0, 0, 7 / View.s, { fill: C.paper, stroke: C.ink, w: 2.2 }); G.tag(X(0) + s * 2, Y(0) + 22, 'A, hinge', C.ink); G.tag(X(B[0]) + s * 12, Y(B[1]) + (st >= 2 ? 24 : 0), 'B', C.ink, s > 0 ? 'left' : 'right'); if (r.O) { D.dotPx(X(r.O[0]), Y(r.O[1]), 3.5, C.mom); if (st < 2) { D.line(...r.O, ...Scoop.spot(r, 0.5), alpha(C.mom, 0.8), 1.3, [4, 4]); const q = Scoop.spot(r, 0.5); G.tag((X(r.O[0]) + X(q[0])) / 2 + 8, (Y(r.O[1]) + Y(q[1])) / 2 - 10, 'R', C.mom, 'left'); } G.tag(X(r.O[0]) + s * 6, Y(r.O[1]) + (k === 'hump' ? 20 : -14), 'center', C.mom, s > 0 ? 'left' : 'right'); }
+    if (st >= 2) { const big = Math.max(r.FH, r.FV, r.P), L = small ? 52 : 70, len = f => (0.25 + 0.75 * f / big) * L; /* the level part, at its own height */ const y = Y(r.yH), t0 = (() => { let i = P.findIndex(p => p[1] >= r.yH); return P[Math.max(0, i)]; })(), tip = X(t0[0]) - s * 5; D.arrowPx(tip - s * len(r.FH), y, tip, y, C.load, 3.6, 11); G.tag(tip - s * (len(r.FH) + 8), y, st >= 3 ? `${n(r.FH, 'kN')} kN` : 'level', C.load, s > 0 ? 'right' : 'left'); const xw = r.xV, yw = (() => { let i = P.findIndex(p => Math.abs(p[0]) >= Math.abs(xw)); return P[Math.max(0, i)][1]; })(), tp = Y(yw) - 5; D.arrowPx(X(xw), tp - len(r.FV), X(xw), tp, C.load, 3.6, 11); G.tag(X(xw), tp - len(r.FV) - 12, st >= 3 ? `${n(r.FV, 'kN')} kN` : 'weight', C.load); const x = X(B[0]) + s * 6; D.arrowPx(x + s * len(r.P), Y(B[1]), x, Y(B[1]), C.react, 3.6, 11); G.tag(x + s * (len(r.P) + 6) * (small ? 0.4 : 1), Y(B[1]) - (small ? 16 : 0), st >= 3 ? `${n(r.P, 'kN')} kN` : 'P', C.react, s > 0 ? 'left' : 'right'); }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), end = ` The gate is ${n(v.b, 'm')} m wide, and the liquid has a density of ${n(v.rho, 'kg/m³')} kg/m³. A hinge holds its lower end, A, and a level push holds its top end, B. How hard does the water push, and how hard is it to hold the gate?`, over = v.d ? `The surface is ${n(v.d, 'm')} m above its top.` : 'The surface is level with its top.';
+    if (k === 'hump') return `A gate is a quarter of a circle with a radius of ${n(v.R, 'm')} m. It bulges up into the water, and the center of the circle is on the floor. ${over}${end}`; if (k === 'bowl') return `A gate is a quarter of a circle with a radius of ${n(v.R, 'm')} m. It is hollow toward the water, like the rounded corner of a tank, and the center of the circle is straight above the hinge. ${over}${end}`;
+    return `A gate follows the curve y = H (x / B)ⁿ, with B = ${n(v.B, 'm')} m, H = ${n(v.H, 'm')} m, and n = ${n(v.n)}. The water is above it, ${n(v.h, 'm')} m deep at the hinge.${end}`;
+  },
+  _ask: () => ({ given: 'The shape of the gate, and the water', find: 'The level push, the weight on the gate, the total and its direction, and the forces at A and B', assume: 'Still water, a light gate, and the same air pressure on both sides' }),
+  _now() { return ''; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, { go, n, fig } = figs(st), q = Scoop.sum(r, 2000), z = flat0(r.Ax, r.F), H = k === 'power' ? 'H' : 'R', d = k === 'power' ? '(h − H)' : 'd';
+    return { rows: [['level push', n(r.FH, 'kN'), `kN, ${n(r.yH, 'm')} m above A`], ['weight above', n(r.FV, 'kN'), `kN down, ${n(Math.abs(r.xV), 'm')} m to the ${r.side > 0 ? 'right' : 'left'} of A`], ['F', n(r.F, 'kN'), `kN in all, ${n(r.ang, '1')}° below level`], ['P', n(r.P, 'kN'), 'kN, level, at B'], ['A, level', n(Math.abs(z), 'kN'), `kN${z ? `, toward the ${(z > 0) === (r.side > 0) ? 'left' : 'right'}` : ''}`], ['A, up', n(r.Ay, 'kN'), 'kN'], ['pressure at A', n(r.pb, 'kPa'), 'kPa'], ['pressure at B', n(r.pt, 'kPa'), 'kPa']],
+      eqs: fig(`F_H = ρ g b ${H} (${d} + ½ ${H})`, r.FH, 'kN', 'as on an upright wall', 'the pressure at its middle, times its area') + fig(`y_H = ${H} (½ ${d} + ${H} / 6) / (${d} + ½ ${H})`, r.yH, 'm', 'how high it acts') + (k === 'power' ? fig('S = h B − H B / (n + 1)', r.Aw, 'm²', 'the water above the curve, from the side', 'a rectangle, less the area under the curve') : k === 'hump' ? fig('S = R (R + d) − ¼ π R²', r.Aw, 'm²', 'the water above the gate, from the side', 'a rectangle, less a quarter circle') : fig('S = R d + ¼ π R²', r.Aw, 'm²', 'the water above the gate, from the side', 'a rectangle, and a quarter circle')) + fig('F_V = ρ g b S', r.FV, 'kN', 'its weight') + fig('F = √(F_H² + F_V²)', r.F, 'kN', 'both together') + (k === 'power' ? fig('x_V S = ½ h B² − H B² / (n + 2)', r.xV, 'm', 'where the weight acts', 'here x_V is given') : '') + (k === 'power' ? fig('P H = F_H y_H + F_V x_V', r.P, 'kN', 'moments about the hinge', 'here P is given') : k === 'hump' ? fig('P R = F_V R', r.P, 'kN', 'move F to the center', 'there, only F_V turns the gate about A') : fig('P R = F_H R', r.P, 'kN', 'move F to the center', 'there, only F_H turns the gate about A')),
+      check: checkRow('F_H − (2,000 short pieces)', (r.FH - q[0]) / r.F, 1e-3, 'as a part of F') + checkRow('F_V − (2,000 short pieces)', (r.FV - q[1]) / r.F, 1e-3, 'as a part of F') + checkRow('P H − (the pieces, about the hinge)'.replace(' H ', ` ${H} `), (r.P * r.high - q[2]) / (r.F * (r.high + r.wide)), 1e-3, 'as a part of F times the size') };
+  },
+  _answers(r) { const f = sig7; return { level_push_kN: f(r.FH), acts_above_hinge_m: f(r.yH), weight_above_kN: f(r.FV), weight_acts_from_hinge_m: f(Math.abs(r.xV)), total_kN: f(r.F), below_level_deg: f(r.ang), hold_at_top_kN: f(r.P) }; },
+  hints: [
+    ['Water always pushes square to the surface. Draw a few of those pushes.', 'Where is the pressure the largest?'],
+    ['Split the total into a level part and a part straight down.', 'What holds up the block of water that stands on the gate?'],
+    ['For the level part, picture the gate from the side, as an upright wall.', 'On a circle, slide the total along its line to the center. Then take moments.'],
+    ['Make the gate flat, with n = 1. Do you get the plain answer?', 'With no extra water above it, how does the total compare with a flat gate from A to B?'],
   ],
 });
 /* ===== Rolling and sliding parts: the solver =====
