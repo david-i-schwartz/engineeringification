@@ -495,6 +495,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.33</b> (26 Dec 2026): Linkages that drive and lift: five new scenes, with 39 examples. Motion from Two Points: find how a plate turns from what two of its points do, or from two motion sensors. Bars in Guides, and a Wheel on an Arm: a crank that wags a bar through a swiveling guide, a slider in a tilted groove, and a wheel on an arm whose speeds change. Flyball Governor: the speed that opens the arms, with a heavy collar, a spring, or a damper. Scissor Lifts and Lazy Tongs: a lift table, a car jack, and tongs that reach out. Levers on Springs: a hatch, a desk lamp, a trunk lid, a folding stand, and a toggle that snaps through, with every place where they can rest.</li>
             <li><b>1.32</b> (25 Dec 2026): Spinning and hitting in 3D: five new scenes, with 34 examples. Torque about Several Axes: the torque that a turn about two or three axes takes, thrusters that set a craft tumbling, and a gyro on a spring that measures a turn. Hits in 3D: a crate kicked near its corner, a sign on a ball joint, and a space rock that hits a satellite. Spinning Things That Change: arms that swing out, a can whose wobble grows, a wheel that turns a craft, and a bicycle wheel on a turntable. Rolling Around in a Circle: a cone, a coin that leans, and a millstone. Explosions in 3D: find the third piece, or the speeds from three trails.</li>
             <li><b>1.31</b> (25 Dec 2026): Riding on things that move and turn: five new scenes, with 43 examples. Moving Around on Something That Moves: walk along a cart, jump off it, winch a load on board, or brake a truck with a loose load. A Pin in a Turning Slot: a slotted rod drives a pin along a straight or a round guide. Masses on a Turning Rod or Platform: masses that slide out, a torque that grows, a block that slips, and a mass on a spring. Seen from a Craft That Turns: what a space probe, a driver on a curve, or a ship’s radar sees. Turning About More Than One Axis: a robot arm, a crane on a truck, and an arrow that a turning body carries, in 3D.</li>
             <li><b>1.30</b> (25 Dec 2026): Four new scenes, with 26 examples. Split a Force Two Ways: along any two lines, square or not. A Force and a Line in 3D: the angle between them, and the part along the line. Aim a Throw: land on a slope, or find the angles or the speed that hit a target. A Rod Between Two Rails: how the far end of a rod moves in 3D. Relative Motion now also has two vehicles that speed up, slow down, or turn.</li>
@@ -4487,6 +4488,11 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   balance: ['Why Does It Shake?', 'balancing rotating shaft unbalance static dynamic bearing reaction products of inertia crooked disk wheel tire fixed axis 3d rigid body vibration'],
   belt: ['Belts and Band Brakes', 'belt drive pulley v-belt vee groove tension friction slip power torque capstan euler brake drum clutch machine transmission'],
   gears: ['Gears, Trains, and Planets', 'gear ratio torque teeth planetary epicyclic idler compound machine transmission inertia power'],
+  duo: ['Motion from Two Points', 'rigid body plane kinematics relative velocity relative acceleration given velocity of two points instant center angular velocity guided corners plate motion capture markers accelerometer sensors'],
+  guides: ['Bars in Guides, and a Wheel on an Arm', 'kinematics mechanism crank swinging swiveling guide collar sleeve trunnion slider tilted inclined groove slot arm and wheel changing speeds relative velocity acceleration connecting rod ferris wheel'],
+  governor: ['Flyball Governor', 'watt centrifugal governor steam engine speed control spinning shaft arms balls sliding collar sleeve spring conical pendulum rpm'],
+  tongs: ['Scissor Lifts and Lazy Tongs', 'scissors lift table platform hydraulic cylinder car jack screw linkage virtual work mechanical advantage lazy tongs pantograph grabber pliers machine'],
+  sprung: ['Levers on Springs', 'torsion spring hinge spring at an angle linkage equilibrium stability potential energy virtual work trunk lid desk lamp hatch gate toggle snap through bistable'],
   linkage: ['Cranks, Rockers, and Sliders', 'linkage mechanism four-bar slider-crank piston engine instant center coriolis relative velocity rigid body kinematics grashof'],
   vibe: ['Mass, Spring, and Damper', 'vibration oscillation resonance frequency harmonic springs'],
   pair: ['Two That Swing Together', 'coupled vibration oscillation mode modes normal two degrees of freedom beats resonance pendulum springs tuned mass damper absorber eigenvalue matrix'],
@@ -4532,12 +4538,12 @@ const SCENES = { // scene id -> [label, other words to find it by]. Every scene 
   offhit: ['Hits That Move and Spin', 'impulse angular momentum conservation eccentric impact center of percussion sweet spot bat rod bullet rigid body collision game physics'],
   orbit: ['Strings, Spins, and Orbits', 'conservation angular momentum gravity satellite kepler impulse skater'],
 };
-const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro', 'prin', 'tumble', 'balance', 'move3', 'pappus', 'torsion', 'along', 'rod3', 'spins', 'twist', 'smack', 'change', 'circle', 'burst3']);
+const IN_3D = new Set(['cables3', 'moment3', 'body3', 'space', 'motion3', 'coords3', 'planes', 'gyro', 'prin', 'tumble', 'balance', 'move3', 'pappus', 'torsion', 'along', 'rod3', 'spins', 'twist', 'smack', 'change', 'circle', 'burst3', 'governor']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]. A group or topic with no scenes stays hidden.
   ['Math Tools', 'What do I need to describe it?', [['Coordinates', ['coords', 'coords3']], ['Lines, Planes, and Triangles', ['rays', 'planes', 'centers']], ['Centers, Areas, and Mass', ['area', 'under', 'solid', 'pappus', 'mass', 'prin']]]],
-  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'given', 'curve', 'polar', 'path', 'aim', 'haul']], ['Space and Moving Observers', ['motion3', 'move3', 'spins', 'rod3', 'rel', 'probe', 'ride']], ['Machines That Turn', ['planar', 'linkage', 'slotrod', 'gears', 'belt']]]],
-  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge']], ['Fluids at Rest', ['fluid', 'hatch']]]],
-  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn', 'vary', 'drag', 'carry']], ['Turning and Rolling', ['spin', 'roll', 'pull', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Springs and Vibrations', ['vibe', 'shake', 'bob', 'torsion', 'pair']], ['Lagrange and Hamilton', ['quick', 'lagr', 'phase', 'slow']], ['Orbits and Many Bodies', ['cent', 'bodies']]]],
+  ['Motion', 'Where will it go?', [['Lines and Curves', ['line', 'given', 'curve', 'polar', 'path', 'aim', 'haul']], ['Space and Moving Observers', ['motion3', 'move3', 'spins', 'rod3', 'rel', 'probe', 'ride']], ['Machines That Turn', ['planar', 'duo', 'linkage', 'guides', 'slotrod', 'gears', 'belt']]]],
+  ['Forces at Rest', 'Will it hold?', [['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']], ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Virtual Work and Stability', ['nudge', 'tongs', 'sprung']], ['Fluids at Rest', ['fluid', 'hatch']]]],
+  ['Forces in Motion', 'What makes it speed up or turn?', [['Newton\'s Second Law', ['build', 'link', 'turn', 'vary', 'drag', 'carry']], ['Turning and Rolling', ['spin', 'governor', 'roll', 'pull', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Springs and Vibrations', ['vibe', 'shake', 'bob', 'torsion', 'pair']], ['Lagrange and Hamilton', ['quick', 'lagr', 'phase', 'slow']], ['Orbits and Many Bodies', ['cent', 'bodies']]]],
   ['Conservation Laws', 'What stays the same?', [['Mass in Motion', ['flow', 'rocket']], ['Energy, Work, and Power', ['power', 'field', 'springs', 'collar', 'pan']], ['Linear Momentum', ['pieces', 'aboard', 'burst3', 'collision', 'cradle', 'ballistic', 'hit']], ['Angular Momentum', ['orbit', 'whirl', 'change', 'offhit', 'smack', 'letgo']]]],
   ['Game Physics', 'How does an engine fake it?', []],
 ];
@@ -4545,10 +4551,10 @@ const COURSES = { // textbook order
   statics: [
     ['Math Tools', ['coords', 'coords3', 'rays', 'planes', 'centers']],
     ['Forces on a Particle', ['cable', 'result', 'split', 'along', 'cables3', 'stretch', 'trolley']], ['Moments and Rigid Bodies', ['moment3', 'body3']], ['Trusses, Frames, and Machines', ['truss', 'frame', 'space', 'machine']],
-    ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'under', 'solid', 'pappus', 'mass', 'fluid', 'hatch']], ['Virtual Work and Stability', ['nudge']]],
+    ['Beams and Cables', ['beam', 'girder', 'spread', 'within', 'shaft', 'extra', 'hang']], ['Friction and Tipping', ['incline', 'grip', 'stack', 'contact', 'wedges', 'shoe', 'cone', 'tip', 'screw']], ['Centroids, Inertia, and Fluids', ['area', 'under', 'solid', 'pappus', 'mass', 'fluid', 'hatch']], ['Virtual Work and Stability', ['nudge', 'tongs', 'sprung']]],
   dynamics: [
     ['Motion of a Particle', ['line', 'given', 'curve', 'path', 'aim', 'polar', 'motion3', 'rel', 'haul', 'turn']], ['Force, Work, and Energy', ['build', 'link', 'vary', 'drag', 'power', 'field', 'springs', 'collar', 'pan']], ['Impulse and Momentum', ['pieces', 'aboard', 'burst3', 'collision', 'cradle', 'ballistic', 'hit', 'orbit', 'whirl', 'change', 'offhit', 'smack', 'flow', 'rocket']],
-    ['Rigid Bodies in Motion', ['planar', 'linkage', 'slotrod', 'gears', 'belt', 'ride', 'probe', 'move3', 'spins', 'rod3', 'carry', 'spin', 'roll', 'pull', 'letgo', 'prin', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Vibrations', ['vibe', 'shake', 'bob', 'torsion', 'pair']], ['Modern Methods', ['quick', 'lagr', 'phase', 'slow', 'cent', 'bodies']]],
+    ['Rigid Bodies in Motion', ['planar', 'duo', 'linkage', 'guides', 'slotrod', 'gears', 'belt', 'ride', 'probe', 'move3', 'spins', 'rod3', 'carry', 'spin', 'governor', 'roll', 'pull', 'letgo', 'prin', 'balance', 'gyro', 'tumble', 'twist', 'circle']], ['Vibrations', ['vibe', 'shake', 'bob', 'torsion', 'pair']], ['Modern Methods', ['quick', 'lagr', 'phase', 'slow', 'cent', 'bodies']]],
 };
 const FIND_VIEWS = { ideas: 'Big Ideas', statics: 'Statics Course', dynamics: 'Dynamics Course' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
@@ -4693,15 +4699,15 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Frame of Reference", "", "The place you measure motion from, such as the ground or a moving train. Newton’s second law works as written in any frame that isn’t speeding up or turning.", ["rel", "ride", "probe"], "observer inertial"],
     ["Normal and Tangential Parts", "a_n, a_t", "The two jobs of acceleration on a curve. The tangential part changes the speed, and the normal part, v²/ρ toward the center, changes the direction.", ["turn", "path", "curve"], "curve centripetal components"],
     ["Radius of Curvature", "ρ", "The radius of the circle that best fits a curve at one point. A tight bend has a small one.", ["turn", "path", "curve"], "curve bend"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "roll", "gears", "planar", "spins"], "rotation spin rpm omega"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "roll", "gears", "planar", "spins", "duo"], "rotation spin rpm omega"],
     ["Angular Acceleration", "α", "How fast the turning speeds up or slows down, in radians per second squared.", ["spin", "roll", "pull", "spins"], "rotation spin alpha"],
-    ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll", "linkage", "offhit", "planar"], "instantaneous center rotation"],
+    ["Instant Center", "", "The one point of a turning body that isn’t moving at this moment. For a wheel that rolls without slipping, it is where the wheel touches the ground.", ["roll", "linkage", "offhit", "planar", "duo"], "instantaneous center rotation"],
     ["Translation", "", "Moving without turning. Every point of the body has the same velocity and the same acceleration, even if the body follows a curve, as a Ferris wheel seat does.", ["carry"], "rectilinear curvilinear slide parallel links"],
     ["General Plane Motion", "v_B = v_A + ω r", "Moving and turning at once, with every point staying in its own flat plane. The velocity of one point is that of another, plus ω times the distance between them, square to the line that joins them.", ["planar", "letgo"], "rigid body relative velocity rolling ladder"],
     ["Dependent Motion", "", "Motion linked by a rope or a rod of fixed length. If one end of a rope over a fixed pulley goes down 1 m, the other end comes up 1 m.", ["link", "build", "haul"], "constraint pulley rope"],
     ["Degree of Freedom", "", "One independent way to move. A free body in a plane has three: across, up, and turn. In 3D it has six.", ["pair"], "dof constraint"],
     ["Coriolis Effect", "2 u ω", "A sideways acceleration that appears when something moves inside a turning frame, such as a ball rolled across a merry-go-round. Its size is twice the sliding speed times the turning rate.", ["linkage", "ride", "polar", "slotrod", "probe"], "rotating frame acceleration slot"],
-    ["Centrifugal Effect", "ω² r", "In a turning frame, things seem to be pushed outward. Seen from the ground, nothing pushes them: they only try to keep going straight. Its size is the turning rate squared times the distance from the center.", ["ride"], "rotating frame force outward"],
+    ["Centrifugal Effect", "ω² r", "In a turning frame, things seem to be pushed outward. Seen from the ground, nothing pushes them: they only try to keep going straight. Its size is the turning rate squared times the distance from the center.", ["ride", "governor"], "rotating frame force outward"],
     ["Euler Angles", "φ, θ, ψ", "Three turns, one after another, that give any tilt and heading of a body in space.", ["tumble", "gyro"], "orientation yaw pitch roll rotation"],
     ["Gimbal Lock", "", "The spot where two of the three Euler angles turn about the same line, so one way of turning is lost. The body can still turn; the three numbers can’t follow it.", ["tumble"], "euler angles orientation quaternion"],
     ["Chasles’ Theorem", "", "Any move of a rigid body, however twisted, is the same as one turn about a line plus one slide along it, like a screw.", ["move3"], "screw displacement 3d"],
@@ -4745,8 +4751,8 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Specific Weight", "γ", "Weight per volume: ρ g. Fresh water is about 9.81 kN/m³, or 62.4 lbf/ft³.", ["fluid"], "gamma density"],
     ["Center of Pressure", "", "The point where the whole push of a fluid on a surface seems to act. On an upright gate it is below the centroid, because deeper water pushes harder.", ["fluid", "hatch"], "centre hydrostatic gate"],
     ["Buoyancy", "", "The upward push of a fluid on a body in it, equal to the weight of the fluid pushed aside.", [], "float archimedes"],
-    ["Virtual Work", "", "A test for balance: imagine a tiny movement, and add up the work of every force. If the total is zero for every movement the parts allow, the body is in equilibrium.", ["nudge", "lagr"], "energy method"],
-    ["Stable Equilibrium", "", "Balance that comes back after a nudge, like a ball in a bowl. A ball on a hilltop is in balance too, but it is unstable.", ["nudge"], "stability potential energy"],
+    ["Virtual Work", "", "A test for balance: imagine a tiny movement, and add up the work of every force. If the total is zero for every movement the parts allow, the body is in equilibrium.", ["nudge", "lagr", "tongs"], "energy method"],
+    ["Stable Equilibrium", "", "Balance that comes back after a nudge, like a ball in a bowl. A ball on a hilltop is in balance too, but it is unstable.", ["nudge", "sprung"], "stability potential energy"],
     ["Statically Indeterminate", "", "Having more supports or members than balance alone can solve for. How the parts stretch and bend supplies the missing equations.", ["extra", "frame", "girder"], "redundant support compatibility hyperstatic"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
@@ -4763,7 +4769,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Rolling Without Slipping", "v = ω r", "Rolling where the touching point doesn’t slide. The friction there can be anything up to μs N, and it does no work.", ["roll", "pull", "planar", "circle"], "wheel friction"],
     ["Load Transfer", "m a h / L", "Speeding up moves load from a vehicle’s front wheels to its rear ones, and braking moves it forward. The amount is m a h / L, where h is the height of the center of gravity and L is the distance between the axles.", ["carry"], "weight transfer wheelie axle traction acceleration braking"],
     ["Gear Ratio", "N₂ / N₁", "The teeth on the driven gear over the teeth on the driving gear. A ratio of 3 turns the driven gear three times slower and gives it three times the torque.", ["gears"], "teeth transmission torque reducer"],
-    ["Linkage", "", "Stiff bars joined by pins or sliders that turn one motion into another, such as a crank that pushes a piston.", ["linkage"], "mechanism four-bar crank rocker slider piston"],
+    ["Linkage", "", "Stiff bars joined by pins or sliders that turn one motion into another, such as a crank that pushes a piston.", ["linkage", "guides", "tongs"], "mechanism four-bar crank rocker slider piston"],
     ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["vibe", "springs", "stretch", "pan"], "hooke constant spring"],
     ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["vibe", "shake", "bob"], "damper dashpot ratio critical"],
     ["Free Length", "L₀", "How long a spring is with no load on it. The stretch is the length now minus the free length, and the pull depends on the stretch, not on the length.", ["stretch", "collar"], "unstretched natural length spring stretch deflection"],
@@ -9444,6 +9450,11 @@ const Tracer = {
   },
   /* n + 1 evenly spaced looks at it, from t0 to t1 */
   look(q, t0, t1, n) { return Array.from({ length: n + 1 }, (_, i) => this.at(q, t0 + (t1 - t0) * i / n)); },
+  /* the largest f(state) from t0 to t1: the best of n + 1 looks, and then closer in around it */
+  most(q, t0, t1, f, n = 2000) {
+    const s = (t1 - t0) / n, g = t => f(this.at(q, t)); let i = 0, top = -Infinity; for (let j = 0; j <= n; j++) { const x = g(t0 + s * j); if (x > top) { top = x; i = j; } }
+    let a = t0 + s * Math.max(0, i - 1), b = t0 + s * Math.min(n, i + 1); for (let j = 0; j < 60; j++) { const c = a + (b - a) / 3, d = b - (b - a) / 3; if (g(c) < g(d)) a = c; else b = d; } return Math.max(top, g((a + b) / 2));
+  },
   /* the complete elliptic integrals K and E for a modulus k, from the arithmetic-geometric mean */
   ellip(k) { let a = 1, b = Math.sqrt(1 - k * k), c = k, s = c * c / 2, p = 1; while (Math.abs(c) > 1e-16) { const m = (a + b) / 2; c = (a - b) / 2; b = Math.sqrt(a * b); a = m; s += p * c * c; p *= 2; } const K = Math.PI / (2 * a); return { K, E: K * (1 - s) }; },
 };
@@ -16800,6 +16811,638 @@ kindScene({
     ['Write the momentum before and after, one line for each axis.', 'Count the unknowns. Three lines can find three of them.'],
     ['Only the burst keeps the momentum. After it, gravity acts on every piece.', 'So treat the burst first, and the flights after that.'],
     ['Do the three momenta add up to the first one?', 'The energy should go up, never down.'],
+  ],
+});
+/* ===== A pen for flat pictures of bars and pins =====
+   Takes places in the world, and sizes on the screen. words is off when labels are hidden. */
+function pen2(D, words) {
+  const X = x => View.X(x), Y = y => View.Y(y), P = {
+    X, Y,
+    tag(px, py, t, col = C.ink, al = 'center') { if (words && t) D.textPx(px, py, t, { font: FONT.ui(12.5, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); },
+    say(q, t, col, dx = 0, dy = -17) { P.tag(X(q[0]) + dx, Y(q[1]) + dy, t, col, dx > 4 ? 'left' : dx < -4 ? 'right' : 'center'); },
+    bar(a, b, col, w = 8) { D.line(a[0], a[1], b[0], b[1], C.ink, w + 3); D.line(a[0], a[1], b[0], b[1], C.paper, w); D.line(a[0], a[1], b[0], b[1], alpha(col, 0.75), w); },
+    joint(q, r = 5.5) { D.dotPx(X(q[0]), Y(q[1]), r, C.ink); D.dotPx(X(q[0]), Y(q[1]), 0.45 * r, C.paper); },
+    /* an arrow from q along d; top is the size that gets the longest one */
+    arrow(q, d, top, col, t, len = 74, w = 3.1, gap = 0) { const m = Math.hypot(d[0], d[1]); if (!(top > 0) || m < 0.015 * top) return; const l = (0.2 + 0.8 * Math.min(1, m / top)) * len, u = [d[0] / m, -d[1] / m], a = [X(q[0]), Y(q[1])], b = [a[0] + u[0] * l, a[1] + u[1] * l]; D.arrowPx(...a, ...b, col, w, 10); P.tag(b[0] + u[0] * (13 + gap), b[1] + u[1] * (12 + gap), t, col, u[0] > 0.4 ? 'left' : u[0] < -0.4 ? 'right' : 'center'); },
+    /* a straight box from a to b, w pixels wide */
+    slab(a, b, w, col, edge = 1.8) { const dx = X(b[0]) - X(a[0]), dy = Y(b[1]) - Y(a[1]), m = Math.hypot(dx, dy) || 1, n = [-dy / m * w / 2 / View.s, -dx / m * w / 2 / View.s], q = [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; D.poly(q, { fill: C.paper }); D.poly(q, { fill: alpha(col, 0.45), stroke: C.ink, w: edge }); },
+    /* the smallest rounded shape around some points: rad pixels past each one */
+    blob(pts, rad, col) { const r = rad / View.s, all = pts.flatMap(p => Array.from({ length: 24 }, (_, i) => [p[0] + r * Math.cos(i * Math.PI / 12), p[1] + r * Math.sin(i * Math.PI / 12)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = L => { const h = []; for (const p of L) { while (h.length > 1) { const [a, b] = h.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) <= 0) h.pop(); else break; } h.push(p); } h.pop(); return h; }; D.poly([...half(all), ...half([...all].reverse())], { fill: alpha(col, 0.28), stroke: C.ink, w: 2 }); },
+  };
+  return P;
+}
+/* a number that is only rounding, next to its own kind, is zero */
+const flat0 = (x, big) => (Math.abs(x) < 1e-10 * big ? 0 : x);
+/* ===== Motion from two points: the solver =====
+   A rigid body in a plane keeps the distance between any two of its points. So what you know about A and a little about B gives the turning, and then the motion of every other point C.
+   dirs: the velocity of A, and the line that B moves along. part: the velocity of A, and one part of B's. acc: the accelerations of A and B.
+   Counterclockwise is positive. Units: m, m/s, m/s², degrees, rad/s. Nothing here draws. */
+const DUO_D = Math.PI / 180;
+const Duo = {
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1], cross: (a, b) => a[0] * b[1] - a[1] * b[0],
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), { dot, cross } = Duo, A = q.A = [v.xa, v.ya], B = q.B = [v.xb, v.yb], C = q.C = [v.xc, v.yc], d = q.d = [B[0] - A[0], B[1] - A[1]], c = q.c = [C[0] - A[0], C[1] - A[1]], L = q.L = Math.hypot(...d), way = x => (x > 0 ? 'counterclockwise' : 'clockwise');
+    if (L < 1e-6) { bad.push('A and B are the same point. Move one of them.'); return q; }
+    if (k === 'acc') {
+      const a = q.a = [v.ax, v.ay], b = q.b = [v.bx, v.by], e = [b[0] - a[0], b[1] - a[1]], top = Math.hypot(...a) + Math.hypot(...b); if (!top) { bad.push('Neither point accelerates. Give one of them an acceleration.'); return q; }
+      let W2 = -dot(e, d) / L / L; if (Math.abs(W2) * L < 1e-9 * top) W2 = 0; if (W2 < 0) { bad.push('These would pull A and B apart. Along the line from A to B, B can’t accelerate away from A in a rigid body.'); return q; }
+      let al = cross(d, e) / L / L; if (Math.abs(al) * L < 1e-9 * top) al = 0; q.W2 = W2; q.w = Math.sqrt(W2); q.al = al; q.e = e; q.vc = [a[0] - al * c[1] - W2 * c[0], a[1] + al * c[0] - W2 * c[1]]; q.tan = al * L; q.nor = W2 * L;
+      const s = al * al + W2 * W2; q.I = s ? [A[0] + (W2 * a[0] - al * a[1]) / s, A[1] + (W2 * a[1] + al * a[0]) / s] : null; q.va = a; q.vb = b; q.top = top;
+      q.say = al || W2 ? `The body turns at ${n4(q.w)} rad/s, one way or the other${al ? `, and its turning changes at ${n4(Math.abs(al))} rad/s², ${way(al)}` : ', at a steady rate'}. C accelerates at ${n4(Math.hypot(...q.vc))} m/s².` : `The body doesn’t turn, and all of it accelerates at ${n4(Math.hypot(...a))} m/s².`;
+    } else {
+      const a = q.va = [v.vx, v.vy]; let b;
+      if (k === 'dirs') {
+        if (!Math.hypot(...a)) { bad.push('A is at rest, and B then has no speed to go by. Give A some velocity.'); return q; }
+        const u = q.u = [Math.cos(v.be * DUO_D), Math.sin(v.be * DUO_D)], g = dot(u, d) / L; q.g = g; if (Math.abs(g) < 1e-6) { bad.push('B moves square to the line from A to B, and that doesn’t fix how fast. Turn B’s line, or move a point.'); return q; }
+        q.s = dot(a, d) / L / g; b = [q.s * u[0], q.s * u[1]];
+      } else {
+        const i = v.way === 1 ? 0 : 1, j = 1 - i; if (v.way !== 1 && v.way !== 2) { bad.push('For which part of B’s velocity you know, type 1 for x, or 2 for y.'); return q; }
+        if (Math.abs(d[j]) < 1e-6 * L) { bad.push(`A and B are in line along ${'xy'[i]}, so the ${'xy'[j]} part of B’s velocity could be anything. Move a point, or give the other part.`); return q; }
+        b = []; b[i] = v.vb; b[j] = a[j] - (v.vb - a[i]) * d[i] / d[j]; q.i = i; if (!Math.hypot(...a) && !v.vb) { bad.push('Nothing moves. Give A some velocity, or B.'); return q; }
+      }
+      const top = q.top = Math.hypot(...a) + Math.hypot(...b); q.vb = b; q.e = [b[0] - a[0], b[1] - a[1]]; let W = cross(d, q.e) / L / L; if (Math.abs(W) * L < 1e-9 * top) W = 0; q.w = W; q.vc = [a[0] - W * c[1], a[1] + W * c[0]]; q.I = W ? [A[0] - a[1] / W, A[1] + a[0] / W] : null;
+      q.say = W ? `The body turns ${way(W)} at ${n4(Math.abs(W))} rad/s. B moves at ${n4(Math.hypot(...b))} m/s, and C at ${n4(Math.hypot(...q.vc))} m/s.` : `The body doesn’t turn. Every point moves at ${n4(Math.hypot(...a))} m/s, the same way.`;
+    }
+    q.ok = true; return q;
+  },
+};
+const DUO_KEY = 'mol:duo';
+const DUO_KINDS = { dirs: 'A’s velocity, and the line B moves on', part: 'A’s velocity, and one part of B’s', acc: 'The accelerations of A and B' };
+const DUO_PTS = ['A', 'B', 'C'].flatMap(p => ['x', 'y'].map(a => [a + p.toLowerCase(), `Point ${p}, ${a}`, -1000, 1000, 'm'])), DUO_VA = [['vx', 'Velocity of A, along x', -10000, 10000, 'm/s'], ['vy', 'Velocity of A, along y', -10000, 10000, 'm/s']];
+const DUO_FIELDS = {
+  dirs: [...DUO_PTS, ...DUO_VA, ['be', 'B moves on a line at', -360, 360, '°']],
+  part: [...DUO_PTS, ...DUO_VA, ['way', 'You know B’s part along: 1 is x, 2 is y', 1, 2, ''], ['vb', 'That part of B’s velocity', -10000, 10000, 'm/s']],
+  acc: [...DUO_PTS, ['ax', 'Acceleration of A, along x', -1e6, 1e6, 'm/s²'], ['ay', 'Acceleration of A, along y', -1e6, 1e6, 'm/s²'], ['bx', 'Acceleration of B, along x', -1e6, 1e6, 'm/s²'], ['by', 'Acceleration of B, along y', -1e6, 1e6, 'm/s²']],
+};
+const DUO_STARTS = {
+  plate: ['A plate with two guided corners', () => kindState('dirs', { xa: 0, ya: 0, xb: 0.8, yb: 0.6, xc: 0.9, yc: -0.1, vx: 1.5, vy: 0, be: 90 })],
+  door: ['A sliding door panel on two tracks', () => kindState('dirs', { xa: 0, ya: 0, xb: 1.2, yb: 0.5, xc: 0.6, yc: 0.25, vx: 0, vy: 0.4, be: 160 })],
+  glide: ['A body that moves without turning', () => kindState('dirs', { xa: 0, ya: 0, xb: 1, yb: 0.5, xc: 0.3, yc: 0.8, vx: 2, vy: 1, be: 26.565051177078 })],
+  track: ['A tracked plate: one part of B is seen', () => kindState('part', { xa: 0.1, ya: 0.2, xb: 0.7, yb: 0.6, xc: 0.2, yc: 0.9, vx: 0.6, vy: -0.3, way: 1, vb: -0.2 })],
+  spin: ['A is at rest for a moment', () => kindState('part', { xa: 0, ya: 0, xb: 0.5, yb: 1.2, xc: 1, yc: 0.4, vx: 0, vy: 0, way: 2, vb: 1 })],
+  shake: ['Two sensors on a turning board', () => kindState('acc', { xa: 0, ya: 0, xb: 0.5, yb: 0, xc: 0.25, yc: 0.4, ax: 2, ay: 1, bx: -6, by: 4 })],
+  swing: ['Two sensors on a tilted arm', () => kindState('acc', { xa: 0.2, ya: 0.1, xb: 0.8, yb: 0.9, xc: 1.1, yc: 0.3, ax: 0, ay: 0, bx: -9, by: 2 })],
+};
+/* ===== Motion from two points: the scene ===== */
+const Tailor = kindStore(DUO_KEY, DUO_STARTS, DUO_FIELDS, 'plate', 'motion_from_two_points');
+kindScene({
+  id: 'duo', topic: 'Motion from Two Points', title: 'Two points tell you the rest', short: 'Motion from Two Points', specName: 'motion_from_two_points', noScale: true,
+  store: Tailor, solver: Duo, pre: 'du', starts: DUO_STARTS, fields: DUO_FIELDS, kinds: DUO_KINDS, toolTips: { move: 'Drag the pink rings to move A, B, and C' },
+  family: 'a rigid body in a plane, whose turning is found from what is known about two of its points, and then the motion of a third point; also its instant center', signs: 'x is right, y is up, and counterclockwise is positive',
+  questions: ['How little do you need to know about B to find the turning?', 'Which point of the body stands still right now?', 'How can two motion sensors tell how fast a board turns?'],
+  look: {
+    dirs: ['Can the distance from A to B change?', 'Drag C around. Where would C stand still?', 'Turn B’s line until it is square to AB. Why does that not work?'],
+    part: ['Which part of B’s velocity can A already tell you?', 'Put B straight to the right of A. Which part do you need then?', 'Drag C onto the instant center. What is its speed?'],
+    acc: ['Along the line from A to B, which way does B speed up, seen from A?', 'Can you tell which way the body turns? Why not?', 'Drag C. Is there a place with no acceleration?'],
+  },
+  idea: {
+    dirs: 'The body is rigid, so A and B stay the same distance apart. That means both have the same speed along the line AB. You know A’s speed along it, and you know B’s direction, so B’s whole velocity follows. What is left, across AB, is the turning: ω times the distance.',
+    part: 'The body is rigid, so A and B have the same speed along the line AB. That is one equation, and only one part of B’s velocity is missing. The difference of the two velocities is then square to AB, and dividing it by the distance gives ω.',
+    acc: 'Seen from A, point B can only go around a circle. So the difference of the two accelerations has two parts. The part along AB is ω² times the distance, and it always points back toward A. The part across AB is α times the distance. A square hides its sign, so this doesn’t tell you which way the body turns.',
+  },
+  _near(r) { if (!r.I) return false; const P = [r.A, r.B, r.C], x = P.map(p => p[0]), y = P.map(p => p[1]), s = Math.max(Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)); return Math.hypot(r.I[0] - (Math.max(...x) + Math.min(...x)) / 2, r.I[1] - (Math.max(...y) + Math.min(...y)) / 2) < 2.2 * s; },
+  pad: narrow => ({ l: 30, r: 30, t: narrow ? 118 : 104, b: narrow ? 100 : 76 }),
+  bounds(S) { const r = S.r, v = S.w.v, P = [[v.xa, v.ya], [v.xb, v.yb], [v.xc, v.yc]]; if (r.ok && this._near(r)) P.push(r.I); return flatFrame(P, 1e-3); },
+  handles(S) { return [['xa', 'ya'], ['xb', 'yb'], ['xc', 'yc']].map(f => pointHandle(Tailor, S, ...f)); },
+  engine() { return 'Built-in solver · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, st = o.stage, G = pen2(D, o.layers.labels), n = x => num(x, 3), A = [v.xa, v.ya], B = [v.xb, v.yb], P = [v.xc, v.yc], acc = k === 'acc', u = acc ? 'm/s²' : 'm/s', len = a => Math.hypot(...a);
+    G.blob([A, B, P], 20, C.ke); D.line(...A, ...B, alpha(C.ink, 0.5), 1.4, [6, 5]);
+    if (k === 'dirs') { const a = v.be * DUO_D, d = [Math.cos(a) * 95 / View.s, Math.sin(a) * 95 / View.s]; D.line(B[0] - d[0], B[1] - d[1], B[0] + d[0], B[1] + d[1], alpha(C.mom, 0.6), 1.8, [7, 5]); }
+    for (const [q, t] of [[A, 'A'], [B, 'B'], [P, 'C']]) { D.dotPx(G.X(q[0]), G.Y(q[1]), 4.5, C.ink); G.say(q, t, C.ink, 0, 18); } if (!r.ok) return;
+    const top = Math.max(len(r.va), len(r.vb), len(r.vc)), l = acc ? 'a' : 'v', name = (t, a) => (st >= 3 ? `${l}${t} ${n(len(a))} ${u}` : `${l}${t}`); G.arrow(A, r.va, top, C.pe, name('ᴀ', r.va)); if (st >= 1 || acc) G.arrow(B, r.vb, top, acc ? C.pe : C.mom, name('ʙ', r.vb)); if (st >= 2) G.arrow(P, r.vc, top, C.react, name('ᴄ', r.vc));
+    if (st >= 1 && !acc && r.w) { const q = st >= 2 && this._near(r) ? r.I : [(A[0] + B[0] + P[0]) / 3, (A[1] + B[1] + P[1]) / 3]; D.momentPx(G.X(q[0]), G.Y(q[1]), 17, r.w > 0, C.load, ''); if (st >= 3) G.say(q, `ω ${n(Math.abs(r.w))} rad/s`, C.load, 0, 33); }
+    if (st >= 2 && this._near(r)) { if (!acc) for (const q of [A, B]) D.line(...q, ...r.I, alpha(C.load, 0.55), 1.3, [4, 4]); D.dotPx(G.X(r.I[0]), G.Y(r.I[1]), 5, C.load); G.say(r.I, acc ? 'no acceleration here' : 'instant center', C.load, 0, acc ? -15 : -29); }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), at = p => `(${n(v['x' + p], 'm')}, ${n(v['y' + p], 'm')}) m`, vec = (a, b, u) => `(${n(a, u)}, ${n(b, u)}) ${u}`, head = `A flat, rigid body moves in a plane. Right now, point A is at ${at('a')}, B is at ${at('b')}, and C is at ${at('c')}.`;
+    const A = v.vx || v.vy ? `A moves at ${vec(v.vx, v.vy, 'm/s')}.` : 'A is at rest for a moment.';
+    if (k === 'dirs') return `${head} ${A} B can only move along a line at ${n(v.be)}° from the x axis. How does the body turn, and how fast are B and C?`;
+    if (k === 'part') return `${head} ${A} You also know that the ${v.way === 1 ? 'x' : 'y'} part of B’s velocity is ${n(v.vb)} m/s. How does the body turn, and how fast are B and C?`;
+    return `${head} Sensors show that A ${v.ax || v.ay ? `accelerates at ${vec(v.ax, v.ay, 'm/s²')}, and B at` : 'has no acceleration, and B accelerates at'} ${vec(v.bx, v.by, 'm/s²')}. How fast does the body turn, how does that change, and what is the acceleration of C?`;
+  },
+  _ask: k => ({ given: { dirs: 'Three points, the velocity of A, and the line B moves along', part: 'Three points, the velocity of A, and one part of B’s velocity', acc: 'Three points, and the accelerations of A and B' }[k], find: k === 'acc' ? 'The size of ω, α, and the acceleration of C' : 'ω, the velocities of B and C, and the instant center', assume: 'A rigid body that moves in a plane' }),
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, k = S.w.kind, go = st >= 3, n = (x, u) => num(x, 4, u), len = a => Math.hypot(...a), pair = (a, u, big) => `(${a.map(x => n(flat0(x, big), u)).join(', ')})`, vec = (a, u, w, big = r.top) => (go ? `= ${pair(a, u, big)} ${u}` : w), val = (x, u, w, name = '') => (go ? `${name}= ${n(x)} ${u}` : w), { dot, cross } = Duo, d = r.d, L = r.L;
+    const D1 = eqRow('d = B − A', vec(d, 'm', 'from A to B', L), `its length is AB = √(d_x² + d_y²)${go ? ` = ${n(L)} m` : ''}`);
+    if (k === 'acc') { const h = 1e-3 / (r.w + Math.sqrt(Math.abs(r.al)) + 1e-9), turn = t => { const a = r.w * t + r.al * t * t / 2, c = r.c; return [r.A[0] + r.va[0] * t * t / 2 + c[0] * Math.cos(a) - c[1] * Math.sin(a), r.A[1] + r.va[1] * t * t / 2 + c[0] * Math.sin(a) + c[1] * Math.cos(a)]; }, q = [-2, -1, 0, 1, 2].map(j => turn(j * h)), ac = [0, 1].map(c => (-q[0][c] + 16 * q[1][c] - 30 * q[2][c] + 16 * q[3][c] - q[4][c]) / 12 / h / h), big = r.top + (Math.abs(r.al) + r.W2) * len(r.c);
+      return { rows: [['ω', n(r.w), 'rad/s, one way or the other'], ['α', n(r.al), 'rad/s², counterclockwise is positive'], ['a_C', n(len(r.vc)), 'm/s²'], ['a_C', pair(r.vc, 'm/s²', big), 'm/s² along x and y'], ...(r.I ? [['still point', pair(r.I, 'm', len(r.A) + len(r.I) + L), 'm: no acceleration here']] : [])],
+        eqs: D1 + eqRow('Δa = a_B − a_A', vec(r.e, 'm/s²', 'B, seen from A'), '') + eqRow('ω² = −(Δa · d) / AB²', val(r.W2, 'rad²/s²', 'the part along AB', ''), 'it points from B back toward A') + eqRow('α = (d_x Δa_y − d_y Δa_x) / AB²', val(r.al, 'rad/s²', 'the part across AB'), '') + eqRow('a_C = a_A + α × c − ω² c', vec(r.vc, 'm/s²', 'the same way for C', big), 'c is from A to C'),
+        check: checkRow('Δa − (α × d − ω² d)', Math.hypot(r.e[0] + r.al * d[1] + r.W2 * d[0], r.e[1] - r.al * d[0] + r.W2 * d[1]), 1e-9 * r.top, 'both parts together') + checkRow('a_C − change of place', Math.hypot(ac[0] - r.vc[0], ac[1] - r.vc[1]), 1e-6 * big + 1e-13 * (len(r.A) + len(r.c)) / h / h, 'C, a moment before and after') }; }
+    const big = r.top + Math.abs(r.w) * len(r.c), t = d.map(x => x / L), rows = [['ω', n(r.w), 'rad/s, counterclockwise is positive'], ['v_B', n(len(r.vb)), 'm/s'], ['v_B', pair(r.vb, 'm/s', r.top), 'm/s along x and y'], ['v_C', n(len(r.vc)), 'm/s'], ['v_C', pair(r.vc, 'm/s', big), 'm/s along x and y'], ...(r.I ? [['instant center', pair(r.I, 'm', len(r.A) + len(r.I) + L), 'm']] : [])];
+    const mid = k === 'dirs' ? eqRow('v_B = s u', go ? `u = ${pair(r.u, '1', 1)}` : 'along B’s own line', 'u is one long, along B’s line') + eqRow('s (u · d) = v_A · d', val(r.s, 'm/s', 'the same speed along AB', 's '), 'AB can’t stretch') : eqRow('(v_B − v_A) · d = 0', go ? `v_{B${'xy'[1 - r.i]}} = ${n(flat0(r.vb[1 - r.i], r.top))} m/s` : 'AB can’t stretch', 'one equation for the missing part');
+    return { rows, eqs: D1 + mid + eqRow('ω = (d_x Δv_y − d_y Δv_x) / AB²', val(r.w, 'rad/s', 'Δv = v_B − v_A'), 'the part across AB') + eqRow('v_C = v_A + ω × c', vec(r.vc, 'm/s', 'the same way for C', big), 'c is from A to C') + (r.I ? eqRow('v_A + ω × (I − A) = 0', vec(r.I, 'm', 'the instant center I', len(r.A) + len(r.I) + L), 'the point that stands still') : eqRow('ω = 0', 'no instant center', 'every point moves the same way')),
+      check: checkRow('speeds along AB: B − A', dot(r.vb, t) - dot(r.va, t), 1e-9 * r.top, 'AB keeps its length') + checkRow('along BC: C − B', ((r.vc[0] - r.vb[0]) * (r.C[0] - r.B[0]) + (r.vc[1] - r.vb[1]) * (r.C[1] - r.B[1])) / (len([r.C[0] - r.B[0], r.C[1] - r.B[1]]) || 1), 1e-9 * big, 'and so does BC') + (r.I ? checkRow('v_C − ω × (C from I)', len(r.vc) - Math.abs(r.w) * len([r.C[0] - r.I[0], r.C[1] - r.I[1]]), 1e-9 * (big + Math.abs(r.w) * (len(r.I) + len(r.A))), 'C goes around the instant center') : '') };
+  },
+  _answers(r) { const f = x => +(+x).toPrecision(7), t = a => a.map(x => f(flat0(x, r.top))); return r.kind === 'acc' ? { omega_size_rad_s: f(r.w), alpha_rad_s2: f(r.al), acceleration_of_C_m_s2: t(r.vc), ...(r.I ? { point_with_no_acceleration_m: r.I.map(f) } : {}) } : { omega_rad_s: f(r.w), velocity_of_B_m_s: t(r.vb), velocity_of_C_m_s: t(r.vc), ...(r.I ? { instant_center_m: r.I.map(f) } : {}) }; },
+  hints: [
+    ['The body can’t stretch. What does that say about A and B?', 'Draw the line from A to B first.'],
+    ['Find the part of A’s velocity along AB. B has the same part.', 'For accelerations, split B’s, seen from A, along AB and across it.'],
+    ['Across AB, the difference is ω times the distance, or α times the distance.', 'Then do the same from A to C.'],
+    ['Check with B and C: is the speed along BC the same at both ends?', 'Move C onto the instant center. Is its speed zero?'],
+  ],
+});
+/* ===== Bars in guides, and a wheel on an arm: the solver =====
+   swing: a crank turns about O, and a bar pinned to its end A slides through a guide that can swivel about the fixed point C. groove: a bar joins the crank's end A to a slider B in a straight, fixed groove through C. arm: an arm turns about O, and a wheel at its end A turns too, counted from the arm.
+   Each place comes from the geometry, and the speeds and accelerations from the same geometry, differentiated. The first turning rate changes steadily: θ = θ₀ + ω t + ½ α t².
+   Counterclockwise is positive. Units: m, degrees, rad/s, s. Nothing here draws. */
+const GUI_D = Math.PI / 180, GUI_JAM = 0.05;
+const Usher = {
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1], cross: (a, b) => a[0] * b[1] - a[1] * b[0], sum: (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1]], len: a => Math.hypot(a[0], a[1]),
+  /* v and a of the end of an arrow r that turns at w, with rate of change al */
+  vel: (w, r) => [-w * r[1], w * r[0]], acc: (w, al, r) => [-al * r[1] - w * w * r[0], al * r[0] - w * w * r[1]],
+  /* how long a shaft takes for one whole turn, or to come back to its start if it slows and turns back */
+  span(w, al) { const W = Math.abs(w), A = al * Math.sign(w || al), full = 2 * Math.PI; if (!W && !A) return { T: Infinity }; return A < 0 && W * W / (2 * -A) < full ? { T: 2 * W / -A, back: true } : { T: 2 * full / (W + Math.sqrt(W * W + 2 * A * full)) }; },
+  /* everything at one crank angle; null where the parts can't be put together */
+  pose(v, k, th, om, al, ph = 0, om2 = 0) {
+    const { dot, cross, sum, len, vel, acc } = Usher, arm = k === 'arm' ? v.L1 : v.r, A = [arm * Math.cos(th), arm * Math.sin(th)], vA = vel(om, A), aA = acc(om, al, A), C = [v.cx, v.cy], z = { th, om, A, vA, aA };
+    if (k === 'swing') { const d = sum(C, A, -1), D = len(d); if (D < 1e-9 * (arm + len(C))) return null; const e = [d[0] / D, d[1] / D], n = [-e[1], e[0]], wb = -dot(vA, n) / D, D1 = -dot(vA, e), ab = (-dot(aA, n) - 2 * D1 * wb) / D, R = [v.l * e[0], v.l * e[1]]; return { ...z, e, D, wb, ab, u: -D1, D2: -dot(aA, e) + D * wb * wb, B: sum(A, R), vB: sum(vA, vel(wb, R)), aB: sum(aA, acc(wb, ab, R)), grip: D / (arm + len(C)) }; }
+    if (k === 'groove') {
+      const g = [Math.cos(v.ph * GUI_D), Math.sin(v.ph * GUI_D)], p = sum(A, C, -1), h = cross(g, p), s2 = v.l * v.l - h * h; if (s2 <= 0) return null; const s = dot(p, g) + (v.far ? 1 : -1) * Math.sqrt(s2), B = [C[0] + s * g[0], C[1] + s * g[1]], R = sum(B, A, -1), e = [R[0] / v.l, R[1] / v.l], c = dot(e, g), s1 = dot(e, vA) / c, vB = [s1 * g[0], s1 * g[1]], wb = cross(e, sum(vB, vA, -1)) / v.l, s3 = (dot(e, aA) - v.l * wb * wb) / c, aB = [s3 * g[0], s3 * g[1]], ab = cross(e, sum(aB, aA, -1)) / v.l, Q = [v.q * e[0], v.q * e[1]];
+      return { ...z, g, e, s, u: s1, u2: s3, B, vB, aB, wb, ab, M: sum(A, Q), vM: sum(vA, vel(wb, Q)), aM: sum(aA, acc(wb, ab, Q)), grip: c };
+    }
+    const wb = om + om2, ab = al + v.al2, R = [v.R * Math.cos(th + ph), v.R * Math.sin(th + ph)], w1 = vel(wb, R), a1 = acc(wb, ab, R); return { ...z, ph, om2, wb, ab, R, B: sum(A, R), rV: w1, rA: a1, vB: sum(vA, w1), aB: sum(aA, a1), grip: 1 };
+  },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), size = q.size = k === 'arm' ? v.L1 + v.R : v.r + Math.hypot(v.cx, v.cy) + (k === 'groove' ? v.l : 0); q.th0 = v.th * GUI_D; q.ph0 = k === 'arm' ? v.ph2 * GUI_D : 0;
+    const still = !v.w && !v.al; if (k === 'arm' ? still && !v.w2 && !v.al2 : still) { bad.push(k === 'arm' ? 'Nothing turns. Give the arm or the wheel some speed.' : 'The crank doesn’t turn. Give it some ω or α.'); return q; }
+    if (k === 'groove' && v.far !== 0 && v.far !== 1) { bad.push('For which side B is on, type 1 for the way the groove points, or 0 for the other way.'); return q; } if (k === 'groove' && v.q > v.l) { bad.push('Point M has to be on the bar. Make its distance from A no more than the bar’s length.'); return q; }
+    const p = Usher.pose(v, k, q.th0, v.w, v.al, q.ph0, v.w2); if (k === 'groove' && !p) { bad.push('The bar can’t reach the groove at this angle. Make it longer, or turn the crank.'); return q; }
+    if (k === 'swing') { if (!p || p.grip < GUI_JAM) { bad.push('The crank’s end is right at the guide, so the bar’s direction isn’t clear. Turn the crank, or move the guide.'); return q; } if (p.D >= v.l) { bad.push(`The bar doesn’t reach the guide. It has to be longer than ${n4(p.D)} m here.`); return q; } }
+    if (k === 'groove' && Math.abs(p.grip) < GUI_JAM) { bad.push('The bar is almost square to the groove, so the crank can’t drive the slider. Turn the crank a little.'); return q; }
+    const a = Usher.span(v.w, v.al), b = k === 'arm' ? Usher.span(v.w2, v.al2) : { T: Infinity }; q.T = Math.min(a.T, b.T); q.end = (a.T <= b.T ? a : b).back ? 'back' : 'turn';
+    if (k !== 'arm') { const good = t => { const z = Usher.pose(v, k, q.th0 + v.w * t + v.al * t * t / 2, v.w, v.al); return !!z && (k === 'swing' ? z.grip >= GUI_JAM && z.D < v.l : z.grip * Math.sign(p.grip) >= GUI_JAM); }, T0 = q.T, N = 1440; for (let i = 1; i <= N; i++) if (!good(T0 * i / N)) { let lo = T0 * (i - 1) / N, hi = T0 * i / N; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if (good(m)) lo = m; else hi = m; } const z = Usher.pose(v, k, q.th0 + v.w * lo + v.al * lo * lo / 2, v.w, v.al); q.T = lo; q.end = k === 'swing' && z.D > 0.999 * v.l ? 'out' : 'jam'; break; } if (!(q.T > 1e-9 * T0)) { bad.push('The crank can’t move from here. Turn it a little.'); return q; } }
+    q.warp = q.T > 12 ? q.T / 12 : q.T < 6 ? q.T / 6 : 1; q.ok = true; q.p0 = Usher.at(q, 0); const path = q.path = [], more = q.more = []; for (let i = 0; i <= 180; i++) { const z = Usher.at(q, q.T * i / 180); path.push(z.B); if (z.M) more.push(z.M); }
+    const s = q.p0, way = x => (x > 0 ? 'counterclockwise' : 'clockwise'), big = Math.abs(v.w) * v.r || 1, z = x => (Math.abs(x) < 1e-10 * big ? 0 : x);
+    q.say = k === 'swing' ? `At the start, the bar ${z(s.wb * s.D) ? `turns ${way(s.wb)} at ${n4(Math.abs(s.wb))} rad/s` : 'doesn’t turn'}, and ${z(s.u) ? `slides ${s.u > 0 ? 'forward' : 'back'} through the guide at ${n4(Math.abs(s.u))} m/s` : 'doesn’t slide in the guide'}.${q.end === 'out' ? ` After ${n4(q.T, 's')} s, its end slips out of the guide.` : ''}` : k === 'groove' ? `At the start, the slider ${z(s.u) ? `moves at ${n4(Math.abs(s.u))} m/s` : 'is at rest for a moment'}, and the bar ${z(s.wb * v.l) ? `turns ${way(s.wb)} at ${n4(Math.abs(s.wb))} rad/s` : 'doesn’t turn'}.${q.end === 'jam' ? ` After ${n4(q.T, 's')} s, the crank can’t push it much farther.` : ''}` : `At the start, the wheel ${Math.abs(s.wb) < 1e-10 * (Math.abs(v.w) + Math.abs(v.w2)) ? 'doesn’t turn, seen from the ground,' : `turns ${way(s.wb)} at ${n4(Math.abs(s.wb))} rad/s in all,`} and P moves at ${n4(Usher.len(s.vB))} m/s and accelerates at ${n4(Usher.len(s.aB))} m/s².`;
+    return q;
+  },
+  at(q, t0) { const v = q.v, t = Math.min(Math.max(t0, 0), q.T), arm = q.kind === 'arm'; return { t, ...Usher.pose(v, q.kind, q.th0 + v.w * t + v.al * t * t / 2, v.w + v.al * t, v.al, arm ? q.ph0 + v.w2 * t + v.al2 * t * t / 2 : 0, arm ? v.w2 + v.al2 * t : 0) }; },
+};
+const GUI_KEY = 'mol:guides';
+const GUI_KINDS = { swing: 'A bar through a guide that swivels', groove: 'A bar to a slider in a tilted groove', arm: 'A wheel on a turning arm' };
+const GUI_W = l => [['th', `Angle of the ${l} now, θ`, -360, 360, '°'], ['w', `${l[0].toUpperCase() + l.slice(1)} turns at ω (plus is left)`, -500, 500, 'rad/s'], ['al', `Its angular acceleration, α`, -10000, 10000, 'rad/s²']];
+const GUI_FIELDS = {
+  swing: [['r', 'Length of the crank, r', 0.001, 100, 'm'], ...GUI_W('crank'), ['cx', 'Guide swivels at C, x', -100, 100, 'm'], ['cy', 'Guide swivels at C, y', -100, 100, 'm'], ['l', 'Length of the bar, from A to B', 0.001, 500, 'm']],
+  groove: [['r', 'Length of the crank, r', 0.001, 100, 'm'], ...GUI_W('crank'), ['l', 'Length of the bar, from A to B', 0.001, 500, 'm'], ['cx', 'Groove goes through C, at x', -100, 100, 'm'], ['cy', 'Groove goes through C, at y', -100, 100, 'm'], ['ph', 'Direction of the groove, φ', -360, 360, '°'], ['far', 'B is: 1 the way φ points, 0 the other way', 0, 1, ''], ['q', 'Point M on the bar, from A', 0, 500, 'm']],
+  arm: [['L1', 'Length of the arm, from O to A', 0.001, 100, 'm'], ...GUI_W('arm'), ['R', 'Radius of the wheel, R', 0.001, 100, 'm'], ['ph2', 'Point P, from the arm’s line, φ', -360, 360, '°'], ['w2', 'Wheel turns on the arm at', -500, 500, 'rad/s'], ['al2', 'Its angular acceleration on the arm', -10000, 10000, 'rad/s²']],
+};
+const GUI_STARTS = {
+  wag: ['A crank that wags a long bar', () => kindState('swing', { r: 0.2, th: 60, w: 3, al: 0, cx: 0.6, cy: 0, l: 1.1 })],
+  pump: ['The guide sits up high', () => kindState('swing', { r: 0.25, th: 0, w: 2, al: 0, cx: 0.2, cy: 0.7, l: 1.2 })],
+  loop: ['The guide is inside the crank’s circle', () => kindState('swing', { r: 0.4, th: 90, w: 1.5, al: 0.5, cx: 0.15, cy: 0, l: 0.9 })],
+  short: ['A bar that slips out', () => kindState('swing', { r: 0.2, th: 20, w: 2, al: 0, cx: 0.5, cy: 0, l: 0.5 })],
+  ramp: ['A slider in a groove that slopes', () => kindState('groove', { r: 0.15, th: 40, w: 8, al: 0, l: 0.5, cx: 0.4, cy: 0, ph: 30, far: 1, q: 0.25 })],
+  up: ['An upright groove, off to one side', () => kindState('groove', { r: 0.2, th: 30, w: 4, al: -2, l: 0.6, cx: 0.3, cy: 0, ph: 90, far: 1, q: 0.6 })],
+  lock: ['A bar too short for a whole turn', () => kindState('groove', { r: 0.3, th: 20, w: 2, al: 0, l: 0.35, cx: 0, cy: -0.1, ph: 0, far: 1, q: 0.2 })],
+  arm: ['A grinding wheel on a swinging arm', () => kindState('arm', { L1: 0.8, th: 30, w: 1.2, al: 0.5, R: 0.25, ph2: 60, w2: 5, al2: -1 })],
+  level: ['A Ferris wheel seat that stays level', () => kindState('arm', { L1: 6, th: 0, w: 0.3, al: 0, R: 1, ph2: -90, w2: -0.3, al2: 0 })],
+};
+const GUI_GRAPHS = { v: 'Speeds', w: 'Turning', a: 'Accelerations' };
+/* ===== Bars in guides, and a wheel on an arm: the scene ===== */
+const Millwright = kindStore(GUI_KEY, GUI_STARTS, GUI_FIELDS, 'wag', 'bars_in_guides');
+kindScene({
+  id: 'guides', topic: 'Bars in Guides, and a Wheel on an Arm', title: 'The crank turns. What does the far end do?', short: 'Bars in Guides, and a Wheel on an Arm', specName: 'bars_in_guides', noScale: true, tall: true, graphs: () => GUI_GRAPHS,
+  store: Millwright, solver: Usher, pre: 'gd', starts: GUI_STARTS, fields: GUI_FIELDS, kinds: GUI_KINDS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240), toolTips: { move: 'Drag the pink ring to move the guide, or change a value below' },
+  family: 'linkages in a plane whose first part turns with a steady or a changing rate: a bar that slides through a guide that swivels, a bar that drives a slider in a tilted groove, and a wheel that turns on a turning arm', signs: 'O is at the origin, x is right, y is up, and counterclockwise is positive; the wheel’s own turning is counted from the arm',
+  questions: ['How does a bar move when it slides and turns at the same time?', 'Where does the slider reverse?', 'How do two turnings add up?'],
+  look: {
+    swing: ['Press Play. Does the bar swing as fast one way as the other?', 'When does the bar not slide in the guide at all?', 'Put the guide inside the crank’s circle. What does the bar do then?'],
+    groove: ['Where does the slider stop and turn back?', 'Is the slider’s speed ever more than the crank’s?', 'Move the groove so the bar can’t get through a whole turn. Where does it lock?'],
+    arm: ['Does P go along a circle?', 'Make the wheel turn back as fast as the arm turns forward. What happens?', 'When is P fastest?'],
+  },
+  idea: {
+    swing: 'The bar always points from A to the guide at C. So the crank’s velocity at A splits in two. The part across the bar turns it: divide by the distance from A to C. The part along the bar slides it through the guide. The guide itself only turns with the bar.',
+    groove: 'The bar is rigid, so A and B have the same speed along it. You know A’s velocity from the crank, and B can only move along the groove. That gives B’s speed at once. The accelerations work the same way, but the bar’s own turning adds l ω², from B toward A.',
+    arm: 'Turnings add: the wheel turns at the arm’s rate plus its own. So take P’s motion in two steps: how A moves, and how P moves around A at the whole rate. Each step has a part α r along its circle, and a part ω² r toward its middle.',
+  },
+  pad: narrow => ({ l: 34, r: 34, t: 112, b: narrow ? 128 : 112 }),
+  bounds(S) { const r = S.r, v = S.w.v, k = S.w.kind; if (!r.ok) return flatFrame([[-1, -1], [1, 1], ...(k === 'arm' ? [] : [[v.cx, v.cy]])], 1e-3); const a = k === 'arm' ? v.L1 + v.R : v.r, P = [...r.path, [0, 0]]; if (k !== 'arm') P.push([v.cx, v.cy], [a, a], [-a, -a]); else for (const t of [0, 0.25, 0.5, 0.75, 1]) { const A = Usher.at(r, r.T * t).A; P.push([A[0] - v.R, A[1] - v.R], [A[0] + v.R, A[1] + v.R]); } return flatFrame(P, 1e-3); },
+  handles(S) { return S.t > 0 || S.w.kind === 'arm' ? [] : [pointHandle(Millwright, S, 'cx', 'cy')]; },
+  engine() { return 'Built-in solver · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, G = pen2(D, o.layers.labels), n = x => num(x, 3), len = Usher.len, s = View.s, O = [0, 0], cc = [v.cx, v.cy], far = 2 * View.w / s; if (!r.ok) { D.pin(0, 0); G.say(O, 'O', C.ink, 0, 34); if (k !== 'arm') { D.dotPx(G.X(v.cx), G.Y(v.cy), 4, C.handle); G.say(cc, 'C', C.handle, 0, 18); } return; }
+    if (k === 'groove') { const g = p.g, w = [-g[1] * 10 / s, g[0] * 10 / s]; for (const i of [1, -1]) D.line(v.cx - far * g[0] + i * w[0], v.cy - far * g[1] + i * w[1], v.cx + far * g[0] + i * w[0], v.cy + far * g[1] + i * w[1], C['ink-2'], 2); }
+    if (k !== 'arm') { D.circle(0, 0, v.r, { stroke: alpha(C.ink, 0.3), w: 1.2, dash: [4, 5] }); D.poly(k === 'groove' ? r.more : r.path, { close: false, stroke: alpha(C.mom, 0.75), w: 2, dash: [5, 5] }); } else { D.circle(0, 0, v.L1, { stroke: alpha(C.ink, 0.25), w: 1.2, dash: [4, 5] }); D.poly(r.path, { close: false, stroke: alpha(C.mom, 0.75), w: 2, dash: [5, 5] }); }
+    if (k === 'arm') { D.circle(...p.A, v.R, { fill: alpha(C.ke, 0.22), stroke: C.ink, w: 2.2 }); D.line(...p.A, ...p.B, C.ink, 2.4); }
+    D.pin(0, 0); if (k !== 'arm') G.bar(p.A, p.B, C.react, 7); G.bar(O, p.A, C.load); G.joint(O); G.joint(p.A);
+    if (k === 'swing') { const e = p.e, h = 17 / s; G.slab([v.cx - e[0] * h, v.cy - e[1] * h], [v.cx + e[0] * h, v.cy + e[1] * h], 22, C.heat); G.joint(cc, 4.5); }
+    if (k === 'groove') { const h = 15 / s; G.slab([p.B[0] - p.g[0] * h, p.B[1] - p.g[1] * h], [p.B[0] + p.g[0] * h, p.B[1] + p.g[1] * h], 18, C.ke); G.joint(p.B); D.dotPx(G.X(p.M[0]), G.Y(p.M[1]), 4.5, C.mom); if (S.t === 0) D.dotPx(G.X(v.cx), G.Y(v.cy), 3.5, C.handle); } else D.dotPx(G.X(p.B[0]), G.Y(p.B[1]), 5, C.mom);
+    G.say(O, 'O', C.ink, 0, 36); if (st < 1 || k === 'arm') G.say(p.A, 'A', C.ink); if (k !== 'arm') G.say(cc, 'C', k === 'groove' ? C.handle : C.ink, 0, 26); if (st < 1) { G.say(p.B, k === 'arm' ? 'P' : 'B'); if (k === 'groove' && v.q > 0.05 * v.l && v.q < 0.95 * v.l) G.say(p.M, 'M', C.mom); }
+    const m = GUI_GRAPHS[App.graph] ? App.graph : 'v', A = m === 'a', u = A ? 'm/s²' : 'm/s', q = A ? 'a' : 'v', a = A ? p.aA : p.vA, b = A ? p.aB : p.vB, mm = k === 'groove' ? (A ? p.aM : p.vM) : null, top = Math.max(len(a), len(b), mm ? len(mm) : 0), tag = (t, d) => (st >= 3 ? `${q}${t} ${n(len(d))} ${u}` : `${q}${t}`); footNote(D, A ? 'The arrows show accelerations. Pick speeds in the graph’s menu' : 'The arrows show velocities. Pick accelerations in the graph’s menu');
+    if (st >= 1) { G.arrow(p.A, a, top, C.pe, tag('ᴀ', a)); if (k === 'arm' && st >= 2) { const z = A ? p.rA : p.rV; G.arrow(p.B, z, top, alpha(C.load, 0.85), 'around A', 74, 2.2); G.arrow(p.B, a, top, alpha(C.pe, 0.85), '', 74, 2.2); } G.arrow(p.B, b, top, C.mom, tag(k === 'arm' ? 'ᴘ' : 'ʙ', b)); if (mm && st >= 2 && v.q > 0.05 * v.l && v.q < 0.95 * v.l) G.arrow(p.M, mm, top, C.react, tag('ᴍ', mm)); D.momentPx(G.X(0), G.Y(0), Math.max(15, Math.min(25, 0.35 * len(p.A) * s)), (p.om || v.al) > 0, C.load, ''); }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), way = x => (x > 0 ? 'counterclockwise' : 'clockwise'), spin = (w, al) => `${w ? `turns ${way(w)} at ${n(Math.abs(w))} rad/s` : 'is at rest'}${al ? `, with an angular acceleration of ${n(Math.abs(al))} rad/s² ${way(al)}` : w ? ' at a steady rate' : ''}`;
+    if (k === 'arm') return `An arm, ${n(v.L1)} m long, turns about O. Right now it is at ${n(v.th)}° from the x axis, and it ${spin(v.w, v.al)}. At its end A is the center of a wheel with a radius of ${n(v.R)} m. Seen from the arm, the wheel ${spin(v.w2, v.al2)}. Point P is on the rim, at ${n(v.ph2)}° from the arm’s line. How does P move?`;
+    const head = `A crank OA, ${n(v.r)} m long, turns about O. Right now it is at ${n(v.th)}° from the x axis, and it ${spin(v.w, v.al)}.`;
+    if (k === 'swing') return `${head} A bar AB, ${n(v.l)} m long, is pinned to it at A, and slides through a guide that can swivel about the fixed point C at (${n(v.cx, 'm')}, ${n(v.cy, 'm')}) m. How does the bar turn and slide, and how does its end B move?`;
+    return `${head} A bar AB, ${n(v.l)} m long, joins A to a slider B. The slider moves in a straight, fixed groove that passes through (${n(v.cx, 'm')}, ${n(v.cy, 'm')}) m at ${n(v.ph)}°. How does the slider move, and how does point M on the bar move, ${n(v.q)} m from A?`;
+  },
+  _ask: k => ({ given: { swing: 'The crank’s length, angle, ω, and α, the guide’s place, and the bar’s length', groove: 'The crank’s length, angle, ω, and α, the bar, and the groove', arm: 'The arm and the wheel, with the angle, the rate, and its change for each' }[k], find: { swing: 'The bar’s ω and α, how it slides, and the motion of B', groove: 'The motion of the slider, the bar’s ω and α, and the motion of M', arm: 'The velocity and the acceleration of P' }[k], assume: 'Rigid parts, and pins and guides with no play' }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u), k = S.w.kind; return `the ${k === 'arm' ? 'arm' : 'crank'} is at ${n(p.th / GUI_D)}°. ${k === 'arm' ? 'P' : k === 'groove' ? 'The slider' : 'B'} moves at ${n(Usher.len(p.vB))} m/s, and accelerates at ${n(Usher.len(p.aB))} m/s².`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, p = S.now, go = st >= 3, n = (x, u) => num(x, 4, u), { len, dot, cross, sum } = Usher, big = len(p.vA) + len(p.vB) + 1e-300, bigA = len(p.aA) + len(p.aB) + 1e-300, wb = Math.abs(p.wb) + big / r.size, ab = Math.abs(p.ab) + bigA / r.size, fig = (l, x, u, w, why = '', name = '') => eqRow(l, go ? `${name}= ${n(x)} ${u}`.trim() : w, why), pair = (a, u, m) => `(${a.map(x => n(flat0(x, m), u)).join(', ')})`, vec = (l, a, u, w, why, m) => eqRow(l, go ? `= ${pair(a, u, m)} ${u}` : w, why);
+    const W = Math.abs(p.om) + Math.sqrt(Math.abs(v.al)) + Math.abs(p.wb) + Math.sqrt(Math.abs(p.ab)) + 1e-12, h = Math.min(1e-3 * Math.abs(p.grip) / W, r.T / 8), t = Math.min(Math.max(p.t, h), r.T - h), a = Usher.at(r, t - h), b = Usher.at(r, t + h), m = Usher.at(r, t), dv = len(sum([(b.B[0] - a.B[0]) / 2 / h, (b.B[1] - a.B[1]) / 2 / h], m.vB, -1)), da = len(sum([(b.vB[0] - a.vB[0]) / 2 / h, (b.vB[1] - a.vB[1]) / 2 / h], m.aB, -1)), g2 = Math.abs(p.grip), near = checkRow('v − change of place', dv, 1e-5 * (r.size * W + big) / g2 ** 2 + 1e-14 * r.size / h, 'from two nearby moments') + checkRow('a − change of v', da, 1e-5 * (r.size * W * W + bigA) / g2 ** 3 + 1e-13 * big / h, 'the same way');
+    const end = (l, vv, aa) => [[`v_${l}`, n(len(vv)), 'm/s'], [`v_${l}`, pair(vv, 'm/s', big), 'm/s along x and y'], [`a_${l}`, n(len(aa)), 'm/s²'], [`a_${l}`, pair(aa, 'm/s²', bigA), 'm/s² along x and y']], arm = k === 'arm' ? 'L' : 'r', A = vec(`v_A = ω × ${arm}`, p.vA, 'm/s', `square to the ${k === 'arm' ? 'arm' : 'crank'}`, `its size is ω ${arm}`, big), AA = vec(`a_A = α × ${arm} − ω² ${arm}`, p.aA, 'm/s²', 'along the circle, and toward O', '', bigA);
+    if (k === 'swing') return { rows: [['ω_{bar}', n(flat0(p.wb, wb)), 'rad/s'], ['α_{bar}', n(flat0(p.ab, ab)), 'rad/s²'], ['slides at', n(flat0(p.u, big)), 'm/s, positive from A toward C'], ['AC', n(p.D), 'm'], ...end('B', p.vB, p.aB)],
+      eqs: A + eqRow('e = (C − A) / AC', go ? `AC = ${n(p.D)} m` : 'along the bar', 'n is square to it, a quarter turn on') + fig('u = v_A · e', flat0(p.u, big), 'm/s', 'slides through the guide') + fig('ω_{bar} = −(v_A · n) / AC', flat0(p.wb, wb), 'rad/s', 'turns about C') + AA + fig('α_{bar} = (−a_A · n + 2 u ω_{bar}) / AC', flat0(p.ab, ab), 'rad/s²', 'AC gets shorter as it slides') + vec('v_B = v_A + ω_{bar} × AB', p.vB, 'm/s', 'the far end', '', big) + vec('a_B = a_A + α_{bar} × AB − ω_{bar}² AB', p.aB, 'm/s²', 'the same for a', '', bigA),
+      check: near + checkRow('at the guide, across the bar', cross(p.e, p.vA) + p.wb * p.D, 1e-9 * big, 'there the bar only slides') };
+    if (k === 'groove') return { rows: [['slider', n(flat0(p.u, big)), 'm/s, positive the way φ points'], ['slider', n(flat0(p.u2, bigA)), 'm/s², the same way'], ['ω_{bar}', n(flat0(p.wb, wb)), 'rad/s'], ['α_{bar}', n(flat0(p.ab, ab)), 'rad/s²'], ['CB', n(p.s), 'm along the groove, from C'], ...end('M', p.vM, p.aM)],
+      eqs: A + eqRow('v_B = v_B g', go ? `g = ${pair(p.g, '1', 1)}` : 'only along the groove', 'g is one long, along φ') + fig('v_B (g · e) = v_A · e', flat0(p.u, big), 'm/s', 'the bar can’t stretch', 'e is one long, from A to B', 'v_B ') + fig('ω_{bar} = (e × (v_B − v_A)) / l', flat0(p.wb, wb), 'rad/s', 'what is left turns the bar') + AA + fig('a_B (g · e) = a_A · e − l ω_{bar}²', flat0(p.u2, bigA), 'm/s²', 'the same for a', '', 'a_B ') + fig('α_{bar} = (e × (a_B − a_A)) / l', flat0(p.ab, ab), 'rad/s²', '') + vec('v_M = v_A + ω_{bar} × AM', p.vM, 'm/s', 'any point of the bar', '', big),
+      check: near + checkRow('speeds along the bar: B − A', dot(p.vB, p.e) - dot(p.vA, p.e), 1e-9 * big / g2, 'the bar keeps its length') };
+    return { rows: [...end('P', p.vB, p.aB), ['ω of the wheel', n(flat0(p.wb, Math.abs(p.om) + Math.abs(p.om2))), 'rad/s in all'], ['α of the wheel', n(flat0(p.ab, Math.abs(v.al) + Math.abs(v.al2))), 'rad/s² in all'], ['OP', n(len(p.B)), 'm']],
+      eqs: A + fig('ω_P = ω_{arm} + ω_{on the arm}', flat0(p.wb, Math.abs(p.om) + Math.abs(p.om2)), 'rad/s', 'turnings add') + fig('α_P = α_{arm} + α_{on the arm}', flat0(p.ab, Math.abs(v.al) + Math.abs(v.al2)), 'rad/s²', 'and so do their changes') + vec('v_P = v_A + ω_P × R', p.vB, 'm/s', 'R is from A to P', '', big) + AA + vec('a_P = a_A + α_P × R − ω_P² R', p.aB, 'm/s²', 'both circles', '', bigA),
+      check: near + checkRow('v_P − the arm’s way of counting', len(sum(p.vB, sum(Usher.vel(p.om, p.B), Usher.vel(p.om2, p.R)), -1)), 1e-9 * (big + r.size * W), 'ω_{arm} × OP, and then what the arm sees') };
+  },
+  series(S) { const p = S.now, k = S.w.kind, m = GUI_GRAPHS[App.graph] ? App.graph : 'v', on = q => (m === q ? 1 : 2), L = Usher.len; if (!p) return []; const far = k === 'arm' ? 'P' : k === 'groove' ? 'Slider' : 'B'; return [{ label: far, value: k === 'groove' ? p.u : L(p.vB), color: C.mom, unit: 'm/s', axis: on('v') }, { label: 'A', value: L(p.vA), color: C.pe, unit: 'm/s', axis: on('v') }, ...(k === 'swing' ? [{ label: 'Slides at', value: p.u, color: C.heat, unit: 'm/s', axis: on('v') }] : k === 'groove' ? [{ label: 'M', value: L(p.vM), color: C.react, unit: 'm/s', axis: on('v') }] : []), { label: k === 'arm' ? 'Arm' : 'Crank', value: p.om, color: C.load, unit: 'rad/s', axis: on('w') }, { label: k === 'arm' ? 'Wheel, in all' : 'Bar', value: p.wb, color: C.react, unit: 'rad/s', axis: on('w') }, { label: far, value: k === 'groove' ? p.u2 : L(p.aB), color: C.mom, unit: 'm/s²', axis: on('a') }, { label: 'A', value: L(p.aA), color: C.pe, unit: 'm/s²', axis: on('a') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), p = r.p0, b = Usher.len(p.vA) + Usher.len(p.vB), t = a => a.map(x => f(flat0(x, b + Usher.len(p.aA) + Usher.len(p.aB)))), k = r.kind; return { at_the_start: { ...(k === 'arm' ? { wheel_turns_in_all_rad_s: f(p.wb), velocity_of_P_m_s: t(p.vB), acceleration_of_P_m_s2: t(p.aB) } : { bar_omega_rad_s: f(p.wb), bar_alpha_rad_s2: f(p.ab), ...(k === 'swing' ? { slides_toward_guide_m_s: f(p.u), velocity_of_B_m_s: t(p.vB), acceleration_of_B_m_s2: t(p.aB) } : { slider_velocity_along_groove_m_s: f(p.u), slider_acceleration_along_groove_m_s2: f(p.u2), velocity_of_M_m_s: t(p.vM), acceleration_of_M_m_s2: t(p.aM) }) }) }, ends: { turn: 'after one whole turn', back: 'where it started', jam: 'where it locks', out: 'when the bar slips out of the guide' }[r.end], after_s: f(r.T) }; },
+  hints: [
+    ['Start with what turns: how fast is A, and which way?', 'Which way can the far end move at all?'],
+    ['Split A’s velocity along the bar and across it.', 'For the wheel on the arm, find how fast it turns seen from the ground.'],
+    ['The accelerations need the speeds first: ω² parts come from the turning you just found.', 'Every circle has two parts: α r along it, and ω² r toward its middle.'],
+    ['Do the arrows fit the picture a moment later? Press Step.', 'Try an easy angle, where two parts are in line. What should the speed be there?'],
+  ],
+});
+/* ===== A flyball governor: the solver =====
+   A shaft turns at ω. Two arms of length L hang from it on pins, a distance e out from its axis, each with a ball at its end. A link as long as c joins a point on each arm, c from its pin, to a collar that slides on the shaft. A spring may press the collar down.
+   Seen from the shaft, each ball is pushed outward by m r ω². find: the speed that holds the arms at an angle. hold: the angle at a given speed. move: the arms are let go, and swing while a motor keeps the shaft's speed.
+   Arms and links have no mass. θ is from straight down. Units: kg, m, N, degrees, rad/s, s. Nothing here draws. */
+const GOV_G = 9.81, GOV_D = Math.PI / 180;
+const Watt = {
+  /* the push down on the collar when the arms are at th, from its weight and the spring */
+  P(v, th) { return v.M * GOV_G + v.F0 + v.k * 2 * v.c * (1 - Math.cos(th)); },
+  w2(v, th) { return Math.tan(th) * (v.m * GOV_G * v.L + v.c * Watt.P(v, th)) / (v.m * v.L * (v.e + v.L * Math.sin(th))); },
+  /* the moment that opens both arms, for the angle th */
+  open(v, w, th) { const s = Math.sin(th); return 2 * v.m * w * w * (v.e + v.L * s) * v.L * Math.cos(th) - 2 * v.m * GOV_G * v.L * s - 2 * v.c * s * Watt.P(v, th); },
+  /* what stays the same without a damper: the energy as the shaft sees it */
+  U(v, w, th) { const c = 1 - Math.cos(th), x = 2 * v.c * c; return 2 * v.m * GOV_G * v.L * c + (v.M * GOV_G + v.F0) * x + v.k * x * x / 2 - v.m * w * w * (v.e + v.L * Math.sin(th)) ** 2; },
+  I(v, th) { return 2 * v.m * v.L * v.L + 4 * v.M * (v.c * Math.sin(th)) ** 2; },
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u); if (v.c > v.L) { bad.push('The links join the arms, so c can’t be more than the arm’s length L.'); return q; }
+    /* with e = 0 the arms don't open until the shaft passes this speed */ q.w0 = v.e ? 0 : Math.sqrt((v.m * GOV_G * v.L + v.c * (v.M * GOV_G + v.F0)) / v.m) / v.L;
+    if (k === 'find') { q.a = v.th * GOV_D; q.w = Math.sqrt(Watt.w2(v, q.a)); }
+    else {
+      q.w = v.n * Math.PI / 30; if (q.w <= q.w0) q.a = 0; else { let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (Watt.w2(v, m) < q.w * q.w) lo = m; else hi = m; } q.a = (lo + hi) / 2; }
+      if (q.a > 89.9 * GOV_D) { bad.push('The shaft turns so fast that the arms are level, and the collar is up at the pins. Slow it down.'); return q; }
+    }
+    const turn = 2 * Math.PI / q.w;
+    if (k === 'move') {
+      const a0 = q.a0 = v.th * GOV_D; if (!a0 && !v.e) { bad.push('Straight down, nothing starts the arms. Give them a small angle, or put the pins off the axis.'); return q; }
+      const I = Watt.I(v, q.a), d = 1e-4, K = q.K = (Watt.open(v, q.w, Math.max(q.a, d) - d) - Watt.open(v, q.w, Math.max(q.a, d) + d)) / (2 * d), wn = q.wn = Math.sqrt(Math.max(K, 1e-9 * I) / I), top = Watt.I(v, Math.PI / 2), drag = 4 * v.cd * v.c * v.c * Math.sin(q.a) ** 2, z = q.z = q.a ? drag / (2 * I * wn) : 0;
+      const f = y => { const s = Math.sin(y[0]), c = Math.cos(y[0]); return [y[1], (Watt.open(v, q.w, y[0]) - 4 * v.cd * (v.c * s) ** 2 * y[1] - 4 * v.M * v.c * v.c * s * c * y[1] ** 2) / Watt.I(v, y[0])]; }, full = Math.min(5 * 2 * Math.PI / wn * Math.max(1, z), 60 * Math.sqrt(v.L / GOV_G) + 40 / wn), fast = Math.sqrt(Math.abs(2 * v.m * GOV_G * v.L + 2 * v.c * (Watt.P(v, 1.5) + v.k * 2 * v.c) + 2 * v.m * q.w ** 2 * v.L * (v.e + 2 * v.L)) / (2 * v.m * v.L ** 2)), dt = Math.min(full / 600, 0.01 / fast / Math.sqrt(1 + 2 * v.M * v.c * v.c / (v.m * v.L * v.L)), /* a heavy collar's share of the inertia changes quickly near θ = 0 */ v.cd ? 0.2 * 2 * v.m * v.L ** 2 / (4 * v.cd * v.c * v.c) : 1e9);
+      /* at most 50,000 steps: a longer run is cut short, if a good part of a swing still fits */ const T0 = Math.min(full, 50000 * dt), cut = T0 < full;
+      if (T0 < 1.5 * Math.min(2 * Math.PI / wn * Math.max(1, z), 6 * Math.sqrt(v.L / GOV_G))) { bad.push(`This swing is too quick to follow. Make the collar lighter, slow the shaft${v.k || v.cd ? `, or weaken the ${v.k && v.cd ? 'spring or the damper' : v.k ? 'spring' : 'damper'}` : ', or make the balls heavier'}.`); return q; }
+      q.run = Tracer.run(f, [a0, 0], T0, dt); if (q.run.stuck) { bad.push('This swing is too quick to follow in small steps. Slow the shaft, or weaken the spring.'); return q; } q.f = f; q.T = T0; q.end = 'time';
+      const Y = q.run.y; for (let i = 1; i < Y.length; i++) if (Y[i][0] <= 0 || Y[i][0] >= 89.9 * GOV_D) { const low = Y[i][0] <= 0, lim = low ? 0 : 89.9 * GOV_D; let lo = q.run.t[i - 1], hi = q.run.t[i]; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2, x = Tracer.at(q.run, m)[0]; if (low ? x > lim : x < lim) lo = m; else hi = m; } q.T = lo; q.end = low ? 'low' : 'high'; break; }
+      const most = g => Tracer.most(q.run, 0, q.T, g); q.lo = -most(y => -y[0]); q.hi = most(y => y[0]); q.fast = most(y => Math.abs(y[1])); q.still = q.hi - q.lo < 1e-9; q.last = Tracer.at(q.run, q.T)[0];
+      if (cut && !v.cd && q.end === 'time' && !q.still && q.hi === Math.max(a0, q.last) && q.lo === Math.min(a0, q.last)) { bad.push('This swing is too slow to show whole. Change the shaft’s speed a little.'); return q; }
+      /* how far it first swings, from the energy: only without a damper */ if (!v.cd && q.end === 'time' && !q.still) { const E = Watt.U(v, q.w, a0), up = q.a > a0, g = a => Watt.U(v, q.w, a) - E; let lo = q.a, hi = up ? 89.9 * GOV_D : 0; if (g(hi) > 0) { for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; } q.far = (lo + hi) / 2; if (up) q.hi = q.far; else q.lo = q.far; } }
+    } else q.T = 3 * turn;
+    const p = q.p = Watt.part(q, q.a, 0, 0); q.x = p.x; q.warp = k === 'move' ? q.T / 12 : q.T / 9; q.lim = q.w0 * 30 / Math.PI; q.rpm = q.w * 30 / Math.PI;
+    q.say = k === 'find' ? `The shaft has to turn at ${n4(q.rpm)} rpm. The collar is then ${n4(q.x)} m above its lowest place.` : k === 'hold' ? (q.a ? `The arms open to ${n4(q.a / GOV_D)}°, and lift the collar ${n4(q.x)} m.` : `The shaft is too slow to open the arms. They start to open at ${n4(q.lim)} rpm.`) : q.still ? 'The arms are already where they can stay, so they don’t swing.' : q.end === 'low' ? `The arms fold down against the shaft after ${n4(q.T)} s.${q.a ? '' : ` They only stay open above ${n4(q.lim)} rpm.`}` : q.end === 'high' ? `The arms swing up level after ${n4(q.T)} s, and the collar reaches the pins.` : `The arms swing around ${n4(q.a / GOV_D)}°, ${v.cd ? `and are at ${n4(q.last / GOV_D)}° after ${n4(q.T, 's')} s` : `between ${n4(q.lo / GOV_D)}° and ${n4(q.hi / GOV_D)}°`}.`;
+    q.ok = true; return q;
+  },
+  /* all the pieces at one angle, with its rate a1 and rate of change a2 */
+  part(q, a, a1, a2) {
+    const v = q.v, w = q.w, s = Math.sin(a), c = Math.cos(a), r = v.e + v.L * s, x = 2 * v.c * (1 - c), x1 = 2 * v.c * s * a1, x2 = 2 * v.c * (s * a2 + c * a1 * a1), P = Watt.P(v, a) + (q.kind === 'move' ? v.cd * x1 : 0), S = (P + v.M * x2) / (2 * c), ro = v.L * c * a1, up = v.L * s * a1, ar = v.L * (c * a2 - s * a1 * a1) - r * w * w, az = v.L * (s * a2 + c * a1 * a1), at = 2 * w * ro;
+    return { a, a1, a2, r, x, x1, x2, P, S, Fs: v.F0 + v.k * x, ro, up, side: r * w, v: Math.hypot(ro, up, r * w), acc: Math.hypot(ar, az, at), ar, az, at, Rx: v.m * ar + S * s, Ry: v.m * (GOV_G + az) + S * c, R: Math.hypot(v.m * ar + S * s, v.m * (GOV_G + az) + S * c, v.m * at), M: 2 * v.m * r * at };
+  },
+  at(q, t0) { const t = Math.min(Math.max(t0, 0), q.T), y = q.run ? Tracer.at(q.run, t) : [q.a, 0], a2 = q.run ? q.f(y)[1] : 0; return { t, turn: q.w * t, ...Watt.part(q, y[0], y[1], a2) }; },
+};
+const GOV_KEY = 'mol:governor';
+const GOV_KINDS = { hold: 'The speed is known: how far do the arms open?', find: 'The angle is known: how fast must it turn?', move: 'Let the arms go, and watch them swing' };
+const GOV_BODY = [['m', 'Mass of each ball, m', 0.001, 1000, 'kg'], ['L', 'Length of the arms, L', 0.01, 20, 'm'], ['c', 'Links join the arms at, c', 0.001, 20, 'm'], ['e', 'Pins are off the axis by, e', 0, 10, 'm'], ['M', 'Mass of the collar, M', 0, 10000, 'kg'], ['k', 'Stiffness of the spring, k (0 is none)', 0, 1e6, 'N/m'], ['F0', 'Spring’s push at the lowest place, F₀', 0, 1e6, 'N']];
+const GOV_FIELDS = { hold: [...GOV_BODY, ['n', 'Speed of the shaft', 0.1, 100000, 'rpm']], find: [...GOV_BODY, ['th', 'Angle of the arms, θ', 0.1, 89, '°']], move: [...GOV_BODY, ['n', 'Speed of the shaft', 0.1, 100000, 'rpm'], ['th', 'Arms start at, θ₀', 0, 85, '°'], ['cd', 'Damper on the collar', 0, 1e6, 'N·s/m']] };
+const GOV_STARTS = {
+  simple: ['Two balls and a light collar', () => kindState('hold', { m: 1.5, L: 0.3, c: 0.3, e: 0, M: 0, k: 0, F0: 0, n: 70 })],
+  heavy: ['A heavy collar', () => kindState('hold', { m: 1.5, L: 0.3, c: 0.2, e: 0.03, M: 6, k: 0, F0: 0, n: 120 })],
+  slow: ['Too slow to open', () => kindState('hold', { m: 1.5, L: 0.3, c: 0.3, e: 0, M: 2, k: 0, F0: 0, n: 60 })],
+  speed: ['Find the speed for 40°', () => kindState('find', { m: 2, L: 0.35, c: 0.25, e: 0.04, M: 5, k: 0, F0: 0, th: 40 })],
+  spring: ['A spring that holds the collar down', () => kindState('find', { m: 0.8, L: 0.2, c: 0.15, e: 0.03, M: 1.2, k: 900, F0: 20, th: 35 })],
+  swing: ['Let go, with no damper', () => kindState('move', { m: 1.5, L: 0.3, c: 0.2, e: 0.03, M: 3, k: 0, F0: 0, n: 100, th: 20, cd: 0 })],
+  calm: ['The same, with a damper', () => kindState('move', { m: 1.5, L: 0.3, c: 0.2, e: 0.03, M: 3, k: 0, F0: 0, n: 100, th: 20, cd: 60 })],
+  fold: ['The shaft slows, and the arms fold', () => kindState('move', { m: 1.5, L: 0.3, c: 0.3, e: 0, M: 2, k: 0, F0: 0, n: 50, th: 40, cd: 0 })],
+};
+const GOV_GRAPHS = { a: 'Angle', v: 'Speeds', f: 'Forces' };
+/* ===== A flyball governor: the scene ===== */
+const Regulator = kindStore(GOV_KEY, GOV_STARTS, GOV_FIELDS, 'simple', 'flyball_governor');
+kindScene({
+  id: 'governor', topic: 'Flyball Governor', title: 'It spins faster, and the balls rise', short: 'Flyball Governor', specName: 'flyball_governor', space: true, graphs: () => GOV_GRAPHS,
+  store: Regulator, solver: Watt, pre: 'go', starts: GOV_STARTS, fields: GOV_FIELDS, kinds: GOV_KINDS, toolTips: { move: 'Change a value below, then press Play' }, notes: [], h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240),
+  family: 'a flyball governor: two balls on arms that a turning shaft swings out, with links to a collar that slides on the shaft, and a spring that may press the collar down', signs: 'the angle is from straight down; the collar’s rise is from its lowest place; a spring that pushes down is positive',
+  questions: ['How did a steam engine keep its own speed?', 'What lifts the balls when nothing pushes them up?', 'Why must the shaft pass a certain speed before anything happens?'],
+  look: {
+    hold: ['Speed the shaft up. What happens to the collar?', 'Make both balls heavier. Does the angle change without a collar?', 'Find the slowest speed that opens the arms.'],
+    find: ['Does a heavier collar need more speed, or less?', 'Would lighter balls need more speed to hold the same angle?', 'Add a spring. What does it do to the speed?'],
+    move: ['Do the arms go straight to their resting angle?', 'Without a damper, does the swing ever stop?', 'Is the motor’s torque steady while the arms swing?'],
+  },
+  idea: {
+    hold: 'Each ball goes around a circle, so something has to pull it toward the shaft. Only the sloping arm can, together with the link. Seen from the shaft, the balls seem to be pushed outward by m r ω². Take moments about the top pin of one arm: this push opens the arm, and the weights of the ball and the collar close it.',
+    find: 'Take moments about the top pin of one arm. The ball’s m r ω² opens the arm. The ball’s weight closes it, and so does the link, which carries half of the push on the collar. At a given angle everything is known but ω.',
+    move: 'When the angle isn’t the right one for the speed, the moments don’t balance, and the arms swing. Balls that move outward also have to go faster around, so the motor pushes harder then. A damper on the collar takes the swing away, and the arms settle.',
+  },
+  _size(S) { const v = S.w.v; return { zt: Math.max(1.12 * v.L, 2.25 * v.c), far: v.e + v.L * (S.r.ok ? Math.sin(S.w.kind === 'move' ? S.r.hi : S.r.a) : 0.8) + 0.12 * v.L }; },
+  bounds(S) { const q = this._size(S), g = Math.max(q.far, 0.45 * q.zt); return Space.frame([[-0.65 * g, -0.65 * g, 0], [0.65 * g, 0.65 * g, 1.1 * q.zt]], 1e-3, 0); },
+  handles() { return []; },
+  engine(S) { return S.w.kind === 'move' ? 'Built-in solver · small steps' : 'Built-in solver · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, lab = o.layers.labels, n = x => num(x, 3), s = 0.7 * Space.R, { add, mul } = V3, { zt, far } = this._size(S), L = v.L; if (r.ok && lab && (r.warp < 0.7 || r.warp > 1.5)) D.textPx(16, View.w < 500 ? 92 : View.h - 84, r.warp < 1 ? 'shown in slow motion' : 'shown sped up', { font: FONT.ui(11.5, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) });
+    for (const pane of Space.panes()) {
+      const T = pen3(D, pane, lab && pane.key === 'spin'), g = 0.75 * Math.max(far, 0.45 * zt); Space.backdrop(D, pane, { floor: { x0: -g, x1: g, y0: -g, y1: g } }); if (!r.ok) continue;
+      const u = [Math.cos(p.turn), Math.sin(p.turn), 0], w = [-u[1], u[0], 0], sn = Math.sin(p.a), cs = Math.cos(p.a), P = (x, z) => add(mul(u, x), [0, 0, z]), zc = zt - 2 * v.c * cs, ball = i => P(i * p.r, zt - L * cs), pinR = Math.max(v.e, 0.03 * L), hub = 0.085 * L, H = 0.12 * L, zb = Math.max(0, zt - 2 * v.c - H);
+      const rg = T.ring([0, 0, zt - L * cs], [0, 0, 1], p.r, 60); T.path([...rg, rg[0]], alpha(C.mom, 0.6), 1.6, [5, 5]); const rod = (a, b, col, wd) => { T.line(a, b, C.ink, wd + 2.5); T.line(a, b, col, wd); }; rod([0, 0, 0], [0, 0, 1.1 * zt], C['ink-2'], 4); T.dot([0, 0, zb], 0, C.ink);
+      const near = [1, -1].sort((a, b) => Space.depth(ball(a), pane) - Space.depth(ball(b), pane)), side = i => { const top = P(i * v.e, zt), mid = P(i * (v.e + v.c * sn), zt - v.c * cs), low = P(i * v.e, zc); rod(low, mid, C.react, 3); rod(top, ball(i), C.ke, 4.5); T.dot(top, 4, C.ink); T.dot(mid, 3.5, C.ink); T.dot(low, 3.5, C.ink); const q = ball(i); T.dot(q, 12, C.ink); T.dot(q, 10, C.heat); }; side(near[0]);
+      rod(P(-pinR, zt), P(pinR, zt), C['ink-2'], 5); rod(P(-pinR, zc), P(pinR, zc), C['ink-2'], 4); if (v.k || v.F0) { const top = zt - 0.03 * L, bot = zc + H / 2, m = 90, q = Array.from({ length: m + 1 }, (_, i) => { const f = i / m, b = f * 14 * Math.PI; return add(mul(u, 0.05 * L * Math.cos(b)), mul(w, 0.05 * L * Math.sin(b)), [0, 0, bot + (top - bot) * f]); }); T.path(q, C.tension, 2); } T.drum([0, 0, zc], [0, 0, 1], hub, H, C.tension, u); side(near[1]);
+      if (st < 1) { T.say(ball(1), 'm', C.ink, 12, -14); T.say([0, 0, zc], 'collar', C.ink, 16, 14); continue; }
+      const Q = ball(1), mg = v.m * GOV_G, out = v.m * p.r * r.w ** 2, dn = p.P / 2, big = Math.max(mg, out, dn), f = x => (0.15 + 0.85 * x / big) * 0.4 * s; T.arrow(Q, [0, 0, -1], f(mg), C.load, st >= 3 ? `m g ${n(mg)} N` : 'm g', 3, 10, 14); if (out > 0) T.arrow(Q, u, f(out), C.mom, st >= 3 ? `m r ω² ${n(out)} N` : 'm r ω²', 3, 10, -8); if (dn > 0.004 * big) T.arrow([0, 0, zc], [0, 0, -1], f(dn), C.tension, st >= 3 ? `P ${n(p.P)} N` : 'P', 3, -10, 12);
+      if (st >= 2) { T.arrow([0, 0, 1.1 * zt], [0, 0, 1], 0.2 * s, C.pe, st >= 3 ? `ω ${n(r.w)} rad/s` : 'ω', 2.6, 10, 4); T.say(P(v.e + 0.55 * L * sn, zt - 0.45 * L * cs), st >= 3 ? `θ ${n(p.a / GOV_D)}°` : 'θ', C.ke, 12, -12); }
+    }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), spring = v.k || v.F0 ? ` A spring of ${n(v.k)} N/m also presses the collar down, with ${n(v.F0)} N when the collar is at its lowest place.` : '', head = `Two ${n(v.m)} kg balls hang from an upright shaft on light arms ${n(v.L)} m long. The arms’ top pins are ${v.e ? `${n(v.e)} m from the axis` : 'on the axis'}. Links as long as c = ${n(v.c)} m join each arm, c below its pin, to a ${v.M ? `${n(v.M)} kg` : 'very light'} collar that slides on the shaft.${spring}`;
+    if (k === 'hold') return `${head} The shaft turns at a steady ${n(v.n)} rpm. How far do the arms open, and how high is the collar?`;
+    if (k === 'find') return `${head} How fast must the shaft turn to hold the arms at ${n(v.th)}° from straight down?`;
+    return `${head} A motor keeps the shaft at ${n(v.n)} rpm. ${v.cd ? `A damper resists the collar with ${n(v.cd)} N for each m/s. ` : ''}The arms are held at ${n(v.th)}° from straight down, and then let go. How do they swing?`;
+  },
+  _ask: k => ({ given: { hold: 'The balls, the arms, the collar, and the shaft’s speed', find: 'The balls, the arms, the collar, and the angle', move: 'The balls, the arms, the collar, the shaft’s speed, and the first angle' }[k], find: { hold: 'The angle, the collar’s rise, and the forces', find: 'The shaft’s speed, and the forces', move: 'The angle at any time, and the torque it takes' }[k], assume: 'Light arms and links, small balls, smooth pins, and a shaft that keeps its speed' }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u); return `the arms are at ${n(p.a / GOV_D)}°, and the collar is ${n(p.x)} m up.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, p = S.now, go = st >= 3, n = (x, u) => num(x, 4, u), fig = (l, x, u, w, why = '', name = '') => eqRow(l, go ? `${name}= ${n(x)} ${u}`.trim() : w, why), s = Math.sin(p.a), c = Math.cos(p.a), big = v.m * GOV_G + v.m * p.r * r.w ** 2 + Math.abs(p.P) + Math.abs(p.S);
+    const bal = checkRow('one arm, about its ball', -v.L * (s * p.Ry + c * p.Rx) + 2 * (v.L - v.c) * p.S * s * c, 1e-9 * big * v.L, 'the pin’s push and the link’s pull'), last = [...(r.w0 ? [['opens above', n(r.lim), 'rpm']] : []), ['S', n(p.S), 'N in each link'], ['pin', n(p.R), 'N at the top of each arm'], ['v', n(p.v), 'm/s, each ball']], P = fig('P = M g + F₀ + k x', p.P - (k === 'move' ? v.cd * p.x1 : 0), 'N', 'down on the collar', 'x is how far it has gone up');
+    if (k !== 'move') { const rise = fig('x = 2 c (1 − cos θ)', p.x, 'm', 'the collar goes up'), R = fig('r = e + L sin θ', p.r, 'm', 'the balls’ circle'), mom = eqRow('m r ω² L cos θ = m g L sin θ + P c sin θ', 'about the top pin', 'the link carries P / (2 cos θ)'), sp = [['speed', n(r.rpm), 'rpm'], ['ω', n(r.w), 'rad/s']], an = [['θ', n(r.a / GOV_D), '° from straight down']]; return { rows: [...(k === 'find' ? [...sp, ...an] : [...an, ...sp]), ['collar', n(r.x), 'm above its lowest place'], ['r', n(p.r), 'm, the balls’ circle'], ...last], eqs: rise + P + R + mom + (k === 'find' ? fig('ω² = tan θ (m g L + c P) / (m L r)', r.w, 'rad/s', 'only ω is unknown', '', 'ω ') : r.a ? fig('tan θ (m g L + c P) / (m L r) = ω²', r.a / GOV_D, '°', 'solve it for θ', 'x, P, and r have θ in them too', 'θ ') : fig('ω² < (m g L + c P) / (m L²)', 0, '°', 'too slow to open', 'so the arms hang straight down', 'θ ')) + fig('S = P / (2 cos θ)', p.S, 'N', 'each link'),
+      check: bal + checkRow('2 S cos θ − P', 2 * p.S * c - p.P, 1e-9 * big, 'the collar stays level') + (r.a ? checkRow('dU/dθ, as the shaft sees it', (Watt.U(v, r.w, r.a + 1e-4) - Watt.U(v, r.w, r.a - 1e-4)) / 2e-4, 1e-5 * big * v.L * (1 + r.w ** 2 * v.L / GOV_G / 50), 'the energy is level there') : '') }; }
+    const h = Math.min(1e-3 / Math.max(r.wn, r.fast), r.T / 10), t = Math.min(Math.max(p.t, 2 * h), r.T - 2 * h), E = q => Watt.I(v, q.a) * q.a1 ** 2 / 2 + Watt.U(v, r.w, q.a), at = j => Watt.at(r, t + j * h), m = at(0), e = [-2, -1, 1, 2].map(j => E(at(j))), size = v.L * (v.m * GOV_G + v.m * p.r * r.w ** 2 + Watt.P(v, r.hi)) * 2 + Math.abs(E(m));
+    return { rows: [['θ', n(p.a / GOV_D), '° now'], ['θ′', n(flat0(p.a1, r.fast || 1)), 'rad/s now'], ['θ_{rest}', n(r.a / GOV_D), '° at this speed'], ['T', r.a || v.e ? n(2 * Math.PI / r.wn) : '-', 's for a small swing'], ['least θ', n(r.lo / GOV_D), '°'], ['most θ', n(r.hi / GOV_D), '°'], ['collar', n(p.x), 'm up now'], ['torque', n(flat0(p.M, size)), 'N·m from the motor, now'], ...(v.cd ? [['ζ', n(r.z), 'for a small swing']] : []), ...last],
+      eqs: fig('r = e + L sin θ', p.r, 'm', 'the balls’ circle') + P + eqRow('sum = 2 (m r ω² L cos θ − m g L sin θ − P c sin θ)', go ? `= ${n(Watt.open(v, r.w, p.a))} N·m` : 'about the top pins', 'both arms') + fig('I = 2 (m L² + 2 M c² sin² θ)', Watt.I(v, p.a), 'kg·m²', 'balls and collar', 'the collar moves at 2 c sin θ times θ′') + eqRow('I θ″ + ½ I′ θ′² = sum − damper', go ? `θ″ = ${n(flat0(p.a2, size / Watt.I(v, 0)))} rad/s²` : 'the swing', v.cd ? 'the damper takes 4 c_d c² sin² θ θ′' : 'there is no damper') + fig('M = 4 m r ω r′', flat0(p.M, size), 'N·m', 'the motor’s torque', 'the balls speed up as r grows'),
+      check: bal + (v.cd ? checkRow('dE/dt + damper’s power', (e[0] - 8 * e[1] + 8 * e[2] - e[3]) / (12 * h) + v.cd * m.x1 ** 2, 1e-5 * size * (r.wn + r.fast + 2 * v.cd * v.c * v.c / (v.m * v.L * v.L)), 'E is the energy as the shaft sees it') : checkRow('E now − E at the start', E(p) - Watt.U(v, r.w, r.a0), 1e-6 * size, 'the energy as the shaft sees it')) };
+  },
+  series(S) { const p = S.now, m = GOV_GRAPHS[App.graph] ? App.graph : 'a', on = q => (m === q ? 1 : 2); if (!p) return []; return [{ label: 'θ', value: p.a / GOV_D, color: C.ke, unit: '°', axis: on('a') }, { label: 'Balls', value: p.v, color: C.mom, unit: 'm/s', axis: on('v') }, { label: 'Collar', value: p.x1, color: C.tension, unit: 'm/s', axis: on('v') }, { label: 'Each link', value: p.S, color: C.react, unit: 'N', axis: on('f') }, { label: 'Each top pin', value: p.R, color: C.ke, unit: 'N', axis: on('f') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), p = r.p; return r.kind === 'move' ? { resting_angle_deg: f(r.a / GOV_D), least_angle_deg: f(r.lo / GOV_D), most_angle_deg: f(r.hi / GOV_D), small_swing_period_s: f(2 * Math.PI / r.wn), ends: { time: 'still swinging, or settled', low: 'the arms fold down', high: 'the arms reach level' }[r.end], after_s: f(r.T) } : { angle_deg: f(r.a / GOV_D), speed_rpm: f(r.rpm), omega_rad_s: f(r.w), collar_rise_m: f(r.x), circle_radius_m: f(p.r), force_in_each_link_N: f(p.S), force_at_each_top_pin_N: f(p.R) }; },
+  hints: [
+    ['What pulls a ball toward the shaft?', 'Look at one arm by itself. What touches it?'],
+    ['Take moments about the arm’s top pin, so the pin’s push drops out.', 'The collar’s weight goes half to each link.'],
+    ['The circle’s radius is e + L sin θ, not L.', 'Without a collar or a spring, the mass of the balls drops out.'],
+    ['Try a small angle. Do you get the slowest speed that opens the arms?', 'A heavier collar should need a faster shaft. Does yours?'],
+  ],
+});
+/* ===== Scissor lifts and lazy tongs: the solver =====
+   lift: N stages of crossed arms, each L long, hold a level platform. A cylinder joins a point of one arm of the lowest stage, a from its foot, to a point of the other arm, b from its own foot. jack: a car jack with four equal arms and a level screw through its side joints. tongs: a row of crossed bars; squeezing the handles sends the jaws out and closes them.
+   All parts are light and nothing rubs, except the thread of the screw. So the work put in equals the work that comes out, and one force follows from the speeds. Everything moves slowly, so no force goes into speeding things up.
+   θ is from level for the lift and the jack, and from the middle line for the tongs. Units: m, kg, N, degrees, s; the screw in mm. Nothing here draws. */
+const TNG_G = 9.81, TNG_D = Math.PI / 180;
+const Scissor = {
+  solve(w) {
+    const v = w.v, k = w.kind, bad = [], q = { bad, ok: false, kind: k, v, a0: v.th * TNG_D, a1: v.th2 * TNG_D }, n4 = (x, u) => num(x, 4, u); if (v.th === v.th2) { bad.push('It ends at the angle it starts from. Change one of them.'); return q; }
+    if (k !== 'jack' && Math.round(v.N) !== v.N) { bad.push(`The number of ${k === 'lift' ? 'stages' : 'crossings'} has to be a whole number.`); return q; } q.dir = Math.sign(q.a1 - q.a0);
+    if (k === 'lift') {
+      if (v.a > v.L || v.b > v.L) { bad.push('Both ends of the cylinder have to be on the arms. Make a and b no more than L.'); return q; }
+      q.A = v.L - v.a - v.b; q.B = v.b - v.a; q.K = q.B * q.B - q.A * q.A; if (Math.abs(q.K) < 1e-6 * v.L * v.L) { bad.push('One end of the cylinder is at the crossing, which is on both arms. The cylinder’s length then never changes, so it can’t lift. Move that end.'); return q; }
+      q.W = v.m * TNG_G; q.len = a => Math.hypot(q.A * Math.cos(a), q.B * Math.sin(a)); q.l0 = q.len(q.a0); q.l1 = q.len(q.a1); q.T = Math.abs(q.l1 - q.l0) / v.u; q.ld = Math.sign(q.l1 - q.l0) * v.u;
+    } else if (k === 'jack') {
+      q.W = v.m * TNG_G; q.lam = Math.atan(v.l / (2 * Math.PI * v.r)); q.phi = Math.atan(v.mu); if (q.lam + q.phi > 89 * TNG_D) { bad.push('This thread is so steep and rough that no twist can raise the load. Make the lead or the friction smaller.'); return q; }
+      q.lock = q.phi >= q.lam; q.w0 = 2 * v.L * Math.cos(q.a0); q.w1 = 2 * v.L * Math.cos(q.a1); q.turns = Math.abs(q.w0 - q.w1) / (v.l / 1000); q.T = q.turns / v.n * 60; q.eff = Math.tan(q.lam) / Math.tan(q.lam + q.phi);
+    } else { q.X = v.h + 2 * v.s * (v.N - 1) + v.j; q.g0 = 2 * v.h * Math.sin(q.a0); q.g1 = 2 * v.h * Math.sin(q.a1); q.T = Math.abs(q.g1 - q.g0) / v.u; }
+    if (!(q.T > 0) || !Number.isFinite(q.T)) { bad.push('It hardly moves between these angles. Set them farther apart.'); return q; }
+    q.warp = q.T > 10 ? q.T / 10 : q.T < 4 ? q.T / 4 : 1; q.ok = true; const p = q.p0 = Scissor.at(q, 0), e = q.p1 = Scissor.at(q, q.T);
+    q.say = k === 'lift' ? `At ${n4(v.th)}°, the cylinder ${p.F > 0 ? 'pushes' : 'pulls'} with ${n4(Math.abs(p.F))} N to hold a ${n4(q.W)} N load. The platform ${q.dir > 0 ? 'rises' : 'sinks'} at ${n4(Math.abs(p.Hd))} m/s.` : k === 'jack' ? `At ${n4(v.th)}°, raising the load takes ${n4(p.up)} N·m on the screw. ${q.lock ? 'Let go, and it stays up by itself.' : 'Let go, and it runs down by itself.'}` : `At ${n4(v.th)}°, squeezing with ${n4(v.P)} N makes the jaws grip with ${n4(p.G)} N. The jaws move ${q.dir < 0 ? 'out' : 'back'} at ${n4(Math.abs(p.Xd))} m/s.`; return q;
+  },
+  at(q, t0) {
+    const v = q.v, k = q.kind, t = Math.min(Math.max(t0, 0), q.T), f = t / q.T;
+    if (k === 'lift') {
+      const len = q.l0 + (q.l1 - q.l0) * f, a = f <= 0 ? q.a0 : f >= 1 ? q.a1 : Math.asin(Math.sqrt(Math.min(1, Math.max(0, (len * len - q.A * q.A) / q.K)))), s = Math.sin(a), c = Math.cos(a), gain = v.N * v.L * len / (q.K * s), Hd = gain * q.ld, ad = Hd / (v.N * v.L * c);
+      return { t, a, len, H: v.N * v.L * s, x: v.L * c, gain, Hd, ad, xd: -v.L * s * ad, F: q.W * gain, P: [v.a * c, v.a * s], Q: [(v.L - v.b) * c, v.b * s] };
+    }
+    if (k === 'jack') { const wide = q.w0 + (q.w1 - q.w0) * f, a = Math.acos(Math.min(1, wide / (2 * v.L))), c = Math.cos(a), s = Math.sin(a), S = q.W * c / s, r = v.r / 1000, wd = (q.w1 - q.w0) / q.T; return { t, a, wide, H: 2 * v.L * s, S, arm: q.W / (2 * s), up: S * r * Math.tan(q.lam + q.phi), down: S * r * Math.tan(Math.abs(q.phi - q.lam)), Hd: -wd * c / s, per: v.l / 1000 * c / s, turn: 2 * Math.PI * q.turns * f }; }
+    const g = q.g0 + (q.g1 - q.g0) * f, a = Math.asin(g / (2 * v.h)), c = Math.cos(a), s = Math.sin(a), ad = (q.g1 - q.g0) / q.T / (2 * v.h * c); return { t, a, gap: g, X: q.X * c, Xd: -q.X * s * ad, ad, jaw: 2 * v.j * s, jd: 2 * v.j * c * ad, G: v.P * v.h / v.j, R: 2 * v.P * v.h * c / (q.X * s), gain: q.X * s / (2 * v.h * c) };
+  },
+};
+const TNG_KEY = 'mol:tongs';
+const TNG_KINDS = { lift: 'A scissor lift with a cylinder', jack: 'A car jack with a screw', tongs: 'Lazy tongs' };
+const TNG_FIELDS = {
+  lift: [['m', 'Mass on the platform, m', 0.001, 1e6, 'kg'], ['N', 'Stages, one above the other', 1, 8, ''], ['L', 'Length of each arm, L', 0.01, 50, 'm'], ['a', 'Cylinder on the first arm, from its foot, a', 0, 50, 'm'], ['b', 'Cylinder on the other arm, from its foot, b', 0, 50, 'm'], ['th', 'Arms start at, θ₁', 1, 89, '°'], ['th2', 'Arms end at, θ₂', 1, 89, '°'], ['u', 'Cylinder changes length at', 1e-5, 100, 'm/s']],
+  jack: [['m', 'Mass on the jack, m', 0.001, 1e6, 'kg'], ['L', 'Length of each arm, L', 0.01, 50, 'm'], ['th', 'Arms start at, θ₁', 1, 89, '°'], ['th2', 'Arms end at, θ₂', 1, 89, '°'], ['r', 'Mean radius of the thread, r', 0.1, 1000, 'mm'], ['l', 'Lead of the thread, l', 0.01, 1000, 'mm'], ['mu', 'Friction in the thread, μ', 0, 2, ''], ['n', 'Screw turns at', 0.01, 100000, 'rpm']],
+  tongs: [['P', 'Squeeze on each handle, P', 0.001, 1e6, 'N'], ['N', 'Crossings', 1, 12, ''], ['h', 'Handles, from the first crossing, h', 0.001, 50, 'm'], ['s', 'Bars, from crossing to joint, s', 0.001, 50, 'm'], ['j', 'Jaws, from the last crossing, j', 0.001, 50, 'm'], ['th', 'Bars start at, θ₁', 1, 85, '°'], ['th2', 'Bars end at, θ₂', 1, 85, '°'], ['u', 'Handles close or open at', 1e-5, 100, 'm/s']],
+};
+const TNG_STARTS = {
+  table: ['A lift table with one stage', () => kindState('lift', { m: 300, N: 1, L: 1.2, a: 0, b: 0.9, th: 15, th2: 55, u: 0.03 })],
+  tower: ['Three stages', () => kindState('lift', { m: 250, N: 3, L: 1.6, a: 0.2, b: 1.1, th: 20, th2: 60, u: 0.04 })],
+  pull: ['A level cylinder that pulls the feet together', () => kindState('lift', { m: 150, N: 2, L: 1, a: 0, b: 0, th: 20, th2: 50, u: 0.02 })],
+  jack: ['A car jack, wound up', () => kindState('jack', { m: 450, L: 0.2, th: 20, th2: 60, r: 6, l: 3, mu: 0.12, n: 60 })],
+  drop: ['A steep, smooth thread that won’t hold', () => kindState('jack', { m: 450, L: 0.2, th: 50, th2: 25, r: 6, l: 12, mu: 0.05, n: 40 })],
+  reach: ['Tongs that reach out', () => kindState('tongs', { P: 20, N: 5, h: 0.15, s: 0.1, j: 0.12, th: 60, th2: 20, u: 0.06 })],
+  pliers: ['One crossing: plain pliers', () => kindState('tongs', { P: 40, N: 1, h: 0.16, s: 0.1, j: 0.04, th: 25, th2: 8, u: 0.05 })],
+};
+const TNG_GRAPHS = { p: 'Position', v: 'Speeds', f: 'Forces' };
+/* ===== Scissor lifts and lazy tongs: the scene ===== */
+const Accordion = kindStore(TNG_KEY, TNG_STARTS, TNG_FIELDS, 'table', 'scissor_linkage');
+kindScene({
+  id: 'tongs', topic: 'Scissor Lifts and Lazy Tongs', title: 'A small move here, a big move there', short: 'Scissor Lifts and Lazy Tongs', specName: 'scissor_linkage', noScale: true, tall: true, graphs: () => TNG_GRAPHS,
+  store: Accordion, solver: Scissor, pre: 'tg', starts: TNG_STARTS, fields: TNG_FIELDS, kinds: TNG_KINDS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240), toolTips: { move: 'Change a value below, then press Play' }, notes: [],
+  family: 'linkages of crossed bars whose shape has one angle: a scissor lift worked by a cylinder, a car jack worked by a screw, and lazy tongs worked by hand; speeds from the shape, and forces from the work', signs: 'the angle is from level for the lift and the jack, and from the middle line for the tongs; a cylinder that pushes is positive',
+  questions: ['Why is a lift table hardest to start when it is low?', 'What do you give up when a tool moves farther than your hand?', 'Why does a car jack stay up when you let go?'],
+  look: {
+    lift: ['Press Play. The cylinder has a steady speed. Does the platform?', 'When does the cylinder push hardest: low or high?', 'Add a stage. What happens to the force, and to the speed?'],
+    jack: ['How many turns does it take to go up a little when it is low? And when it is high?', 'When is the screw hardest to turn?', 'Make the thread smooth. Does the jack still hold?'],
+    tongs: ['How far do the jaws go when the handles move a little?', 'Add crossings. Do the jaws grip harder?', 'If the jaws push on a wall, when is the push weakest?'],
+  },
+  idea: {
+    lift: 'Nothing is lost in light, smooth joints, so the work the cylinder does is the work that lifts the load: F times a small change of the cylinder equals W times the small rise of the platform. So first find how fast the platform goes for each bit of the cylinder. The force is the weight times that same number.',
+    jack: 'Pull the two side joints together, and the top goes up. When the jack is low, the arms are almost level, so a small pull inward must hold a big load up: the screw’s pull is W / tan θ. Turning the screw is like pushing the load up a ramp wrapped around it, with friction.',
+    tongs: 'All the bars turn together, so there is only one angle. The work of your squeeze has to come out at the jaws. The crossings in the middle add distance to the reach, but not to the grip: the grip only depends on the two lengths h and j, as in a plain pair of pliers.',
+  },
+  pad: narrow => ({ l: 34, r: 34, t: 112, b: narrow ? 112 : 92 }),
+  bounds(S) {
+    const v = S.w.v, k = S.w.kind, s = Math.sin(Math.max(v.th, v.th2) * TNG_D), c = Math.cos(Math.min(v.th, v.th2) * TNG_D);
+    if (k === 'lift') { const H = v.N * v.L * s; return flatFrame([[-0.12 * v.L, -0.05 * v.L], [1.12 * v.L, H + 0.4 * v.L]], 1e-3); }
+    if (k === 'jack') return flatFrame([[-1.35 * v.L * c, 0], [1.6 * v.L * c, 2 * v.L * s + 0.5 * v.L]], 1e-3);
+    const X = v.h + 2 * v.s * (v.N - 1) + v.j, m = Math.max(v.h, v.s, v.j) * s; return flatFrame([[0, -m], [X * c, m]], 1e-3);
+  },
+  handles() { return []; },
+  engine() { return 'Built-in solver · exact'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, G = pen2(D, o.layers.labels), n = x => num(x, 3), s = View.s; if (!r.ok) return; const show = o.layers.forces || st >= 1, c = Math.cos(p.a), z = Math.sin(p.a), box = (x0, x1, y0, y1, col) => { const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; D.poly(q, { fill: C.paper }); D.poly(q, { fill: alpha(col, 0.45), stroke: C.ink, w: 2 }); };
+    if (k === 'lift') {
+      const w = v.L * c, h = v.L * z, L = v.L, t = 9 / s, H = p.H; D.ground(-0.12 * L, -t, 1.12 * L); D.dotPx(G.X(w), G.Y(0) + 1, 7, C.ink);
+      for (let i = 0; i < v.N; i++) { G.bar([w, i * h], [0, (i + 1) * h], C.react, 6); G.bar([0, i * h], [w, (i + 1) * h], C.ke, 6); G.joint([w / 2, (i + 0.5) * h], 4.5); }
+      for (let i = 0; i <= v.N; i++) { G.joint([0, i * h], 5); G.joint([w, i * h], 5); } box(-0.06 * L, 1.06 * L, H, H + t, C.ink); box(0.28 * L, 0.72 * L, H + t, H + t + 0.24 * L, C.heat); G.tag(G.X(0.5 * L), 0.24 * L * s > 24 ? G.Y(H + t + 0.12 * L) : G.Y(H + t + 0.24 * L) - 13, st < 1 ? 'm' : `${n(v.m)} kg`);
+      const d = [(p.Q[0] - p.P[0]) / p.len, (p.Q[1] - p.P[1]) / p.len], m = [p.P[0] + d[0] * 0.55 * p.len, p.P[1] + d[1] * 0.55 * p.len]; G.slab(p.P, m, 15, C.tension); D.line(...m, ...p.Q, C.ink, 5); G.joint(p.P, 5); G.joint(p.Q, 5);
+      if (show) { const top = Math.max(Math.abs(p.F), r.W), g = p.F > 0 ? 1 : -1; G.arrow([0.86 * L, H + t], [0, -r.W], top, C.load, st >= 3 ? `W ${n(r.W)} N` : 'W', 58); G.arrow(p.Q, [d[0] * p.F, d[1] * p.F], top, C.tension, '', 62); { const f = st >= 3 ? `F ${n(Math.abs(p.F))} N` : 'F', x = G.X((p.P[0] + p.Q[0]) / 2), y = G.Y((p.P[1] + p.Q[1]) / 2); if (Math.abs(d[0]) > 0.9) G.tag(x, y + 30, f, C.tension); else G.tag(x - 18, y - 4, f, C.tension, 'right'); } if (g < 0) G.arrow(p.P, [-d[0] * p.F, -d[1] * p.F], top, C.tension, '', 62); }
+      if (st >= 2) { G.arrow([0.14 * L, H + t], [0, p.Hd], Math.abs(p.Hd), C.mom, st >= 3 ? `${n(Math.abs(p.Hd))} m/s` : 'v', 46); }
+    } else if (k === 'jack') {
+      const L = v.L, w = L * c, h = L * z, t = 9 / s; D.ground(-0.6 * L, -t, 0.6 * L); box(-0.28 * L, 0.28 * L, -t, 0, C.ink); for (const g of [1, -1]) { G.bar([0, 0], [g * w, h], C.ke, 8); G.bar([g * w, h], [0, 2 * h], C.react, 8); }
+      const e = 1.12 * w, A = [-e, h], B = [e, h], out = Math.min(w * 0.3 + 18 / s, 0.42 * L), hy = 15 / s; D.line(...A, B[0] + out, h, C.ink, 8); D.line(...A, B[0] + out, h, C.paper, 5); const step = 9 / s, ph = ((p.turn / (2 * Math.PI)) % 1 + 1) % 1; for (let x = -e + ph * step; x < e; x += step) D.line(x - 2 / s, h - 4 / s, x + 2 / s, h + 4 / s, C.ink, 1.5);
+      const q = Math.cos(p.turn); D.line(e + out, h, e + out, h + 1.6 * hy * q, C.ink, 5); D.dotPx(G.X(e + out), G.Y(h + 1.6 * hy * q), 5.5, C.load); for (const g of [1, -1]) G.joint([g * w, h], 8); G.joint([0, 0], 5); G.joint([0, 2 * h], 5); box(-0.3 * L, 0.3 * L, 2 * h + 4 / s, 2 * h + 4 / s + t, C.ink); box(-0.42 * L, 0.42 * L, 2 * h + 4 / s + t, 2 * h + 4 / s + t + 0.26 * L, C.heat); G.tag(G.X(0), G.Y(2 * h + 4 / s + t + 0.13 * L), st < 1 ? 'm' : `${n(v.m)} kg`);
+      if (show) { const top = Math.max(p.S, r.W); G.arrow([-0.36 * L, 2 * h + 4 / s + t], [0, -r.W], top, C.load, '', 54); G.tag(G.X(-0.36 * L) - 8, G.Y(2 * h) + 4, st >= 3 ? `W ${n(r.W)} N` : 'W', C.load, 'right'); for (const g of [1, -1]) G.arrow([g * w, h - 11 / s], [-g * p.S, 0], top, C.tension, g > 0 ? '' : st >= 3 ? `S ${n(p.S)} N` : 'S', Math.min(62, Math.max(24, 0.8 * w * s))); } if (st >= 2) { G.arrow([0.46 * L, 2 * h + 4 / s + t], [0, p.Hd], Math.abs(p.Hd), C.mom, '', 46); G.tag(G.X(0.46 * L) + 9, G.Y(2 * h + t) - (p.Hd > 0 ? 24 : -20), st >= 3 ? `${n(Math.abs(p.Hd))} m/s` : 'v', C.mom, 'left'); }
+      if (st >= 3) G.say([e + out, h], `${n(p.up)} N·m to raise`, C.load, -4, 34);
+    } else {
+      const N = v.N, x = i => (v.h + 2 * v.s * i) * c, ends = i => [i ? v.s : v.h, i === N - 1 ? v.j : v.s]; D.line(0, 0, r.X * Math.max(Math.cos(r.a0), Math.cos(r.a1)), 0, alpha(C.ink, 0.35), 1.2, [6, 5]);
+      for (let i = 0; i < N; i++) { const [a, b] = ends(i); for (const g of [1, -1]) G.bar([x(i) - a * c, g * a * z], [x(i) + b * c, -g * b * z], g > 0 ? C.ke : C.react, 7); } for (let i = 0; i < N; i++) { G.joint([x(i), 0], 5); if (i) for (const g of [1, -1]) G.joint([x(i) - v.s * c, g * v.s * z], 4.5); }
+      const T = [p.X, v.j * z], Hn = [0, v.h * z]; for (const g of [1, -1]) { D.dotPx(G.X(0), G.Y(g * Hn[1]), 8, C.heat); D.dotPx(G.X(T[0]), G.Y(g * T[1]), 6, C.mom); }
+      if (st < 1) { G.say(Hn, 'handle', C.heat, 6, -18); G.say(T, 'jaw', C.mom, 0, -18); } if (show) { const top = Math.max(v.P, p.G); for (const g of [1, -1]) { const y = (q, f, l) => [q[0], g * (q[1] + (0.2 + 0.8 * f / top) * l / s + 9 / s)]; G.arrow(y(Hn, v.P, 40), [0, -g * v.P], top, C.load, '', 40); G.arrow(y(T, p.G, 40), [0, -g * p.G], top, C.mom, '', 40); if (g > 0) { const a = y(Hn, v.P, 40), b = y(T, p.G, 40); G.say(a, st >= 3 ? `P ${n(v.P)} N` : 'P', C.load, 5, -10); G.say(b, st >= 3 ? `G ${n(p.G)} N` : 'G', C.mom, -5, -10); } } }
+      if (st >= 2) G.arrow([p.X + 10 / s, 0], [p.Xd, 0], Math.abs(p.Xd), C.pe, '', 32); if (st >= 3) G.tag(Math.min(View.w - 36, G.X(p.X) + 46), G.Y(0) + 18, `${n(Math.abs(p.Xd))} m/s`, C.pe);
+    }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u);
+    if (k === 'lift') { const spot = (d, w) => (d === 0 ? `the foot of ${w}` : d === v.L ? `the top of ${w}` : `a point ${n(d)} m up ${w}`); return `A scissor lift has ${v.N === 1 ? 'one stage' : `${n(v.N)} stages, one above the other`}, of crossed arms ${n(v.L)} m long. It holds ${n(v.m)} kg on a level platform. A cylinder joins ${spot(v.a, 'one arm of the lowest stage')} to ${spot(v.b, 'the other arm')}${v.a % v.L && v.b % v.L ? ', each measured from its own foot' : v.a % v.L || v.b % v.L ? ', measured from that arm’s own foot' : ''}. The arms go from ${n(v.th)}° to ${n(v.th2)}° from level while the cylinder’s length changes by ${n(v.u)} m each second. How hard does the cylinder push, and how fast does the platform move?`; }
+    if (k === 'jack') return `A car jack has four equal arms, ${n(v.L)} m long, and a level screw between its side joints. It holds ${n(v.m)} kg. The screw’s thread has a mean radius of ${n(v.r)} mm and a lead of ${n(v.l)} mm, and its coefficient of friction is ${n(v.mu)}. The screw turns at ${n(v.n)} rpm while the arms go from ${n(v.th)}° to ${n(v.th2)}° from level. What torque does it take, and does the jack stay up by itself?`;
+    return `A pair of lazy tongs has ${v.N === 1 ? 'one crossing' : `${n(v.N)} crossings`}. The handles reach ${n(v.h)} m back from the first crossing, and the jaws ${n(v.j)} m ahead of the last one.${v.N > 1 ? ` In between, the bars are ${n(v.s)} m from crossing to joint.` : ''} You squeeze each handle with ${n(v.P)} N, square to the middle line. The bars go from ${n(v.th)}° to ${n(v.th2)}° from that line, while the gap between the handles changes by ${n(v.u)} m each second. How hard do the jaws grip, and how fast do they move ${v.th2 < v.th ? 'out' : 'back'}?`;
+  },
+  _ask: k => ({ given: { lift: 'The load, the arms, where the cylinder is, and how fast it moves', jack: 'The load, the arms, the thread, and how fast the screw turns', tongs: 'The squeeze, the lengths, and how fast the handles move' }[k], find: { lift: 'The cylinder’s force, and the platform’s speed', jack: 'The screw’s pull, the torque up and down, and the speed', tongs: 'The grip, the reach, and the speed of the jaws' }[k], assume: { lift: 'Light arms, smooth joints, and a slow, steady move', jack: 'Light arms, smooth joints, and friction only in the thread', tongs: 'Light bars, smooth joints, and a slow move' }[k] }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u), k = S.w.kind; return `the arms are at ${n(p.a / TNG_D)}°. ${k === 'lift' ? `The platform is ${n(p.H)} m up, and the cylinder ${p.F > 0 ? 'pushes' : 'pulls'} with ${n(Math.abs(p.F))} N.` : k === 'jack' ? `The top is ${n(p.H)} m up, and the screw pulls with ${n(p.S)} N.` : `The jaws are ${n(p.X)} m out, and grip with ${n(p.G)} N.`}`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, p = S.now, go = st >= 3, n = (x, u) => num(x, 4, u), fig = (l, x, u, w, why = '', name = '') => eqRow(l, go ? `${name}= ${n(x)} ${u}`.trim() : w, why), m = p, da = 1e-4 * Math.min(p.a, Math.PI / 2 - p.a), D = f => f({ a: p.a + da }) - f({ a: p.a - da });
+    if (k === 'lift') {
+      const place = q => { const c = Math.cos(q.a), s = Math.sin(q.a); return Math.hypot((v.L - v.b) * c - v.a * c, v.b * s - v.a * s); }, h = r.T * 1e-4, t = Math.min(Math.max(p.t, h), r.T - h), went = place(Scissor.at(r, t + h)) - place(Scissor.at(r, t - h)), dl = D(place), dH = D(q => v.N * v.L * Math.sin(q.a)), rough = 1e-4 * (Math.abs(m.F * dl) + r.W * Math.abs(dH)) + 1e-11 * (Math.abs(m.F) * (Math.abs(r.A) + Math.abs(r.B)) + r.W * v.N * v.L);
+      return { rows: [['F', n(Math.abs(p.F)), `N, the cylinder ${p.F > 0 ? 'pushes' : 'pulls'}`], ['platform', n(p.Hd), 'm/s, up is positive'], ['H', n(p.H), 'm up'], ['cylinder', n(p.len), 'm long'], ['roller', n(p.xd), 'm/s, positive is outward'], ['ω', n(Math.abs(p.ad)), 'rad/s of each arm'], ['W', n(r.W), 'N, the load'], ['F at the start', n(Math.abs(r.p0.F)), 'N'], ['F at the end', n(Math.abs(r.p1.F)), 'N']],
+        eqs: fig('H = N L sin θ', p.H, 'm', 'the platform’s height') + fig('ℓ² = (L − a − b)² cos² θ + (b − a)² sin² θ', p.len, 'm', 'the cylinder’s length', 'from its two ends', 'ℓ ') + eqRow('F dℓ = W dH', 'work in = work out', 'light arms and smooth joints') + fig('dH/dℓ = N L ℓ / (((b − a)² − (L − a − b)²) sin θ)', p.gain, '', 'how much the load moves', 'divide dH/dθ by dℓ/dθ') + fig('F = W dH/dℓ', p.F, 'N', 'the cylinder’s force', p.F < 0 ? 'minus: it pulls' : 'plus: it pushes') + fig('v = (dH/dℓ) (dℓ/dt)', p.Hd, 'm/s', 'the platform’s speed'),
+        check: checkRow('F Δℓ − W ΔH', m.F * dl - r.W * dH, rough, 'from two nearby shapes, over a tiny move') + checkRow('Δℓ − (dℓ/dt) Δt', went - r.ld * 2 * h, 1e-9 * p.len + 1e-6 * Math.abs(went), 'the cylinder moves steadily') };
+    }
+    if (k === 'jack') {
+      const R = v.r / 1000, l = v.l / 1000, N = p.S / (Math.cos(r.lam) - v.mu * Math.sin(r.lam)), up = N * (Math.sin(r.lam) + v.mu * Math.cos(r.lam)) * R, dH = D(q => 2 * v.L * Math.sin(q.a)), dw = D(q => 2 * v.L * Math.cos(q.a));
+      return { rows: [['T_{up}', n(p.up), 'N·m to raise it'], [r.lock ? 'T_{down}' : 'T_{hold}', n(p.down), r.lock ? 'N·m to lower it, the other way' : 'N·m to stop it from running down'], ['S', n(p.S), 'N pull in the screw'], ['arm', n(p.arm), 'N push in each arm'], ['top', n(p.Hd), 'm/s, up is positive'], ['H', n(p.H), 'm between the lower and the upper joint'], ['per turn', n(1000 * p.per, 'mm'), 'mm up or down, at this angle'], ['turns', n(r.turns), 'from start to end'], ['efficiency', n(100 * r.eff), '% when raising'], ['stays up', r.lock ? 'yes' : 'no', r.lock ? 'μ is at least tan λ' : 'μ is less than tan λ']],
+        eqs: fig('2 C sin θ = W', p.arm, 'N', 'the top joint', 'two arms push it up', 'C ') + fig('S = 2 C cos θ = W / tan θ', p.S, 'N', 'a side joint', 'the screw pulls it in') + fig('tan λ = l / (2π r)', r.lam / TNG_D, '°', 'the thread is a ramp', 'its slope, λ', 'λ ') + fig('tan φ = μ', r.phi / TNG_D, '°', 'friction as an angle', '', 'φ ') + fig('T_{up} = S r tan(φ + λ)', p.up, 'N·m', 'to raise the load') + fig(r.lock ? 'T_{down} = S r tan(φ − λ)' : 'T_{hold} = S r tan(λ − φ)', p.down, 'N·m', r.lock ? 'to lower it' : 'to hold it') + fig('dH = l / tan θ', 1000 * p.per, 'mm', 'for each turn', 'the sides move in by l in all'),
+        check: checkRow('T_{up} − N r (sin λ + μ cos λ)', p.up - up, 1e-9 * (p.up + 1e-300) + 1e-6 * p.up * (r.lam + r.phi > 1.5 ? 1 : 0), 'the forces on the thread itself') + checkRow('W ΔH + S Δw', r.W * dH + m.S * dw, 1e-4 * r.W * Math.abs(dH) + 1e-11 * (r.W + m.S) * v.L, 'work, over a tiny move') + checkRow('2π T_{up} e − W dH', 2 * Math.PI * p.up * r.eff - r.W * p.per, 1e-9 * r.W * p.per, 'one turn, where e is the efficiency') };
+    }
+    const dg = D(q => 2 * v.h * Math.sin(q.a)), dj = D(q => 2 * v.j * Math.sin(q.a)), dX = D(q => r.X * Math.cos(q.a));
+    return { rows: [['G', n(p.G), 'N grip'], ['reach', n(p.X), 'm from the handles to the jaws'], ['jaws', n(p.Xd), 'm/s, positive is out'], ['jaw gap', n(p.jaw), 'm'], ['handle gap', n(p.gap), 'm'], ['gap closes at', n(-p.jd), 'm/s between the jaws'], ['R', n(p.R), 'N, if the jaws push on a wall instead'], ['ω', n(Math.abs(p.ad)), 'rad/s of each bar'], [r.p1.X > r.p0.X ? 'reach gained' : 'reach lost', n(Math.abs(r.p1.X - r.p0.X)), 'm in all']],
+      eqs: fig('gap: g = 2 h sin θ', p.gap, 'm', 'between the handles') + fig('X = (h + 2 s (N − 1) + j) cos θ', p.X, 'm', 'the reach', 'the lengths along the middle line') + eqRow('P dg = G d(2 j sin θ)', 'work in = work out', 'light bars and smooth joints') + fig('G = P h / j', p.G, 'N', 'the grip', 'the crossings between don’t matter') + fig('dX/dg = −X tan θ / (2 h cos θ)', -p.gain, '', 'how much the jaws move', 'X is the reach now') + fig('v = (dX/dg) (dg/dt)', p.Xd, 'm/s', 'the speed of the jaws') + fig('R = P / |dX/dg|', p.R, 'N', 'the push on a wall', 'more reach, less push'),
+      check: checkRow('P Δg − G Δ(2 j sin θ)', v.P * dg - m.G * dj, 1e-6 * v.P * Math.abs(dg) + 1e-12 * v.P * v.h, 'work, over a tiny move') + checkRow('P Δg + R ΔX', v.P * dg + m.R * dX, 1e-4 * v.P * Math.abs(dg) + 1e-11 * (v.P * v.h + m.R * r.X), 'the same for a wall') };
+  },
+  series(S) { const p = S.now, k = S.w.kind, m = TNG_GRAPHS[App.graph] ? App.graph : 'p', on = q => (m === q ? 1 : 2); if (!p) return []; const up = k === 'tongs' ? 'Reach' : k === 'lift' ? 'Platform' : 'Top', a = [{ label: up, value: k === 'tongs' ? p.X : p.H, color: C.mom, unit: 'm', axis: on('p') }, { label: k === 'lift' ? 'Cylinder' : k === 'jack' ? 'Screw, side to side' : 'Handle gap', value: k === 'lift' ? p.len : k === 'jack' ? p.wide : p.gap, color: C.tension, unit: 'm', axis: on('p') }, { label: k === 'tongs' ? 'Jaws' : up, value: k === 'tongs' ? p.Xd : p.Hd, color: C.mom, unit: 'm/s', axis: on('v') }]; if (k === 'lift') a.push({ label: 'Cylinder', value: S.r.ld, color: C.tension, unit: 'm/s', axis: on('v') }); return [...a, ...(k === 'lift' ? [{ label: 'Cylinder', value: p.F, color: C.tension, unit: 'N', axis: on('f') }, { label: 'Load', value: S.r.W, color: C.load, unit: 'N', axis: on('f') }] : k === 'jack' ? [{ label: 'Screw', value: p.S, color: C.tension, unit: 'N', axis: on('f') }, { label: 'Load', value: S.r.W, color: C.load, unit: 'N', axis: on('f') }] : [{ label: 'Grip', value: p.G, color: C.mom, unit: 'N', axis: on('f') }, { label: 'On a wall', value: p.R, color: C.pe, unit: 'N', axis: on('f') }])]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), k = r.kind, p = r.p0, e = r.p1; return k === 'lift' ? { force_at_the_start_N: f(p.F), force_at_the_end_N: f(e.F), platform_speed_at_the_start_m_s: f(p.Hd), platform_speed_at_the_end_m_s: f(e.Hd), rise_m: f(e.H - p.H), time_s: f(r.T) } : k === 'jack' ? { torque_to_raise_at_the_start_Nm: f(p.up), torque_to_raise_at_the_end_Nm: f(e.up), pull_in_screw_at_the_start_N: f(p.S), stays_up_by_itself: r.lock, turns: f(r.turns), rise_m: f(e.H - p.H), efficiency: f(r.eff) } : { grip_N: f(p.G), reach_at_the_start_m: f(p.X), reach_at_the_end_m: f(e.X), jaw_speed_at_the_start_m_s: f(p.Xd), push_on_a_wall_at_the_start_N: f(p.R) }; },
+  hints: [
+    ['One angle sets the whole shape. Write every place with it.', 'What goes in, and what comes out?'],
+    ['Write the height, or the reach, with the angle. Then write the length you drive.', 'For the jack, start with the joint at the top.'],
+    ['Work in equals work out: force times a small move, at both ends.', 'Divide the two small moves. The angle’s own change drops out.'],
+    ['Does a bigger move come with a smaller force? It has to.', 'What happens when the arms are almost level?'],
+  ],
+});
+/* ===== Levers on springs: the solver =====
+   coil: a bar on a hinge that holds a torsion spring. tie: a bar on a hinge, with a straight spring from the bar to a fixed point anywhere. fold: two equal bars joined by a knee; one end is on a hinge and the other rolls along the level through it, with a torsion spring in the knee and a straight spring from the knee to a fixed point.
+   Each has one angle θ, up from level. With the energy V(θ), it can rest where V′ = 0, and it stays there if V is lowest. Let go, I θ″ + ½ I′ θ′² = −V′ − (damper).
+   Springs obey k at any length, so a short one pushes. Units: kg, m, N, degrees, s, J. Nothing here draws. */
+const SPG_G = 9.81, SPG_D = Math.PI / 180;
+const Perch = {
+  /* V, V′, and V″, with the pieces */
+  V(q, a) {
+    const v = q.v, s = Math.sin(a), c = Math.cos(a), k = q.kind, d = a - q.free, z = { a, V: q.w * s, V1: q.w * c, V2: -q.w * s }; if (q.kt) { z.Mt = -q.kt * d; z.V += q.kt * d * d / 2; z.V1 += q.kt * d; z.V2 += q.kt; }
+    if (k !== 'coil') { const b = q.b, dx = b * c - v.X, dy = b * s - v.Y, l = Math.hypot(dx, dy), l1 = l > 1e-12 ? b * (v.X * s - v.Y * c) / l : 0, l2 = l > 1e-12 ? (b * (v.X * c + v.Y * s) - l1 * l1) / l : 0, F = v.k * (l - v.l0); Object.assign(z, { l, F, Ms: -F * l1, end: [b * c, b * s] }); z.V += F * (l - v.l0) / 2; z.V1 += v.k * (l * l1) - v.k * v.l0 * l1; z.V2 += v.k * (b * (v.X * c + v.Y * s)) - v.k * v.l0 * l2; }
+    return z;
+  },
+  I(q, a) { return q.kind === 'fold' ? q.i0 + 2 * q.v.m * q.v.L ** 2 * Math.sin(a) ** 2 : q.i0; },
+  I1(q, a) { return q.kind === 'fold' ? 4 * q.v.m * q.v.L ** 2 * Math.sin(a) * Math.cos(a) : 0; },
+  solve(w) {
+    const v = w.v, k = w.kind, g = SPG_G, bad = [], q = { bad, ok: false, kind: k, v }, n4 = (x, u) => num(x, 4, u), D = SPG_D, L = v.L; q.a0 = v.th * D; q.free = (v.be || 0) * D; q.kt = k === 'coil' ? v.kt : k === 'fold' ? 4 * v.kt : 0; q.b = k === 'tie' ? v.b : L; q.c = k === 'fold' ? 4 * v.cd : v.cd;
+    q.w = k === 'fold' ? (v.m + v.mp) * g * L : (v.m / 2 + v.mp) * g * L; q.i0 = k === 'fold' ? v.m * L * L * 2 / 3 + v.mp * L * L : v.m * L * L / 3 + v.mp * L * L; /* two bars: 1/3 + (1/4 + 1/12), and 2 sin² more */
+    if (k === 'tie' && v.b > L) { bad.push('The spring has to be tied to the bar. Make b no more than L.'); return q; } if (k === 'coil' && q.w > q.kt * 2 * Math.PI) { bad.push('This spring is so weak that the load could wind it up a whole turn. Make it stiffer.'); return q; }
+    if (k !== 'coil' && v.k && v.l0 && Math.abs(Math.hypot(v.X, v.Y) - q.b) < 1e-3 * q.b) { bad.push('The spring’s fixed end is right on the path of its other end, so its length would shrink to nothing. Move the fixed end.'); return q; }
+    const size = q.size = q.w + q.kt * (k === 'coil' ? Math.abs(q.a0 - q.free) + q.w / (q.kt || 1) : Math.PI) + (k === 'coil' ? 0 : v.k * q.b * (Math.hypot(v.X, v.Y) + q.b + v.l0)), V1 = a => Perch.V(q, a).V1; q.lim = k === 'fold' ? 89 * D : Infinity;
+    if (k === 'fold' && Math.abs(q.a0) >= q.lim) { bad.push('The bars start folded shut. Start them at an angle under 89°.'); return q; }
+    /* every resting place */
+    const span = k === 'coil' ? [q.free - q.w / q.kt - 0.1, q.free + q.w / q.kt + 0.1] : k === 'tie' ? [-Math.PI + 1e-7, Math.PI + 1e-7] : [-q.lim, q.lim], N = 2880, f = i => V1(span[0] + (span[1] - span[0]) * i / N), F = Array.from({ length: N + 1 }, (_, i) => f(i)); q.even = F.every(x => Math.abs(x) < 1e-9 * size); q.rests = [];
+    if (!q.even) for (let i = 1; i <= N; i++) if (F[i - 1] === 0 || F[i - 1] * F[i] < 0) { let lo = span[0] + (span[1] - span[0]) * (i - 1) / N, hi = span[0] + (span[1] - span[0]) * i / N; if (F[i - 1] !== 0) for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if (V1(m) * F[i - 1] > 0) lo = m; else hi = m; } const a = F[i - 1] === 0 ? lo : (lo + hi) / 2, K = Perch.V(q, a).V2; q.rests.push({ a, K, holds: K > 1e-9 * size, wn: K > 0 ? Math.sqrt(K / Perch.I(q, a)) : 0 }); }
+    const s0 = q.s0 = Perch.V(q, q.a0); q.still = q.even || Math.abs(s0.V1) < 1e-9 * size; q.al = q.still ? 0 : -s0.V1 / Perch.I(q, q.a0);
+    /* let go */
+    const good = q.rests.filter(r => r.holds), off = r => (k === 'tie' ? Math.abs(Math.atan2(Math.sin(r.a - q.a0), Math.cos(r.a - q.a0))) : Math.abs(r.a - q.a0)), near = good.length ? good.reduce((a, b) => (off(a) < off(b) ? a : b)) : null, wn = near ? near.wn : Math.sqrt(size / q.i0), z = q.c / (2 * q.i0 * wn); q.zeta = near ? q.c / (2 * Math.sqrt(near.K * Perch.I(q, near.a))) : null;
+    if (q.still) { q.T = 3; q.run = null; q.end = 'still'; q.lo = q.hi = q.last = q.a0; q.fast = 0; }
+    else {
+      const top = Math.sqrt(size / q.i0) + q.c / q.i0, full = 5 * 2 * Math.PI / wn * Math.max(1, Math.min(z, 12)), dt = Math.min(0.03 / Math.sqrt(size / q.i0), q.c ? 0.25 * q.i0 / q.c : 1e9, full / 600), T0 = Math.min(full, 50000 * dt), cut = T0 < full, fn = q.f = y => [y[1], (-Perch.V(q, y[0]).V1 - q.c * y[1] - Perch.I1(q, y[0]) * y[1] * y[1] / 2) / Perch.I(q, y[0])]; if ((cut && T0 < 1.5 * full / 5) || !Number.isFinite(top)) { bad.push(q.c && 0.25 * q.i0 / q.c < 0.03 / Math.sqrt(size / q.i0) ? 'The damper is so strong that the motion is too slow to follow. Make it weaker.' : 'The spring nearly balances the load, so the swing is too slow to show. Change one of them a little.'); return q; }
+      q.run = Tracer.run(fn, [q.a0, 0], T0, dt); if (q.run.stuck) { bad.push('This swing is too quick to follow in small steps. Make the springs weaker.'); return q; } q.T = T0; q.end = 'time';
+      const Y = q.run.y; if (k === 'fold') for (let i = 1; i < Y.length; i++) if (Math.abs(Y[i][0]) >= q.lim) { let lo = q.run.t[i - 1], hi = q.run.t[i]; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if (Math.abs(Tracer.at(q.run, m)[0]) < q.lim) lo = m; else hi = m; } q.T = lo; q.end = 'shut'; break; }
+      const most = g => Tracer.most(q.run, 0, q.T, g); q.lo = -most(y => -y[0]); q.hi = most(y => y[0]); q.fast = most(y => Math.abs(y[1])); [q.last, q.lastw] = Tracer.at(q.run, q.T);
+      /* where it first turns back, from the energy: only without a damper */ q.over = Math.max(q.hi - q.a0, q.a0 - q.lo) > 2 * Math.PI; if (!q.c && q.end === 'time' && !q.over) { const up = q.al > 0, far = up ? q.hi : q.lo, E = a => Perch.V(q, a).V - s0.V; let lo = q.a0 + (far - q.a0) * 0.98, hi = far + (far - q.a0) * 0.02; if (E(lo) < 0 && E(hi) > 0) { for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (E(m) < 0) lo = m; else hi = m; } q.far = (lo + hi) / 2; if (up) q.hi = q.far; else q.lo = q.far; } }
+      if (q.c && q.end === 'time') { const r = good.find(r => Math.abs(Math.atan2(Math.sin(r.a - q.last), Math.cos(r.a - q.last))) < 0.02 * Math.max(0.05, q.hi - q.lo) + 1e-6); if (r && Math.abs(q.lastw) < 0.05 * q.fast) q.settles = r.a; }
+    }
+    q.warp = q.T > 14 ? q.T / 14 : q.T < 6 ? q.T / 6 : 1; const deg = a => `${n4(Math.abs(a) < 1e-9 ? 0 : a / D)}°`, list = good.map(r => deg(r.a)), names = list.length > 1 ? `${list.slice(0, -1).join(', ')}${list.length > 2 ? ',' : ''} or ${list[list.length - 1]}` : list[0];
+    q.say = q.even ? 'Weight and spring balance at every angle, so it stays wherever you put it.' : `${good.length ? `Left alone, it can rest at ${names}.` : 'No resting place holds here.'} ${q.still ? (q.rests.some(r => r.holds && Math.abs(r.a - q.a0) < 1e-6) ? 'It is there already.' : 'It balances where it starts, but the least touch sends it off.') : q.end === 'shut' ? `Let go at ${deg(q.a0)}, it folds shut after ${n4(q.T)} s.` : q.settles !== undefined ? `Let go at ${deg(q.a0)}, it settles at ${deg(q.settles)}.` : q.over ? `Let go at ${deg(q.a0)}, it goes all the way around.` : q.c ? `Let go at ${deg(q.a0)}, it is still moving after ${n4(q.T, 's')} s.` : `Let go at ${deg(q.a0)}, it swings between ${deg(q.lo)} and ${deg(q.hi)}.`}`;
+    q.warn = !good.length && !q.even; q.ok = true; return q;
+  },
+  at(q, t0) {
+    const t = Math.min(Math.max(t0, 0), q.T), y = q.run ? Tracer.at(q.run, t) : [q.a0, 0], z = Perch.V(q, y[0]), I = Perch.I(q, y[0]), v = q.v, s = Math.sin(y[0]), c = Math.cos(y[0]); return { t, ...z, a1: y[1], a2: q.run ? q.f(y)[1] : 0, K: I * y[1] * y[1] / 2, I, tip: [v.L * c, v.L * s], B: q.kind === 'fold' ? [2 * v.L * c, 0] : null, vB: q.kind === 'fold' ? -2 * v.L * s * y[1] : v.L * y[1], Mw: -q.w * c, Mc: -q.c * y[1], power: q.c * y[1] * y[1] };
+  },
+};
+const SPG_KEY = 'mol:sprung';
+const SPG_KINDS = { coil: 'A bar on a torsion spring', tie: 'A bar and a straight spring', fold: 'Two bars that fold, with springs' };
+const SPG_BAR = [['m', 'Mass of the bar, m', 0, 1e6, 'kg'], ['L', 'Length of the bar, L', 0.01, 100, 'm'], ['mp', 'Mass at its end, mₑ', 0.001, 1e6, 'kg']], SPG_TH = ['th', 'Let go at, θ₀ (0 right, 90 up)', -180, 180, '°'];
+const SPG_FIELDS = {
+  coil: [...SPG_BAR, ['kt', 'Torsion spring, for each radian, κ', 0.001, 1e7, 'N·m'], ['be', 'It has no twist at, β', -180, 180, '°'], ['cd', 'Damper at the hinge', 0, 1e6, 'N·m·s'], SPG_TH],
+  tie: [...SPG_BAR, ['k', 'Stiffness of the spring, k', 0, 1e7, 'N/m'], ['l0', 'Its length with no load, ℓ₀', 0, 100, 'm'], ['b', 'Spring on the bar, from the hinge, b', 0.001, 100, 'm'], ['X', 'Its fixed end, right of the hinge, X', -100, 100, 'm'], ['Y', 'Its fixed end, above the hinge, Y', -100, 100, 'm'], ['cd', 'Damper at the hinge', 0, 1e6, 'N·m·s'], SPG_TH],
+  fold: [['m', 'Mass of each bar, m', 0, 1e6, 'kg'], ['L', 'Length of each bar, L', 0.01, 100, 'm'], ['mp', 'Mass at the knee, mₑ', 0.001, 1e6, 'kg'], ['kt', 'Torsion spring in the knee, for each radian, κ', 0, 1e7, 'N·m'], ['be', 'It has no twist when θ is, β', -89, 89, '°'], ['k', 'Straight spring at the knee, k', 0, 1e7, 'N/m'], ['l0', 'Its length with no load, ℓ₀', 0, 100, 'm'], ['X', 'Its fixed end, right of the hinge, X', -100, 100, 'm'], ['Y', 'Its fixed end, above the hinge, Y', -100, 100, 'm'], ['cd', 'Damper in the knee', 0, 1e6, 'N·m·s'], ['th', 'Let go at, θ₀', -88, 88, '°']],
+};
+const SPG_STARTS = {
+  hatch: ['A hatch on a torsion spring', () => kindState('coil', { m: 8, L: 0.8, mp: 1, kt: 50, be: 75, cd: 0, th: 0 })],
+  soft: ['The same hatch, with a damper', () => kindState('coil', { m: 8, L: 0.8, mp: 1, kt: 50, be: 75, cd: 5, th: 0 })],
+  flip: ['An upright rod on a weak spring', () => kindState('coil', { m: 0.5, L: 0.6, mp: 2, kt: 9, be: 90, cd: 0.8, th: 85 })],
+  lamp: ['A desk lamp that stays anywhere', () => kindState('tie', { m: 0.6, L: 0.5, mp: 0.7, k: 327, l0: 0, b: 0.1, X: 0, Y: 0.15, cd: 0, th: 30 })],
+  gate: ['A gate arm with a spring above it', () => kindState('tie', { m: 6, L: 2.5, mp: 0.5, k: 700, l0: 0.5, b: 0.4, X: 0, Y: 1, cd: 25, th: 5 })],
+  trunk: ['A car’s trunk lid', () => kindState('tie', { m: 10, L: 1, mp: 1, k: 1200, l0: 0.3, b: 0.3, X: -0.2, Y: 0.5, cd: 60, th: 10 })],
+  knee: ['A folding stand on a knee spring', () => kindState('fold', { m: 2, L: 0.5, mp: 5, kt: 25, be: 60, k: 0, l0: 0, X: 0.5, Y: 0, cd: 1.5, th: 60 })],
+  snap: ['A toggle that snaps through', () => kindState('fold', { m: 0.3, L: 0.2, mp: 0.1, kt: 0, be: 0, k: 900, l0: 0.15, X: 0.26, Y: 0, cd: 0.05, th: 3 })],
+};
+const SPG_GRAPHS = { a: 'Angle', m: 'Moments', e: 'Energy' };
+/* ===== Levers on springs: the scene ===== */
+const Doorman = kindStore(SPG_KEY, SPG_STARTS, SPG_FIELDS, 'hatch', 'lever_on_springs');
+kindScene({
+  id: 'sprung', topic: 'Levers on Springs', title: 'Where does it stay?', short: 'Levers on Springs', specName: 'lever_on_springs', noScale: true, tall: true, graphs: () => SPG_GRAPHS,
+  store: Doorman, solver: Perch, pre: 'lv', starts: SPG_STARTS, fields: SPG_FIELDS, kinds: SPG_KINDS, h: S => (S.r && S.r.ok ? S.r.warp / 240 : 1 / 240), toolTips: { move: 'Drag the pink ring to move the spring’s fixed end, or change a value below' }, notes: [],
+  family: 'bars on a hinge or a knee, held up by a torsion spring, or by a straight spring at any angle: every resting place, whether it holds, and the swing after letting go', signs: 'the angle is from level, and up is positive; so are moments that lift; a spring that pulls is positive',
+  questions: ['Why does a car’s trunk lid stay up, and also stay down?', 'How can a desk lamp stay wherever you leave it?', 'Which resting places hold, and which let go at a touch?'],
+  look: {
+    coil: ['Press Play. Does it stop at the resting place, or go past it?', 'Where would it rest with a stiffer spring?', 'How far does it swing past?'],
+    tie: ['How many resting places can you find?', 'Drag the fixed end of the spring. When does the bar flip?', 'Does the spring always lift?'],
+    fold: ['Which way does the knee go?', 'Is there a place where it balances, but won’t stay?', 'Start a little higher. Does it end in the same place?'],
+  },
+  idea: {
+    coil: 'The weight’s moment is largest when the bar is level. The torsion spring’s moment grows with the twist. The bar rests where the two are equal. That is also where the energy, from height and from the twist, is lowest.',
+    tie: 'The spring’s moment is its force times its distance from the hinge, and both change as the bar turns. The energy keeps track of it all: height energy plus spring energy. Where the energy has a low point, the bar can stay. On a high point it balances, but the least touch sends it off.',
+    fold: 'One angle sets the whole shape, so the energy depends on one number. The knee spring twists by twice that angle. Look for the low points of the energy: the stand rests in them. Between two low points there is always a high one, and the stand snaps through when it gets over it.',
+  },
+  _shapes(S) { const v = S.w.v, r = S.r, k = S.w.kind, fold = k === 'fold', at = a => (fold ? [[v.L * Math.cos(a), v.L * Math.sin(a)], [2 * v.L * Math.cos(a), 0]] : [[v.L * Math.cos(a), v.L * Math.sin(a)]]); return { at, all: r.ok ? [...(r.over ? Array.from({ length: 25 }, (_, i) => i * Math.PI / 12) : Array.from({ length: 25 }, (_, i) => r.lo + (r.hi - r.lo) * i / 24)), ...r.rests.map(q => q.a)] : [v.th * SPG_D] }; },
+  pad: narrow => ({ l: 40, r: 40, t: 112, b: narrow ? 108 : 90 }),
+  bounds(S) { const v = S.w.v, q = this._shapes(S), P = [[0, 0], [0.12 * v.L, 0.12 * v.L], ...q.all.flatMap(q.at)]; if (S.w.kind !== 'coil' && v.k) P.push([v.X, v.Y]); return flatFrame(P, 1e-3); },
+  handles(S) { return S.w.kind === 'coil' || S.t > 0 || !S.w.v.k ? [] : [pointHandle(Doorman, S, 'X', 'Y')]; },
+  engine() { return 'Built-in solver · small steps'; },
+  draw(S, D, o) {
+    const r = S.r, v = S.w.v, k = S.w.kind, p = S.now, st = o.stage, G = pen2(D, o.layers.labels), n = x => num(x, 3), s = View.s, fold = k === 'fold', L = v.L, O = [0, 0], X = [v.X, v.Y], shapes = this._shapes(S); if (!r.ok) { D.pin(0, 0); return; }
+    const a = p.a, K = p.tip, dir = q => [Math.cos(q), Math.sin(q)], show = o.layers.forces || st >= 1; if (fold) { const e = 2.25 * L; D.line(-0.15 * L, 0, Math.max(e, 2 * L), 0, alpha(C.ink, 0.35), 1.4, [6, 5]); } else D.line(0, 0, 0.45 * L, 0, alpha(C.ink, 0.35), 1.2, [5, 5]);
+    if (!r.even) for (const q of r.rests) { const c = q.holds ? C.pe : C.load, [A, B] = shapes.at(q.a); D.line(0, 0, ...A, alpha(c, 0.7), 1.8, q.holds ? [7, 4] : [2, 5]); if (B) D.line(...A, ...B, alpha(c, 0.7), 1.8, q.holds ? [7, 4] : [2, 5]); const far = Math.abs(Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a))) * L * s; if (st >= 1 && far > 34) { const u = fold ? [0, q.a < 0 ? -1 : 1] : dir(q.a); G.tag(G.X(A[0]) + u[0] * 14, G.Y(A[1]) - u[1] * 14, st >= 3 ? `${n(flat0(q.a, 1) / SPG_D)}°` : q.holds ? 'rests' : 'lets go', c, u[0] > 0.4 ? 'left' : u[0] < -0.4 ? 'right' : 'center'); } }
+    const coils = (c, from, to) => { const P = []; for (let i = 0; i <= 90; i++) { const f = i / 90, q = from + (to - from) * f, R = (6 + 13 * f) / s; P.push([c[0] + R * Math.cos(q), c[1] + R * Math.sin(q)]); } D.poly(P, { close: false, stroke: C.tension, w: 2.4 }); };
+    D.pin(0, 0); if (fold) { D.roller(p.B[0], 0); G.bar(K, p.B, C.react, 9); } G.bar(O, K, C.ke, 9); if (k === 'coil') coils(O, r.free, a + 4 * Math.PI); if (fold && v.kt) coils(K, Math.PI + a, 4 * Math.PI - a); G.joint(O, 5); if (fold) G.joint(p.B, 5);
+    if (k !== 'coil' && v.k) { const q = p.end; coilPx(D, G.X(q[0]), G.Y(q[1]), G.X(v.X), G.Y(v.Y), 13, 6, C.tension); D.dotPx(G.X(v.X), G.Y(v.Y), 6.5, C.ink); D.dotPx(G.X(q[0]), G.Y(q[1]), 4.5, C.ink); if (st < 1) G.say(X, 'fixed end', C.handle, 12, -10); }
+    D.dotPx(G.X(K[0]), G.Y(K[1]), 10, C.ink); D.dotPx(G.X(K[0]), G.Y(K[1]), 8, C.heat);
+    if (st < 1) { G.say([K[0] * 0.55, K[1] * 0.55], 'L', C.ke, -8, -14); }
+    if (show) { const w = [v.m * SPG_G, v.mp * SPG_G], F = Math.abs(p.F || 0), top = Math.max(...w, F), mid = [[K[0] / 2, K[1] / 2], ...(fold ? [[1.5 * K[0], K[1] / 2]] : [])]; if (v.m) mid.forEach((q, i) => G.arrow(q, [0, -w[0]], top, C.load, i ? '' : st >= 3 ? `${n(w[0])} N` : 'm g', 58)); G.arrow(K, [0, -w[1]], top, C.load, st >= 3 ? `${n(w[1])} N` : 'mₑ g', 58);
+      if (F) { const d = [(v.X - p.end[0]) / p.l, (v.Y - p.end[1]) / p.l], g = Math.sign(p.F); G.arrow(p.end, [d[0] * p.F, d[1] * p.F], top, C.tension, '', 58); const m = [(G.X(v.X) + G.X(p.end[0])) / 2, (G.Y(v.Y) + G.Y(p.end[1])) / 2], e = (G.X(K[0]) - m[0]) * d[1] + (G.Y(K[1]) - m[1]) * d[0] > 0 ? -1 : 1; G.tag(m[0] + e * d[1] * 16, m[1] + e * d[0] * 16, st >= 3 ? `${n(F)} N` : 'F', C.tension, e * d[1] > 0.3 ? 'left' : e * d[1] < -0.3 ? 'right' : 'center'); if (g < 0 && st >= 2) G.say(X, 'too short: it pushes', C.tension, 12, 14); }
+      if (r.kt && Math.abs(p.Mt) > 0.01 * r.w) { const c = fold ? K : O; D.momentPx(G.X(c[0]), G.Y(c[1]), 28, fold ? p.Mt < 0 : p.Mt > 0, C.tension, ''); if (st >= 3) G.say(c, `${n(Math.abs(fold ? p.Mt / 2 : p.Mt))} N·m`, C.tension, fold ? 0 : -36, fold ? -42 : 14); } }
+    if (st >= 2 && Math.abs(p.a1) > 0.04 * r.fast) { const u = [-Math.sin(a) * p.a1 * L, Math.cos(a) * p.a1 * L]; G.arrow(K, u, L * r.fast, C.mom, st >= 3 ? `${n(Math.abs(p.a1) * L)} m/s` : 'v', 54, 3.1, st >= 3 ? 16 : 0); }
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u), end = `${n(v.mp)} kg`, damp = w => (v.cd ? ` A damper in the ${w} resists with ${n(v.cd)} N·m for each rad/s.` : ''), at = `(${n(v.X, 'm')}, ${n(v.Y, 'm')}) m from the hinge`;
+    if (k === 'coil') return `A bar, ${n(v.L)} m long, ${v.m ? `with a mass of ${n(v.m)} kg` : 'and very light'}, turns on a hinge at one end, and carries ${end} at the other. A torsion spring of ${n(v.kt)} N·m for each radian at the hinge has no twist when the bar is at ${n(v.be)}° from level.${damp('hinge')} The bar is let go at ${n(v.th)}°. Where can it rest, and how does it move?`;
+    if (k === 'tie') return `A bar, ${n(v.L)} m long, ${v.m ? `with a mass of ${n(v.m)} kg` : 'and very light'}, turns on a hinge at one end, and carries ${end} at the other. A spring of ${n(v.k)} N/m, ${n(v.l0)} m long with no load, joins a point ${n(v.b)} m along the bar to a fixed point at ${at}.${damp('hinge')} The bar is let go at ${n(v.th)}° from level. Where can it rest, and how does it move?`;
+    return `Two equal bars, each ${n(v.L)} m long ${v.m ? `with a mass of ${n(v.m)} kg` : 'and very light'}, are joined by a knee that carries ${end}. One bar is on a hinge, and the far end of the other rolls along the level through that hinge.${v.kt ? ` A torsion spring of ${n(v.kt)} N·m for each radian in the knee has no twist when the bars are at ${n(v.be)}° from level.` : ''}${v.k ? ` A spring of ${n(v.k)} N/m, ${n(v.l0)} m long with no load, joins the knee to a fixed point at ${at}.` : ''}${damp('knee')} It is let go with the bars at ${n(v.th)}°. Where can it rest, and how does it move?`;
+  },
+  _ask: k => ({ given: { coil: 'The bar, its load, the torsion spring, and where it has no twist', tie: 'The bar, its load, the spring, and where both its ends are', fold: 'Two bars, the load at the knee, and the springs' }[k], find: 'Every resting place, whether it holds, and the motion after letting go', assume: `A light spring that keeps the same stiffness, and smooth ${k === 'fold' ? 'joints' : 'hinges'}` }),
+  _now(S) { const p = S.now, n = (x, u) => num(x, 4, u); return `the ${S.w.kind === 'fold' ? 'bars are' : 'bar is'} at ${n(flat0(p.a, 1) / SPG_D)}°, turning at ${n(flat0(p.a1, S.r.fast))} rad/s.`; },
+  _eqs(S, st) {
+    const v = S.w.v, r = S.r, k = S.w.kind, p = S.now, go = st >= 3, n = (x, u) => num(x, 4, u), D = SPG_D, z = r.size, fig = (l, x, u, w, why = '', name = '') => eqRow(l, go ? `${name}= ${n(x)} ${u}`.trim() : w, why), hold = r.rests.filter(q => q.holds), deg = a => n(flat0(a, 1) / D), spin = r.fast || 1;
+    /* the energy written out again, from places only */
+    const fold = k === 'fold', g = SPG_G, En = a => { const y = v.L * Math.sin(a), x = v.L * Math.cos(a); let e = fold ? 2 * v.m * g * y / 2 + v.mp * g * y : v.m * g * y / 2 + v.mp * g * y; if (r.kt) e += 0.5 * v.kt * ((fold ? 2 : 1) * (a - r.free)) ** 2; if (k !== 'coil') { const f = k === 'tie' ? v.b / v.L : 1; e += 0.5 * v.k * (Math.hypot(x * f - v.X, y * f - v.Y) - v.l0) ** 2; } return e; }, e0 = En(r.a0);
+    const rests = hold.slice(0, 3).flatMap((q, i) => [[hold.length > 1 ? `rests ${i + 1}` : 'rests at', deg(q.a), '° from level'], ['T there', n(2 * Math.PI / q.wn), r.c ? 's for a small swing, with no damper' : 's for a small swing']]), loose = r.rests.filter(q => !q.holds).slice(0, 2).map(q => ['lets go at', deg(q.a), '°: it balances, but won’t stay']);
+    const rows = [...rests, ...loose, ['θ', deg(p.a), '° now'], ['θ′', n(flat0(p.a1, spin)), 'rad/s now'], ['θ″', n(flat0(p.a2, z / r.i0)), 'rad/s² now'], ['weight', n(flat0(p.Mw, z)), 'N·m now'], ...(r.kt ? [['torsion', n(flat0(p.Mt, z)), `N·m now${fold ? ', on θ' : ''}`]] : []), ...(k !== 'coil' && v.k ? [['F', n(flat0(p.F, z / r.b)), 'N now, plus is a pull'], ['ℓ', n(p.l), 'm long now'], ['spring', n(flat0(p.Ms, z)), `N·m now${fold ? ', on θ' : ''}`]] : []), ...(r.even || r.end === 'still' ? [] : [['fastest', n(r.fast), 'rad/s'], ...(r.zeta && Number.isFinite(r.zeta) ? [['ζ', n(r.zeta), 'near the closest resting place']] : [])])];
+    const W = fold ? '(m + m_e) g L cos θ' : '(½ m + m_e) g L cos θ', eqs = fig(`M_w = −${W}`, flat0(p.Mw, z), 'N·m', 'the weight', fold ? 'the push of the weights on θ' : 'half of the bar’s weight, and the load') + (r.kt ? fig(fold ? 'M_t = −4 κ (θ − β)' : 'M_t = κ (β − θ)', flat0(p.Mt, z), 'N·m', 'the torsion spring', fold ? 'the knee turns by twice θ' : 'it turns back toward β') : '') + (k !== 'coil' && v.k ? fig('ℓ² = (d cos θ − X)² + (d sin θ − Y)²', p.l, 'm', 'the straight spring’s length', fold ? 'd is L' : 'd is b', 'ℓ ') + fig('F = k (ℓ − ℓ₀)', flat0(p.F, z / r.b), 'N', 'its pull') + fig('M_s = −F dℓ/dθ', flat0(p.Ms, z), 'N·m', 'its moment', fold ? 'its push on θ' : 'F times its distance from the hinge') : '') + eqRow('sum = −dV/dθ = 0', go ? (r.even ? 'at every angle' : hold.length ? `θ = ${hold.map(q => deg(q.a)).join(', ')}°` : 'nowhere that holds') : 'where it can rest', 'it holds if V is lowest there') + eqRow(fold ? 'I θ″ + ½ I′ θ′² = sum − 4 c θ′' : 'I θ″ = sum − c θ′', go ? `I = ${n(p.I)} kg·m²` : 'after letting go', fold ? 'I changes with θ' : 'I = ⅓ m L² + m_e L²') + (hold.length ? fig('ω_n = √(V″ / I)', hold[0].wn, 'rad/s', 'a small swing', hold.length > 1 ? 'at the first resting place' : 'around the resting place') : '');
+    const near = r.rests.map(q => { const h = 1e-4; return (En(q.a - 2 * h) - 8 * En(q.a - h) + 8 * En(q.a + h) - En(q.a + 2 * h)) / (12 * h); }), worst = near.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0), pw = Math.max(z, r.i0 * r.fast ** 2); let move = ''; if (r.run) { const h = Math.min(2e-3 / Math.sqrt(z / r.i0), r.T / 10), t = Math.min(Math.max(p.t, 2 * h), r.T - 2 * h), E = [-2, -1, 1, 2].map(j => { const q = Perch.at(r, t + j * h); return En(q.a) + q.K; }), m = Perch.at(r, t); move = r.c ? checkRow('dE/dt + damper’s power', (E[0] - 8 * E[1] + 8 * E[2] - E[3]) / (12 * h) + m.power, 1e-5 * pw * (Math.sqrt(z / r.i0) + r.c / r.i0), 'from nearby moments') : checkRow('energy now − energy at the start', En(p.a) + p.K - e0, 1e-6 * pw, 'V and the motion together'); }
+    return { rows, eqs, check: (r.rests.length ? checkRow('slope of V where it rests', worst, 1e-7 * z, 'from nearby places') : r.even ? checkRow('V there − V at the start', En(p.a + 1) - e0, 1e-9 * z, 'the same at any angle') : '') + move };
+  },
+  series(S) { const p = S.now, m = SPG_GRAPHS[App.graph] ? App.graph : 'a', on = q => (m === q ? 1 : 2), r = S.r, k = S.w.kind; if (!p) return []; return [{ label: 'θ', value: p.a / SPG_D, color: C.ke, unit: '°', axis: on('a') }, { label: 'Weight', value: p.Mw, color: C.load, unit: 'N·m', axis: on('m') }, ...(r.kt ? [{ label: 'Torsion spring', value: p.Mt, color: C.tension, unit: 'N·m', axis: on('m') }] : []), ...(k !== 'coil' && S.w.v.k ? [{ label: 'Straight spring', value: p.Ms, color: r.kt ? C.react : C.tension, unit: 'N·m', axis: on('m') }] : []), { label: 'Height and springs', value: p.V, color: C.pe, unit: 'J', axis: on('e') }, { label: 'Motion', value: p.K, color: C.ke, unit: 'J', axis: on('e') }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(7), d = a => f(flat0(a, 1) / SPG_D); return { rests_at_deg: r.even ? 'any angle' : r.rests.filter(q => q.holds).map(q => d(q.a)), balances_but_lets_go_at_deg: r.rests.filter(q => !q.holds).map(q => d(q.a)), small_swing_periods_s: r.rests.filter(q => q.holds).map(q => f(2 * Math.PI / q.wn)), angular_acceleration_at_the_start_rad_s2: f(r.al), ...(r.end === 'still' ? {} : { lowest_angle_deg: d(r.lo), highest_angle_deg: d(r.hi), fastest_rad_s: f(r.fast) }) }; },
+  hints: [
+    ['Which moments act on the bar? One lowers it, and one lifts it.', 'How does each one change with the angle?'],
+    ['The weight’s moment has cos θ in it. The torsion spring’s grows with the twist.', 'For a straight spring, find its length first.'],
+    ['Set the sum of the moments to zero. There may be more than one answer.', 'Or write the energy, and look for its low points.'],
+    ['Push it a little past the resting place in your mind. Does the sum push it back?', 'Try a start just above and just below a place that lets go.'],
   ],
 });
 /* ===== Rolling and sliding parts: the solver =====
