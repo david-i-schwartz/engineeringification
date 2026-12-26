@@ -586,6 +586,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Turning in 3-D: <code>math.frames</code> and <code>physics.integration.euler-angular</code></li>
             <li>Boxes That Hit in 3-D: <code>collision.sat.3d-obb</code> and <code>collision.resolve.convex-3d</code></li>
             <li>Ropes and Cloth From Springs: <code>physics.spring-network</code> and <code>physics.position-based</code></li>
+            <li>Billiard Balls: <code>collision.circle-circle-2d</code> and <code>collision.resolve.linear-2d</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -596,6 +597,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.9</b> (26 Dec 2026): A fifteenth scene, Billiard Balls. It goes from one ball and four cushions, to two balls, to a full break, and to a table with up to 300 balls, where the engine tests every pair. That leads into Fewer Pairs to Test. In Ropes and Cloth From Springs, a weight that is too heavy for the passes now gets the right message.</li>
             <li><b>1.8</b> (26 Dec 2026): A fourteenth scene, Ropes and Cloth From Springs. A rope swings, a cloth hangs, and a bug lands on a spider web. You see why stiff springs blow up when the steps are too long, and what an engine gives up when it fixes the lengths directly.</li>
             <li><b>1.7</b> (26 Dec 2026): A thirteenth scene, Boxes That Hit in 3-D. A crate lands on a floor, or two boxes meet in the air. You see every point of contact, the push at each one, and what goes wrong when an engine leaves a step out.</li>
             <li><b>1.6</b> (26 Dec 2026): A twelfth scene, and the first in 3D: Turning in 3-D. A box turns with nothing pushing on it, next to the true motion. You choose how the engine steps its spin, and whether it normalizes its quaternion.</li>
@@ -632,10 +634,10 @@ const APP = {
   tutor: {
     intro: 'You are the tutor inside "Game Physics Tutorial", an interactive app that shows how game engines move things, find collisions, and answer them. The students are learning to program games.',
     ties: '- Tie every explanation to what the game loop does at each step, and to something visible in the scene. Say which numbers are the engine\'s approximation and which are exact.',
-    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, ropes and cloth from springs, and the broad phase',
+    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, ropes and cloth from springs, billiard balls from one to many, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Rope, Roper, ROPE_STARTS, ROPE_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Rope, Roper, ROPE_STARTS, ROPE_FIELDS, Balls, Racker, BALLS_STARTS, BALLS_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1891,17 +1893,18 @@ const SCENES = { // scene id -> [label, other words to find it by]
   turn3: ['Turning in 3-D', 'rotation orientation quaternion normalize matrix spin angular velocity momentum inertia tensor gyroscopic euler tumble flip middle intermediate axis tennis racket dzhanibekov frame world body rigid'],
   hit3: ['Boxes That Hit in 3-D', 'collision detection response separating axis theorem sat obb 15 fifteen axes edge cross product contact manifold clipping impulse friction inertia tensor crate tumble land corner beam plank rigid body gravity rest 3d'],
   rope: ['Ropes and Cloth From Springs', 'spring network mass damper hooke stiff stability explode blow up chain string bridge fabric flag curtain spider web soft body position based dynamics pbd verlet constraint length stretch shear bend diagonal tension'],
+  balls: ['Billiard Balls', 'billiards pool snooker carom cue ball rack break cushion rail bank shot cut angle ninety degree 90 rule elastic momentum energy every pair n squared brute force event driven time of impact order many hits circles'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set(['turn3', 'hit3']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']], ['Turning', ['turn3']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']], ['Hits in 3-D', ['hit3']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']], ['Many Hits', ['balls']], ['Hits in 3-D', ['hit3']]]],
   ['Things That Bend', 'How does it hold together?', [['Springs', ['rope']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Bend and Stretch', ['rope']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'balls', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Bend and Stretch', ['rope']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1990,8 +1993,8 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["gap", "bounce", "spin", "points", "grip", "convex", "hit3"], "direction cosine"],
-    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["gap", "points", "convex", "hit3"], "scalar product angle"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["balls", "gap", "bounce", "spin", "points", "grip", "convex", "hit3"], "direction cosine"],
+    ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["balls", "gap", "points", "convex", "hit3"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
     ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
@@ -2000,11 +2003,11 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Inertia Tensor", "", "The three moments of inertia and three products of inertia of a body, in one table. It turns any angular velocity into the angular momentum that goes with it.", ["turn3", "hit3"], "matrix 3d"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["steps", "fast", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["balls", "steps", "fast", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
     ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["bounce", "spin", "grip", "stack", "hit3"], "frame observer boat"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "frame observer boat"],
     ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["spin", "grip", "stack", "turn3", "hit3"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
@@ -2028,22 +2031,22 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["rope", "steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["rope", "steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["balls", "rope", "steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["balls", "rope", "steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
     ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["rope", "steps"], "gravity spring stored elastic"],
-    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip", "hit3"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack", "hit3"], "momentum"],
+    ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["balls", "bounce", "spin", "grip", "hit3"], "conservation"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["bounce", "spin", "grip", "stack", "hit3"], "bounce impact elastic"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "bounce impact elastic"],
     ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3", "hit3"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["rope", "steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["balls", "rope", "steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
     ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack", "hit3"], "inverse static wall"],
-    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex", "hit3"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack", "hit3"], "impulse solver"],
-    ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
+    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["balls", "touch", "gap", "fast", "convex", "hit3"], "contact overlap"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "impulse solver"],
+    ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["balls", "fast"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["rope", "steps"], "forward euler integration"],
     ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["rope", "steps"], "symplectic euler integration"],
     ["Verlet Integration", "", "An integrator that uses the acceleration at both the old and the new place. Halving the step cuts its error to about a quarter.", ["steps"], "velocity verlet leapfrog"],
@@ -2051,7 +2054,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["rope", "steps", "turn3"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
     ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "collision normal"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["balls", "touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "collision normal"],
     ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points. In 3D, two boxes need up to eight.", ["points", "spin", "stack", "hit3"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points", "hit3"], "clip cut sutherland hodgman"],
     ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing. In 3D, so do the directions square to an edge of each shape.", ["gap", "spin", "points", "grip", "convex", "hit3"], "sat gap projection obb"],
@@ -2062,12 +2065,12 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Minkowski Difference", "A − B", "The shape made by subtracting every point of B from every point of A. Two shapes touch exactly when their difference holds the origin.", ["convex"], "minkowski sum configuration space cso"],
     ["GJK Algorithm", "GJK", "A way to tell if two convex shapes touch. It looks for a triangle of support points around the origin of their Minkowski difference. It is named for Gilbert, Johnson, and Keerthi.", ["convex"], "gilbert johnson keerthi simplex"],
     ["EPA Algorithm", "EPA", "The expanding polytope algorithm. It starts from the last triangle of GJK, and pushes out the edge nearest the origin until it reaches the outline. That gives the depth and the direction of the overlap.", ["convex"], "expanding polytope penetration depth"],
-    ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
+    ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["balls", "fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack", "hit3"], "penetration resolution push out"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "penetration resolution push out"],
     ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["rope", "stack", "hit3"], "iteration iterations solver sequential impulses gauss-seidel"],
     ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["stack", "hit3"], "warm start cache memory remember"],
-    ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
+    ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["balls", "pairs"], "spatial partition pairs"],
     ["Mass-Spring Net", "", "Points with mass, joined by springs and dampers. Games use one for ropes, cloth, webs, and soft bodies. Stiffer springs, or more and lighter points, need shorter time steps.", ["rope"], "mass-spring system network mesh rope cloth web soft body"],
     ["Position-Based Dynamics", "", "A way to move ropes and cloth with no springs. Each point moves as if it were free, and then several passes put the points back at the right distances. The speed comes from how far each point moved.", ["rope"], "pbd constraint projection verlet length passes"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
@@ -3581,7 +3584,7 @@ const Rope = {
     }
     const last = run.length - 1, tail = blow ? [] : run.slice(Math.floor(0.8 * N)).filter((_, i) => i % 8 === 0).concat([run[last]]), give = v.tight ? 1 / (1 - v.tight / 100) - 1 : 0, deep = blow ? Infinity : Math.max(...tail.map(q => this.worst(net, q[0]).e)), speed = blow ? Infinity : Math.max(...tail.map(q => this.quick(q[1]))), most = { rope: 0.1, cloth: 0.15, web: 0.5 }[w.kind], top = this.shake(net), lim = s.how < 2 ? this.longest(s.how, top, net.c / net.k * top * top + v.air / M) : null;
     const state = blow ? 'blows' : gain > 0.25 ? 'shakes' : deep > most + give ? 'stretches' : speed < 0.03 ? 'still' : 'moves', it = { rope: 'The rope', cloth: 'The cloth', web: 'The web' }[w.kind], pct = `${num(100 * deep, 2)}%`;
-    const say = { blows: `${it} blows up after ${num(blow * s.h, 2)} s. This step is too long for these springs`, shakes: s.how === 2 ? `${it} jumps. Its lengths start out wrong, and fixing them all at once gives it speed` : `${it} shakes harder than it should. The steps are adding energy`, stretches: `${it} stretches too much: up to ${pct}${s.how === 2 ? (w.kind === 'rope' ? '. It needs more passes, or shorter steps' : '. It needs more passes, or its lengths can\'t all be right at once') : '. It needs stiffer springs'}`, still: `${it} comes to rest. Its longest stretch is ${pct}`, moves: `${it} holds together and keeps moving. Its longest stretch is ${pct}` }[state];
+    const say = { blows: s.how === 2 ? `${it} can't hold this weight, and stretches without end. It needs more passes, or shorter steps` : `${it} blows up after ${num(blow * s.h, 2)} s. This step is too long for these springs`, shakes: s.how === 2 ? `${it} jumps. Its lengths start out wrong, and fixing them all at once gives it speed` : `${it} shakes harder than it should. The steps are adding energy`, stretches: `${it} stretches too much: up to ${pct}${s.how === 2 ? (w.kind === 'rope' ? '. It needs more passes, or shorter steps' : '. It needs more passes, or its lengths can\'t all be right at once') : '. It needs stiffer springs'}`, still: `${it} comes to rest. Its longest stretch is ${pct}`, moves: `${it} holds together and keeps moving. Its longest stretch is ${pct}` }[state];
     return Object.assign(r, { N: last, T: last * s.h, warp: Math.min(1, last * s.h / 2), M, state, blow, gain, deep, speed, top, lim, say, warn: state === 'blows' || state === 'shakes' || state === 'stretches' });
   },
   at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)), [x, u] = r.run[i]; return { t, i, x, u }; },
@@ -3686,7 +3689,7 @@ kindScene({
       + eqRow('ω_{top}', go ? `= ${n(r.top)} rad/s` : '', 'the fastest shake of the net, found from the start') + (s.how ? eqRow('h < (√(d² + 4 ω²) − d) / ω²', go ? `= ${n(r.lim)} s` : '', 'the longest steady step. d = (c/k) ω² + b/m. With no damping it is 2/ω') : eqRow('h < d / ω²', go ? `= ${n(r.lim)} s` : '', 'the longest steady step. d = (c/k) ω² + b/m. With no damping, no step is short enough. Moves across a tight spring have only air to calm them, so they can still grow')) + eqRow('h', go ? `= ${n(r.h)} s` : '', go ? (r.h < r.lim ? `${s.how ? 'short enough' : 'short enough along the springs'}. ${Math.ceil(1 / r.lim)} steps each second would be the fewest` : `too long. It takes about ${Math.ceil(1 / r.lim)} steps each second`) : 'the step you chose');
     const fix = eqRow('v = v + a h', '', 'gravity and air only') + eqRow('p = x + v h', '', 'where the point would go if it were free') + eqRow('w = 1 / m', go && m ? `= ${n(1 / m)} 1/kg` : '', 'a held point has w = 0') + eqRow('s = (|p_B − p_A| − L_0) / (w_A + w_B)', '', `how much this pair is off, shared by weight${S.w.v.push >= 0.5 ? '' : '. A pair that is too close is left alone'}`) + eqRow('p_A = p_A + w_A s n', '', 'n points from A to B') + eqRow('p_B = p_B − w_B s n', '', 'now this pair is right, and its neighbors are a little off') + eqRow('v = (p − x) / h', '', 'the speed comes from the move, after the last pass') + eqRow('F = Σs / h²', go && i ? `= ${n(F[q.k])} N` : '', 'the pull that would have done the same job');
     const end = r.blow ? null : Rope.worst(net, r.run[r.N][0]), push = (() => { if (!i) return 0; const [x0, u0] = r.run[i - 1], [, u1] = r.run[i]; let P = 0; net.mass.forEach((mm, j) => { P += mm * (u1[2 * j + 1] - u0[2 * j + 1]) / r.h - (mm ? Rope.outside(net, j, u0, s.wind)[1] : 0); }); return P - g[1]; })(), size = Math.max(1, r.M * Rope.G, ...F.map(Math.abs)), last = r.blow ? null : Rope.grip(net, r.run[r.N][0], Rope.pulls(r, r.N));
-    return { rows: [['at the end', { blows: 'it blew up', shakes: s.how === 2 ? 'fixing its lengths made it jump' : 'the steps add energy', stretches: 'it is stretched too much', still: 'it is at rest', moves: 'it still moves' }[r.state], ''], ...(end ? [['longest stretch at the end', num(100 * end.e, 3), '%'], ['fastest at the end', n(r.speed), 'm/s'], ['weight of everything', n(r.M * Rope.G), 'N'], ['held up by the held points at the end', n(last[1]), 'N']] : []), ['points that can move', String(net.free), ''], [pbd ? 'lengths to fix' : 'springs', String(net.S.length), ''], ...(pbd ? [] : [['steps each second it needs, about', String(Math.ceil(1 / r.lim)), '']])], eqs: pbd ? fix : spring,
+    return { rows: [['at the end', { blows: s.how === 2 ? 'it stretched without end' : 'it blew up', shakes: s.how === 2 ? 'fixing its lengths made it jump' : 'the steps add energy', stretches: 'it is stretched too much', still: 'it is at rest', moves: 'it still moves' }[r.state], ''], ...(end ? [['longest stretch at the end', num(100 * end.e, 3), '%'], ['fastest at the end', n(r.speed), 'm/s'], ['weight of everything', n(r.M * Rope.G), 'N'], ['held up by the held points at the end', n(last[1]), 'N']] : []), ['points that can move', String(net.free), ''], [pbd ? 'lengths to fix' : 'springs', String(net.S.length), ''], ...(pbd ? [] : [['steps each second it needs, about', String(Math.ceil(1 / r.lim)), '']])], eqs: pbd ? fix : spring,
       check: checkRow('Σ m a − weight − air − held up, in N', push / size, 1e-6, 'the pulls inside the net cancel out')
         + (r.state === 'still' && !v.wind ? checkRow('held up − weight, in N', last[1] - r.M * Rope.G, 0.03 * r.M * Rope.G, 'within 3% of the weight, at the last step') : '') };
   },
@@ -3704,6 +3707,215 @@ kindScene({
     box.appendChild(d); const kind = d.querySelector('#rp-kind'); kind.value = S.w.kind; kind.onchange = () => { Roper.mark(); Roper.w = ROPE_STARTS[{ rope: 'swing', cloth: 'cloth', web: 'web' }[kind.value]][1](); Roper.refresh(); const again = document.getElementById('rp-kind'); if (again) again.focus(); };
     for (const k of Object.keys(list)) { const s = d.querySelector(`#rp-${k}`); s.value = String(v[k]); s.onchange = () => { Roper.set(k, +s.value); const again = document.getElementById(`rp-${k}`); if (again) again.focus(); }; }
     const one = S.w.kind === 'rope' ? (Math.round(v.ends) === 1 ? 'span' : 'ang') : '', shown = { [S.w.kind]: ROPE_SHOWN[S.w.kind].filter(f => f[0] !== one && !(Math.round(v.how) === 2 && (f[0] === 'k' || f[0] === 'c'))) }; kindPanel(Roper, box, 'rp', ROPE_STARTS, shown, ROPE_KINDS);
+  },
+});
+/* ===== Billiard balls, from one to many: the solver =====
+   Balls roll on a table with four cushions and no pockets. At every step the engine slows each ball, moves it, and tests every pair.
+   One method looks only at the end of the step. The other finds the moment of each hit inside the step, and answers them in order.
+   A hit is one push along the line between the two centers, as in Push Apart and Bounce. The balls have no spin and no friction
+   between them. Units: m, s, kg. The table's middle is (0, 0). Nothing here draws. */
+const Balls = {
+  W: 2.54, H: 1.27, R: 0.028575, G: 9.81, SOFT: 1e-5, // a nine-foot table, a 2 1/4 inch ball, and the slowest closing speed that counts as a hit
+  RUN: { one: 12, two: 8, rack: 8, many: 6 },
+  METHODS: ['Test at the end of each step', 'Find the moment of each hit'],
+  pairs: n => n * (n - 1) / 2,
+  build(w) {
+    const v = w.v, R = this.R, a = (v.ang || 0) * Math.PI / 180, x = [], u = [], m = [], put = (px, py, ux, uy, k) => { x.push(px, py); u.push(ux, uy); m.push(k); };
+    if (w.kind === 'many') { // the same start every time: shuffled places on a loose grid, so that no two balls overlap
+      let s = 20261226; const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const n = Math.round(v.n), nx = Math.ceil(Math.sqrt(2 * n)), ny = Math.ceil(n / nx), cw = (this.W - 0.002) / nx, ch = (this.H - 0.002) / ny, at = Array.from({ length: nx * ny }, (_, i) => i);
+      for (let i = at.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [at[i], at[j]] = [at[j], at[i]]; }
+      for (let i = 0; i < n; i++) { const c = at[i] % nx, d = Math.floor(at[i] / nx), q = 2 * Math.PI * rnd(), k = v.v * (0.4 + 0.6 * rnd()); put(-this.W / 2 + 0.001 + (c + 0.5) * cw + (rnd() - 0.5) * 0.98 * (cw - 2 * R), -this.H / 2 + 0.001 + (d + 0.5) * ch + (rnd() - 0.5) * 0.98 * (ch - 2 * R), k * Math.cos(q), k * Math.sin(q), v.mo); }
+      return { n, x: Float64Array.from(x), u: Float64Array.from(u), m };
+    }
+    put(v.x, v.y, v.v * Math.cos(a), v.v * Math.sin(a), v.mc);
+    if (w.kind === 'two') put(v.bx, v.by, 0, 0, v.mo);
+    if (w.kind === 'rack') { const d = 2 * R + v.gap / 1000; for (let i = 0; i < Math.round(v.rows); i++) for (let j = 0; j <= i; j++) put(this.W / 4 + i * d * Math.sqrt(3) / 2, (j - i / 2) * d, 0, 0, v.mo); }
+    return { n: m.length, x: Float64Array.from(x), u: Float64Array.from(u), m };
+  },
+  settings: v => ({ h: 1 / Math.round(v.rate), how: Math.round(v.how), eb: v.eb, ec: v.ec, mu: v.mu }),
+  /* one hit between balls i and j: the push along n, from i to j. Gives back what it did, or null if they are not closing */
+  hit(m, u, i, j, nx, ny, e, log) {
+    const vn = (u[2 * j] - u[2 * i]) * nx + (u[2 * j + 1] - u[2 * i + 1]) * ny; if (vn >= -log.soft) return null;
+    const a = 1 / m[i], b = 1 / m[j], J = -(1 + e) * vn / (a + b), was = log.first ? null : [u[2 * i], u[2 * i + 1], u[2 * j], u[2 * j + 1]];
+    u[2 * i] -= J * a * nx; u[2 * i + 1] -= J * a * ny; u[2 * j] += J * b * nx; u[2 * j + 1] += J * b * ny;
+    log.hits++; log.ball += 0.5 * (1 - e * e) * vn * vn / (a + b); const z = { i, j, n: [nx, ny], vn, J }; if (was) log.first = { ...z, was, now: [u[2 * i], u[2 * i + 1], u[2 * j], u[2 * j + 1]] }; log.last = z; return z;
+  },
+  rail(m, u, i, k, e, log) { const c = u[2 * i + k]; u[2 * i + k] = -e * c; log.rails++; log.rail += 0.5 * m[i] * (1 - e * e) * c * c; log.push[k] -= m[i] * (1 + e) * c; },
+  /* the cloth takes the same speed from every ball in a step: mu g h */
+  slow(net, u, s, log) { const cut = s.mu * this.G * s.h; if (!cut) return; for (let i = 0; i < net.n; i++) { const q = Math.hypot(u[2 * i], u[2 * i + 1]); if (!q) continue; const f = Math.max(0, 1 - cut / q); log.cloth += 0.5 * net.m[i] * q * q * (1 - f * f); log.push[0] -= net.m[i] * (1 - f) * u[2 * i]; log.push[1] -= net.m[i] * (1 - f) * u[2 * i + 1]; u[2 * i] *= f; u[2 * i + 1] *= f; } },
+  /* the plain step: move everything, and then look at every pair once, in order */
+  plain(net, x0, u0, s, log) {
+    const x = x0.slice(), u = u0.slice(), { n, m } = net, D = 2 * this.R, D2 = D * D, X = [this.W / 2 - this.R, this.H / 2 - this.R]; this.slow(net, u, s, log);
+    for (let q = 0; q < 2 * n; q++) x[q] += u[q] * s.h; const w = u.slice(), far = (D + 2 * this.quick(u) * s.h) ** 2, shoved = new Uint8Array(n); // no pair farther apart than this can have met in the step
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = x[2 * j] - x[2 * i], dy = x[2 * j + 1] - x[2 * i + 1], d2 = dx * dx + dy * dy;
+      if (d2 < D2) { const d = Math.sqrt(d2), nx = d ? dx / d : 1, ny = d ? dy / d : 0, a = 1 / m[i], b = 1 / m[j], c = (D - d) / (a + b); x[2 * i] -= c * a * nx; x[2 * i + 1] -= c * a * ny; x[2 * j] += c * b * nx; x[2 * j + 1] += c * b * ny; shoved[i] = shoved[j] = 1; const z = this.hit(m, u, i, j, nx, ny, s.eb, log); if (z) z.depth = D - d; }
+      else if (d2 > far || shoved[i] || shoved[j]) continue; // one of them was just pushed, so its path isn't straight
+      else { const ax = x0[2 * j] - x0[2 * i], ay = x0[2 * j + 1] - x0[2 * i + 1], bx = (w[2 * j] - w[2 * i]) * s.h, by = (w[2 * j + 1] - w[2 * i + 1]) * s.h, bb = bx * bx + by * by, ab = ax * bx + ay * by; if (ab < 0 && -ab < bb && ax * ax + ay * ay >= D2 && ax * ax + ay * ay - ab * ab / bb < 0.998 * D2) log.missed++; } // their paths crossed inside the step, and the test never saw it
+    }
+    log.tests += this.pairs(n);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) if (Math.abs(x[2 * i + k]) > X[k]) { x[2 * i + k] = Math.sign(x[2 * i + k]) * X[k]; if (u[2 * i + k] * x[2 * i + k] > 0) this.rail(m, u, i, k, s.ec, log); }
+    return [x, u];
+  },
+  /* when balls i and j will touch, no sooner than time t. Every place is p + u t */
+  meet(p, u, i, j, t, far = Infinity, soft = this.SOFT) {
+    const ux = u[2 * j] - u[2 * i], uy = u[2 * j + 1] - u[2 * i + 1], x = p[2 * j] - p[2 * i] + ux * t, y = p[2 * j + 1] - p[2 * i + 1] + uy * t, b = x * ux + y * uy; if (b >= 0) return Infinity;
+    const a = ux * ux + uy * uy, D = 2 * this.R, d2 = x * x + y * y, c = d2 - D * D; if (d2 > far) return Infinity; if (c <= 1e-15) return -b / D > soft ? t : Infinity;
+    const q = b * b - a * c; return q <= 0 ? Infinity : t + c / (-b + Math.sqrt(q));
+  },
+  /* the careful step: the next hit, of any kind, is found and answered, and then the one after it */
+  swept(net, x0, u0, s, log) {
+    const u = u0.slice(), p = x0.slice(), { n, m } = net, X = [this.W / 2 - this.R, this.H / 2 - this.R], h = s.h, T = new Float64Array(n), who = new Int32Array(n); this.slow(net, u, s, log); let top = this.quick(u), far = (2 * this.R + 2 * top * h) ** 2; // a pair farther apart than this can't meet in the step
+    const scan = (i, t) => { let b = Infinity, w = -3; for (let k = 0; k < 2; k++) { const c = u[2 * i + k]; if (c) { const q = Math.max(t, (Math.sign(c) * X[k] - p[2 * i + k]) / c); if (q < b) { b = q; w = -1 - k; } } } for (let j = i + 1; j < n; j++) { const q = this.meet(p, u, i, j, t, far, log.soft); if (q < b) { b = q; w = j; } } T[i] = b; who[i] = w; };
+    for (let i = 0; i < n; i++) scan(i, 0); log.tests += this.pairs(n); const most = 1000 + 100 * n; let left = most;
+    for (;;) {
+      let i = 0; for (let k = 1; k < n; k++) if (T[k] < T[i]) i = k; const t = T[i]; if (!(t < h)) break; if (!left--) { log.stuck++; break; } if (left === most >> 1) log.soft = 100 * this.SOFT; // a pile of balls that hardly bounce trades ever smaller hits, so let the smallest go
+      const j = who[i], set = j < 0 ? [i] : [i, j], at = set.map(k => [p[2 * k] + u[2 * k] * t, p[2 * k + 1] + u[2 * k + 1] * t]);
+      if (j < 0) { const k = -1 - j; at[0][k] = Math.sign(u[2 * i + k]) * X[k]; this.rail(m, u, i, k, s.ec, log); } else { const dx = at[1][0] - at[0][0], dy = at[1][1] - at[0][1], d = Math.hypot(dx, dy); this.hit(m, u, i, j, dx / d, dy / d, s.eb, log); if (log.last) log.last.t = t; if (log.first && log.first.t === undefined) log.first.t = t; top = Math.max(top, Math.hypot(u[2 * i], u[2 * i + 1]), Math.hypot(u[2 * j], u[2 * j + 1])); far = (2 * this.R + 2 * top * h) ** 2; }
+      set.forEach((k, q) => { p[2 * k] = at[q][0] - u[2 * k] * t; p[2 * k + 1] = at[q][1] - u[2 * k + 1] * t; });
+      for (let k = 0; k < n; k++) if (set.includes(k) || set.includes(who[k])) scan(k, t); else for (const q of set) if (q > k) { const z = this.meet(p, u, k, q, t, far, log.soft); if (z < T[k]) { T[k] = z; who[k] = q; } } log.tests += set.length * (n - 1) - (set.length - 1);
+    }
+    log.soft = this.SOFT; for (let q = 0; q < 2 * n; q++) p[q] += u[q] * h; return [p, u];
+  },
+  step(net, x, u, s, log) { return s.how ? this.swept(net, x, u, s, log) : this.plain(net, x, u, s, log); },
+  log: () => ({ soft: Balls.SOFT, hits: 0, rails: 0, missed: 0, tests: 0, stuck: 0, cloth: 0, ball: 0, rail: 0, push: [0, 0], first: null, last: null }),
+  energy(net, u) { let e = 0; for (let i = 0; i < net.n; i++) e += 0.5 * net.m[i] * (u[2 * i] ** 2 + u[2 * i + 1] ** 2); return e; },
+  momentum(net, u) { const p = [0, 0]; for (let i = 0; i < net.n; i++) { p[0] += net.m[i] * u[2 * i]; p[1] += net.m[i] * u[2 * i + 1]; } return p; },
+  quick(u) { let q = 0; for (let i = 0; i < u.length; i += 2) q = Math.max(q, Math.hypot(u[i], u[i + 1])); return q; },
+  /* two balls, with no steps at all: where the cue ball is when they touch, from the line it rolls along. null if it stops, or meets a cushion, first */
+  exact(v) {
+    const a = v.ang * Math.PI / 180, c = [Math.cos(a), Math.sin(a)], d = [v.bx - v.x, v.by - v.y], along = d[0] * c[0] + d[1] * c[1], off = d[0] * c[1] - d[1] * c[0], D = 2 * this.R; if (along <= 0 || Math.abs(off) >= D) return null;
+    const go = along - Math.sqrt(D * D - off * off), p = [v.x + c[0] * go, v.y + c[1] * go]; if (Math.abs(p[0]) > this.W / 2 - this.R || Math.abs(p[1]) > this.H / 2 - this.R || v.v * v.v <= 2 * v.mu * this.G * go) return null;
+    const n = [(v.bx - p[0]) / D, (v.by - p[1]) / D], q = Math.sqrt(v.v * v.v - 2 * v.mu * this.G * go), f = c[0] * n[0] + c[1] * n[1]; return { go, t: v.mu ? (v.v - q) / (v.mu * this.G) : go / v.v, p, n, v: q, cut: Math.acos(Math.min(1, f)) * 180 / Math.PI };
+  },
+  solve(w) {
+    const v = w.v, bad = [], D = 2 * this.R, net = this.build(w), s = this.settings(v), X = this.W / 2 - this.R + 1e-9, Y = this.H / 2 - this.R + 1e-9;
+    for (let i = 0; i < Math.min(2, net.n); i++) if (Math.abs(net.x[2 * i]) > X || Math.abs(net.x[2 * i + 1]) > Y) { bad.push(`${i ? 'The second ball' : 'The cue ball'} is off the table. Move it back inside the cushions.`); break; }
+    if (w.kind !== 'many') for (let j = 1; j < net.n; j++) if (Math.hypot(net.x[2 * j] - net.x[0], net.x[2 * j + 1] - net.x[1]) < D - 1e-9) { bad.push('The cue ball starts on top of another ball. Move it away.'); break; }
+    if (bad.length) return { ok: false, bad, w };
+    const most = Math.max(20, Math.round(Math.min(this.RUN[w.kind] / s.h, 2.5e7 / Math.max(1, this.pairs(net.n))))), log = this.log(), keep = () => ({ ...log, push: [...log.push] }), run = [[net.x, net.u, keep()]]; let end = false;
+    for (let i = 1; i <= most && !end; i++) { const [x, u] = run[i - 1], [y, z] = this.step(net, x, u, s, log); if (log.first && !log.first.i0) log.first.i0 = i; run.push([y, z, keep()]); end = !z.some(c => c); }
+    const N = run.length - 1, [x1, u1, L] = run[N], T = N * s.h, at0 = run[0][0]; let moved = 0; for (let i = 0; i < net.n; i++) if (Math.hypot(x1[2 * i] - at0[2 * i], x1[2 * i + 1] - at0[2 * i + 1]) > 1e-4) moved++;
+    const r = { ok: true, bad: [], w, net, s, h: s.h, run, N, T, warp: Math.min(1, T / 2), E0: this.energy(net, net.u), P0: this.momentum(net, net.u), tests: this.pairs(net.n), log: L, end, moved, speed: this.quick(u1) };
+    if (w.kind === 'one') { let far = 0; for (let i = 1; i <= N; i++) far += Math.hypot(run[i][1][0], run[i][1][1]) * s.h; r.far = far; }
+    if (w.kind === 'two') { r.exact = this.exact(v); r.skipped = !!r.exact && !s.how && (!L.first || L.first.i0 > r.exact.t / s.h + 2); const f = r.first = L.first; if (f) { const [a, b, c, d] = f.now, p = Math.hypot(a, b), q = Math.hypot(c, d); r.apart = p > 1e-6 && q > 1e-6 ? Math.acos(clamp((a * c + b * d) / (p * q), -1, 1)) * 180 / Math.PI : null; r.off = r.exact && !r.skipped ? Math.acos(clamp(f.n[0] * r.exact.n[0] + f.n[1] * r.exact.n[1], -1, 1)) * 180 / Math.PI : null; } }
+    const big = x => Math.round(x).toLocaleString('en-US'), times = k => (k === 1 ? 'once' : k === 2 ? 'twice' : `${big(k)} times`), gone = L.missed > 0 && !s.how; r.big = big; r.state = w.kind === 'two' ? (r.skipped ? 'missed' : L.hits ? 'hit' : 'no hit') : gone && w.kind !== 'many' ? 'missed' : end ? 'at rest' : 'rolling';
+    r.say = w.kind === 'one' ? `The ball ${end ? 'stops after' : 'is still rolling after'} ${num(T, 3)} s. It meets a cushion ${times(L.rails)}`.replace('meets a cushion 0 times', 'never meets a cushion')
+      : w.kind === 'two' ? (r.skipped ? 'The cue ball jumps past the other ball. The test never sees them touch' : L.hits ? (r.apart === null ? 'They hit head-on, and one of them stops dead' : r.apart < 0.05 ? 'They hit head-on, and both roll on the same way' : r.apart > 179.95 ? 'They hit head-on, and the cue ball bounces back' : `They hit, and roll away ${num(r.apart, 3)}° apart`) + (r.off > 0.5 ? `. The long step sends the second ball ${num(r.off, 2)}° off` : '') : 'The cue ball never touches the other ball')
+      : w.kind === 'rack' ? (gone ? `Balls pass through each other ${times(L.missed)}. The steps are too long` : `The break makes ${big(L.hits)} hits. ${moved === net.n ? `All ${net.n} balls move` : `${moved} of the ${net.n} balls move`}`)
+      : `${big(r.tests)} ${r.tests === 1 ? 'pair' : 'pairs'} to test at every step. ${L.hits ? `About 1 test in ${big(+(r.tests * N / L.hits).toPrecision(2))} finds a hit` : 'No test finds a hit'}`;
+    r.warn = (gone && w.kind !== 'many' && w.kind !== 'two') || r.skipped || r.off > 0.5; return r;
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)), [x, u, log] = r.run[i]; return { t, i, x, u, log }; },
+};
+const BALLS_KEY = 'gphys:balls', BALLS_KINDS = { one: 'One ball', two: 'Two balls', rack: 'A break', many: 'Many balls' };
+const BALLS_CUE = [['x', 'Cue ball starts at x', -1.24, 1.24, 'm'], ['y', 'Cue ball starts at y', -0.605, 0.605, 'm'], ['v', 'Cue ball: speed', 0, 15, 'm/s'], ['ang', 'Cue ball: direction', -180, 180, '°']], BALLS_E = [['eb', 'Bounce between balls (e)', 0, 1, '']], BALLS_T = [['ec', 'Bounce off a cushion (e)', 0, 1, ''], ['mu', 'Cloth drag (μ)', 0, 0.2, '']], BALLS_M = [['mc', 'Cue ball: mass', 0.05, 1, 'kg'], ['mo', 'Other balls: mass', 0.05, 1, 'kg']], BALLS_HOW = [['how', 'Method', 0, 1, ''], ['rate', 'Steps each second', 20, 960, '']];
+const BALLS_SHOWN = {
+  one: [...BALLS_CUE, ...BALLS_T],
+  two: [...BALLS_CUE, ['bx', 'Second ball at x', -1.24, 1.24, 'm'], ['by', 'Second ball at y', -0.605, 0.605, 'm'], ...BALLS_E, ...BALLS_T, ...BALLS_M],
+  rack: [...BALLS_CUE, ['gap', 'Gap between racked balls', 0, 5, 'mm'], ...BALLS_E, ...BALLS_T, ...BALLS_M],
+  many: [['v', 'Fastest ball at the start', 0, 5, 'm/s'], ...BALLS_E, ...BALLS_T],
+};
+const BALLS_FIELDS = { one: [...BALLS_SHOWN.one, ['mc', 'Cue ball: mass', 0.05, 1, 'kg'], ['eb', 'Bounce between balls (e)', 0, 1, ''], ...BALLS_HOW], two: [...BALLS_SHOWN.two, ...BALLS_HOW], rack: [...BALLS_SHOWN.rack, ['rows', 'Rows', 1, 5, ''], ...BALLS_HOW], many: [...BALLS_SHOWN.many, ['mo', 'Balls: mass', 0.05, 1, 'kg'], ['n', 'Balls', 2, 300, ''], ...BALLS_HOW] };
+const BALLS_REAL = { eb: 0.94, ec: 0.75, mu: 0.01, mc: 0.17, how: 1, rate: 120 }, BALLS_ONE = { x: -0.8, y: -0.3, v: 3, ang: 35, ...BALLS_REAL }, BALLS_TWO = { x: -0.7, y: 0, v: 2, ang: 0, bx: 0.1, by: 0.028575, mo: 0.17, ...BALLS_REAL }, BALLS_RACK = { x: -0.635, y: 0, v: 8, ang: 0.4, gap: 0.1, rows: 5, mo: 0.17, ...BALLS_REAL }, BALLS_MANY = { v: 1, eb: 1, ec: 1, mu: 0, mo: 0.17, n: 100, how: 1, rate: 60 };
+const BALLS_STARTS = {
+  one: ['One ball and four cushions', () => kindState('one', { ...BALLS_ONE })],
+  still: ['The same shot, on slow cloth', () => kindState('one', { ...BALLS_ONE, mu: 0.05 })],
+  ideal: ['No drag, and perfect cushions', () => kindState('one', { ...BALLS_ONE, mu: 0, ec: 1 })],
+  cut: ['Two balls: aim at the edge', () => kindState('two', { ...BALLS_TWO })],
+  full: ['Two balls: hit it head-on', () => kindState('two', { ...BALLS_TWO, by: 0, eb: 1 })],
+  heavy: ['Two balls: the cue ball is heavier', () => kindState('two', { ...BALLS_TWO, by: 0, mc: 0.34 })],
+  late: ['Two balls: tested only at each step', () => kindState('two', { ...BALLS_TWO, v: 4, how: 0, rate: 60 })],
+  jump: ['Two balls: too fast for the steps', () => kindState('two', { ...BALLS_TWO, v: 12, bx: 0, how: 0, rate: 60 })],
+  three: ['Three rows, and a soft break', () => kindState('rack', { ...BALLS_RACK, rows: 3, v: 3 })],
+  break: ['A full rack, and a hard break', () => kindState('rack', { ...BALLS_RACK })],
+  rough: ['The same break, tested only at each step', () => kindState('rack', { ...BALLS_RACK, how: 0, rate: 60 })],
+  ten: ['10 balls: 45 pairs', () => kindState('many', { ...BALLS_MANY, n: 10 })],
+  hundred: ['100 balls: 4,950 pairs', () => kindState('many', { ...BALLS_MANY })],
+  most: ['300 balls: 44,850 pairs', () => kindState('many', { ...BALLS_MANY, n: 300, v: 0.5 })],
+};
+/* ===== Billiard balls, from one to many: the scene ===== */
+const Racker = kindStore(BALLS_KEY, BALLS_STARTS, BALLS_FIELDS, 'one', 'table');
+const BALLS_PICKS = { rack: { rows: ['Balls in the Rack', [[1, '1 ball'], [2, '3 balls'], [3, '6 balls'], [4, '10 balls'], [5, '15 balls']]] }, many: { n: ['Balls', [2, 5, 10, 25, 50, 100, 200, 300]] } }, BALLS_STEP = { how: ['Method', Balls.METHODS.map((t, i) => [i, t])], rate: ['Steps Each Second', [30, 60, 120, 240, 480]] };
+const BALLS_AIM = v => 0.12 + 0.05 * v; // how long the aiming arrow is, in meters
+kindScene({
+  id: 'balls', group: 'Game Physics', topic: 'Many Hits', title: 'Billiard balls, from one to many', short: 'Billiard Balls', specName: 'billiard_table', atlas: ['collision.circle-circle-2d', 'collision.resolve.linear-2d'], noGrid: true, tall: true,
+  pad: narrow => ({ l: narrow ? 16 : 30, r: narrow ? 16 : 30, t: narrow ? 96 : 104, b: narrow ? 74 : 84 }), extra: { label: 'Pairs', on: true },
+  notes: ['ninety', 'billiard-numbers', 'hit-order', 'all-pairs'], store: Racker, solver: Balls, pre: 'bl', starts: BALLS_STARTS, fields: BALLS_FIELDS, kinds: BALLS_KINDS,
+  family: 'billiard balls as discs in 2D with no spin, on a table with four cushions and no pockets: constant cloth drag, frictionless impulses with restitution, every pair tested at every step, either at the end of the step or by finding the moment of each hit', signs: 'x right, y up, with (0, 0) at the middle of the table; angles from the x axis, plus counterclockwise; n points from the first ball to the second, and a closing speed along n is minus',
+  toolTips: { move: 'Drag a pink ring to move a ball, or to aim' },
+  questions: ['Why do two equal balls leave at about 90°?', 'Why does a long step send a ball the wrong way?', 'Why does a break look different after a tiny change?', 'Why does twice the balls mean four times the tests?'],
+  guess: { one: 'Before you press Play: how many times will the ball meet a cushion?', two: 'Before you press Play: which way will each ball go?', rack: 'Before you press Play: how many balls will move?', many: 'Before you press Play: how many pairs of balls are there to test?' },
+  look: {
+    one: ['Press Play. The ball loses speed to the cloth, and more at each cushion.', 'Drag the ring at the tip of the arrow. It sets the aim and the speed.', 'Try the example with no drag and perfect cushions. What do you notice about the path?', 'There is only one ball, so there are no pairs to test yet.'],
+    two: ['Press Play. The second ball leaves along the line between the two centers.', 'Aim nearer to the edge of the second ball, and then nearer to its middle. What changes?', 'Try "Two balls: tested only at each step". The dashed line shows where the second ball should go.', 'Now try "Two balls: too fast for the steps". Where did the hit go?'],
+    rack: ['Press Play. Count the hits, if you can.', 'Turn Pairs on and off. Each thin line is one pair of balls that the engine tests.', 'Change the aim by 0.1°. Do the balls end up in the same places?', 'Try the same break, tested only at each step.'],
+    many: ['Choose 10 balls, and then 100. Watch the lines, and the number of pairs.', 'Double the number of balls. Does the number of tests double?', 'How many of those tests find a hit?', 'Then open <a href="#pairs">Fewer Pairs to Test</a> to see how engines skip most of them.'],
+  },
+  idea: {
+    one: 'A game loop moves the ball a little at every step. The cloth takes the same amount of speed each time, μ g h, until the ball stops. A cushion turns around the part of the velocity that points into it, and keeps a fraction e of it. The part along the cushion doesn\'t change. With one ball, the engine only has four cushions to look at.',
+    two: 'Now the engine has one pair to test. The balls touch when their centers are 2r apart. The push then acts along the line between the centers, so the second ball leaves along that line, wherever the cue ball came from. The part of the cue ball\'s velocity along the line goes to the second ball, and the part across the line stays. That is why two equal balls leave at about 90°. It would be exactly 90° with a perfect bounce. If the engine looks only at the end of a step, the balls already overlap, so the line between the centers points the wrong way. With a long enough step, the cue ball can jump right past.',
+    rack: 'A rack of 15 balls and a cue ball make 120 pairs. A break is a chain of hits that are almost at the same time, and each hit changes the next one. Two hits at the very same moment have to be answered one after the other, and the order changes the result. So a tiny change in the aim, the gaps, or the steps gives a different table a few seconds later. That is true of real breaks too. The engine can still be right about each hit, and about the energy that is left.',
+    many: 'Each ball can hit any other ball, so n balls make n (n − 1) / 2 pairs. Twice the balls make about four times the pairs. The engine tests all of them at every step, and nearly every test finds nothing, because most balls are nowhere near each other. That is fine for one table of billiards. It is too slow for a game with thousands of things in it. So engines first find out which pairs could touch at all. <a href="#pairs">Fewer Pairs to Test</a> shows two ways to do that.',
+  },
+  _ask: k => ({ given: 'The table, the balls, the bounces, the cloth, and how the engine takes its steps', find: k === 'one' ? 'Where the ball goes, and when it stops' : k === 'two' ? 'Which way each ball leaves, and how fast' : k === 'rack' ? 'How many hits the break makes, and which balls move' : 'How many pairs the engine tests, and how many tests find a hit', assume: 'The balls slide like discs. They have no spin, no friction between them, and no pockets to fall into. The cloth slows every ball at the same rate' }),
+  bounds() { const m = 0.05; return { x0: -Balls.W / 2 - m, x1: Balls.W / 2 + m, y0: -Balls.H / 2 - m, y1: Balls.H / 2 + m }; },
+  handles(S) {
+    if (!S.ok || S.t > 0 || S.w.kind === 'many') return []; const v = S.w.v, a = v.ang * Math.PI / 180, L = BALLS_AIM(v.v), more = { start: () => Racker.mark(), end: () => Racker.endDrag() }, X = Balls.W / 2 - Balls.R, Y = Balls.H / 2 - Balls.R, place = (fx, fy) => (x, y) => { const q = [v[fx], v[fy]]; Racker.nudge(fx, Units.snap(clamp(x, -X, X), 0.005)); Racker.nudge(fy, Units.snap(clamp(y, -Y, Y), 0.005)); if (!S.ok) { Racker.nudge(fx, q[0]); Racker.nudge(fy, q[1]); } };
+    return [{ id: 'aim', x: clamp(v.x + L * Math.cos(a), -X, X), y: clamp(v.y + L * Math.sin(a), -Y, Y), ...more, drag: (x, y) => { const d = Math.hypot(x - v.x, y - v.y); if (d < Balls.R) return; Racker.nudge('ang', Math.round(10 * Math.atan2(y - v.y, x - v.x) * 180 / Math.PI) / 10); Racker.nudge('v', Units.snap(Math.max(0.1, (d - 0.12) / 0.05), 0.1)); } }, { id: 'cue', x: v.x, y: v.y, ...more, drag: place('x', 'y') }, ...(S.w.kind === 'two' ? [{ id: 'second', x: v.bx, y: v.by, ...more, drag: place('bx', 'by') }] : [])];
+  },
+  engine(S) { return S.ok ? `${Balls.METHODS[S.r.s.how]} · ${Math.round(S.w.v.rate)} steps each second` : ''; },
+  draw(S, D, o) {
+    const W = Balls.W, H = Balls.H, R = Balls.R, c = D.ctx, v = S.w.v, k = S.w.kind, small = View.w < 560, lab = o.layers.labels, m = 0.035;
+    D.rect(-W / 2 - m, -H / 2 - m, W + 2 * m, H + 2 * m, { fill: alpha(C.ink, 0.75) }); D.rect(-W / 2, -H / 2, W, H, { fill: C.paper }); D.rect(-W / 2, -H / 2, W, H, { fill: alpha(C.pe, 0.16) }); if (!S.ok) return;
+    const r = S.r, p = S.now, n = r.net.n, x = p.x, X = i => View.X(x[2 * i]), Y = i => View.Y(x[2 * i + 1]), say = (px, py, t, col, al = 'left') => { if (lab) D.textPx(px, py, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    const cols = [C.react, C.load, C.mom, C.ke, C.pe], col = i => (i === 0 && k !== 'many' ? '#ffffff' : cols[(i - (k === 'many' ? 0 : 1)) % cols.length]);
+    if (o.layers.extra && n > 1) { c.save(); c.strokeStyle = alpha(C.ink, n === 2 ? 0.6 : n < 20 ? 0.22 : n < 60 ? 0.12 : 0.07); c.lineWidth = 1; c.beginPath(); for (let i = 0; i < (n > 100 ? 1 : n); i++) for (let j = i + 1; j < n; j++) { c.moveTo(X(i), Y(i)); c.lineTo(X(j), Y(j)); } c.stroke(); c.restore(); } // every pair that is tested. With more than 100 balls, only the pairs of one ball
+    if (k !== 'many') for (const i of k === 'two' ? [0, 1] : [0]) { c.save(); c.strokeStyle = alpha(i ? col(i) : C.ink, 0.6); c.lineWidth = 1.6; c.beginPath(); for (let q = 0; q <= p.i; q++) { const z = r.run[q][0]; q ? c.lineTo(View.X(z[2 * i]), View.Y(z[2 * i + 1])) : c.moveTo(View.X(z[2 * i]), View.Y(z[2 * i + 1])); } c.stroke(); c.restore(); }
+    if (!r.s.how && (k === 'two' || k === 'rack')) for (let q = Math.max(0, p.i - 40); q < p.i; q++) { const z = r.run[q]; if (Math.hypot(z[1][0], z[1][1]) * r.h > 0.7 * R) D.circle(z[0][0], z[0][1], R, { stroke: alpha(C.ink, 0.45), w: 1.2 }); } // the only places where the plain test looks
+    const far = k === 'two' && r.exact && (r.off > 0.5 || r.skipped) && (p.i >= (r.first ? r.first.i0 : 1) || o.stage >= 1); if (far) { const e = r.exact; D.line(v.bx, v.by, v.bx + 0.5 * e.n[0], v.by + 0.5 * e.n[1], C.good, 2, [6, 5]); }
+    for (let i = n - 1; i >= 0; i--) { D.circle(x[2 * i], x[2 * i + 1], R, { fill: col(i), stroke: i === 0 && k !== 'many' ? '#111111' : C.ink, w: i === 0 && k !== 'many' ? 2 : 1 }); }
+    if (p.t === 0 && k !== 'many' && v.v > 0) { const a = v.ang * Math.PI / 180, L = BALLS_AIM(v.v), x1 = X(0) + Math.cos(a) * (R * View.s + 2), y1 = Y(0) - Math.sin(a) * (R * View.s + 2), hx = clamp(v.x + L * Math.cos(a), -W / 2 + R, W / 2 - R), hy = clamp(v.y + L * Math.sin(a), -H / 2 + R, H / 2 - R); D.arrowPx(x1, y1, View.X(hx), View.Y(hy), C.handle, 2.4); say(X(0), Y(0) + R * View.s + 15, `${num(v.v, 3)} m/s`, C.ink, 'center'); }
+    if (o.stage >= 1 && o.layers.forces && p.i > 0 && n <= 16) { const top = Math.max(0.5, Balls.quick(r.net.u)); for (let i = 0; i < n; i++) { const a = p.u[2 * i], b = p.u[2 * i + 1], q = Math.hypot(a, b); if (q > 0.02 * top) { const big = n > 2 ? 30 : 56, L = Math.min(big, 8 + big * q / top) + R * View.s; D.arrowPx(X(i), Y(i), X(i) + a / q * L, Y(i) - b / q * L, C.ink, 2, 8); } } }
+    if (lab) { const y = View.Y(-H / 2 - m) + 17, x0 = Math.max(8, View.X(-W / 2 - m)), big = r.big; if (far) { D.linePx(x0, y, x0 + 24, y, C.good, 2, [6, 5]); say(x0 + 32, y, 'where the second ball should go', C['ink-2']); } else if (n > 1) say(x0, y, `${big(p.log.tests)} ${p.log.tests === 1 ? 'test' : 'tests'} so far, and ${big(p.log.hits)} ${p.log.hits === 1 ? 'hit' : 'hits'}`, C['ink-2']); }
+  },
+  _describe(S) {
+    const w = S.w, v = w.v, n = x => said(x), R = Math.round, k = w.kind, step = ` The engine takes ${R(v.rate)} steps each second, and ${R(v.how) ? 'finds the moment of each hit' : 'tests for hits only at the end of each step'}.`, cloth = `${v.mu ? ` The cloth slows every ball by ${n(v.mu * Balls.G)} m/s each second.` : ' Nothing slows the balls between hits.'}`, side = ` A cushion gives back ${n(100 * v.ec)}% of the speed into it.`, both = ` A hit between balls gives back ${n(100 * v.eb)}% of the closing speed.`, cue = `A ${n(v.mc)} kg cue ball rolls at ${n(v.v)} m/s, ${n(v.ang)}° from the long side of a nine-foot table.`;
+    if (k === 'one') return cue + cloth + side + step + ' Where does it go, and when does it stop?';
+    if (k === 'two') return `${cue} Another ball, ${n(v.mo)} kg, is at rest at (${n(v.bx)}, ${n(v.by)}) m.${cloth}${both}${side}${step} Which way does each ball leave?`;
+    if (k === 'rack') { const q = R(v.rows) * (R(v.rows) + 1) / 2; return `${cue} It breaks a rack of ${q} ${q === 1 ? 'ball' : 'balls'}, ${n(v.mo)} kg each, with gaps of ${n(v.gap / 1000)} m.${cloth}${both}${side}${step} How many balls move?`; }
+    return `${R(v.n)} balls roll around one table, at up to ${n(v.v)} m/s.${cloth}${both}${side}${step} How many pairs does the engine test?`;
+  },
+  _now(S) { const p = S.now, b = S.r.big; return `step ${p.i} of ${S.r.N}. The fastest ball moves at ${num(Balls.quick(p.u), 3)} m/s. So far: ${b(p.log.hits)} hits between balls, ${b(p.log.rails)} on cushions${S.r.net.n > 1 ? `, and ${b(p.log.tests)} tests` : ''}.`; },
+  _table(S) { const n0 = S.r.net.n, rate = Math.round(S.w.v.rate), b = S.r.big, list = [...new Set([1, 2, 16, 50, 100, 200, 300, 1000, n0])].sort((a, c) => a - c); return `<table class="gp-table"><caption>Pairs to test, at ${rate} steps each second</caption><thead><tr><th scope="col">Balls</th><th scope="col">Pairs</th><th scope="col">Tests each second</th></tr></thead><tbody>${list.map(n => `<tr${n === n0 ? ' class="on"' : ''}><th scope="row">${b(n)}</th><td>${b(Balls.pairs(n))}</td><td>${b(Balls.pairs(n) * rate)}</td></tr>`).join('')}</tbody></table>${n0 > 2 ? '<p class="small">Next: <a href="#pairs">Fewer Pairs to Test</a> skips most of these.</p>' : ''}`; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, k = S.w.kind, L = r.log, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), cut = v.mu * Balls.G, sp = q => Math.hypot(q[0], q[1]), f = r.first, vec = (a, b) => `(${n(a)}, ${n(b)}) m/s`;
+    const drag = eqRow('|v| = |v| − μ g h', go ? `μ g h = ${n(cut * r.h)} m/s` : '', 'the cloth, at every step, until the ball stops') + eqRow('x = x + v h', '', 'then the move'), side = eqRow('v_x = −e v_x', go ? `e = ${n(v.ec, '1')}` : '', 'at a left or right cushion. The other part stays. At the top and bottom it is v_y');
+    const one = drag + side + eqRow('s = v² / (2 μ g)', go && cut ? `= ${n(v.v ** 2 / (2 * cut))} m` : '', cut ? 'how far it would roll with no cushions' : 'with no drag, it never stops') + eqRow('t = v / (μ g)', go && cut ? `= ${n(v.v / cut)} s` : '', cut ? 'how long that takes' : '');
+    const hit = eqRow('n = (x_2 − x_1) / (2 r)', go && f ? `= (${n(f.n[0], '1')}, ${n(f.n[1], '1')})` : '', 'the line between the centers, when they touch') + eqRow('v_n = (v_2 − v_1) · n', go && f ? `= ${n(f.vn)} m/s` : '', 'minus means they are closing') + eqRow('J = −(1 + e) v_n / (1/m_1 + 1/m_2)', go && f ? `= ${n(f.J)} N·s` : '', 'the push') + eqRow('v_1 = v_1 − J n / m_1', go && f && k === 'two' ? `= ${vec(f.now[0], f.now[1])}` : '', 'the cue ball, or the first ball of the pair') + eqRow('v_2 = v_2 + J n / m_2', go && f && k === 'two' ? `= ${vec(f.now[2], f.now[3])}` : '', 'the other ball');
+    const when = r.s.how ? eqRow('|d + u t| = 2 r', '', 'the moment of a hit. d is from one center to the other, and u is how fast that changes') + eqRow('t = (−b − √(b² − a c)) / a', '', 'a = u · u, b = d · u, and c = d · d − 4 r². It counts if 0 ≤ t < h') : eqRow('|x_2 − x_1| < 2 r', '', 'the test, at the end of each step'), pairs = eqRow('pairs = n (n − 1) / 2', go ? `= ${r.big(r.tests)}` : '', go ? `for ${r.net.n} balls` : 'each pair is tested once');
+    const lost = r.E0 ? (r.E0 - L.cloth - L.ball - L.rail - Balls.energy(r.net, r.run[r.N][1])) / r.E0 : 0, P = Balls.momentum(r.net, r.run[r.N][1]), size = Math.max(1e-9, r.net.m.reduce((a, m, i) => a + m * Math.hypot(r.net.u[2 * i], r.net.u[2 * i + 1]), 0));
+    const end = [[r.end ? 'all at rest after' : 'still rolling after', n(r.T), 's'], ...(r.end ? [] : [['fastest at the end', n(r.speed), 'm/s']])], rows = k === 'one' ? [...end, ['distance rolled', n(r.far), 'm'], ['cushions met', String(L.rails), '']]
+      : k === 'two' ? [...(f && !r.skipped ? [['cue ball after the first hit', n(sp(f.now.slice(0, 2))), 'm/s'], ['second ball after the first hit', n(sp(f.now.slice(2))), 'm/s'], ...(r.apart === null ? [] : [['angle between them', n(r.apart, '1'), '°']]), ...(r.exact ? [['off the true direction', num(r.off < 1e-4 ? 0 : r.off, 3), '°'], ['speed when they meet', n(r.exact.v), 'm/s']] : [])] : [['hit', r.skipped ? 'jumped past' : 'none', '']]), ...end]
+      : [['pairs at each step', r.big(r.tests), ''], ['tests in all', r.big(L.tests), ''], ['hits between balls', r.big(L.hits), ''], ['hits on cushions', r.big(L.rails), ''], ...(r.s.how ? [] : [['hits it never saw, at least', r.big(L.missed), '']]), ...(k === 'rack' ? [['balls that moved', `${r.moved} of ${r.net.n}`, '']] : []), ...end];
+    return { rows, eqs: (k === 'one' ? one : k === 'two' ? when + hit + drag + side : k === 'rack' ? pairs + when + hit + drag + side : pairs + when + hit) + (k === 'rack' || k === 'many' ? this._table(S) : ''),
+      check: checkRow('energy at the start − lost − left, as a part', lost, 1e-9, 'lost to the cloth, the cushions, and the hits') + checkRow('Σ m v − cushions − cloth − start, as a part', Math.hypot(P[0] - L.push[0] - r.P0[0], P[1] - L.push[1] - r.P0[1]) / size, 1e-9, 'hits between balls never change the total') + (k === 'two' && f && !r.skipped && r.exact && r.s.how ? checkRow('off the true direction, in °', r.off, 1e-3, 'against the line worked out with no steps') : '') };
+  },
+  ledger(S) {
+    if (!S.now || !S.ok) return null; const L = S.now.log, z = (label, value, color) => ({ label, value: Math.max(0, value), color });
+    return { title: 'Where the energy goes', groups: [{ name: 'Energy', unit: 'J', items: [z('Moving', Balls.energy(S.r.net, S.now.u), C.ke), z('Lost to the cloth', L.cloth, C.heat), z('Lost to the cushions', L.rail, C.load), ...(S.r.net.n > 1 ? [z('Lost in hits', L.ball, C.mom)] : [])] }] };
+  },
+  series(S) { const p = S.now; if (!p || !S.ok) return []; return [{ label: 'Fastest ball', value: Balls.quick(p.u), color: C.mom, unit: 'm/s' }, ...(S.r.net.n > 2 ? [{ label: 'Hits so far', value: p.log.hits, color: C.load, unit: '', axis: 2 }] : [])]; },
+  _answers(r) { const f = x => +(+x).toPrecision(6), L = r.log, q = r.first; return { state_at_the_end: r.state, run_s: f(r.T), method: Balls.METHODS[r.s.how], balls: r.net.n, pairs_tested_each_step: r.tests, tests_in_all: L.tests, hits_between_balls: L.hits, hits_on_cushions: L.rails, ...(r.s.how ? {} : { hits_the_test_never_saw_at_least: L.missed }), energy_at_the_start_J: f(r.E0), lost_to_cloth_J: f(L.cloth), lost_to_cushions_J: f(L.rail), lost_in_hits_J: f(L.ball), ...(r.far === undefined ? {} : { distance_rolled_m: f(r.far) }), ...(q && !r.skipped ? { first_hit: { n: q.n.map(f), closing_speed_m_s: f(-q.vn), impulse_N_s: f(q.J), cue_ball_after_m_s: q.now.slice(0, 2).map(f), second_ball_after_m_s: q.now.slice(2).map(f), angle_between_deg: r.apart === null ? null : f(r.apart), degrees_off_the_true_direction: r.off === null ? null : f(r.off) } } : {}) }; },
+  hints: [['Follow one ball. When does its direction change?', 'Turn Pairs on to see every test.'], ['The push acts along the line between the centers. Nothing acts across it.', 'Where are the centers when a step ends? Is that where they first touched?'], ['Split the cue ball\'s velocity into a part along n and a part across it.', 'Each of n balls meets n − 1 others, and that counts every pair twice.'], ['With equal masses and a perfect bounce, the two balls leave at 90°.', 'Try twice the steps each second, and compare the second ball\'s direction.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'), list = { ...(BALLS_PICKS[S.w.kind] || {}), ...BALLS_STEP }; d.className = 'bench';
+    d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="bl-kind">How Many Balls</label><select id="bl-kind">${Object.entries(BALLS_KINDS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>`);
+    for (const [k, [t, opts]] of Object.entries(list)) { const all = opts.map(x => (Array.isArray(x) ? x : [x, String(x)])); if (!all.some(x => x[0] === v[k])) all.push([v[k], num(v[k], 3)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="bl-${k}">${t}</label><select id="bl-${k}">${all.map(([x, y]) => `<option value="${x}">${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); const kind = d.querySelector('#bl-kind'); kind.value = S.w.kind; kind.onchange = () => { Racker.mark(); Racker.w = BALLS_STARTS[{ one: 'one', two: 'cut', rack: 'break', many: 'hundred' }[kind.value]][1](); Racker.refresh(); const again = document.getElementById('bl-kind'); if (again) again.focus(); };
+    for (const k of Object.keys(list)) { const s = d.querySelector(`#bl-${k}`); s.value = String(v[k]); s.onchange = () => { Racker.set(k, +s.value); const again = document.getElementById(`bl-${k}`); if (again) again.focus(); }; }
+    kindPanel(Racker, box, 'bl', BALLS_STARTS, BALLS_SHOWN, BALLS_KINDS);
   },
 });
 /* ===== Fewer pairs to test: the solver =====
@@ -5151,8 +5363,140 @@ ${how ? '    P[i].v += a[i] * s.dt;\n    P[i].x += P[i].v * s.dt;' : '    P[i].x
 }
 `;
   },
+  balls(how) {
+    const top = `#include <vector>
+#include <glm/glm.hpp>
+using glm::vec2;
+
+struct Ball {
+  vec2 x, v;
+  float im;      // 1 / mass
+};
+struct Table {
+  vec2 half;     // center to cushion
+  float r;       // radius of a ball
+  float eBall, eRail;
+  float slow;    // mu * g
+};
+
+// the cloth takes speed from every ball
+void drag(std::vector<Ball>& B, float cut) {
+  for (Ball& b : B) {
+    float s = glm::length(b.v);
+    if (s > 0.0f)
+      b.v *= glm::max(0.0f, 1.0f - cut / s);
+  }
+}
+
+// one push, along the line of centers
+void bounce(Ball& a, Ball& b, vec2 n,
+            float e) {
+  float vn = glm::dot(b.v - a.v, n);
+  if (vn >= 0.0f) return;  // moving apart
+  float J = -(1.0f + e) * vn / (a.im + b.im);
+  a.v -= J * a.im * n;
+  b.v += J * b.im * n;
+}
+`;
+    if (!how) return `${top}
+void step(std::vector<Ball>& B,
+          const Table& t, float dt) {
+  drag(B, t.slow * dt);
+  for (Ball& b : B) b.x += b.v * dt;
+
+  // every pair, once
+  for (std::size_t i = 0; i < B.size(); ++i)
+    for (std::size_t j = i + 1;
+         j < B.size(); ++j) {
+      Ball& a = B[i];
+      Ball& b = B[j];
+      vec2 d = b.x - a.x;
+      float L = glm::length(d);
+      float deep = 2.0f * t.r - L;
+      if (deep <= 0.0f) continue;
+      vec2 n = L > 0.0f ? d / L : vec2(1, 0);
+      vec2 fix = n * deep / (a.im + b.im);
+      a.x -= a.im * fix;
+      b.x += b.im * fix;
+      bounce(a, b, n, t.eBall);
+    }
+
+  // the four cushions
+  vec2 in = t.half - t.r;
+  for (Ball& b : B)
+    for (int k = 0; k < 2; ++k) {
+      if (glm::abs(b.x[k]) <= in[k]) continue;
+      b.x[k] = glm::sign(b.x[k]) * in[k];
+      if (b.v[k] * b.x[k] > 0.0f)
+        b.v[k] *= -t.eRail;
+    }
+}
+`;
+    return `${top}
+// when a and b touch, or a big number
+float meet(const Ball& a, const Ball& b,
+           float r) {
+  vec2 d = b.x - a.x, u = b.v - a.v;
+  float B = glm::dot(d, u);
+  if (B >= -1e-6f) return 1e9f;
+  float A = glm::dot(u, u);
+  float C = glm::dot(d, d) - 4.0f * r * r;
+  if (C <= 0.0f) return 0.0f;
+  float q = B * B - A * C;
+  if (q <= 0.0f) return 1e9f;
+  return C / (-B + glm::sqrt(q));
+}
+
+void step(std::vector<Ball>& B,
+          const Table& t, float dt) {
+  drag(B, t.slow * dt);
+  vec2 in = t.half - t.r;
+  int n = int(B.size());
+  int most = 1000 + 100 * n;  // to be safe
+
+  for (int go = 0; go < most; ++go) {
+    // 1. the first hit of any kind
+    float first = dt;
+    int one = -1, two = -1, side = -1;
+    for (int i = 0; i < n; ++i) {
+      for (int k = 0; k < 2; ++k) {
+        float v = B[i].v[k];
+        if (v == 0.0f) continue;
+        float w = glm::sign(v) * in[k];
+        float s = (w - B[i].x[k]) / v;
+        s = glm::max(s, 0.0f);
+        if (s >= first) continue;
+        first = s;
+        one = i; two = -1; side = k;
+      }
+      for (int j = i + 1; j < n; ++j) {
+        float s = meet(B[i], B[j], t.r);
+        if (s >= first) continue;
+        first = s;
+        one = i; two = j;
+      }
+    }
+
+    // 2. move everything to that moment
+    for (Ball& b : B) b.x += b.v * first;
+    dt -= first;
+    if (one < 0) return;  // no more hits
+
+    // 3. answer that one hit
+    Ball& a = B[one];
+    if (two < 0) {
+      a.v[side] *= -t.eRail;
+      continue;
+    }
+    Ball& b = B[two];
+    vec2 l = glm::normalize(b.x - a.x);
+    bounce(a, b, l, t.eBall);
+  }
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'rope' ? this.rope(S.r.s.how) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'hit3' ? this.hit3(S.r.s.edges, S.r.s.one, S.r.s.turn) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'balls' ? this.balls(S.r.s.how) : S.def.id === 'rope' ? this.rope(S.r.s.how) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'hit3' ? this.hit3(S.r.s.edges, S.r.s.one, S.r.s.turn) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -5245,6 +5589,14 @@ const Algo = {
       const r = S.r, { s, net } = r, p = S.now, on = p.i > 0, q = S.def._one(S), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), pbd = s.how === 2, F = pbd && on ? Rope.pulls(r, p.i)[q.k] : 0, top = [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start']], share = 'n is a unit vector from A to B, and w is 1 / m, or 0 for a held point.';
       if (pbd) return { name: 'Fixing the Lengths, in Passes', lines: [...top, [1, 'for each point that can move:', `${net.free} points`], [2, 'v += (g + b * (wind - v) / m) * dt'], [2, 'p = x + v * dt   // as if it were free'], [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`], [2, 'for each pair A, B:', `${net.S.length} pairs`], [3, 'off = length(pB - pA) - rest', on ? `${n(q.next ? Rope.len(q.z, q.next[0]) - q.z.rest : 0)} m left` : ''], [3, 'if off < 0 and not canPush: skip it'], [3, 's = off / (wA + wB)'], [3, 'pA += n * (wA * s)'], [3, 'pB -= n * (wB * s)', on ? `like ${n(F)} N` : ''], [1, 'v = (p - x) / dt', on ? `${n(Rope.quick(p.u))} m/s, fastest` : ''], [1, 'x = p']], after: `${on ? 'The numbers are for the pair that was stretched the most. ' : ''}${share}` };
       return { name: s.how ? 'Springs, With Semi-Implicit Euler' : 'Springs, With Explicit Euler', lines: [...top, [1, 'for each point:', `${net.free} points`], [2, 'F = m * g + b * (wind - v)'], [1, 'for each spring from A to B:', `${net.S.length} springs`], [2, 'd = xB - xA,  L = length(d),  n = d / L', `${n(q.L)} m`], [2, 'stretch = L - rest', `${n(q.L - q.z.rest)} m`], [2, 'if stretch < 0 and not canPush: skip it', q.slack ? 'yes, it is slack' : 'no'], [2, 'parting = dot(vB - vA, n)', `${n(q.apart)} m/s`], [2, 'pull = k * stretch + c * parting', `${n(q.F)} N`], [2, 'F[A] += pull * n,  F[B] -= pull * n'], [1, 'for each point that can move:'], ...(s.how ? [[2, 'v += F / m * dt   // speed first'], [2, 'x += v * dt       // the new speed', on ? `${n(Rope.quick(p.u))} m/s, fastest` : '']] : [[2, 'x += v * dt       // the old speed'], [2, 'v += F / m * dt', on ? `${n(Rope.quick(p.u))} m/s, fastest` : '']]), [0, r.h < r.lim ? '// dt is below the limit for these springs' : '// dt is past the limit for these springs', `limit ${n(r.lim)} s`, r.h >= r.lim]], after: `${on ? 'The numbers are for the spring that was stretched the most. ' : 'The numbers are for the first spring. '}n is a unit vector.` };
+    },
+    balls(S) {
+      const r = S.r, { s, net } = r, p = S.now, k = S.w.kind, on = p.i > 0, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), b = r.big, L = p.log.last, got = !!L, vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, cut = s.mu * Balls.G * s.h, was = on ? r.run[p.i - 1][2] : p.log, now = p.log.hits > was.hits, rail = p.log.rails > was.rails;
+      const top = [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start'], [1, 'for each ball:', `${net.n} ${net.n === 1 ? 'ball' : 'balls'}`], [2, 'speed = max(0, speed - mu * g * dt)', `${n(cut)} m/s less`]], push = d => [[d, 'vn = dot(B.v - A.v, n)', got ? `${n(L.vn)} m/s` : '', now], [d, 'if vn < 0:   // closing'], [d + 1, 'J = -(1 + e) * vn / (A.im + B.im)', got ? `${n(L.J)} N·s` : '', now], [d + 1, 'A.v -= n * J * A.im', '', now], [d + 1, 'B.v += n * J * B.im', '', now]], after = `im is 1 / mass, and n is a unit vector from A to B. ${got ? 'The numbers are from the last hit. ' : ''}`;
+      const wall = [[1, 'for each ball past a cushion:', rail ? 'yes' : ''], [2, 'put it back,  v into it *= -eCushion', '', rail]];
+      if (k === 'one') return s.how ? { name: 'One Ball, With Exact Cushions', lines: [...top, [1, 'left = dt'], [1, 'repeat:'], [2, 't = time to the nearest cushion ahead'], [2, 'if t >= left: stop'], [2, 'x += v * t,  left -= t', '', rail], [2, 'v into the cushion *= -e', `${b(p.log.rails)} so far`, rail], [1, 'x += v * left', `(${n(p.x[0], 'm')}, ${n(p.x[1], 'm')}) m`]], after: 'There are no pairs to test yet.' } : { name: 'One Ball', lines: [...top, [2, 'x += v * dt', `(${n(p.x[0], 'm')}, ${n(p.x[1], 'm')}) m`], ...wall], after: 'There are no pairs to test yet.' };
+      if (s.how) return { name: 'Find the Moment of Each Hit', lines: [...top, [1, 'left = dt'], [1, 'repeat:'], [2, 'for each pair A, B:', `${b(r.tests)} ${r.tests === 1 ? 'pair' : 'pairs'}`], [3, 't = when |d + u * t| = 2 * r'], [2, 'for each ball and cushion:'], [3, 't = when they touch'], [2, 'take the smallest t'], [2, 'if t >= left: stop'], [2, 'x += v * t for every ball,  left -= t', '', now || rail], [2, 'if it is a cushion: v into it *= -eCushion', '', rail], [2, 'if it is a pair:   // n = d / (2 * r)', got ? vec(L.n, '1') : '', now], ...push(3), [1, 'x += v * left for every ball']], after: `${after}d is from A to B, and u is how fast d changes. ${net.n > 2 ? 'After a hit, this scene looks again only at the balls that were in it. The C++ looks again at every pair.' : ''}` };
+      return { name: 'Test Every Pair After Each Step', lines: [...top, [2, 'x += v * dt'], [1, 'for i = 0 to n - 2:', `n = ${net.n}`], [2, 'for j = i + 1 to n - 1:', `${b(r.tests)} ${r.tests === 1 ? 'pair' : 'pairs'}`], [3, 'd = B.x - A.x,  deep = 2 * r - length(d)', got && L.depth !== undefined ? `${n(L.depth)} m` : ''], [3, 'if deep > 0:   // they overlap', on ? (now ? 'yes' : 'no') : ''], [4, 'n = d / length(d)', got ? vec(L.n, '1') : '', now], [4, 'push A and B apart, by inverse mass', '', now], ...push(4), ...wall], after: `${after}A is ball i, and B is ball j. The test looks only at the end of a step, so a fast ball can jump past another.` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -5344,6 +5696,14 @@ const NOTES = [
     sources: [{ title: 'Computer Graphics, lecture 8 (slides, 2012)', url: 'https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/ce70cf21eff2e6e3cdfcd2908e331596_MIT6_837F12_Lec08.pdf', by: 'MIT OpenCourseWare' }] },
   { id: 'position-based', title: 'Fixing the lengths directly', tags: 'position based dynamics pbd verlet constraint projection passes iterations stretch', text: 'Position-based dynamics uses no spring forces. Move every point as if it were free, and then visit each pair and move its two points until their distance is right. The lighter point moves more. Fixing one pair upsets its neighbors, so go around several times. Then take the speed from how far each point moved. There is no pull to overshoot, so long steps are safe. The cost is that the stiffness depends on the passes and the steps. Too few passes make a rope that stretches, mostly under a heavy weight.',
     sources: [{ title: 'Position Based Dynamics (2006)', url: 'https://diglib.eg.org/items/deb0a7a1-2ddf-496f-889a-fe0df1feeb73', by: 'Matthias Müller and others' }] },
+  { id: 'ninety', title: 'Why two balls leave at 90°', tags: 'billiards pool 90 ninety degree rule cut angle elastic equal mass perpendicular tangent line', text: 'The push acts along the line between the two centers. With equal masses and a perfect bounce, the cue ball gives up all of its velocity along that line, and keeps the part across it. So the balls leave at right angles, whatever the aim. A real hit loses a little speed, and then the angle is smaller. With e = 0.94 and an aim that cuts the second ball by 30°, it is 87°. Friction between the balls lowers it a little more. This scene leaves that out.',
+    sources: [{ title: 'TP A.5: The effects of ball inelasticity and friction on the 90° rule', url: 'https://drdavepoolinfo.com/technical_proofs/new/TP_A-5.pdf', by: 'David G. Alciatore' }] },
+  { id: 'billiard-numbers', title: 'Numbers from a real table', tags: 'billiards pool table size ball diameter mass restitution cushion rolling resistance cloth spin', text: 'The table is 2.54 m by 1.27 m inside its cushions, and a ball is 57.15 mm wide with a mass of 0.156 to 0.170 kg. Measured bounces are about 0.92 to 0.98 between balls and 0.6 to 0.9 off a cushion, and rolling drag is about 0.005 to 0.015 times the weight. A real ball also spins. It slides at first and then rolls, and its spin can carry it on, or pull it back, after a hit. The discs here have no spin.',
+    sources: [{ title: 'Pool Physics Property Constants', url: 'https://drdavepoolinfo.com/faq/physics/physical-properties/', by: 'Dr. Dave Pool Info' }, { title: 'Tournament Table and Equipment Specifications', url: 'https://www.cuesight.com/wpa/tournament-table-equipment-specifications/', by: 'World Pool-Billiard Association, copied by CueSight' }] },
+  { id: 'hit-order', title: 'One hit after another', tags: 'event driven time of impact order simultaneous break rack chain chaos sensitive', text: 'The careful method finds the first moment at which any two balls touch, or a ball meets a cushion. It moves everything to that moment, answers that one hit, and looks again. When several hits come at the same moment, one still has to go first, and the order can change the result. Every hit also makes a small change grow, so two breaks that start almost the same soon look different. Do not expect a computer to foretell a real break ball by ball.',
+    sources: [{ title: 'Event-Driven Simulation (Algorithms, 4th Edition)', url: 'https://algs4.cs.princeton.edu/61event/', by: 'Robert Sedgewick and Kevin Wayne' }] },
+  { id: 'all-pairs', title: 'Testing every pair', tags: 'every pair brute force n squared quadratic growth count pairs broad phase', text: 'With n balls there are n (n − 1) / 2 pairs: 1 for two balls, 120 for a full rack and a cue ball, and 4,950 for a hundred. The work grows with the square of n. A quick test for pairs that are far apart makes each test cheaper, but it is still one test for every pair. To do better, the engine has to skip most pairs without looking at them. That is the job of a broad phase.',
+    sources: [{ title: 'Game Programming Patterns: Spatial Partition', url: 'https://www.gameprogrammingpatterns.com/spatial-partition.html', by: 'Robert Nystrom' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
     sources: [{ title: 'Game Programming Patterns: Spatial Partition', url: 'https://www.gameprogrammingpatterns.com/spatial-partition.html', by: 'Robert Nystrom' }] },
 ];
