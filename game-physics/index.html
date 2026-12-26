@@ -585,6 +585,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Resting and Stacking: <code>collision.resolve.simultaneous-resting</code></li>
             <li>Turning in 3-D: <code>math.frames</code> and <code>physics.integration.euler-angular</code></li>
             <li>Boxes That Hit in 3-D: <code>collision.sat.3d-obb</code> and <code>collision.resolve.convex-3d</code></li>
+            <li>Ropes and Cloth From Springs: <code>physics.spring-network</code> and <code>physics.position-based</code></li>
             <li>Fewer Pairs to Test: <code>partition.grid</code> and <code>partition.quadtree</code></li>
           </ul>
         </details>
@@ -595,6 +596,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.8</b> (26 Dec 2026): A fourteenth scene, Ropes and Cloth From Springs. A rope swings, a cloth hangs, and a bug lands on a spider web. You see why stiff springs blow up when the steps are too long, and what an engine gives up when it fixes the lengths directly.</li>
             <li><b>1.7</b> (26 Dec 2026): A thirteenth scene, Boxes That Hit in 3-D. A crate lands on a floor, or two boxes meet in the air. You see every point of contact, the push at each one, and what goes wrong when an engine leaves a step out.</li>
             <li><b>1.6</b> (26 Dec 2026): A twelfth scene, and the first in 3D: Turning in 3-D. A box turns with nothing pushing on it, next to the true motion. You choose how the engine steps its spin, and whether it normalizes its quaternion.</li>
             <li><b>1.5</b> (25 Dec 2026): An eleventh scene, Any Convex Shape. Triangles, boxes, pentagons, hexagons, and ellipses all use the same test: GJK finds whether they touch, and EPA finds how deep.</li>
@@ -630,10 +632,10 @@ const APP = {
   tutor: {
     intro: 'You are the tutor inside "Game Physics Tutorial", an interactive app that shows how game engines move things, find collisions, and answer them. The students are learning to program games.',
     ties: '- Tie every explanation to what the game loop does at each step, and to something visible in the scene. Say which numbers are the engine\'s approximation and which are exact.',
-    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, and the broad phase',
+    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, ropes and cloth from springs, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Rope, Roper, ROPE_STARTS, ROPE_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -1888,6 +1890,7 @@ const SCENES = { // scene id -> [label, other words to find it by]
   stack: ['Resting and Stacking', 'collision response gravity resting contact stack pile crates tower jitter wobble sink topple fall balance solver iterations passes sequential impulses warm starting baumgarte slop mass ratio'],
   turn3: ['Turning in 3-D', 'rotation orientation quaternion normalize matrix spin angular velocity momentum inertia tensor gyroscopic euler tumble flip middle intermediate axis tennis racket dzhanibekov frame world body rigid'],
   hit3: ['Boxes That Hit in 3-D', 'collision detection response separating axis theorem sat obb 15 fifteen axes edge cross product contact manifold clipping impulse friction inertia tensor crate tumble land corner beam plank rigid body gravity rest 3d'],
+  rope: ['Ropes and Cloth From Springs', 'spring network mass damper hooke stiff stability explode blow up chain string bridge fabric flag curtain spider web soft body position based dynamics pbd verlet constraint length stretch shear bend diagonal tension'],
   pairs: ['Fewer Pairs to Test', 'broad phase spatial partition grid quadtree performance optimization'],
 };
 const IN_3D = new Set(['turn3', 'hit3']);
@@ -1895,9 +1898,10 @@ const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']], ['Turning', ['turn3']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
   ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']], ['Hits in 3-D', ['hit3']]]],
+  ['Things That Bend', 'How does it hold together?', [['Springs', ['rope']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Bend and Stretch', ['rope']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -2017,15 +2021,16 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Newton’s Second Law", "ΣF = m a", "The forces on a body add up to its mass times its acceleration. In US units, use slugs for the mass to get pounds-force.", [], "law force mass acceleration"],
     ["Newton’s Third Law", "", "If A pushes on B, B pushes back on A just as hard, the opposite way. The two forces act on different bodies, so they never cancel on one free-body diagram.", [], "action reaction law pair"],
     ["Rigid Body", "", "A body whose size matters and whose shape doesn’t change. It can move and turn at once.", [], "rotation"],
-    ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["steps"], "hooke constant spring"],
-    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["steps"], "vibration oscillation period"],
+    ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["rope", "steps"], "hooke constant spring"],
+    ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["rope"], "damper dashpot ratio critical"],
+    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["rope", "steps"], "vibration oscillation period"],
     ["Frequency and Period", "f and T", "Frequency is the number of swings in a second (Hz), and period is the time for one swing. Each is one over the other, and ω = 2π f.", [], "hertz cycle"],
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
-    ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["steps"], "gravity spring stored elastic"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["rope", "steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["rope", "steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
+    ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["rope", "steps"], "gravity spring stored elastic"],
     ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["bounce", "spin", "grip", "hit3"], "conservation"],
     ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["bounce", "spin", "grip", "stack", "hit3"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
@@ -2033,17 +2038,17 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3", "hit3"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["rope", "steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
     ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack", "hit3"], "inverse static wall"],
     ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["touch", "gap", "fast", "convex", "hit3"], "contact overlap"],
     ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["bounce", "spin", "grip", "stack", "hit3"], "impulse solver"],
     ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["fast"], "collision continuous"],
-    ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["steps"], "forward euler integration"],
-    ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["steps"], "symplectic euler integration"],
+    ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["rope", "steps"], "forward euler integration"],
+    ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["rope", "steps"], "symplectic euler integration"],
     ["Verlet Integration", "", "An integrator that uses the acceleration at both the old and the new place. Halving the step cuts its error to about a quarter.", ["steps"], "velocity verlet leapfrog"],
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
-    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["steps", "turn3"], "blow up explode stiff"],
+    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["rope", "steps", "turn3"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
     ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "overlap"],
     ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "collision normal"],
@@ -2060,9 +2065,11 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
     ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["bounce", "spin", "grip", "stack", "hit3"], "penetration resolution push out"],
-    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["stack", "hit3"], "iteration iterations solver sequential impulses gauss-seidel"],
+    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["rope", "stack", "hit3"], "iteration iterations solver sequential impulses gauss-seidel"],
     ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["stack", "hit3"], "warm start cache memory remember"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["pairs"], "spatial partition pairs"],
+    ["Mass-Spring Net", "", "Points with mass, joined by springs and dampers. Games use one for ropes, cloth, webs, and soft bodies. Stiffer springs, or more and lighter points, need shorter time steps.", ["rope"], "mass-spring system network mesh rope cloth web soft body"],
+    ["Position-Based Dynamics", "", "A way to move ropes and cloth with no springs. Each point moves as if it were free, and then several passes put the points back at the right distances. The speed comes from how far each point moved.", ["rope"], "pbd constraint projection verlet length passes"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["pairs"], "uniform grid hash partition"],
     ["Quadtree", "", "A square or rectangle cut into four, with crowded pieces cut again. It gives small cells where bodies crowd together, and big ones where there are few.", ["pairs"], "partition tree octree"],
   ]],
@@ -3492,6 +3499,213 @@ kindScene({
     kindPanel(Hitter3, box, 'h3', HIT3_STARTS, HIT3_SHOWN, HIT3_KINDS);
   },
 });
+/* ===== Ropes and cloth from springs: the solver =====
+   Points with mass, joined by springs. Each spring pulls when it is too long, and has a damper along it.
+   When it is too short, it goes slack, as a thread does, or it pushes back. The springs that keep a cloth from folding always push back.
+   Three ways to take a step: explicit Euler, semi-implicit Euler, or no springs at all, with every length fixed directly in passes.
+   A rope of n pieces shares out its stiffness as n springs in a row do, so each piece is n times as stiff as the whole rope.
+   Units: m, s, kg, N, N/m. x runs right and y runs up. A point with inverse mass 0 is held in place. */
+const Rope = {
+  G: 9.81, RUN: 6, METHODS: ['Explicit Euler', 'Semi-implicit Euler', 'Fix the lengths directly'],
+  /* the net: where every point starts, which ones are held, and the springs between them */
+  build(w) {
+    const v = w.v, P = [], held = new Set(), links = [], join = (a, b, type) => links.push([a, b, type]), R = Math.round; let load = 0, k = v.k, c = v.c;
+    if (w.kind === 'rope') {
+      const n = R(v.n), q = v.ang * Math.PI / 180, two = R(v.ends) === 2, half = v.span / 2, deep = Math.sqrt(Math.max(0, v.len ** 2 / 4 - half ** 2)); held.add(0); if (two) held.add(n);
+      for (let i = 0; i <= n; i++) { const u = i / n; P.push(two ? [v.span * u - half, -deep * (1 - Math.abs(2 * u - 1))] : [v.len * u * Math.sin(q), -v.len * u * Math.cos(q)]); if (i) join(i - 1, i, 0); }
+      load = two ? R(n / 2) : n; k *= n; c *= n;
+    } else if (w.kind === 'cloth') {
+      const n = R(v.n), id = (i, j) => j * (n + 1) + i, more = R(v.links), hold = R(v.hold), dx = v.wide / n, dy = v.tall / n;
+      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push([v.span * (i / n - 0.5), -dy * j]);
+      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+        if (i < n) join(id(i, j), id(i + 1, j), 0); if (j < n) join(id(i, j), id(i, j + 1), 0);
+        if (more >= 1 && i < n && j < n) { join(id(i, j), id(i + 1, j + 1), 1); join(id(i + 1, j), id(i, j + 1), 1); }
+        if (more >= 2) { if (i < n - 1) join(id(i, j), id(i + 2, j), 2); if (j < n - 1) join(id(i, j), id(i, j + 2), 2); }
+      }
+      held.add(0); if (hold >= 1) held.add(n); if (hold === 2) for (let i = 0; i <= n; i++) held.add(i); load = id(n, n);
+      links.forEach(l => { const [a, b] = l, i = Math.abs(b % (n + 1) - a % (n + 1)), j = Math.floor(b / (n + 1)) - Math.floor(a / (n + 1)); l.push(Math.hypot(i * dx, j * dy)); });
+    } else {
+      const s = R(v.spokes), rings = R(v.rings); P.push([0, 0]);
+      for (let r = 1; r <= rings + 1; r++) for (let i = 0; i < s; i++) { const q = 2 * Math.PI * (i + 0.5) / s, id = 1 + (r - 1) * s + i; P.push([v.rad * r / (rings + 1) * Math.sin(q), v.rad * r / (rings + 1) * Math.cos(q)]); join(r > 1 ? id - s : 0, id, 0); if (r <= rings) join(id, 1 + (r - 1) * s + (i + 1) % s, 1); else held.add(id); }
+      const far = ([a, b]) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); links.forEach(l => l.push(far(l) * (1 - v.tight / 100))); P[0] = [v.px, v.py];
+    }
+    const free = P.length - held.size, mass = P.map((_, i) => (held.has(i) ? 0 : v.m / free + (i === load ? v.mt : 0)));
+    return { P, held, load, mass, free, k, c, air: v.air / free, S: links.map(([a, b, type, rest]) => ({ a, b, type, push: v.push >= 0.5 || type === 2, rest: rest ?? v.len / Math.round(v.n) })) };
+  },
+  /* how hard a spring pulls its two ends together, in newtons. Minus means that it pushes them apart */
+  pull(net, s, x, u) {
+    const a = 2 * s.a, b = 2 * s.b, dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], L = Math.hypot(dx, dy) || 1e-12, nx = dx / L, ny = dy / L, apart = (u[b] - u[a]) * nx + (u[b + 1] - u[a + 1]) * ny; const slack = L < s.rest && !s.push; return { L, nx, ny, apart, slack, F: slack ? 0 : net.k * (L - s.rest) + net.c * apart };
+  },
+  /* the pushes that don't come from springs: gravity, and air that moves with the wind */
+  outside(net, i, u, wind) { return [net.air * (wind - u[2 * i]), -net.mass[i] * this.G - net.air * u[2 * i + 1]]; },
+  /* one step. F gets each spring's pull; with fixed lengths, it is the push that would do the same job */
+  step(net, x, u, s, F) {
+    const n = net.mass.length, X = new Float64Array(x), U = new Float64Array(u);
+    if (s.how < 2) {
+      const f = new Float64Array(2 * n); for (let i = 0; i < n; i++) if (net.mass[i]) { const o = this.outside(net, i, u, s.wind); f[2 * i] = o[0]; f[2 * i + 1] = o[1]; }
+      net.S.forEach((z, j) => { const p = this.pull(net, z, x, u), a = 2 * z.a, b = 2 * z.b; if (F) F[j] = p.F; f[a] += p.F * p.nx; f[a + 1] += p.F * p.ny; f[b] -= p.F * p.nx; f[b + 1] -= p.F * p.ny; });
+      for (let i = 0; i < n; i++) if (net.mass[i]) for (const d of [2 * i, 2 * i + 1]) { U[d] = u[d] + f[d] / net.mass[i] * s.h; X[d] = x[d] + (s.how ? U[d] : u[d]) * s.h; }
+      return [X, U];
+    }
+    for (let i = 0; i < n; i++) if (net.mass[i]) { const o = this.outside(net, i, u, s.wind); for (const d of [0, 1]) { const q = 2 * i + d; U[q] = u[q] + o[d] / net.mass[i] * s.h; X[q] = x[q] + U[q] * s.h; } }
+    if (F) F.fill(0); const im = net.mass.map(m => (m ? 1 / m : 0));
+    for (let k = 0; k < s.passes; k++) for (let j = 0; j < net.S.length; j++) {
+      const z = net.S[j], a = 2 * z.a, b = 2 * z.b, wa = im[z.a], wb = im[z.b]; if (!(wa + wb)) continue; const dx = X[b] - X[a], dy = X[b + 1] - X[a + 1], L = Math.sqrt(dx * dx + dy * dy) || 1e-12; if (L < z.rest && !z.push) continue; const g = (L - z.rest) / (wa + wb) / L;
+      X[a] += wa * g * dx; X[a + 1] += wa * g * dy; X[b] -= wb * g * dx; X[b + 1] -= wb * g * dy; if (F) F[j] += g * L / (s.h * s.h);
+    }
+    for (let q = 0; q < 2 * n; q++) U[q] = (X[q] - x[q]) / s.h; return [X, U];
+  },
+  /* the fastest shake the net can do, in rad/s, found by shaking it over and over. The springs are taken as they lie at the start, at rest, so this leaves out the slower shakes across a tight spring */
+  shake(net) {
+    const n = net.mass.length, D = net.S.map(s => { const d = [0, 1].map(q => net.P[s.b][q] - net.P[s.a][q]), L = Math.hypot(...d) || 1e-12; return [d[0] / L, d[1] / L]; }), root = net.mass.map(m => (m ? 1 / Math.sqrt(m) : 0)); let y = Float64Array.from({ length: 2 * n }, (_, i) => (root[i >> 1] ? Math.sin(1 + 7.3 * i * i) : 0)), top = 0;
+    for (let k = 0; k < 400; k++) { const z = new Float64Array(2 * n); net.S.forEach((s, j) => { const [nx, ny] = D[j], a = s.a, b = s.b, e = net.k * ((y[2 * b] * nx + y[2 * b + 1] * ny) * root[b] - (y[2 * a] * nx + y[2 * a + 1] * ny) * root[a]); z[2 * a] -= e * nx * root[a]; z[2 * a + 1] -= e * ny * root[a]; z[2 * b] += e * nx * root[b]; z[2 * b + 1] += e * ny * root[b]; });
+      const L = Math.sqrt(z.reduce((q, c) => q + c * c, 0)); top = L / Math.sqrt(y.reduce((q, c) => q + c * c, 0)); y = z.map(c => c / L); } return Math.sqrt(top);
+  },
+  /* the longest step that stays steady, for a shake of w rad/s that slows down at the rate d */
+  longest(how, w, d) { const W = w * w; if (how === 1) return (Math.sqrt(d * d + 4 * W) - d) / W; const turn = d * d - 4 * W; return Math.min(d / W, turn >= 0 ? (d - Math.sqrt(turn)) / W : Infinity); },
+  energy(r, x, u) { const { net } = r; let ke = 0, up = 0, sp = 0; net.mass.forEach((m, i) => { ke += m * (u[2 * i] ** 2 + u[2 * i + 1] ** 2) / 2; up += m * this.G * (x[2 * i + 1] - r.x0[2 * i + 1]); }); if (r.s.how < 2) for (const z of net.S) { const e = this.len(z, x) - z.rest; if (e > 0 || z.push) sp += net.k * e * e / 2; } return { ke, up, sp, sum: ke + up + sp }; },
+  len: (z, x) => Math.hypot(x[2 * z.b] - x[2 * z.a], x[2 * z.b + 1] - x[2 * z.a + 1]),
+  /* how much longer than its rest length the most stretched spring is */
+  worst(net, x) { let k = 0, most = -Infinity; net.S.forEach((z, j) => { const e = this.len(z, x) / z.rest - 1; if (e > most) { most = e; k = j; } }); return { k, e: most }; },
+  quick(u) { let q = 0; for (let i = 0; i < u.length; i += 2) q = Math.max(q, Math.hypot(u[i], u[i + 1])); return q; },
+  /* what the held points hold up, from the pulls of the springs on them */
+  grip(net, x, F) { const g = [0, 0]; net.S.forEach((z, j) => { const L = this.len(z, x) || 1e-12, s = (net.mass[z.a] ? 0 : 1) - (net.mass[z.b] ? 0 : 1); g[0] -= s * F[j] * (x[2 * z.b] - x[2 * z.a]) / L; g[1] -= s * F[j] * (x[2 * z.b + 1] - x[2 * z.a + 1]) / L; }); return g; },
+  settings(v) { return { h: 1 / Math.round(v.rate), how: Math.round(v.how), passes: Math.round(v.passes), wind: v.wind }; },
+  solve(w) {
+    const v = w.v, bad = []; if (w.kind === 'rope' && Math.round(v.ends) === 2 && v.span > 1.5 * v.len) bad.push('The two held ends are too far apart for this rope. Bring them closer, or make the rope longer.'); if (bad.length) return { ok: false, bad, w };
+    const net = this.build(w), s = this.settings(v), work = s.how === 2 ? net.S.length * s.passes / s.h : 0, N = Math.round(Math.min(this.RUN, Math.max(1, 3e7 / (work || 1))) / s.h) /* a big net with many passes gets a shorter run, so that the page stays quick */, x0 = Float64Array.from(net.P.flat()), run = [[x0, new Float64Array(x0.length)]], size = w.kind === 'rope' ? v.len : w.kind === 'cloth' ? Math.max(v.wide, v.tall) : 2 * v.rad, r = { ok: true, bad: [], w, net, s, h: s.h, run, x0, size };
+    const M = v.m + v.mt, unit = M * this.G * size, start = this.energy(r, ...run[0]).sum; let blow = 0, gain = 0, blown = 0;
+    for (let i = 1; i <= N; i++) {
+      const [x, u] = run[i - 1], q = this.step(net, x, u, s); run.push(q); for (let j = 0; j < net.mass.length; j++) if (net.mass[j]) blown += net.air * (s.wind - u[2 * j]) * u[2 * j] * s.h;
+      if (i % 4 === 0 || i === N) { let far = 0; for (const c of q[0]) far = Math.max(far, Math.abs(c)); if (!(far < 12 * size)) { blow = i; break; } const E = this.energy(r, ...q).sum - start - Math.max(0, blown); gain = Math.max(gain, E / unit); }
+    }
+    const last = run.length - 1, tail = blow ? [] : run.slice(Math.floor(0.8 * N)).filter((_, i) => i % 8 === 0).concat([run[last]]), give = v.tight ? 1 / (1 - v.tight / 100) - 1 : 0, deep = blow ? Infinity : Math.max(...tail.map(q => this.worst(net, q[0]).e)), speed = blow ? Infinity : Math.max(...tail.map(q => this.quick(q[1]))), most = { rope: 0.1, cloth: 0.15, web: 0.5 }[w.kind], top = this.shake(net), lim = s.how < 2 ? this.longest(s.how, top, net.c / net.k * top * top + v.air / M) : null;
+    const state = blow ? 'blows' : gain > 0.25 ? 'shakes' : deep > most + give ? 'stretches' : speed < 0.03 ? 'still' : 'moves', it = { rope: 'The rope', cloth: 'The cloth', web: 'The web' }[w.kind], pct = `${num(100 * deep, 2)}%`;
+    const say = { blows: `${it} blows up after ${num(blow * s.h, 2)} s. This step is too long for these springs`, shakes: s.how === 2 ? `${it} jumps. Its lengths start out wrong, and fixing them all at once gives it speed` : `${it} shakes harder than it should. The steps are adding energy`, stretches: `${it} stretches too much: up to ${pct}${s.how === 2 ? (w.kind === 'rope' ? '. It needs more passes, or shorter steps' : '. It needs more passes, or its lengths can\'t all be right at once') : '. It needs stiffer springs'}`, still: `${it} comes to rest. Its longest stretch is ${pct}`, moves: `${it} holds together and keeps moving. Its longest stretch is ${pct}` }[state];
+    return Object.assign(r, { N: last, T: last * s.h, warp: Math.min(1, last * s.h / 2), M, state, blow, gain, deep, speed, top, lim, say, warn: state === 'blows' || state === 'shakes' || state === 'stretches' });
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)), [x, u] = r.run[i]; return { t, i, x, u }; },
+  /* the pulls in the step that ended at moment i; at the start, the pulls that begin the first one */
+  pulls(r, i) { const F = new Float64Array(r.net.S.length), [x, u] = r.run[Math.max(0, i - 1)]; this.step(r.net, x, u, r.s, F); return F; },
+};
+const ROPE_KEY = 'gphys:rope', ROPE_KINDS = { rope: 'A rope', cloth: 'A hanging cloth', web: 'A spider web' };
+const ROPE_PUSH = ['push', 'Short springs push back', 0, 1, ''], ROPE_AIR = [['air', 'Air drag, in all', 0, 5, 'N·s/m'], ['wind', 'Wind to the right', -20, 20, 'm/s']], ROPE_HOW = [ROPE_PUSH, ['how', 'Method', 0, 2, ''], ['rate', 'Steps each second', 30, 960, ''], ['passes', 'Passes', 1, 40, '']];
+const ROPE_SHOWN = {
+  rope: [['len', 'Rope: length', 0.5, 10, 'm'], ['m', 'Rope: mass', 0.1, 20, 'kg'], ['mt', 'Weight on it: mass', 0, 100, 'kg'], ['k', 'Stiffness of the whole rope', 10, 50000, 'N/m'], ['c', 'Damping of the whole rope', 0, 50, 'N·s/m'], ['ang', 'Starts at this angle from down', -120, 120, '°'], ['span', 'Two held ends: distance apart', 0.1, 10, 'm'], ...ROPE_AIR],
+  cloth: [['wide', 'Cloth: width', 0.5, 5, 'm'], ['tall', 'Cloth: height', 0.5, 5, 'm'], ['m', 'Cloth: mass', 0.1, 10, 'kg'], ['mt', 'Weight on a low corner: mass', 0, 10, 'kg'], ['k', 'Stiffness of each spring', 10, 5000, 'N/m'], ['c', 'Damping of each spring', 0, 5, 'N·s/m'], ['span', 'Top corners start this far apart', 0.2, 6, 'm'], ...ROPE_AIR],
+  web: [['rad', 'Web: radius', 0.3, 5, 'm'], ['m', 'Web: mass', 0.1, 10, 'kg'], ['mt', 'Weight in the middle: mass', 0, 20, 'kg'], ['k', 'Stiffness of each spring', 10, 10000, 'N/m'], ['c', 'Damping of each spring', 0, 10, 'N·s/m'], ['tight', 'Springs are made shorter by', 0, 40, '%'], ['px', 'Middle starts at x', -3, 3, 'm'], ['py', 'Middle starts at y', -3, 3, 'm'], ...ROPE_AIR],
+};
+const ROPE_FIELDS = { rope: [...ROPE_SHOWN.rope, ['n', 'Pieces', 2, 30, ''], ['ends', 'Held ends', 1, 2, ''], ...ROPE_HOW], cloth: [...ROPE_SHOWN.cloth, ['n', 'Squares on a side', 2, 10, ''], ['links', 'Springs', 0, 2, ''], ['hold', 'Held', 0, 2, ''], ...ROPE_HOW], web: [...ROPE_SHOWN.web, ['spokes', 'Spokes', 5, 16, ''], ['rings', 'Rings', 1, 6, ''], ...ROPE_HOW] };
+const ROPE_ONE = { len: 2, m: 1, mt: 1, k: 500, c: 0.5, ang: 60, span: 1.4, air: 0.3, wind: 0, n: 10, ends: 1, push: 0, how: 1, rate: 480, passes: 20 };
+const ROPE_CLOTH = { wide: 1.6, tall: 1.6, m: 0.5, mt: 0, k: 300, c: 0.05, span: 1.4, air: 1, wind: 0, n: 8, links: 1, hold: 1, push: 0, how: 1, rate: 960, passes: 20 };
+const ROPE_WEB = { rad: 1.2, m: 0.2, mt: 0.5, k: 40, c: 0.2, tight: 10, px: 0, py: 0, air: 0.3, wind: 0, spokes: 10, rings: 4, push: 0, how: 1, rate: 960, passes: 20 };
+const ROPE_STARTS = {
+  swing: ['A rope swings a weight', () => kindState('rope', { ...ROPE_ONE })],
+  stiff: ['Six times as stiff, with the same step', () => kindState('rope', { ...ROPE_ONE, k: 3000 })],
+  fine: ['The stiff rope, with shorter steps', () => kindState('rope', { ...ROPE_ONE, k: 3000, rate: 960 })],
+  pieces: ['Twice the pieces, with the same step', () => kindState('rope', { ...ROPE_ONE, n: 20 })],
+  euler: ['Explicit Euler, with the same rope', () => kindState('rope', { ...ROPE_ONE, how: 0 })],
+  fix: ['No springs: fix the lengths', () => kindState('rope', { ...ROPE_ONE, how: 2, rate: 60, passes: 20 })],
+  heavy: ['A heavy weight, and only 5 passes', () => kindState('rope', { ...ROPE_ONE, how: 2, rate: 60, passes: 5, mt: 20 })],
+  bridge: ['Held at both ends', () => kindState('rope', { ...ROPE_ONE, ends: 2, n: 16, mt: 0.5, rate: 960 })],
+  cloth: ['A cloth hangs from two corners', () => kindState('cloth', { ...ROPE_CLOTH })],
+  loose: ['The same cloth, with no diagonal springs', () => kindState('cloth', { ...ROPE_CLOTH, links: 0, wind: 2 })],
+  bend: ['The same cloth, with bending springs', () => kindState('cloth', { ...ROPE_CLOTH, links: 2 })],
+  rubber: ['The same cloth, but its springs push back', () => kindState('cloth', { ...ROPE_CLOTH, push: 1 })],
+  flag: ['Held by one corner, in the wind', () => kindState('cloth', { ...ROPE_CLOTH, span: 1.6, hold: 0, wind: 4 })],
+  web: ['A bug lands on a web', () => kindState('web', { ...ROPE_WEB })],
+  pluck: ['Pull the web and let go', () => kindState('web', { ...ROPE_WEB, mt: 0, px: 0.3, py: -0.4 })],
+};
+/* ===== Ropes and cloth from springs: the scene ===== */
+const Roper = kindStore(ROPE_KEY, ROPE_STARTS, ROPE_FIELDS, 'swing', 'rope');
+const ROPE_SLACK = { push: ['A Spring That Is Too Short', [[0, 'Goes slack'], [1, 'Pushes back']]] }, ROPE_STEP = { how: ['Method', Rope.METHODS.map((t, i) => [i, t])], rate: ['Steps Each Second', [30, 60, 120, 240, 480, 960]] }, ROPE_PASS = { passes: ['Passes Each Step', [1, 2, 5, 10, 20, 40]] };
+const ROPE_PICKS = {
+  rope: { ends: ['Held', [[1, 'At one end'], [2, 'At both ends']]], n: ['Pieces', [2, 5, 10, 16, 20, 30]] },
+  cloth: { hold: ['Held', [[0, 'By one corner'], [1, 'By two corners'], [2, 'Along the top']]], links: ['Springs', [[0, 'Sides of each square'], [1, 'Sides and diagonals'], [2, 'Sides, diagonals, and bending']]], n: ['Squares on a Side', [2, 4, 6, 8, 10]] },
+  web: { spokes: ['Spokes', [5, 8, 10, 12, 16]], rings: ['Rings', [1, 2, 3, 4, 5, 6]] },
+};
+kindScene({
+  id: 'rope', group: 'Game Physics', topic: 'Springs', title: 'Ropes and cloth from springs', short: 'Ropes and Cloth From Springs', specName: 'spring_net', atlas: ['physics.spring-network', 'physics.position-based'], noGrid: true, tall: true,
+  pad: narrow => ({ l: 24, r: 24, t: narrow ? 104 : 104, b: narrow ? 100 : 88 }),
+  notes: ['spring-net', 'stiff-springs', 'cloth-springs', 'position-based'], store: Roper, solver: Rope, pre: 'rp', starts: ROPE_STARTS, fields: ROPE_FIELDS, kinds: ROPE_KINDS,
+  family: 'a net of point masses in 2D, joined by damped springs, with gravity and air drag, stepped by a game loop with explicit Euler, semi-implicit Euler, or position-based dynamics (lengths fixed directly in passes)', signs: 'x right, y up; a spring pull is plus when it is stretched, and a spring that is too short is slack unless push is 1 or it is a bending spring; the rope\'s angle is from straight down, plus to the right',
+  toolTips: { move: 'Drag the pink ring to change how it starts' },
+  questions: ['Why does a stiff spring need short steps?', 'Why do more pieces need shorter steps?', 'What do the diagonal springs in a cloth do?', 'What do I give up when I fix the lengths directly?'],
+  guess: { rope: 'Before you press Play: will the rope swing, stretch, or blow up?', cloth: 'Before you press Play: will the cloth keep its shape, sag, or blow up?', web: 'Before you press Play: how far will the web sink, and will it hold?' },
+  look: {
+    rope: ['Press Play. Does the rope act like a rope? Watch for red pieces, which are stretched.', 'Try the example called "Six times as stiff, with the same step". What happens?', 'Now take more steps each second. When does it hold?', 'Choose "Fix the lengths directly", with 60 steps each second. What changes when you use fewer passes?'],
+    cloth: ['Press Play. Which springs stretch the most?', 'Try the same cloth with no diagonal springs. What happens to its squares?', 'Now add bending springs. Does the cloth still look like cloth?', 'Drag the pink ring to push the two corners together.'],
+    web: ['Press Play. Which threads carry the bug?', 'Drag the pink ring to pull the middle away, and then let it go.', 'Make the springs less tight. Does the web still hold its shape?', 'Put a heavier weight in the middle. How far does it sink?'],
+  },
+  idea: {
+    rope: 'A game can build a rope out of points with a spring between each pair of neighbors. A stretched spring pulls its two points together, and a damper takes away some of the speed between them. A thread can\'t push, so a spring that is too short goes slack. The trouble is time. A step holds every pull still while the points move. A stiff spring on a light point turns around very quickly, so a long step carries the point too far. The next pull is bigger, and it carries the point too far the other way. Soon the rope blows up. Cutting the rope into more pieces makes each point lighter and each spring stiffer, so it needs shorter steps too. Another way is to use no springs at all. Move every point as if it were free, and then put each pair back at the right distance, one pair after another, in several passes. That never blows up here, but with too few passes the rope stretches. If the lengths start out wrong, fixing them all at once also throws the points.',
+    cloth: 'A cloth is a net of points. Springs along the sides of the squares keep its threads the right length. They don\'t stop a square from leaning over, because a leaning square has the same four sides. Springs across the diagonals do that. Springs that skip a point push back when the cloth folds, so it is harder to fold. Every spring that you add costs time, and it makes the net shake faster, so the net needs shorter steps. The whole weight hangs from the points that are held, so the springs beside them stretch the most. This cloth is flat. It moves up, down, and sideways, but it can\'t swing toward you.',
+    web: 'A web is a net of springs that are all a little too short, so every thread pulls from the start. That pull keeps the web in shape. When a bug lands in the middle, the threads above it stretch and pull harder, and the ones below it pull less. The bug sinks until the pulls add up to its weight. If you pull the middle away and let go, the springs give back what they stored, and the web shakes until the dampers and the air use it up. The outer ends of the spokes never move.',
+  },
+  bounds(S) {
+    const r = S.r, k = 0.62 * r.size, all = [], put = (x, wild) => { for (let i = 0; i < x.length; i += 2) all.push(wild && r.blow ? [clamp(x[i], -2 * k, 2 * k), clamp(x[i + 1], -2.6 * k, 1.2 * k)] : [x[i], x[i + 1]]); }; put(r.x0); if (S.w.kind === 'rope' && Math.round(S.w.v.ends) === 1) all.push([-0.3 * r.size, 0], [0.3 * r.size, -r.size]);
+    for (let i = 1; i <= 24; i++) put(r.run[Math.floor(i * r.N / 24)][0], true); const [[a, b], [c, d]] = around(all), m = 0.07 * r.size; return boxFrame([[a - m, b - m], [c + m, d + m]]);
+  },
+  handles(S) {
+    if (!S.ok || S.t > 0) return []; const w = S.w, v = w.v, more = { start: () => Roper.mark(), end: () => Roper.endDrag() }, at = i => ({ x: S.r.net.P[i][0], y: S.r.net.P[i][1] }), n = Math.round(v.n);
+    if (w.kind === 'web') return [{ id: 'px', ...at(0), ...more, drag: (x, y) => { const L = Math.hypot(x, y), far = 0.9 * v.rad, q = L > far ? far / L : 1; Roper.nudge('px', Units.snap(x * q, 0.01)); Roper.nudge('py', Units.snap(y * q, 0.01)); } }];
+    if (w.kind === 'rope' && Math.round(v.ends) === 1) return [{ id: 'ang', ...at(n), ...more, drag: (x, y) => { if (Math.hypot(x, y) > 0.05 * v.len) Roper.nudge('ang', Math.round(Math.atan2(x, -y) * 180 / Math.PI)); } }];
+    return [{ id: 'span', ...at(n), ...more, drag: x => Roper.nudge('span', Units.snap(Math.min(2 * Math.abs(x), w.kind === 'rope' ? 1.2 * v.len : 1.3 * v.wide), 0.01)) }];
+  },
+  engine(S) { if (!S.ok) return ''; const s = S.r.s; return `${Rope.METHODS[s.how]} · ${Math.round(S.w.v.rate)} steps each second${s.how === 2 ? ` · ${s.passes} ${s.passes === 1 ? 'pass' : 'passes'}` : ''}`; },
+  draw(S, D, o) {
+    if (!S.ok) return; const r = S.r, p = S.now, net = r.net, v = S.w.v, st = o.stage, lab = o.layers.labels, small = View.w < 560, X = i => View.X(clamp(p.x[2 * i], -50 * r.size, 50 * r.size)), Y = i => View.Y(clamp(p.x[2 * i + 1], -50 * r.size, 50 * r.size)), c = D.ctx, most = { rope: 0.03, cloth: 0.08, web: 0.3 }[S.w.kind];
+    const say = (x, y, t, col, al = 'center') => { if (lab) D.textPx(clamp(x, 14 + (al === 'center' ? 3.6 * t.length : 0), View.w - 14 - (al === 'center' ? 3.6 * t.length : 0)), clamp(y, 84, View.h - 22), t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    c.save(); c.lineCap = 'round';
+    for (const z of [...net.S].sort((a, b) => b.type - a.type)) { // gray at the right length, red when it is too long, and blue when it is too short
+      if (z.type === 2 && S.w.kind === 'cloth') continue; const e = Rope.len(z, p.x) / z.rest - 1, big = Math.min(1, Math.abs(e) / most), thin = z.type === 1 && S.w.kind === 'cloth'; c.beginPath(); c.moveTo(X(z.a), Y(z.a)); c.lineTo(X(z.b), Y(z.b)); c.strokeStyle = alpha(C['ink-2'], thin ? 0.35 : 0.8); c.lineWidth = S.w.kind === 'rope' ? 3 : thin ? 1 : 1.8; c.stroke(); if (big > 0.1) { c.strokeStyle = alpha(e > 0 ? C.load : C.react, big * (thin ? 0.7 : 1)); c.stroke(); }
+    } c.restore();
+    const dots = S.w.kind === 'rope' ? 3.6 : 2.2; net.mass.forEach((m, i) => { if (m) { if (i !== net.load || !v.mt) D.dotPx(X(i), Y(i), dots, C.ink); } });
+    for (const i of net.held) { c.save(); c.fillStyle = C.ink; c.fillRect(X(i) - 5, Y(i) - 5, 10, 10); c.restore(); }
+    if (v.mt > 0) { const R = clamp(6 + 4 * Math.sqrt(v.mt), 7, 22); D.dotPx(X(net.load), Y(net.load), R, C.ink); D.dotPx(X(net.load), Y(net.load), R - 1.8, C.mom); if (st >= 1 || p.t === 0) say(X(net.load) + (X(net.load) > View.w - 90 ? -R - 8 : R + 8), Y(net.load) + 2, `${num(v.mt, 3)} kg`, C.ink, X(net.load) > View.w - 90 ? 'right' : 'left'); }
+    if (v.wind && lab) { const d = Math.sign(v.wind), y = View.h - (small ? 38 : 42), x = View.w - 66; D.arrowPx(d > 0 ? x : x + 50, y, d > 0 ? x + 50 : x, y, C.ke, 2.4); D.textPx(x - 8, y, 'wind', { font: FONT.ui(12, 750), align: 'right', color: C.ke, bg: alpha(C.paper, 0.85) }); }
+    if (st >= 1 && p.i > 0) {
+      const z = Rope.worst(net, p.x), s = net.S[z.k], mid = net.mass.reduce((q, _, i) => q + X(i), 0) / net.mass.length, mx = (X(s.a) + X(s.b)) / 2, my = (Y(s.a) + Y(s.b)) / 2; if (z.e > 0.001 && mx > 0 && mx < View.w && my > 70 && my < View.h) { D.dotPx(mx, my, 4, C.load); const right = mx > mid, t = z.e > 10 ? 'over 1000% too long' : `${num(100 * z.e, 2)}% too long`, wide = 7.2 * t.length + 18, out = right ? mx + wide < View.w : mx > wide; say(mx + (right === out ? 14 : -14), my + (r.blow ? -18 : 3), t, C.load, right === out ? 'left' : 'right'); }
+      if (o.layers.forces && !r.blow) { const F = Rope.pulls(r, p.i), W = r.M * Rope.G; for (const i of net.held) { let g = [0, 0]; net.S.forEach((q, j) => { if (q.a !== i && q.b !== i) return; const k = (q.a === i ? 1 : -1) * F[j] / (Rope.len(q, p.x) || 1e-9); g[0] -= k * (p.x[2 * q.b] - p.x[2 * q.a]); g[1] -= k * (p.x[2 * q.b + 1] - p.x[2 * q.a + 1]); }); const f = Math.hypot(...g); if (f > 0.04 * W) { const L = S.w.kind === 'web' ? 12 + 14 * Math.min(1, f / W) : Math.min(56, 12 + 40 * f / W); D.arrowPx(X(i), Y(i), X(i) + g[0] / f * L, Y(i) - g[1] / f * L, C.react, 2.4); if (st >= 3 && net.held.size <= 2 && !small) say(X(i) + g[0] / f * L + (g[0] >= 0 ? 8 : -8), Y(i) - g[1] / f * L - 6, `${num(f, 3)} N`, C.react, g[0] >= 0 ? 'left' : 'right'); } } }
+    }
+    if (lab) { const y = View.h - (small ? 38 : 42); let x = 16; for (const [t, col] of [['too long', C.load], ['too short', C.react]]) { D.dotPx(x + 4, y, 4, col); D.textPx(x + 13, y, t, { font: FONT.ui(12, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) }); x += 13 + 7 * t.length + 18; } }
+  },
+  _describe(S) {
+    const w = S.w, v = w.v, n = (x, u) => said(x, u), R = Math.round, how = R(v.how), air = `${v.wind ? ` The wind blows ${v.wind > 0 ? 'right' : 'left'} at ${n(Math.abs(v.wind))} m/s.` : ''}`, step = ` The engine takes ${R(v.rate)} steps each second. ${how === 2 ? `It uses no springs, and fixes the lengths in ${R(v.passes)} ${R(v.passes) === 1 ? 'pass' : 'passes'}.` : `It uses ${['explicit Euler', 'semi-implicit Euler'][how]}.`}`;
+    if (w.kind === 'rope') return `A rope is ${n(v.len)} m long, and its mass is ${n(v.m)} kg. It is made of ${R(v.n)} pieces${how < 2 ? `, and as a whole it has a stiffness of ${n(v.k)} N/m` : ''}. ${R(v.ends) === 2 ? `Its two ends are held ${n(v.span)} m apart${v.mt ? `, and a ${n(v.mt)} kg weight hangs at its middle` : ''}.` : `One end is held. It starts out straight, ${n(Math.abs(v.ang))}° from straight down${v.mt ? `, with a ${n(v.mt)} kg weight on its free end` : ''}.`}${air}${step} Does the rope hold together?`;
+    if (w.kind === 'cloth') return `A cloth is ${n(v.wide)} m wide and ${n(v.tall)} m high, and its mass is ${n(v.m)} kg. It has ${R(v.n)} squares on a side. It is held ${['by one corner', 'by its two top corners', 'along its top edge'][R(v.hold)]}, and its top corners start ${n(v.span)} m apart.${v.mt ? ` A ${n(v.mt)} kg weight hangs from a low corner.` : ''}${air}${step} Does the cloth keep its shape?`;
+    return `A web has a radius of ${n(v.rad)} m, with ${R(v.spokes)} spokes and ${R(v.rings)} ${R(v.rings) === 1 ? 'ring' : 'rings'}. Its mass is ${n(v.m)} kg.${v.mt ? ` A ${n(v.mt)} kg bug lands in the middle.` : ''}${v.px || v.py ? ` Its middle is pulled ${n(Math.hypot(v.px, v.py))} m away and let go.` : ''}${air}${step} Does the web hold?`;
+  },
+  _ask: () => ({ given: 'The net, the springs or the passes, the mass, the air, and how the engine takes its steps', find: 'Whether the net holds together, how far it stretches, and what the held points hold up', assume: 'Each piece is a point with mass, and pieces pass through each other. Everything moves in a flat plane, and air drag grows with speed' }),
+  _now(S) { const z = Rope.worst(S.r.net, S.now.x); return `step ${S.now.i} of ${S.r.N}. The longest stretch is ${num(100 * z.e, 3)}%, and the fastest point moves at ${num(Rope.quick(S.now.u), 3)} m/s.`; },
+  /* the spring that is stretched the most right now, with its numbers. At the start, the first one */
+  _one(S) { const r = S.r, i = Math.max(0, S.now.i - 1), [x, u] = r.run[i], k = S.now.i ? Rope.worst(r.net, x).k : 0, z = r.net.S[k]; return { z, k, ...Rope.pull(r.net, z, x, u), next: r.run[Math.min(r.N, i + 1)] }; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, { net, s } = r, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), q = this._one(S), pbd = s.how === 2, d = v.air / r.M, wd = net.c / net.k * r.top ** 2 + d, i = S.now.i, F = Rope.pulls(r, i), g = Rope.grip(net, r.run[Math.max(0, i - 1)][0], F), soft = S.w.kind === 'rope', m = net.mass.find((x, j) => x && j !== net.load);
+    const spring = eqRow('e = L − L_0', go ? `= ${n(q.L - q.z.rest)} m` : '', go ? 'for the most stretched spring' : 'how much longer than at rest') + (soft && go ? eqRow('k = n k_{rope}', `= ${n(net.k)} N/m`, 'n springs in a row share the stretch, so each one is n times as stiff') : '') + eqRow('F = k e + c (v_B − v_A) · n', go ? `= ${n(q.F)} N` : '', `the pull on both ends. n points from A to B${S.w.v.push >= 0.5 ? '' : '. F = 0 if e < 0, because the spring is slack'}`) + eqRow('a = (ΣF + m g + b (wind − v)) / m', '', 'for every point. b is its share of the air drag') + (s.how ? eqRow('v = v + a h', '', 'speed first') + eqRow('x = x + v h', '', 'then the place, with the new speed') : eqRow('x = x + v h', '', 'the place, with the old speed') + eqRow('v = v + a h', '', 'then the speed'))
+      + eqRow('ω_{top}', go ? `= ${n(r.top)} rad/s` : '', 'the fastest shake of the net, found from the start') + (s.how ? eqRow('h < (√(d² + 4 ω²) − d) / ω²', go ? `= ${n(r.lim)} s` : '', 'the longest steady step. d = (c/k) ω² + b/m. With no damping it is 2/ω') : eqRow('h < d / ω²', go ? `= ${n(r.lim)} s` : '', 'the longest steady step. d = (c/k) ω² + b/m. With no damping, no step is short enough. Moves across a tight spring have only air to calm them, so they can still grow')) + eqRow('h', go ? `= ${n(r.h)} s` : '', go ? (r.h < r.lim ? `${s.how ? 'short enough' : 'short enough along the springs'}. ${Math.ceil(1 / r.lim)} steps each second would be the fewest` : `too long. It takes about ${Math.ceil(1 / r.lim)} steps each second`) : 'the step you chose');
+    const fix = eqRow('v = v + a h', '', 'gravity and air only') + eqRow('p = x + v h', '', 'where the point would go if it were free') + eqRow('w = 1 / m', go && m ? `= ${n(1 / m)} 1/kg` : '', 'a held point has w = 0') + eqRow('s = (|p_B − p_A| − L_0) / (w_A + w_B)', '', `how much this pair is off, shared by weight${S.w.v.push >= 0.5 ? '' : '. A pair that is too close is left alone'}`) + eqRow('p_A = p_A + w_A s n', '', 'n points from A to B') + eqRow('p_B = p_B − w_B s n', '', 'now this pair is right, and its neighbors are a little off') + eqRow('v = (p − x) / h', '', 'the speed comes from the move, after the last pass') + eqRow('F = Σs / h²', go && i ? `= ${n(F[q.k])} N` : '', 'the pull that would have done the same job');
+    const end = r.blow ? null : Rope.worst(net, r.run[r.N][0]), push = (() => { if (!i) return 0; const [x0, u0] = r.run[i - 1], [, u1] = r.run[i]; let P = 0; net.mass.forEach((mm, j) => { P += mm * (u1[2 * j + 1] - u0[2 * j + 1]) / r.h - (mm ? Rope.outside(net, j, u0, s.wind)[1] : 0); }); return P - g[1]; })(), size = Math.max(1, r.M * Rope.G, ...F.map(Math.abs)), last = r.blow ? null : Rope.grip(net, r.run[r.N][0], Rope.pulls(r, r.N));
+    return { rows: [['at the end', { blows: 'it blew up', shakes: s.how === 2 ? 'fixing its lengths made it jump' : 'the steps add energy', stretches: 'it is stretched too much', still: 'it is at rest', moves: 'it still moves' }[r.state], ''], ...(end ? [['longest stretch at the end', num(100 * end.e, 3), '%'], ['fastest at the end', n(r.speed), 'm/s'], ['weight of everything', n(r.M * Rope.G), 'N'], ['held up by the held points at the end', n(last[1]), 'N']] : []), ['points that can move', String(net.free), ''], [pbd ? 'lengths to fix' : 'springs', String(net.S.length), ''], ...(pbd ? [] : [['steps each second it needs, about', String(Math.ceil(1 / r.lim)), '']])], eqs: pbd ? fix : spring,
+      check: checkRow('Σ m a − weight − air − held up, in N', push / size, 1e-6, 'the pulls inside the net cancel out')
+        + (r.state === 'still' && !v.wind ? checkRow('held up − weight, in N', last[1] - r.M * Rope.G, 0.03 * r.M * Rope.G, 'within 3% of the weight, at the last step') : '') };
+  },
+  ledger(S) {
+    if (!S.now || !S.ok) return null; const e = Rope.energy(S.r, S.now.x, S.now.u), ok = x => (isFinite(x) ? clamp(x, -1e9, 1e9) : 1e9);
+    return { title: 'Energy in the net', groups: [{ name: 'Energy', unit: 'J', items: [{ label: 'Moving', value: ok(e.ke), color: C.ke }, { label: 'Height, from the start', value: ok(e.up), color: C.pe }, ...(S.r.s.how < 2 ? [{ label: 'In the springs', value: ok(e.sp), color: C.load }] : [])] }] };
+  },
+  series(S) { const p = S.now; if (!p || !S.ok) return []; return [{ label: 'Longest stretch', value: Math.min(1e4, 100 * Rope.worst(S.r.net, p.x).e), color: C.load, unit: '%' }, { label: 'Fastest point', value: Math.min(1e5, Rope.quick(p.u)), color: C.mom, unit: 'm/s', axis: 2 }]; },
+  _answers(r, w) { const f = x => +(+x).toPrecision(6), v = w.v; return { state_after_the_run: r.state, run_s: f(r.T), blew_up_at_s: r.blow ? f(r.blow * r.h) : null, longest_stretch_near_the_end_percent: r.blow ? null : f(100 * r.deep), fastest_near_the_end_m_s: r.blow ? null : f(r.speed), weight_N: f(r.M * Rope.G), moving_points: r.net.free, springs: r.net.S.length, short_springs: w.v.push >= 0.5 ? 'push back' : 'go slack, except bending springs', method: Rope.METHODS[r.s.how], steps_per_second: Math.round(v.rate), ...(r.s.how < 2 ? { fastest_shake_rad_s: f(r.top), steps_per_second_needed: Math.ceil(1 / r.lim), stiffness_of_each_spring_N_m: f(r.net.k) } : { passes: r.s.passes }) }; },
+  hints: [['Watch the red pieces. They carry the most.', 'Compare the first two examples.'], ['During one step, the engine holds every pull still. What if the point should have turned around by then?', 'A lighter point and a stiffer spring both turn around sooner.'], ['The fastest shake ω sets the longest step. With no damping, h must be below 2/ω.', 'Four times the stiffness doubles ω.'], ['At rest, the held points hold up the whole weight.', 'With fixed lengths, compare the stretch for 5, 10, and 40 passes.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'), list = { ...ROPE_PICKS[S.w.kind], ...ROPE_SLACK, ...ROPE_STEP, ...(Math.round(v.how) === 2 ? ROPE_PASS : {}) }; d.className = 'bench';
+    d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="rp-kind">What to Build</label><select id="rp-kind">${Object.entries(ROPE_KINDS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>`);
+    for (const [k, [t, opts]] of Object.entries(list)) { const all = opts.map(x => (Array.isArray(x) ? x : [x, String(x)])); if (!all.some(x => x[0] === v[k])) all.push([v[k], num(v[k], 3)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="rp-${k}">${t}</label><select id="rp-${k}">${all.map(([x, y]) => `<option value="${x}">${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); const kind = d.querySelector('#rp-kind'); kind.value = S.w.kind; kind.onchange = () => { Roper.mark(); Roper.w = ROPE_STARTS[{ rope: 'swing', cloth: 'cloth', web: 'web' }[kind.value]][1](); Roper.refresh(); const again = document.getElementById('rp-kind'); if (again) again.focus(); };
+    for (const k of Object.keys(list)) { const s = d.querySelector(`#rp-${k}`); s.value = String(v[k]); s.onchange = () => { Roper.set(k, +s.value); const again = document.getElementById(`rp-${k}`); if (again) again.focus(); }; }
+    const one = S.w.kind === 'rope' ? (Math.round(v.ends) === 1 ? 'span' : 'ang') : '', shown = { [S.w.kind]: ROPE_SHOWN[S.w.kind].filter(f => f[0] !== one && !(Math.round(v.how) === 2 && (f[0] === 'k' || f[0] === 'c'))) }; kindPanel(Roper, box, 'rp', ROPE_STARTS, shown, ROPE_KINDS);
+  },
+});
 /* ===== Fewer pairs to test: the solver =====
    Many discs drift in a room. Which pairs might touch? Every pair, only those that share a grid cell, or only those that share a
    leaf of a quadtree. All three must find the same touching pairs. Units: m, s. Nothing here draws. */
@@ -4848,8 +5062,97 @@ ${turn ? `    o->iI = o->R * D * glm::transpose(o->R);
 }
 `;
   },
+  rope(how) {
+    const top = `#include <vector>
+#include <glm/glm.hpp>
+using glm::vec2;
+
+struct Point {
+  vec2 x, v;
+  float im;      // 1 / mass (held: 0)
+};
+struct Link {
+  int a, b;      // which points
+  float rest;    // length at rest
+  bool push;     // or slack when short
+};
+struct Settings {
+  float dt;
+  vec2 g, wind;
+  float air;     // drag on each point
+${how === 2 ? '  int passes;' : '  float k, c;    // spring, damper'}
+};
+`;
+    if (how === 2) return `${top}
+void step(std::vector<Point>& P,
+          const std::vector<Link>& links,
+          const Settings& s) {
+  // 1. move every point as if it were free
+  std::vector<vec2> old;
+  for (Point& p : P) {
+    old.push_back(p.x);
+    if (p.im == 0.0f) continue;
+    vec2 drag = s.air * (s.wind - p.v);
+    p.v += (s.g + drag * p.im) * s.dt;
+    p.x += p.v * s.dt;
+  }
+
+  // 2. put each pair back at its length
+  for (int i = 0; i < s.passes; ++i)
+    for (const Link& l : links) {
+      Point& a = P[l.a];
+      Point& b = P[l.b];
+      float w = a.im + b.im;
+      vec2 d = b.x - a.x;
+      float L = glm::length(d);
+      if (w == 0.0f || L == 0.0f) continue;
+      if (L < l.rest && !l.push) continue;
+      vec2 fix = d / L * (L - l.rest) / w;
+      a.x += a.im * fix;
+      b.x -= b.im * fix;
+    }
+
+  // 3. the speed comes from the move
+  for (std::size_t i = 0; i < P.size(); ++i)
+    P[i].v = (P[i].x - old[i]) / s.dt;
+}
+`;
+    return `${top}
+void step(std::vector<Point>& P,
+          const std::vector<Link>& links,
+          const Settings& s) {
+  // 1. gravity and air, as accelerations
+  std::vector<vec2> a;
+  for (const Point& p : P)
+    a.push_back(
+        s.g + s.air * (s.wind - p.v) * p.im);
+
+  // 2. every spring pulls on both its ends
+  for (const Link& l : links) {
+    const Point& A = P[l.a];
+    const Point& B = P[l.b];
+    vec2 d = B.x - A.x;
+    float L = glm::length(d);
+    if (L == 0.0f) continue;
+    if (L < l.rest && !l.push) continue;
+    vec2 n = d / L;
+    float parting = glm::dot(B.v - A.v, n);
+    float pull = s.k * (L - l.rest) +
+                 s.c * parting;
+    a[l.a] += n * pull * A.im;
+    a[l.b] -= n * pull * B.im;
+  }
+
+  // 3. ${how ? 'speed first, and then the place' : 'the place, with the old speed'}
+  for (std::size_t i = 0; i < P.size(); ++i) {
+    if (P[i].im == 0.0f) continue;
+${how ? '    P[i].v += a[i] * s.dt;\n    P[i].x += P[i].v * s.dt;' : '    P[i].x += P[i].v * s.dt;\n    P[i].v += a[i] * s.dt;'}
+  }
+}
+`;
+  },
   /* what the scene on screen is running */
-  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'hit3' ? this.hit3(S.r.s.edges, S.r.s.one, S.r.s.turn) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
+  now(S) { return S.def.id === 'touch' ? this.touch(S.w.kind) : S.def.id === 'fast' ? this.fast(S.p.method) : S.def.id === 'spin' ? this.spin(S.w.v.one === 1) : S.def.id === 'grip' ? this.grip(S.w.v.split === 1) : S.def.id === 'rope' ? this.rope(S.r.s.how) : S.def.id === 'stack' ? this.stack(S.w.v.warm >= 0.5) : S.def.id === 'turn3' ? this.turn3(Math.round(S.w.v.how), Math.round(S.w.v.fix) === 1) : S.def.id === 'hit3' ? this.hit3(S.r.s.edges, S.r.s.one, S.r.s.turn) : S.def.id === 'convex' ? this.convex(Math.round(S.w.v.most)) : S.def.id === 'points' ? this.points(S.w.v.clip === 0) : this[S.def.id](S.p); },
 };
 /* ===== The algorithm panel =====
    Every scene opens with its algorithm showing: plain pseudocode, with the scene's own numbers beside the lines, and the branch that
@@ -4937,6 +5240,11 @@ const Algo = {
         ...(s.edges ? [[1, 'if n came from two edges:', on ? (edge ? 'yes' : 'no') : ''], [2, 'one point, halfway between the edges', edge ? `${n(-h.gap)} m deep` : '', edge]] : []), [1, s.edges ? 'else:' : '// one side against the other'], [2, 'cut one side at the 4 edges of the other', on && !edge ? `${h.all} ${h.all === 1 ? 'point' : 'points'}` : '', on && !edge], ...(s.one ? [[2, 'keep only the deepest point   // a mistake', '', on && !edge]] : []),
         [1, s.turn ? 'iI = R * inverse(I) * transpose(R)' : 'iI = inverse(I)   // R left out: a mistake', '', got], [1, 'want = max(push out, -e * vn)   // each point', got ? `${n(c.want)} m/s` : '', got], [1, `repeat ${s.passes} times:   // the passes`, '', got], [2, 'for each point:'], [3, 'jt = jt - vt / Kt   // two parts each', got ? `(${n(c.jt[0], '1')}, ${n(c.jt[1], '1')}) N·s` : '', got], [3, 'if length(jt) > mu * jn: shorten jt to it', got ? (c.slides ? 'yes, it slides' : 'no, it grips') : ''], [3, 'jn = max(0, jn + (want - vn) / Kn)', got ? `${n(c.jn)} N·s` : '', got], [3, 'v += J / m,  w += iI * cross(r, J)', '', got],
         [1, 'x += v * dt'], [1, 'turn q, with L = I * w kept   // Turning in 3-D']], after: `${on ? `The numbers are from the last hit, at step ${k}${got ? ', for its first point' : ''}. ` : ''}half(A) is how far A reaches along u. J is what one visit adds to the push, and A gets the opposite. Pushes carry over from the last step, as in Resting and Stacking.` };
+    },
+    rope(S) {
+      const r = S.r, { s, net } = r, p = S.now, on = p.i > 0, q = S.def._one(S), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), pbd = s.how === 2, F = pbd && on ? Rope.pulls(r, p.i)[q.k] : 0, top = [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start']], share = 'n is a unit vector from A to B, and w is 1 / m, or 0 for a held point.';
+      if (pbd) return { name: 'Fixing the Lengths, in Passes', lines: [...top, [1, 'for each point that can move:', `${net.free} points`], [2, 'v += (g + b * (wind - v) / m) * dt'], [2, 'p = x + v * dt   // as if it were free'], [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`], [2, 'for each pair A, B:', `${net.S.length} pairs`], [3, 'off = length(pB - pA) - rest', on ? `${n(q.next ? Rope.len(q.z, q.next[0]) - q.z.rest : 0)} m left` : ''], [3, 'if off < 0 and not canPush: skip it'], [3, 's = off / (wA + wB)'], [3, 'pA += n * (wA * s)'], [3, 'pB -= n * (wB * s)', on ? `like ${n(F)} N` : ''], [1, 'v = (p - x) / dt', on ? `${n(Rope.quick(p.u))} m/s, fastest` : ''], [1, 'x = p']], after: `${on ? 'The numbers are for the pair that was stretched the most. ' : ''}${share}` };
+      return { name: s.how ? 'Springs, With Semi-Implicit Euler' : 'Springs, With Explicit Euler', lines: [...top, [1, 'for each point:', `${net.free} points`], [2, 'F = m * g + b * (wind - v)'], [1, 'for each spring from A to B:', `${net.S.length} springs`], [2, 'd = xB - xA,  L = length(d),  n = d / L', `${n(q.L)} m`], [2, 'stretch = L - rest', `${n(q.L - q.z.rest)} m`], [2, 'if stretch < 0 and not canPush: skip it', q.slack ? 'yes, it is slack' : 'no'], [2, 'parting = dot(vB - vA, n)', `${n(q.apart)} m/s`], [2, 'pull = k * stretch + c * parting', `${n(q.F)} N`], [2, 'F[A] += pull * n,  F[B] -= pull * n'], [1, 'for each point that can move:'], ...(s.how ? [[2, 'v += F / m * dt   // speed first'], [2, 'x += v * dt       // the new speed', on ? `${n(Rope.quick(p.u))} m/s, fastest` : '']] : [[2, 'x += v * dt       // the old speed'], [2, 'v += F / m * dt', on ? `${n(Rope.quick(p.u))} m/s, fastest` : '']]), [0, r.h < r.lim ? '// dt is below the limit for these springs' : '// dt is past the limit for these springs', `limit ${n(r.lim)} s`, r.h >= r.lim]], after: `${on ? 'The numbers are for the spring that was stretched the most. ' : 'The numbers are for the first spring. '}n is a unit vector.` };
     },
     pairs(S) {
       const p = S.p, r = S.r, near = [[0, 'near(i, j): return |P[i] - P[j]|² <= (2 * r)²']], leaf = (d, how) => [[d, `for each pair (i, j) in the ${how}:`], [d + 1, 'if not seen(i, j) and near(i, j):', `${r.tests} tests`], [d + 2, 'report a touching pair', `${r.touch.length} pairs`]];
@@ -5028,6 +5336,14 @@ const NOTES = [
     sources: [{ title: 'Contact Manifolds (slides, GDC 2007)', url: 'https://box2d.org/files/ErinCatto_ContactManifolds_GDC2007.pdf', by: 'Erin Catto' }] },
   { id: 'world-inertia', title: 'The moment of inertia turns too', tags: 'inertia tensor world inverse rotation matrix impulse spin transform 3d r i r transpose', text: 'A box has three moments of inertia about its own axes, and they never change. A push at a point is given in the world\'s axes, so the engine needs the table in those axes: I_world = R I R^T, where R is how the box is turned now. Work it out again at every step. If you skip this, a hit changes the spin by the wrong amount or about the wrong line, and it can add energy. A cube hides the mistake, because its three moments are equal.',
     sources: [{ title: 'Physics in 3D', url: 'https://gafferongames.com/post/physics_in_3d/', by: 'Glenn Fiedler' }] },
+  { id: 'spring-net', title: 'A net of points and springs', tags: 'mass spring network rope chain web damper hooke pieces stiffness series', text: 'Give each point a share of the mass, and join neighbors with springs. A spring pulls with F = k (L − L_0), and a damper along it takes away speed. A rope of n springs in a row shares its stretch, so each spring must be n times as stiff as the whole rope. Otherwise, a rope cut into more pieces would act softer. The held points hold up the whole weight, so the springs next to them stretch the most.',
+    sources: [{ title: 'Computer Graphics, lecture 8 (slides, 2012)', url: 'https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/ce70cf21eff2e6e3cdfcd2908e331596_MIT6_837F12_Lec08.pdf', by: 'MIT OpenCourseWare' }] },
+  { id: 'stiff-springs', title: 'Why stiff springs blow up', tags: 'stiff stability explode blow up time step limit frequency implicit euler damping', text: 'A net has a fastest shake, ω. Semi-implicit Euler stays steady only while the step h is below 2/ω, and damping lowers that limit. Four times the stiffness doubles ω, and so does a quarter of the mass at each point. Explicit Euler needs damping to be steady at all. The limit here is worked out for small moves from the start, so take it as a guide. Implicit Euler finds the pulls at the end of the step instead. It allows long steps, but it has to solve many equations at once, and it loses energy.',
+    sources: [{ title: 'Large Steps in Cloth Simulation (1998)', url: 'https://www.ri.cmu.edu/publications/large-steps-in-cloth-simulation', by: 'David Baraff and Andrew Witkin' }] },
+  { id: 'cloth-springs', title: 'Three kinds of springs in a cloth', tags: 'cloth fabric structural shear bend flexion diagonal springs grid square', text: 'Springs along the sides of each square keep the threads at their length. A square can still lean over with no change in its sides, so springs across the diagonals resist that. Springs that skip a point resist folding. Real cloth stretches little, leans more easily, and folds very easily, so many engines give each kind its own stiffness. This scene uses one stiffness for all three.',
+    sources: [{ title: 'Computer Graphics, lecture 8 (slides, 2012)', url: 'https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/ce70cf21eff2e6e3cdfcd2908e331596_MIT6_837F12_Lec08.pdf', by: 'MIT OpenCourseWare' }] },
+  { id: 'position-based', title: 'Fixing the lengths directly', tags: 'position based dynamics pbd verlet constraint projection passes iterations stretch', text: 'Position-based dynamics uses no spring forces. Move every point as if it were free, and then visit each pair and move its two points until their distance is right. The lighter point moves more. Fixing one pair upsets its neighbors, so go around several times. Then take the speed from how far each point moved. There is no pull to overshoot, so long steps are safe. The cost is that the stiffness depends on the passes and the steps. Too few passes make a rope that stretches, mostly under a heavy weight.',
+    sources: [{ title: 'Position Based Dynamics (2006)', url: 'https://diglib.eg.org/items/deb0a7a1-2ddf-496f-889a-fe0df1feeb73', by: 'Matthias Müller and others' }] },
   { id: 'partition', title: 'Broad phase', tags: 'grid quadtree partition broad phase pairs cells', text: 'n bodies make n(n − 1)/2 pairs, so testing them all gets slow quickly. A grid or a quadtree sorts bodies by place, and only bodies that share a cell are tested. A grid suits evenly spread bodies of similar size. A quadtree adapts when they crowd together.',
     sources: [{ title: 'Game Programming Patterns: Spatial Partition', url: 'https://www.gameprogrammingpatterns.com/spatial-partition.html', by: 'Robert Nystrom' }] },
 ];
