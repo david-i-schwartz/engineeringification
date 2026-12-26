@@ -6,15 +6,15 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.6.0",
+    "version": "0.6.1",
     "date": "25 Dec 2026",
-    "changes": "The tools are now grouped under tiles, each with its own page, with Find an App above them. A bead logo sits at the left of the bar, and is the Home Screen icon too."
+    "changes": "‹ DIS at the top now shows DIS's own bead logo. New in 0.6.0: the tools are now grouped under tiles, each with its own page, with Find an App above them. A bead logo sits at the left of the bar, and is the Home Screen icon too."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "share": true,
   "parent": {
     "short": "DIS",
-    "url": "https://david-i-schwartz.github.io/web-mobile-apps/"
+    "url": "https://david-i-schwartz.github.io/web-mobile-apps/", "logo": ["#B91C1C", "#BE185D", "#5B4B8A", "#1D4ED8", "#0F766E", "#B45309", "#6D28D9", "#A16207", "#C2410C", "#3D4FB5", "#475569", "#B34A00", "#7C5A1E", "#15803D", "#0E6B6B"]
   },
   "contact": {
     "name": "Dave Schwartz at RIT",

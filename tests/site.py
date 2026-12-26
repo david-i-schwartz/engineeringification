@@ -83,7 +83,7 @@ with sync_playwright() as p:
     ctx, pg, errs = open_page(br, '')
     check(pg.title() == CFG['title'], 'title is ' + CFG['title'])
     P = CFG.get('parent')
-    if P: check(pg.locator('.sitebar .rb-back').count() == 1 and pg.locator('.sitebar .rb-back').get_attribute('href') == P['url'] and P['short'] in pg.locator('.sitebar .rb-back').inner_text(), 'a way back to ' + P['short'])
+    if P: check(pg.locator('.sitebar .rb-back').count() == 1 and pg.locator('.sitebar .rb-back').get_attribute('href') == P['url'] and (P['short'] in pg.locator('.sitebar .rb-back').inner_text() if not P.get('logo') else pg.locator('.sitebar .rb-back .rb-logo').count() == 1 and pg.locator('.sitebar .rb-back').get_attribute('aria-label') == 'Back to ' + P['short']), 'a way back to ' + P['short'])
     for k in ('instructions', 'saves', 'credits'):
         pg.locator(f'.sitebar button[aria-controls="{k}"]').click(); pg.wait_for_timeout(150)
         check(pg.locator('#' + k).is_visible(), f'the bar opens {k}')

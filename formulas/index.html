@@ -264,6 +264,9 @@ header{max-width:760px}body{padding-bottom:28px}
 .find input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #found{margin-top:10px}.found-msg{max-width:760px;margin:8px auto 0;padding:0 16px}
 .app[hidden]{display:none}
+/* 1.21.1: a front page with two logos (the parent site's in ‹, then its own) shrinks both, and drops its own first; a last step leaves ‹ alone */
+#ribbon .two .rb-back{padding:0 4px 0 6px}#ribbon .two .rb-back .rb-logo{height:20px}#ribbon .two .rb-home .rb-logo{height:20px}#ribbon .two.fit1 .rb-logo{height:17px}#ribbon .two.fit2 .rb-logo{height:15px}
+#ribbon .fit4>.rb-back .rb-logo{display:none}#ribbon .fit4>button:not(.rb-share):not(.rb-new){padding:0 2px;font-size:11.5px}
 #fresh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top,0px));z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}#fresh-toast:empty{display:none}
 </style>
 </head>
@@ -329,7 +332,7 @@ header{max-width:760px}body{padding-bottom:28px}
       <p>ENG is Engineeringification, made by Dave Schwartz with Claude.</p>
       <p>Contact: <a class="show" href="https://www.rit.edu/directory/disvks-david-schwartz">Dave Schwartz at RIT</a></p>
       <h3>About This Version</h3>
-      <p><b>ENG 0.6.0</b>, 25 Dec 2026. The tools are now grouped under tiles, each with its own page, with Find an App above them. A bead logo sits at the left of the bar, and is the Home Screen icon too.</p>
+      <p><b>ENG 0.6.1</b>, 25 Dec 2026. ‹ DIS at the top now shows DIS&#39;s own bead logo. New in 0.6.0: the tools are now grouped under tiles, each with its own page, with Find an App above them. A bead logo sits at the left of the bar, and is the Home Screen icon too.</p>
       <p class="sub">Each tool is one HTML file that runs in your browser. Nothing is uploaded unless you turn on an optional AI helper and choose where it sends questions. Code licensed under GPL-3.0.</p>
     </div>
   </section>
@@ -358,16 +361,16 @@ header{max-width:760px}body{padding-bottom:28px}
   bs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('aria-expanded')==='true'?'':b.getAttribute('aria-controls'),true)})});
   function hash(){var k=location.hash.slice(1);if(bs.some(function(b){return b.getAttribute('aria-controls')===k}))show(k,true)}
   window.addEventListener('hashchange',hash);hash();
-  /* 1.20.1: fit the bar to the screen, whatever the phone's font and text size: tighter, then smaller, then without the logo */
+  /* 1.20.1: fit the bar to the screen, whatever the phone's font and text size: tighter, then smaller, then without the logo; 1.21.1: then with ‹ alone */
   var row=document.querySelector('#ribbon .rb-row');
-  function fit(){row.classList.remove('fit1','fit2','fit3');for(var i=1;i<4&&row.lastElementChild&&[].some.call(row.children,function(e){var r=e.getBoundingClientRect();return r.width&&(r.right>document.documentElement.clientWidth-3||r.left<0)});i++)row.classList.add('fit'+i)}
+  function fit(){row.classList.remove('fit1','fit2','fit3','fit4');for(var i=1;i<5&&row.lastElementChild&&[].some.call(row.children,function(e){var r=e.getBoundingClientRect();return r.width&&(r.right>document.documentElement.clientWidth-3||r.left<0)});i++)row.classList.add('fit'+i)}
 
   (function(){
     var b=document.querySelector('#ribbon .rb-new'),on=navigator.standalone===true;try{on=on||matchMedia('(display-mode: standalone)').matches}catch(x){}
     if(!b||!on)return;b.hidden=false;
     function say(t){var e=document.getElementById('fresh-toast');if(!e){e=document.createElement('div');e.id='fresh-toast';e.setAttribute('role','status');document.body.appendChild(e)}
       setTimeout(function(){e.textContent=t},50);clearTimeout(say.t);say.t=setTimeout(function(){e.remove()},5000)}
-    try{if(sessionStorage.getItem('eng:fresh')){sessionStorage.removeItem('eng:fresh');say("ENG is up to date: version 0.6.0.")}}catch(x){}
+    try{if(sessionStorage.getItem('eng:fresh')){sessionStorage.removeItem('eng:fresh');say("ENG is up to date: version 0.6.1.")}}catch(x){}
     b.addEventListener('click',function(){
       if(navigator.onLine===false){say('You’re offline. Connect to the internet, then try again.');return}
       b.disabled=true;
