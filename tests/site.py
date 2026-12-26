@@ -63,7 +63,7 @@ def check_front_links(page):
         if not os.path.isfile(full): bad.append(ref)
     check(not bad, f'{page}: all {n} links to this site go to pages that exist' + (': missing ' + ', '.join(bad[:8]) if bad else ''))
 print('== links on the front page')
-for page in ('index.html', 'install/index.html'):
+for page in ['index.html', 'install/index.html'] + [c['folder'] + '/index.html' for c in CFG.get('categories', [])]:
     if os.path.isfile(os.path.join(SITE, page)): check_front_links(page)
 
 def open_page(br, path, phone=True, js=True, scheme='light'):
@@ -95,6 +95,17 @@ with sync_playwright() as p:
         check(m['display'] == 'standalone' and m['start_url'] == './' and len(m['icons']) == 3, f'{f}: manifest ' + m['name'])
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     pg.screenshot(path=os.path.join(OUT, 'front-page.png')); ctx.close()
+
+    if CFG.get('categories'):
+        print('== the category pages')
+        cats_of = lambda a: [a['category']] if isinstance(a.get('category'), str) else a.get('category') or []
+        for c in CFG['categories']:
+            mine = sorted(a['folder'] for a in CFG['apps'] if c['name'] in cats_of(a))
+            ctx, pg, errs = open_page(br, c['folder'] + '/')
+            got = sorted(h.strip('/').split('/')[-1] for h in pg.eval_on_selector_all('.app', 'els => els.map(e => e.getAttribute("href"))'))
+            check(got == mine and pg.locator('.sitebar .rb-back').get_attribute('href') == '../' and not errs, f"{c['folder']}/: lists its {len(mine)} tool(s), with a way back")
+            ctx.close()
+        check(all(cats_of(a) for a in CFG['apps']), 'every tool has a category')
 
     for f in FOLDERS:
         print(f'== {f}')

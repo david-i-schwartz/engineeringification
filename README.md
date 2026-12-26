@@ -3,10 +3,18 @@ Tools, demos and project pages from the Engineeringification work on digital-eng
 
 Site: https://david-i-schwartz.github.io/engineeringification/
 
+### Formulas
+
+- [`formula-tables/`](https://david-i-schwartz.github.io/engineeringification/formula-tables/): OFT, Open Formula Tables
+
+### Game Physics
+
+- [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
+
+### Mechanics
+
 - [`mechanics-lab/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab/): MOT, Mechanics Overlay Tutorial
 - [`mechanics-lab-engines/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/): MOTE, Mechanics Overlay Tutorial, Engines Edition
-- [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
-- [`formula-tables/`](https://david-i-schwartz.github.io/engineeringification/formula-tables/): OFT, Open Formula Tables
 
 ## How it works
 

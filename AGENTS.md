@@ -13,7 +13,7 @@ It works the same way as the owner's other site, Web & Mobile Apps (`david-i-sch
 - `site.json` lists the tools: which file, which folder, and the name and colour for tools that don't carry a spec. Its top part holds the site's title, tagline and address.
 - `tools/` is the build tool, from Manifest's kit (Manifest was called HTML App Generator until 1.10.2). It needs Node 18 or later and nothing to install. Keep it the same as `tools/` in `web-mobile-apps`.
 - `tests/site.py` checks a built site (Python with Playwright and Chromium).
-- The tool folders (such as `mechanics-lab/`), `index.html` (the front page) and `README.md` are **built**. Never edit them by hand: every build rewrites them.
+- The tool folders (such as `mechanics-lab/`), the category pages (`formulas/`, `physics-for-games/`, `mechanics/`), `index.html` (the front page) and `README.md` are **built**. Never edit them by hand: every build rewrites them.
 - `HOUSE-RULES.md` lists the rules every tool follows. It's the same file as in `web-mobile-apps`. Read it.
 - `LICENSE` is GPL-3.0. Don't change it.
 
@@ -29,8 +29,9 @@ This site is public, and so is this repository. Only finished, shareable materia
 4. **Add it to `site.json`**, inside `"apps"`:
    ```json
    {"file": "src/mechanics-lab.html", "folder": "mechanics-lab", "code": "MOT", "name": "Mechanics Overlay Tutorial",
-    "tagline": "One plain sentence about what it does.", "accent": "#B4532A"}
+    "tagline": "One plain sentence about what it does.", "accent": "#B4532A", "category": "Mechanics"}
    ```
+   - `category`: the front page tile the tool sits under: Formulas, Game Physics, or Mechanics (the names in `"categories"`), or a list. The first name is where the tool's ‹ button goes; any others also list it. A tool with no category lands under More Apps. A new category needs a `name`, `folder`, `accent`, and `blurb`, in A to Z order. The bead logo (ENG) and the Home Screen icon take their colours from the categories.
    - `ribbon` and `share` (Manifest 1.18): the build puts one bar at the top of every page, with the way back and Share, so leave both out for most tools. `"ribbon": false` is only for a tool that fills the screen and hasn't left 53 px at the top for the bar; take it out once it has. `"share": false` leaves out Share. Never put the bar in the tool's own file.
    - `code`: 2 to 6 capital letters or digits. It's drawn as beads on the Home Screen icon.
    - `accent`: the tool's main colour. If you leave it out, the build uses the page's `--accent` colour, or teal.
