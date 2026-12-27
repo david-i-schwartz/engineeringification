@@ -6,9 +6,9 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.6.1",
-    "date": "25 Dec 2026",
-    "changes": "‹ DIS at the top now shows DIS's own bead logo. New in 0.6.0: the tools are now grouped under tiles, each with its own page, with Find an App above them. A bead logo sits at the left of the bar, and is the Home Screen icon too."
+    "version": "0.7.0",
+    "date": "27 Dec 2026",
+    "changes": "Instructions, Saves, Credits, and Share in the bar each have an icon now. New in 0.6.1: ‹ DIS at the top now shows DIS's own bead logo."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "share": true,
