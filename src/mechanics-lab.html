@@ -495,6 +495,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.38</b> (27 Dec 2026): Fixes from a full check of version 1.37. In Build Your Own, very stiff springs and bumpers now move correctly, and the Engines Edition says so when a spring is too stiff for an engine. Speed arrows on hanging blocks point along the motion with every engine, and speeds no longer land on another block. Beside an engine, the page says what its numbers average, and explains tipping, MuJoCo's rope tension, and how each engine bounces. Two-Cable Support gives its angles to two decimals, so your answer matches the solution. Some right answers were marked with a ✗ (in Off-Center Hits, Central Force Motion, Levers on Springs, and Floating and Bobbing), and labels sat on lines in seven scenes. Both are fixed.</li>
             <li><b>1.37</b> (26 Dec 2026): Six new scenes, with 54 examples, on loads in beams, cables, and plates: cables whose load grows, curves, or sits on one part; the pull, shear, bending, and torque inside beams that turn corners or curve in 3D; beams joined by a pin; two materials that share a load between walls, in a tube, in a tightened bolt, or in a shaft, with heat; pressure that changes both ways across a plate, and footings that lift; and gates that curve under the water. Two new glossary words. In four older scenes (the truss bridge, two-cart collision, two-cable support, and ballistic pendulum), labels no longer cover lines or each other.</li>
             <li><b>1.36</b> (26 Dec 2026): Twelve new scenes, with 110 examples, in three groups. More shapes and solids: solids turned from a curve, eggs, hollows, and layered balls; second moments moved to any point and turned; and the inertia a game engine needs for its colliders. Streams, explosions, and fading forces: pushes that die away, streams that push (sand, balls, light, and thin air), pile drivers and heavy wheels, sprinklers, tanks, and canals, and glancing hits and break-ups. Machines at rest: blocks, tackles, and pulleys that rub; beams and rods that lean in odd places; round bottoms that rock; and elastic bands and slingshots. Two new glossary words.</li>
             <li><b>1.35</b> (26 Dec 2026): Gravity and orbits: five new scenes, with 46 examples. Orbits Around Any Planet or Moon: launch, throw, or drop something, find its speed at any height, or weigh a planet by its moon. Changing Orbits: two burns to a new orbit, one push that bends the path, and how to catch a station ahead of you. Two That Pull Each Other: two lead balls that fall together, the Earth and the Moon, and worlds that crash or part. The Pull of Small Things: the pull of up to three balls, how the Earth was weighed, and the calm spot between two worlds. Rings, Flat Worlds, and Tunnels: fall through a ring, a flat world, or a tunnel through a planet that may be hollow. Four new glossary words.</li>
@@ -529,7 +530,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li><b>1.7</b> (22 Dec 2026): Build a beam. Place supports, point loads, spread loads, and couples on a beam. The Lab solver finds the support forces and draws the shear and bending moment diagrams, with the largest values marked and a cut you can slide along the beam. Eight examples.</li>
             <li><b>1.6</b> (22 Dec 2026): Build a truss. Place joints, join them with members, add supports and loads, and the Lab solver finds every member force and support force, marks tension, compression, and zero-force members, and says why when a truss can move or has too many members to solve by equilibrium alone. Eight examples.</li>
             <li><b>1.5</b> (22 Dec 2026): Curves and flight. A second Build mode puts one ball on a path you make from straight and curved pieces: loops, domes, hills, pendulums, and beads on wires. It finds the normal force or tension all the way, shows where the ball leaves the path, and follows it through the air to where it lands. Graphs of speed, position, acceleration, and force against time, in both Build modes.</li>
-            <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Standard edition, with only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 13 MB.</li>
+            <li><b>1.4</b> (22 Dec 2026): Physics engines. In the Engines edition, Build mode can run on MuJoCo or Rapier in place of the Lab solver, and shows each engine beside the exact solution. This is the Standard edition, with only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/">Engines edition</a> is about 16 MB.</li>
             <li><b>1.3</b> (22 Dec 2026): Build your own. Place blocks, tracks, pulleys, ropes, and springs, and one shared solver finds the forces and the motion. It starts with straight-line problems, and ten examples to change.</li>
             <li><b>1.2</b> (22 Dec 2026): checks on the AI. Bring a problem shows your original beside its reading, says where each value came from, and asks you to check anything it assumed or worked out. A value the scene can't show is now a warning; it used to be changed without a word. The tutor's numbers are checked against the solver. Reset now keeps the cable angles of a problem you brought.</li>
             <li><b>1.1</b> (22 Dec 2026): a new Dynamics scene, Slider into springs: friction, springs side by side, and the trip back. Bring a problem can use it too.</li>
@@ -596,7 +597,7 @@ const APP = {
       good: ['Exact: it solves the textbook equations, so its numbers are the answers.', 'Both friction values, μs for holding and μk for sliding.', 'Every part Build has, and every scene in the app.'],
       limits: ['Only the ideal textbook models: blocks don\'t tip, and ropes don\'t stretch.'] },
     scene: 'build', name: 'Blocks, Ropes, and Springs', where: 'Forces in Motion', // the scene the outside engines can run
-    none: 'This is the Standard edition, which has only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/" rel="noopener">Engines Edition</a> adds MuJoCo, Rapier, and Box2D, and is about 13 MB.',
+    none: 'This is the Standard edition, which has only the built-in solver. The <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/" rel="noopener">Engines Edition</a> adds MuJoCo, Rapier, and Box2D, and is about 16 MB.',
     want: () => Bench.engine, pick: id => Engines.pick(id),
   },
   tutor: {
@@ -1072,7 +1073,7 @@ const D = {
   anglePx(cx, cy, r, a0, a1, color, label) { // angles in screen radians (y down)
     const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath();
     c.arc(cx, cy, r, a0, a1, a1 < a0); c.stroke(); c.restore();
-    if (label) { const am = (a0 + a1) / 2; this.mathLabelPx(cx + Math.cos(am) * (r + 13), cy + Math.sin(am) * (r + 13), label, { color, align: 'center', size: 14, bg: false }); }
+    if (label) { const am = (a0 + a1) / 2, far = r + Math.max(13, 5 + Math.abs(Math.cos(am)) * label.length * 4.2 + Math.abs(Math.sin(am)) * 8); /* clear of the arc, however long the name is */ this.mathLabelPx(cx + Math.cos(am) * far, cy + Math.sin(am) * far, label, { color, align: 'center', size: 14, bg: false }); }
   },
   handle(x, y, state) {
     const X = View.X(x), Y = View.Y(y), c = this.ctx;
@@ -1722,8 +1723,8 @@ defineScenario({
       D.linePx(X - R - 14, Y, X + R + 14, Y, alpha(C.ink, 0.35), 1, [3, 3]);
       const showAng = o.stage >= 1 || o.layers.labels;
       if (showAng) {
-        const lab1 = o.stage >= 3 ? `θ_1 = ${(r.th1 / DEG).toFixed(1)}°` : o.stage >= 1 ? 'θ_1' : `${(r.th1 / DEG).toFixed(0)}°`;
-        const lab2 = o.stage >= 3 ? `θ_2 = ${(r.th2 / DEG).toFixed(1)}°` : o.stage >= 1 ? 'θ_2' : `${(r.th2 / DEG).toFixed(0)}°`;
+        const lab1 = o.stage >= 3 ? `θ_1 = ${(r.th1 / DEG).toFixed(2)}°` : o.stage >= 1 ? 'θ_1' : `${(r.th1 / DEG).toFixed(2)}°`;
+        const lab2 = o.stage >= 3 ? `θ_2 = ${(r.th2 / DEG).toFixed(2)}°` : o.stage >= 1 ? 'θ_2' : `${(r.th2 / DEG).toFixed(2)}°`;
         D.anglePx(X, Y, R, Math.PI, Math.PI + r.th1, C['ink-2'], null);
         D.mathLabelPx(X - R - 18, Y - 16, lab1, { color: C['ink-2'], align: 'right', size: 14 });
         D.anglePx(X, Y, R, -r.th2, 0, C['ink-2'], null);
@@ -1773,7 +1774,7 @@ defineScenario({
   },
   statement(S) {
     const r = S.r;
-    const t1 = (r.th1 / DEG).toFixed(0), t2 = (r.th2 / DEG).toFixed(0);
+    const t1 = (r.th1 / DEG).toFixed(2), t2 = (r.th2 / DEG).toFixed(2); /* the solution uses these angles, so a rounder number here would give a different answer */
     return {
       text: `A ${given('m', S.p.m + '-kg')} traffic signal hangs from a knot at C, held by cable AC at ${given('K', t1 + '°')} and cable BC at ${given('K', t2 + '°')} above the horizontal. Determine the tension in each cable.`,
       plain: `A ${S.p.m}-kg traffic signal hangs from a knot at C, held by cable AC at ${t1}° and cable BC at ${t2}° above the horizontal. Determine the tension in each cable.`,
@@ -1799,7 +1800,7 @@ defineScenario({
     }
     const fx = `(−${num(r.T1, 4, 'N')})(${fixed(Math.cos(r.th1), 3)}) + (${num(r.T2, 4, 'N')})(${fixed(Math.cos(r.th2), 3)}) = ${num(r.rx, 3)}`;
     const fy = `(${num(r.T1, 4, 'N')})(${fixed(Math.sin(r.th1), 3)}) + (${num(r.T2, 4, 'N')})(${fixed(Math.sin(r.th2), 3)}) − ${num(r.W, 4, 'N')} = ${num(r.ry, 3)}`;
-    return `${resRows([['θ_1', fixed(r.th1 / DEG, 1), '°'], ['θ_2', fixed(r.th2 / DEG, 1), '°'], ['W = mg', num(r.W, 4), 'N'], ['T_1', num(r.T1, 4), 'N'], ['T_2', num(r.T2, 4), 'N']])}
+    return `${resRows([['θ_1', fixed(r.th1 / DEG, 2), '°'], ['θ_2', fixed(r.th2 / DEG, 2), '°'], ['W = mg', num(r.W, 4), 'N'], ['T_1', num(r.T1, 4), 'N'], ['T_2', num(r.T2, 4), 'N']])}
       <div class="eqs" style="margin-top:10px">${eqRow('ΣF_x', okTag(r.rx, 1e-6 * r.W), fx, Math.abs(r.rx) < 1e-6 * r.W)}${eqRow('ΣF_y', okTag(r.ry, 1e-6 * r.W), fy, Math.abs(r.ry) < 1e-6 * r.W)}</div>`;
   },
   ledger(S) {
@@ -3602,8 +3603,9 @@ defineScenario({
    A world is plain data: tracks, blocks, pulleys, anchors, ropes, and springs. Every block moves along one straight
    line, so its state is one coordinate q and one speed v. Ropes and block-to-block contacts are one-way constraints
    (a rope only pulls, a contact only pushes). Friction is Coulomb, with separate static and kinetic values.
-   Between events the motion is a linear system, stepped with RK4 (exact when the forces are constant). Events
-   (stop, slip, taut, slack, touch) are located by bisection. Nothing here draws or touches the page. */
+   Between events the motion is a linear system, so each step is exact: a power series that is summed until its terms
+   vanish. Stiff springs get shorter steps, so that no event is stepped over. Events (stop, slip, taut, slack, touch)
+   are located by bisection. Nothing here draws or touches the page. */
 const BLK = 0.3, PR = 0.2, MPR = 0.16; // half-width of a block, pulley radius, moving-pulley radius
 const Lab = {
   rank(rows, tol = 1e-9) { // indices of an independent subset, first come first kept
@@ -3805,11 +3807,31 @@ const Lab = {
     for (const k of sys.K) { const x = this.stretch(sys, k, st.q); if (!k.loose || x < 0) SE += 0.5 * k.k * x * x; }
     return { KE, PE, SE, heat: st.heat, lost: st.lost, work: st.work, total: KE + PE + SE + st.heat + st.lost - st.work };
   },
-  rk4(sys, md, q, v, h) {
-    const f = x => this.accel(sys, md, x).a, ad = (x, y, s) => x.map((c, i) => c + s * y[i]);
-    const a1 = f(q), v2 = ad(v, a1, h / 2), a2 = f(ad(q, v, h / 2)), v3 = ad(v, a2, h / 2), a3 = f(ad(q, v2, h / 2)), v4 = ad(v, a3, h), a4 = f(ad(q, v3, h));
-    return { q: q.map((c, i) => c + h / 6 * (v[i] + 2 * v2[i] + 2 * v3[i] + v4[i])), v: v.map((c, i) => c + h / 6 * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i])) };
+  /* How the acceleration changes with position while one mode holds: a = a(q) + A (x - q). Null when no spring acts. */
+  rate(sys, md) {
+    if (md.A !== undefined) return md.A;
+    if (!md.on.some(Boolean)) return md.A = null;
+    const n = sys.n, cols = [];
+    for (let j = 0; j < n; j++) {
+      const a = new Array(n).fill(0); sys.K.forEach((k, s) => { if (md.on[s] && k.J[j]) for (let i = 0; i < n; i++) a[i] -= md.inv[i] * k.k * k.J[j] * k.J[i]; });
+      if (md.rows.length) { const z = this.gauss(md.G, md.rows.map(r => -this.dot(r, a))); md.rows.forEach((r, k) => { for (let i = 0; i < n; i++) a[i] += md.inv[i] * r[i] * z[k]; }); }
+      cols.push(a);
+    }
+    return md.A = cols[0].map((c, i) => cols.map(z => z[i]));
   },
+  /* The exact motion for a time h while one mode holds. With b = A v and so on, q and v are the Taylor series of a linear system. */
+  move(sys, md, q, v, h) {
+    const n = sys.n, A = this.rate(sys, md); let x = v, y = this.accel(sys, md, q).a, c = 1; const Q = q.slice(), V = v.slice(), top = Math.max(1e-300, ...v.map(Math.abs), ...y.map(a => Math.abs(a) * h));
+    for (let k = 1; k < 60; k += 2) { // x and y are the kth and (k+1)th derivatives of q; c = h^(k-1) / (k-1)!
+      const c1 = c * h / k, c2 = c1 * h / (k + 1); let big = 0;
+      for (let i = 0; i < n; i++) { Q[i] += c1 * x[i] + c2 * y[i]; const d = (k > 1 ? c * x[i] : 0) + c1 * y[i]; V[i] += d; big = Math.max(big, Math.abs(d)); }
+      if (!A || (k > 1 && big < 1e-17 * top)) break;
+      x = A.map(r => this.dot(r, x)); y = A.map(r => this.dot(r, y)); c = c2;
+    }
+    return { q: Q, v: V };
+  },
+  /* The fastest any spring here could shake its blocks, in radians per second (never too low). */
+  shake(sys) { return Math.sqrt(sys.K.reduce((s, k) => s + k.k * k.J.reduce((t, x, i) => t + x * x / sys.B[i].m, 0), 0)); },
   /* What went wrong with a trial step: the reasons this mode stopped being valid. */
   breaks(sys, md, s) {
     const out = [], { z } = this.accel(sys, md, s.q), sc = Math.max(...sys.B.map(b => b.W));
@@ -3838,14 +3860,20 @@ const Lab = {
     return true;
   },
   step(sys, st, h) {
+    if (sys.fast === undefined) sys.fast = this.shake(sys);
+    const n = Math.max(1, Math.ceil(h * sys.fast)); let note = null; // a stiff spring gets shorter steps: at most one radian of its swing in each
+    for (let i = 0; i < n && !st.end; i++) { this.advance(sys, st, h / n); note = st.note || note; }
+    st.note = note; return st;
+  },
+  advance(sys, st, h) {
     let left = h, tiny = 0; st.note = null;
     for (let it = 0; it < 60 && left > 1e-15 && !st.end; it++) {
       this.impact(sys, st);
       const md = this.same(sys, st) || this.mode(sys, st.q, st.v), t0 = left; st.md = md;
-      let s = this.rk4(sys, md, st.q, st.v, left), why = this.breaks(sys, md, s), dt = left;
+      let s = this.move(sys, md, st.q, st.v, left), why = this.breaks(sys, md, s), dt = left;
       if (why.length && tiny < 6) {
-        let a = 0, b = left; for (let k = 0; k < 60 && b - a > 1e-15; k++) { const c = (a + b) / 2, sc = this.rk4(sys, md, st.q, st.v, c); if (this.breaks(sys, md, sc).length) b = c; else a = c; }
-        dt = b; s = this.rk4(sys, md, st.q, st.v, b); why = this.breaks(sys, md, s); st.md = null; if (b < 1e-12) tiny++;
+        let a = 0, b = left; for (let k = 0; k < 60 && b - a > 1e-15; k++) { const c = (a + b) / 2, sc = this.move(sys, md, st.q, st.v, c); if (this.breaks(sys, md, sc).length) b = c; else a = c; }
+        dt = b; s = this.move(sys, md, st.q, st.v, b); why = this.breaks(sys, md, s); st.md = null; if (b < 1e-12) tiny++;
       }
       for (let i = 0; i < sys.n; i++) { const dq = s.q[i] - st.q[i], B = sys.B[i]; st.heat += md.slide[i] * B.muk * B.N * dq; st.work += B.F * dq; }
       for (const o of why) { if (o.why === 'hit') { const c = sys.C[o.j]; c.g0 -= this.gap(c, s.q, sys.q0); } if (o.why === 'rest') s.v[o.i] = 0; if (o.why === 'meet' && !st.end) st.end = { meet: [o.m.a, o.m.b], plank: !!o.m.plank }; if (o.why === 'end') { st.end = { id: sys.B[o.i].id, lo: !!o.lo, hang: !sys.B[o.i].t, v: s.v[o.i] }; } }
@@ -3870,16 +3898,20 @@ const EnginePrep = { // geometry both adapters share
   tracks(w) { return w.tracks.map(t => { const { u, n } = Lab.dir(t); return { id: t.id, c: [t.x + u[0] * t.len / 2 - n[0] * 0.06, t.y + u[1] * t.len / 2 - n[1] * 0.06], hx: t.len / 2, hy: 0.06, ang: t.ang, mu: t.muk, two: t.mus !== t.muk }; }); },
   springs(w) { return w.springs.map(s => { const f = [s.a, s.b].map(id => Lab.part(w, id)), c = f.map(z => z.kind === 'blocks' ? Lab.pos(w, z.p) : Lab.spot(w, z.p)), d = [c[1][0] - c[0][0], c[1][1] - c[0][1]], L = Math.hypot(...d) || 1, u = [d[0] / L, d[1] / L];
     return { id: s.id, k: s.k, L0: s.L0, loose: !!s.loose, ends: f.map((z, i) => z.kind === 'blocks' ? { block: z.p.id, off: [u[0] * BLK * (i ? -1 : 1), u[1] * BLK * (i ? -1 : 1)] } : { at: c[i] }) }; }); },
-  notes(w, one) { const n = []; if (w.tracks.some(t => t.mus !== t.muk && w.blocks.some(b => b.on === t.id))) n.push(`${one} takes one friction value for each surface, so it uses μk for both holding and sliding.`); return n; },
+  /* A stiff spring needs steps shorter than 1 ms: ten or more for each radian of its swing. */
+  parts(w) { return Math.max(1, Math.ceil(0.01 * Lab.shake(Lab.compile(w)) - 1e-9)); },
+  stiff(w, one) { return this.parts(w) > 40 ? [`A spring here is too stiff for ${one}: its steps would have to be too short to run live.`] : []; },
+  meet(w) { return w.blocks.some((a, i) => a.on && w.blocks.some((b, j) => j > i && b.on === a.on)); }, // blocks that could collide
+  notes(w, one) { const n = [], k = this.parts(w); if (k > 1) n.push(`A spring here is stiff, so ${one} takes ${k} short steps in each millisecond.`); if (w.tracks.some(t => t.mus !== t.muk && w.blocks.some(b => b.on === t.id))) n.push(`${one} takes one friction value for each surface, so it uses μk for both holding and sliding.`); return n; },
 };
 const EngineAdapters = {
   mujoco: {
     name: 'MuJoCo', version: '4.2.0', by: 'Google DeepMind', method: 'joint coordinates · soft contacts · RK4 · h = 1 ms',
     kind: 'Research engine, made for robots', size: 'About 11 MB of this file',
-    good: ['Ropes over pulleys, moving pulleys included, and it reports the rope tension.', 'Springs and swinging loads: it keeps energy almost exactly.', 'The closest of the three to the exact answer when nothing collides.'],
-    limits: ['No bounce setting, so blocks that collide don\'t rebound.', 'One friction value for each surface, so holding and sliding use μk.', 'Its contacts are slightly soft, and it takes about a second to start.'],
-    check() { return []; },
-    notes(w) { const n = EnginePrep.notes(w, 'MuJoCo'); if (w.e > 0 && w.blocks.length > 1) n.push('MuJoCo has no bounce setting, so blocks that collide here don\'t rebound as e says.'); return n; },
+    good: ['Ropes over pulleys, moving pulleys included.', 'Springs: it keeps energy almost exactly.', 'The closest of the three to the exact answer when nothing collides.'],
+    limits: ['It reports the rope tension, but the reading can be far off (by more than a quarter), even when the motion agrees.', 'No bounce setting. Blocks that collide part at about 14% of the speed they met at, whatever e says.', 'One friction value for each surface, so holding and sliding use μk.', 'Its contacts are slightly soft, and it takes about a second to start.'],
+    check(w) { return EnginePrep.stiff(w, 'MuJoCo'); },
+    notes(w) { const n = EnginePrep.notes(w, 'MuJoCo'); if (EnginePrep.meet(w)) n.push('MuJoCo has no bounce setting. Blocks that collide here part at about 14% of the speed they met at, whatever e says, so they don\'t stick when e is 0.'); return n; },
     xml(w) {
       const f = x => +x.toFixed(9), B = EnginePrep.blocks(w), out = [], sites = [], tend = [], sens = [], pull = {};
       const site = (name, p, body) => { (body ? pull[body] = pull[body] || [] : sites).push(`<site name="${name}" pos="${f(p[0] - (body ? body.c[0] : 0))} 0 ${f(p[1] - (body ? body.c[1] : 0))}" size="0.01"/>`); };
@@ -3908,17 +3940,17 @@ const EngineAdapters = {
       for (const t of EnginePrep.tracks(w)) out.push(`<geom name="${t.id}" type="box" size="${f(t.hx)} 2 ${t.hy}" pos="${f(t.c[0])} 0 ${f(t.c[1])}" axisangle="0 -1 0 ${t.ang}" friction="${t.mu} 0 0"/>`);
       for (const p of w.pulleys) { const c = Lab.spot(w, p); out.push(`<geom name="${p.id}" type="cylinder" size="${p.r} 0.05" pos="${f(c[0])} 0 ${f(c[1])}" euler="90 0 0" contype="0" conaffinity="0"/>`); }
       for (const b of B) out.push(`<body name="${b.id}" pos="${f(b.c[0])} 0 ${f(b.c[1])}">${b.on ? `<joint name="${b.id}_x" type="slide" axis="1 0 0"/><joint name="${b.id}_z" type="slide" axis="0 0 1"/><joint name="${b.id}_r" type="hinge" axis="0 -1 0"/>` : `<joint name="${b.id}_z" type="slide" axis="0 0 1"/>`}<geom type="box" size="${BLK} ${BLK} ${BLK}" axisangle="0 -1 0 ${b.ang}" mass="${b.m}" friction="0 0 0"/>${onBody[b.id].join('')}</body>`);
-      return `<mujoco><compiler angle="degree"/><option timestep="0.001" integrator="RK4" cone="elliptic" impratio="100" gravity="0 0 -9.81"/><default><geom solref="0.004 1" solimp="0.99 0.9999 0.0001" condim="3"/></default><worldbody>${sites.join('')}${out.join('')}</worldbody>${tend.length ? `<tendon>${tend.join('')}</tendon>` : ''}${sens.length ? `<sensor>${sens.join('')}</sensor>` : ''}</mujoco>`;
+      return `<mujoco><compiler angle="degree"/><option timestep="${0.001 / EnginePrep.parts(w)}" integrator="RK4" cone="elliptic" impratio="100" gravity="0 0 -9.81"/><default><geom solref="0.004 1" solimp="0.99 0.9999 0.0001" condim="3"/></default><worldbody>${sites.join('')}${out.join('')}</worldbody>${tend.length ? `<tendon>${tend.join('')}</tendon>` : ''}${sens.length ? `<sensor>${sens.join('')}</sensor>` : ''}</mujoco>`;
     },
     make(mj, w) {
-      const B = EnginePrep.blocks(w), m = mj.MjModel.from_xml_string(this.xml(w)), d = new mj.MjData(m), nr = w.ropes.length, S = EnginePrep.springs(w);
+      const B = EnginePrep.blocks(w), parts = EnginePrep.parts(w), m = mj.MjModel.from_xml_string(this.xml(w)), d = new mj.MjData(m), nr = w.ropes.length, S = EnginePrep.springs(w);
       const dof = B.map((b, i) => { const j = m.body_jntadr[i + 1], a = m.jnt_dofadr[j]; return b.on ? [a, a + 1, a + 2] : [-1, a, -1]; });
       B.forEach((b, i) => { const [x, z] = dof[i]; if (x >= 0) d.qvel[x] = b.v[0]; d.qvel[z] = b.v[1]; d.xfrc_applied[6 * (i + 1)] = b.F[0]; d.xfrc_applied[6 * (i + 1) + 2] = b.F[1]; });
       mj.mj_forward(m, d);
       w.ropes.forEach((r, i) => { m.tendon_range[2 * i + 1] = d.ten_length[i] + (r.slack || 0) + 1e-9; });
       mj.mj_forward(m, d);
       return {
-        step() { mj.mj_step(m, d); },
+        step() { for (let i = 0; i < parts; i++) mj.mj_step(m, d); },
         poses() { return B.map((b, i) => { const [x, z, r] = dof[i]; return { x: d.xpos[3 * (i + 1)], y: d.xpos[3 * (i + 1) + 2], a: r >= 0 ? d.qpos[m.jnt_qposadr[m.body_jntadr[i + 1] + 2]] : 0, vx: x >= 0 ? d.qvel[x] : 0, vy: d.qvel[z], w: r >= 0 ? d.qvel[r] : 0 }; }); },
         tensions() { const o = {}; w.ropes.forEach((r, i) => { o[r.id] = Math.abs(d.sensordata[i]); }); return o; },
         springs() { let e = 0; S.forEach((s, i) => { const x = d.ten_length[nr + i] - s.L0; if (!s.loose || x < 0) e += 0.5 * s.k * x * x; }); return e; },
@@ -3929,12 +3961,12 @@ const EngineAdapters = {
   rapier: {
     name: 'Rapier', version: '0.21.0', by: 'Dimforge', method: 'body coordinates · impulse solver · h = 1 ms',
     kind: 'Game physics engine', size: 'About 1 MB of this file',
-    good: ['Fast: it starts in about a quarter of a second.', 'Sliding, pushing, and friction on tracks and ramps.', 'Collisions with a bounce setting.'],
-    limits: ['No pulley part, so it can\'t run a rope around a pulley.', 'It doesn\'t report rope tension.', 'Springs slowly gain energy, and speeds after a collision can be a few percent off.', 'One friction value for each surface.'],
-    check(w) { return w.ropes.some(r => r.path.length > 2) ? ['Rapier has no pulley part, so it can\'t run a rope that goes around a pulley.'] : []; },
-    notes(w) { return EnginePrep.notes(w, 'Rapier'); },
+    good: ['Fast: it starts in about a quarter of a second.', 'Sliding, pushing, and friction on tracks and ramps.', 'Blocks that collide and stick (e = 0).'],
+    limits: ['No pulley part, so it can\'t run a rope around a pulley.', 'It doesn\'t report rope tension.', 'Very stiff springs jitter more than they should.', 'It gives back only about 88% of the bounce that e asks for, so speeds after a collision can be far off: at e = 0.5, a cart that should leave at 0.25 m/s leaves at 0.16 m/s.', 'One friction value for each surface.'],
+    check(w) { return w.ropes.some(r => r.path.length > 2) ? ['Rapier has no pulley part, so it can\'t run a rope that goes around a pulley.'] : EnginePrep.stiff(w, 'Rapier'); },
+    notes(w) { const n = EnginePrep.notes(w, 'Rapier'); if (EnginePrep.parts(w) > 1) n.push('Rapier stores positions less finely than the others, so a very stiff spring jitters more than it should.'); if (w.e > 0 && EnginePrep.meet(w)) n.push('Rapier gives back only about 88% of the bounce that e asks for, so speeds after a collision here are off.'); return n; },
     make(R, w) {
-      const B = EnginePrep.blocks(w), rad = Math.PI / 180, W = new R.World({ x: 0, y: -9.81 }), S = EnginePrep.springs(w); W.timestep = 0.001; W.numSolverIterations = 16;
+      const B = EnginePrep.blocks(w), rad = Math.PI / 180, W = new R.World({ x: 0, y: -9.81 }), S = EnginePrep.springs(w); const parts = EnginePrep.parts(w); W.timestep = 0.001 / parts; W.numSolverIterations = 16;
       const fix = (c, hx, hy, ang, mu) => W.createCollider(R.ColliderDesc.cuboid(hx, hy).setTranslation(c[0], c[1]).setRotation(ang * rad).setFriction(mu).setFrictionCombineRule(R.CoefficientCombineRule.Max).setRestitution(0).setRestitutionCombineRule(R.CoefficientCombineRule.Min));
       fix([0, -1], 500, 1, 0, 0.5); for (const t of EnginePrep.tracks(w)) fix(t.c, t.hx, t.hy, t.ang, t.mu);
       const body = B.map(b => { const d = R.RigidBodyDesc.dynamic().setTranslation(b.c[0], b.c[1]).setRotation(b.ang * rad).setLinvel(b.v[0], b.v[1]).setCanSleep(false).setLinearDamping(0).setAngularDamping(0), q = W.createRigidBody(d);
@@ -3947,10 +3979,13 @@ const EngineAdapters = {
       const ends = S.map(s => s.ends.map(e => e.block ? { q: body[idx(e.block)], p: local(body[idx(e.block)], [B[idx(e.block)].c[0] + e.off[0], B[idx(e.block)].c[1] + e.off[1]]) } : { p: e.at }));
       const world = e => { if (!e.q) return e.p; const t = e.q.translation(), a = e.q.rotation(); return [t.x + e.p.x * Math.cos(a) - e.p.y * Math.sin(a), t.y + e.p.x * Math.sin(a) + e.p.y * Math.cos(a)]; };
       const stretch = i => { const a = world(ends[i][0]), b = world(ends[i][1]), d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d) || 1; return { a, b, u: [d[0] / L, d[1] / L], x: L - S[i].L0 }; };
+      const lead = W.timestep * (0.5 - 0.5 / W.numSolverIterations), speedAt = (e, p) => { if (!e.q) return [0, 0]; const v = e.q.linvel(), c = e.q.translation(), r = e.q.angvel(); return [v.x - r * (p[1] - c.y), v.y + r * (p[0] - c.x)]; };
+      const closing = (i, z) => { const a = speedAt(ends[i][0], z.a), b = speedAt(ends[i][1], z.b); return (b[0] - a[0]) * z.u[0] + (b[1] - a[1]) * z.u[1]; }; // how fast the spring is getting longer
       return {
-        step() {
+        step() { for (let k = 0; k < parts; k++) this._one(); },
+        _one() {
           body.forEach((q, i) => { q.resetForces(true); q.resetTorques(true); q.addForce({ x: B[i].F[0], y: B[i].F[1] }, true); });
-          S.forEach((s, i) => { const z = stretch(i); if (s.loose && z.x >= 0) return; const F = s.k * z.x; // explicit spring force, at the spring's ends
+          S.forEach((s, i) => { const z = stretch(i); if (s.loose && z.x >= 0) return; const F = s.k * (z.x + lead * closing(i, z)); // the spring's force a little ahead, where Rapier's own short steps will use it, so that springs keep their energy
             if (ends[i][0].q) ends[i][0].q.addForceAtPoint({ x: z.u[0] * F, y: z.u[1] * F }, { x: z.a[0], y: z.a[1] }, true); if (ends[i][1].q) ends[i][1].q.addForceAtPoint({ x: -z.u[0] * F, y: -z.u[1] * F }, { x: z.b[0], y: z.b[1] }, true); });
           W.step();
         },
@@ -3972,10 +4007,10 @@ const EngineAdapters = {
         const mov = [k[0] === 'blocks', k[n - 1] === 'blocks'];
         if (n > 2 && mov[0] && mov[1] && r.slack > 0) return { no: 'Box2D\'s rope over a pulley is always tight, so it can\'t start with slack.' };
         return { r, n, mov, pulley: n > 2 && mov[0] && mov[1] }; }); },
-    check(w) { const bad = this._plan(w).find(p => p.no); return bad ? [bad.no] : []; },
+    check(w) { const bad = this._plan(w).find(p => p.no); return bad ? [bad.no] : EnginePrep.stiff(w, 'Box2D'); },
     notes(w) { const n = EnginePrep.notes(w, 'Box2D'); if (this._plan(w).some(p => p.pulley)) n.push('Box2D\'s rope over a pulley can\'t go slack. If the exact rope does, the two will part ways.'); return n; },
     make(pl, w) {
-      const B = EnginePrep.blocks(w), rad = Math.PI / 180, S = EnginePrep.springs(w), V = (x, y) => new pl.Vec2(x, y), h = 0.001;
+      const B = EnginePrep.blocks(w), rad = Math.PI / 180, S = EnginePrep.springs(w), V = (x, y) => new pl.Vec2(x, y), parts = EnginePrep.parts(w), h = 0.001 / parts;
       pl.Settings.linearSlop = 0.0005; pl.Settings.velocityThreshold = 0.01; // Box2D's defaults suit game-size objects: a 5 mm skin, and no bounce below 1 m/s
       const W = new pl.World({ gravity: V(0, -9.81), allowSleep: false }), ground = W.createBody();
       const fix = (c, hx, hy, ang, mu) => ground.createFixture({ shape: new pl.Box(hx, hy, V(c[0], c[1]), ang * rad), friction: mu, restitution: 0 });
@@ -3994,7 +4029,8 @@ const EngineAdapters = {
       const world = e => { if (!e.q) return e.p; const z = e.q.getWorldPoint(e.p); return [z.x, z.y]; };
       const stretch = i => { const a = world(ends[i][0]), b = world(ends[i][1]), d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d) || 1; return { a, b, u: [d[0] / L, d[1] / L], x: L - S[i].L0 }; };
       return {
-        step() {
+        step() { for (let k = 0; k < parts; k++) this._one(); },
+        _one() {
           body.forEach((q, i) => { if (B[i].F[0] || B[i].F[1]) q.applyForceToCenter(V(B[i].F[0], B[i].F[1]), true); });
           S.forEach((s, i) => { const z = stretch(i); if (s.loose && z.x >= 0) return; const F = s.k * z.x;
             if (ends[i][0].q) ends[i][0].q.applyForce(V(z.u[0] * F, z.u[1] * F), V(z.a[0], z.a[1]), true); if (ends[i][1].q) ends[i][1].q.applyForce(V(-z.u[0] * F, -z.u[1] * F), V(z.b[0], z.b[1]), true); });
@@ -4012,12 +4048,12 @@ const EngineAdapters = {
 const EngineRead = {
   along(w, poses) { return w.blocks.map((b, i) => { const u = Lab.line(w, b).u; return poses[i].vx * u[0] + poses[i].vy * u[1]; }); },
   energy(w, sim) { const P = sim.poses(); let KE = 0, PE = 0; w.blocks.forEach((b, i) => { KE += 0.5 * b.m * (P[i].vx ** 2 + P[i].vy ** 2) + 0.5 * BOX_I * b.m * P[i].w ** 2; PE += b.m * 9.81 * P[i].y; }); return { KE, PE, SE: sim.springs() }; },
-  /* Acceleration and rope tension just after the start. Speeds are averaged over 20 ms around 0.05 s and around 0.25 s,
+  /* Average acceleration and rope tension from 0.05 s to 0.25 s. Speeds are averaged over 20 ms around 0.05 s and around 0.25 s,
      so that the small ripple from an engine's contacts doesn't show up as a difference. */
   window(step, speeds, tensions) {
     const mean = () => { let acc = null; for (let i = 0; i < 20; i++) { step(); const v = speeds(); acc = acc ? acc.map((x, k) => x + v[k] / 20) : v.map(x => x / 20); } return acc; }, T = {}; let n = 0;
     for (let i = 0; i < 40; i++) step(); const v1 = mean();
-    for (let i = 0; i < 180; i++) { step(); if (i % 5 === 4) { const t = tensions(); if (t) { n++; for (const k in t) T[k] = (T[k] || 0) + t[k]; } } }
+    for (let i = 0; i < 180; i++) { step(); const t = tensions(); if (t) { n++; for (const k in t) T[k] = (T[k] || 0) + t[k]; } }
     const v2 = mean(); for (const k in T) T[k] /= n; return { a: v2.map((v, i) => (v - v1[i]) / 0.2), T: n ? T : null };
   },
   probe(lib, ad, w) { const sim = ad.make(lib, w); try { return this.window(() => sim.step(), () => this.along(w, sim.poses()), () => sim.tensions()); } finally { sim.free(); } },
@@ -4218,6 +4254,7 @@ defineScenario({
       if (S.steps % 4 === 0) { const T = sim.tensions(); if (T) { eng.T = eng.T || {}; for (const k in T) eng.T[k] = eng.T[k] === undefined ? T[k] : eng.T[k] + (T[k] - eng.T[k]) * 0.08; } } // rope force, smoothed over about 50 ms
       if (eng.F === undefined) eng.F = EnginePrep.blocks(S.w).map(b => b.F);
       if (eng.F.some(f => f[0] || f[1]) || S.steps % 16 === 0) { const P = sim.poses(); let slow = true; P.forEach((p, i) => { eng.work += (eng.F[i][0] * p.vx + eng.F[i][1] * p.vy) * h; if (Math.hypot(p.vx, p.vy) > 2e-3 || Math.abs(p.w) > 2e-3) slow = false; });
+        P.forEach((p, i) => { if (S.w.blocks[i].on && Math.abs(p.a) > 0.05 && !(eng.tip = eng.tip || []).includes(S.w.blocks[i].id)) eng.tip.push(S.w.blocks[i].id); });
         if (S.steps % 16 === 0) { const vb = S._bounds, out = vb && P.findIndex(p => p.x < vb.x0 - 1 || p.x > vb.x1 + 1); if (out >= 0) { eng.left = S.w.blocks[out].id; S.over = true; S.stop = true; }
           eng.calm = slow ? eng.calm + 16 * h : 0; if ((eng.calm > 0.6 && (st.end || st.rest)) || S.t > 120) { S.over = true; S.stop = true; } } }
     }
@@ -4280,7 +4317,7 @@ defineScenario({
     if (k === 'pulleys' && tool === 'rope') { Bench.link = path; return true; }
     Bench.link = null; Bench.connect(tool, path); return true;
   },
-  engine(S) { return S.eng ? `${S.eng.ad.name} ${S.eng.ad.version} · ${S.eng.ad.method}` : 'Built-in solver · forces solved exactly · RK4 between events · h = 1 ms'; },
+  engine(S) { return S.eng ? `${S.eng.ad.name} ${S.eng.ad.version} · ${S.eng.ad.method}` : 'Built-in solver · forces and motion solved exactly between events · h = 1 ms'; },
   _coil(D, a, b, col) {
     const c = D.ctx, X0 = View.X(a[0]), Y0 = View.Y(a[1]), X1 = View.X(b[0]), Y1 = View.Y(b[1]), L = hyp(X1 - X0, Y1 - Y0) || 1, ux = (X1 - X0) / L, uy = (Y1 - Y0) / L, r = Math.min(8, 0.11 * View.s), N = 10;
     c.save(); c.strokeStyle = col; c.lineWidth = 1.8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(X0, Y0);
@@ -4319,7 +4356,7 @@ defineScenario({
       const q = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([s, k]) => [p[0] + u[0] * s + n[0] * k, p[1] + u[1] * s + n[1] * k]), X = View.X(p[0]), Y = View.Y(p[1]);
       D.poly(q, { fill: C.paper }); D.poly(q, { fill: alpha(col[i], 0.32), stroke: hot(b.id) ? C.handle : C.ink, w: hot(b.id) ? 2.4 : 1.6 });
       D.textPx(X, Y - (View.s > 45 ? 6 : 0), b.id, { font: FONT.ui(14, 800), align: 'center' }); if (o.layers.labels && View.s > 45) D.textPx(X, Y + 9, `${said(b.m)} kg`, { still: !Units.us, font: FONT.mono(10, 600), align: 'center', color: C['ink-2'] });
-      const v = P ? P.vx * L.u[0] + P.vy * L.u[1] : S.st.v[i]; if (Math.abs(v) > (P ? 2e-3 : 1e-6)) { const L = clamp(Math.abs(v) * 28, 16, 80) * Math.sign(v), ox = u[1] ? (Math.abs(u[1]) > 0.99 ? h * View.s + 12 : 0) : 0, oy = Math.abs(u[1]) > 0.99 ? 0 : -h * View.s - (o.stage >= 1 && Bench.sel === b.id ? 44 : 14); const sx = X + ox + (oy ? -n[0] * oy * 1 : 0), sy = Y + (oy ? n[1] * oy : 0); D.arrowPx(sx, sy, sx + u[0] * L, sy - u[1] * L, C.ink, 2, 9); if (o.layers.labels) D.mathLabelPx(sx + u[0] * L + (ox ? 10 : 0), sy - u[1] * L - (ox ? 0 : 12), `v = ${fixed(Math.abs(v), 2, 'm/s')}`, { size: 12, align: ox ? 'left' : 'center' }); }
+      const v = P ? P.vx * L.u[0] + P.vy * L.u[1] : S.st.v[i]; if (Math.abs(v) > (P ? 2e-3 : 1e-6)) { const d = b.on ? u : L.u, dn = b.on ? n : L.n, near = w.blocks.filter(z => z !== b && !b.on && !z.on && Math.abs(z.x - b.x) < 2.5).sort((y, z) => Math.abs(y.x - b.x) - Math.abs(z.x - b.x))[0], away = near && near.x > b.x ? -1 : 1, len = clamp(Math.abs(v) * 28, 16, 80) * Math.sign(v), up = Math.abs(d[1]) > 0.99, ox = up ? away * (h * View.s + 12) : 0, oy = up ? 0 : -h * View.s - (o.stage >= 1 && Bench.sel === b.id ? 44 : 14); const sx = X + ox + (oy ? -dn[0] * oy : 0), sy = Y + (oy ? dn[1] * oy : 0); D.arrowPx(sx, sy, sx + d[0] * len, sy - d[1] * len, C.ink, 2, 9); const edge = ox && (away > 0 ? sx + 78 > View.w : sx < 78); /* no room beside the arrow: the speed goes past its tip */ if (o.layers.labels) D.mathLabelPx(sx + d[0] * len + (ox ? away * (edge ? -14 : 10) : 0), sy - d[1] * len - (ox ? (edge ? 13 * Math.sign(d[1] * len) : 0) : 12), `v = ${fixed(Math.abs(v), 2, 'm/s')}`, { size: 12, align: ox ? (away > 0 ? 'left' : 'right') : 'center' }); }
     });
     if (o.stage >= 1 && Bench.sel && live) this._fbd(S, D, o);
   },
@@ -4381,11 +4418,14 @@ defineScenario({
     const rows = S.w.blocks.map((b, i) => [`a_${b.id}`, 'm/s²', ref.a[i], p.a[i]]); if (p.T) for (const r of S.w.ropes) rows.push([`T_{${r.id}}`, 'N', ref.T[r.id], p.T[r.id]]);
     const P = Engines.sim ? Engines.sim.poses() : null, e = Engines.sim ? EngineRead.energy(S.w, Engines.sim) : null, L = Lab.energy(S.sys, S.st), done = S.st.end || S.st.rest;
     const gap = P && S.t > 0 ? S.w.blocks.map((b, i) => { const c = this._at(S, b); return `${b.id}: ${num(1000 * hyp(P[i].x - c[0], P[i].y - c[1]), 3)} mm`; }).join(', ') : '';
+    const notes = eng.notes.slice(), far = p.T && S.w.ropes.some(r => Math.abs(p.T[r.id] - ref.T[r.id]) > 0.01 * Math.max(1, Math.abs(ref.T[r.id])));
+    if (far && eng.id === 'mujoco') notes.unshift('MuJoCo\'s rope tension is only a rough guide. It reads the pull at the start of each step, but its rope tightens and eases within the step. So the reading can be far off, even when the motion agrees.');
+    if (eng.tip) notes.unshift(`Block ${eng.tip.join(' and block ')} tipped in ${eng.ad.name}. The built-in solver never tips a block, so from then on the two part ways.`);
     return `<div class="versus"><h5 class="vs-h">${name} beside the exact solution</h5>
-      <table class="vs"><thead><tr><th scope="col">Just after the start</th><th scope="col">Exact</th><th scope="col">${name}</th><th scope="col">Difference</th></tr></thead><tbody>${rows.map(([s, u, a, b]) => `<tr><th scope="row">${m(s)} <span class="u">${Units.name(u)}</span></th><td>${num(Math.abs(a) < 1e-9 ? 0 : a, 4, u)}</td><td>${num(Math.abs(b) < 5e-4 * Math.max(1, Math.abs(a)) ? 0 : b, 4, u)}</td><td>${pct(b, a, u)}</td></tr>`).join('')}</tbody></table>
-      <p class="eq-note">Each value is the average from 0.05 s to 0.25 s, measured the same way for both.</p>
+      <table class="vs"><thead><tr><th scope="col">Average, 0.05 s to 0.25 s</th><th scope="col">Exact</th><th scope="col">${name}</th><th scope="col">Difference</th></tr></thead><tbody>${rows.map(([s, u, a, b]) => `<tr><th scope="row">${m(s)} <span class="u">${Units.name(u)}</span></th><td>${num(Math.abs(a) < 1e-9 ? 0 : a, 4, u)}</td><td>${num(Math.abs(b) < 5e-4 * Math.max(1, Math.abs(a)) ? 0 : b, 4, u)}</td><td>${pct(b, a, u)}</td></tr>`).join('')}</tbody></table>
+      <p class="eq-note">These are averages over a short time, measured the same way for both. The solution below gives the values at one moment, so its numbers can differ.</p>
       ${S.t > 0 ? `<p class="small"><b>At t = ${fixed(S.t, 2)} s:</b> ${name} is this far from the exact position${done ? ' where the exact solution ended' : ''}: ${gap}. Energy change since the start, apart from work put in: ${name} ${num(e.KE + e.PE + e.SE - eng.e0 - eng.work, 4)} J, exact ${num(-(L.heat + L.lost), 4)} J.</p>` : '<p class="small">Press Play. The dashed outline shows the exact solution wherever the engine drifts from it.</p>'}
-      ${eng.notes.length ? `<ul class="small">${eng.notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`;
+      ${notes.length ? `<ul class="small">${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`;
   },
   ledger(S) {
     if (!S.ok) return null;
@@ -7496,7 +7536,7 @@ defineScenario({
     if (w.kind === 'para') { const yd = r.low[1] - 0.1 * Math.max(v.L, 1) * 0.6; D.line(0, yd, v.L, yd, C.ink, 5); for (let i = 1; i < 16; i++) { const x = v.L * i / 16; D.line(x, r.y(x), x, yd, alpha(C.ink, 0.5), 1); } if (st >= 1) { for (let i = 0; i <= 8; i++) { const x = v.L * i / 8; D.force(x, yd, 0, -1, { scale: 18, min: 18, max: 18, color: C.load, w: 1.6, head: 7 }); } if (lab) D.textPx(View.X(v.L / 2), View.Y(yd) + 36, st >= 3 ? `w = ${n(v.w)} kN/m` : 'w', { font: FONT.ui(12, 700), align: 'center', color: C.load }); } }
     for (let i = 1; i < pts.length; i++) D.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], C.tension, 3);
     if (w.kind === 'points') { const big = Math.max(...r.P.map(q => q[1])); r.P.forEach((q, i) => { const p = r.pts[i + 1]; D.ctx.beginPath(); D.ctx.arc(View.X(p[0]), View.Y(p[1]), 4, 0, Math.PI * 2); D.ctx.fillStyle = C.ink; D.ctx.fill(); D.force(p[0], p[1], 0, -q[1], { scale: 54 / big, min: 24, max: 60, lsize: 12, color: C.load, label: st >= 1 ? (st >= 3 ? `P_${i + 1} = ${n(q[1])} kN` : `P_${i + 1}`) : null }); });
-      if (st >= 3 && lab) r.seg.forEach((s, i) => { const p = r.pts[i], q = r.pts[i + 1]; D.textPx(View.X((p[0] + q[0]) / 2), View.Y((p[1] + q[1]) / 2) - 14, `${n(s.T)} kN`, { font: FONT.ui(11, 700), align: 'center', color: C.tension }); }); }
+      if (st >= 3 && lab) r.seg.forEach((s, i) => { const p = r.pts[i], q = r.pts[i + 1], dx = View.X(q[0]) - View.X(p[0]), dy = View.Y(q[1]) - View.Y(p[1]), l = Math.hypot(dx, dy) || 1, t = Math.abs(dy) / l; /* beside the piece, on its upper side */ D.textPx(View.X((p[0] + q[0]) / 2) + 14 * dy / l, View.Y((p[1] + q[1]) / 2) - 14 * dx / l, `${n(s.T)} kN`, { font: FONT.ui(11, 700), align: t < 0.2 ? 'center' : dy > 0 ? 'left' : 'right', color: C.tension }); }); }
     if (st >= 2) { const F = (x, y, fx, fy, name, T, side) => D.force(x, y, fx, fy, { scale: 60 / r.Tmax, min: 26, max: 70, lsize: 12, color: C.react, side, align: side < 0 ? 'left' : 'right', loff: 22, label: st >= 3 ? `${name} = ${n(T)} kN` : name });
       const sA = w.kind === 'points' ? [-r.H, r.Ay] : [-r.T0, r.VA], sB = w.kind === 'points' ? [r.H, r.By] : [r.T0, r.VB]; F(0, 0, sA[0], sA[1], 'T_A', r.TA, -1); F(v.L, v.d || 0, sB[0], sB[1], 'T_B', r.TB, 1);
       if (w.kind !== 'points') { const X = View.X(r.low[0]), Y = View.Y(r.low[1]); D.ctx.beginPath(); D.ctx.arc(X, Y, 4, 0, Math.PI * 2); D.ctx.fillStyle = C.tension; D.ctx.fill(); if (lab) D.textPx(X, Y - 12, st >= 3 ? `T₀ = ${n(r.T0)} kN` : 'T₀, lowest point', { font: FONT.ui(11, 700), align: 'center', color: C.tension }); } }
@@ -8835,7 +8875,7 @@ defineScenario({
     const BEF = C.react, AFT = C.handle, key = (x, y) => { if (lab) { D.textPx(View.X(x), View.Y(y), 'before', { font: FONT.ui(12, 800), align: 'left', color: BEF }); D.textPx(View.X(x), View.Y(y) + 16, 'after', { font: FONT.ui(12, 800), align: 'left', color: AFT }); } };
     if (w.kind === 'wall') { const big = v.v, R = 0.16; D.ground(-2, 0, 2); D.line(0, 0, 0, 2.3, C['ink-2'], 1, [5, 4]); ball(0, R, R, C.ke);
       vel(0, R, r.ut, -r.un, big, BEF, st >= 3 ? `v = ${n(v.v)} m/s` : 'v', 'head'); if (st >= 1) vel(0, R, r.vt, r.vn, big, AFT, st >= 3 ? `v′ = ${n(r.v2)} m/s` : 'v′', 'tail');
-      if (lab) { D.textPx(View.X(0) + 6, View.Y(2.3) + 4, 'normal: the line of impact', { font: FONT.ui(11, 700), align: 'left', color: C['ink-2'] }); if (st >= 2) { D.textPx(View.X(-0.12), View.Y(0.95), st >= 3 ? `θ = ${n(v.th)}°` : 'θ', { font: FONT.ui(12, 700), align: 'right', color: BEF }); D.textPx(View.X(0.12), View.Y(0.6), st >= 3 ? `θ′ = ${n(r.th2)}°` : 'θ′', { font: FONT.ui(12, 700), align: 'left', color: AFT }); } } key(-2, 2.4);
+      if (lab) { D.textPx(View.X(0) + 6, View.Y(2.3) + 4, 'normal: the line of impact', { font: FONT.ui(11, 700), align: 'left', color: C['ink-2'] }); if (st >= 2) { const name = (t, deg, spd, side, col) => { const T = Math.tan(deg * Math.PI / 180), W = t.length * 7.4 + 16; let y = R + 0.35; const tip = R + 1.25 * spd / big * Math.cos(deg * Math.PI / 180); while (y < tip + 0.12 && y < 2.05 && px((y - R) * T) < W + 6) y += 0.03; /* where it fits between the normal and the path */ D.textPx(View.X(0) + 8 * side, View.Y(y), t, { font: FONT.ui(12, 700), align: side < 0 ? 'right' : 'left', color: col }); }; name(st >= 3 ? `θ = ${n(v.th)}°` : 'θ', v.th, v.v, -1, BEF); name(st >= 3 ? `θ′ = ${n(r.th2)}°` : 'θ′', r.th2, r.v2, 1, AFT); } } key(-2, 2.4);
     } else if (w.kind === 'two') { const big = Math.max(v.v1, v.v2, r.s1, r.s2), R1 = 0.34, R2 = 0.34, x1 = -R1, x2 = R2;
       D.line(-2.5, 0, 2.5, 0, C['ink-2'], 1, [5, 4]); ball(x1, 0, R1, C.ke); ball(x2, 0, R2, C.pe); if (lab) { D.textPx(View.X(2.5), View.Y(0) - 6, 'line of impact, n', { font: FONT.ui(11, 700), align: 'right', color: C['ink-2'] }); D.textPx(View.X(x1), View.Y(0) + 4, '1', { font: FONT.ui(13, 800), align: 'center', color: C.ink }); D.textPx(View.X(x2), View.Y(0) + 4, '2', { font: FONT.ui(13, 800), align: 'center', color: C.ink }); }
       vel(x1, 0, r.u1n, r.u1t, big, BEF, st >= 3 ? `${n(v.v1)} m/s` : 'v₁', 'head'); vel(x2, 0, r.u2n, r.u2t, big, BEF, st >= 3 ? `${n(v.v2)} m/s` : 'v₂', 'head');
@@ -10754,7 +10794,7 @@ const Whack = {
       if (v.d > v.L) { bad.push('The bullet misses the rod. Keep it within the rod\'s length.'); return q; }
       q.I = v.m * v.L * v.L / 3 + v.mb * v.d * v.d; q.H = v.mb * v.v * v.d; q.w = q.H / q.I; q.K0 = v.mb * v.v * v.v / 2; q.K = q.I * q.w * q.w / 2; q.lost = q.K0 - q.K; q.mgr = (v.m * v.L / 2 + v.mb * v.d) * WHK_G; q.piv = (v.m * v.L / 2 + v.mb * v.d) * q.w - v.mb * v.v; q.over = q.K > 2 * q.mgr; q.top = q.over ? null : Math.acos(1 - q.K / q.mgr) * 180 / Math.PI; q.vover = Math.sqrt(4 * q.mgr * q.I) / (v.mb * v.d);
       /* the swing afterward, by small steps kept in a table */
-      const c = q.mgr / q.I, a = th => -c * Math.sin(th), T = q.T = long(5 / Math.sqrt(c), 0.2, 20), N = 4000, h = T / N; q.h = h; q.tab = [[0, q.w]]; let th = 0, om = q.w;
+      const c = q.mgr / q.I, a = th => -c * Math.sin(th), T = q.T = long(5 / Math.sqrt(c), 0.2, 20), N = Math.min(60000, Math.max(4000, Math.ceil(50 * T * q.w))), h = T / N; q.h = h; q.tab = [[0, q.w]]; let th = 0, om = q.w;
       for (let i = 0; i < N; i++) { const k1 = om, l1 = a(th), k2 = om + h / 2 * l1, l2 = a(th + h / 2 * k1), k3 = om + h / 2 * l2, l3 = a(th + h / 2 * k2), k4 = om + h * l3, l4 = a(th + h * k3); th += h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); om += h / 6 * (l1 + 2 * l2 + 2 * l3 + l4); q.tab.push([th, om]); }
       q.t0 = 0; q.say = q.over ? 'The rod swings all the way over the top.' : `The rod starts at ${n4(q.w)} rad/s and swings up to ${n4(q.top)}°. The hit itself takes away ${n4(100 * q.lost / q.K0)}% of the bullet's energy.`;
     }
@@ -10762,7 +10802,7 @@ const Whack = {
   },
   at(q, t) {
     const v = q.v, tt = Math.min(Math.max(t, 0), q.T), s = Math.max(0, tt - q.t0);
-    if (q.kind === 'rod') { const x = tt / q.h, i = Math.min(q.tab.length - 2, Math.floor(x)), f = x - i, [a0, w0] = q.tab[i], [a1, w1] = q.tab[i + 1], h = q.h, f2 = f * f, f3 = f2 * f; return { t: tt, a: (2 * f3 - 3 * f2 + 1) * a0 + (f3 - 2 * f2 + f) * h * w0 + (3 * f2 - 2 * f3) * a1 + (f3 - f2) * h * w1, w: w0 + (w1 - w0) * f, hit: true, y: null }; }
+    if (q.kind === 'rod') { const x = tt / q.h, i = Math.min(q.tab.length - 2, Math.floor(x)), f = x - i, c = q.mgr / q.I, [a0, w0] = q.tab[i], [a1, w1] = q.tab[i + 1], h = q.h, f2 = f * f, f3 = f2 * f; return { t: tt, a: (2 * f3 - 3 * f2 + 1) * a0 + (f3 - 2 * f2 + f) * h * w0 + (3 * f2 - 2 * f3) * a1 + (f3 - f2) * h * w1, w: (2 * f3 - 3 * f2 + 1) * w0 - (f3 - 2 * f2 + f) * h * c * Math.sin(a0) + (3 * f2 - 2 * f3) * w1 - (f3 - f2) * h * c * Math.sin(a1), hit: true, y: null }; }
     const hit = tt >= q.t0; if (q.kind === 'bat') return { t: tt, a: q.w * s, w: q.w, y: null, hit };
     return { t: tt, hit, y: hit ? q.V * s : 0, a: hit ? q.w * s : 0, w: hit ? q.w : 0, V: hit ? q.V : 0, ...(q.kind === 'ball' ? { b: hit ? q.vb * s : v.v * (tt - q.t0), vb: hit ? q.vb : v.v } : {}) };
   },
@@ -15915,7 +15955,7 @@ kindScene({
     D.dotPx(X(v.cx), Y(v.cy), 3.5, C.handle); say(X(v.cx) + (v.cx >= 0 ? 15 : -15), Y(v.cy) + 13, 'C', C.handle); if (!r.ok) { D.dotPx(X(0), Y(0), 6, C.ink); say(X(0) - 13, Y(0) + 13, 'O'); return; }
     D.poly(r.path, { close: false, stroke: alpha(C.mom, 0.75), w: 2, dash: [5, 5] }); const L = Math.min(1.12 * r.rmax, 1.05 * Math.max(p.r, 3.4 * Math.max(Math.hypot(v.cx, v.cy), v.R || 0))), e = p.er, w = [p.et[0] * 10 / View.s, p.et[1] * 10 / View.s], bar = (a, b, s) => [[a * e[0] + s * w[0], a * e[1] + s * w[1]], [b * e[0] + s * w[0], b * e[1] + s * w[1]], [b * e[0] - s * w[0], b * e[1] - s * w[1]], [a * e[0] - s * w[0], a * e[1] - s * w[1]]], g = 14 / View.s;
     D.poly(bar(-g, L + g, 1), { fill: alpha(C.ke, 0.35), stroke: C.ink, w: 2 }); if (L > 2.4 * g) D.poly(bar(g, L, 0.55), { fill: alpha(C.paper, 0.75), stroke: C.ink, w: 1.3 }); D.dotPx(X(0), Y(0), 6.5, C.ink); D.dotPx(X(0), Y(0), 3.5, C.paper); say(X(0) - 15, Y(0) + 15, 'O'); const P = [X(p.P[0]), Y(p.P[1])]; D.dotPx(...P, 8, C.ink); D.dotPx(...P, 5.5, C.hi); if (st < 1) say(P[0] - 18 * e[0] * 1.2, P[1] - 20, 'pin');
-    if (lab && Math.abs(Math.sin(p.th)) > 0.12) { const a = Math.atan2(e[1], e[0]); D.linePx(X(0), Y(0), X(0) + 52, Y(0), alpha(C.ink, 0.4), 1.2, [4, 4]); if (!(k === 'line' && Math.abs(v.cx) * View.s < 40)) slimAngle(D, X(0), Y(0), 36, 0, -a, st >= 3 ? `${n(((p.th / SLT_D) % 360 + 540) % 360 - 180)}°` : 'θ'); }
+    if (lab && Math.abs(Math.sin(p.th)) > 0.12) { const a = Math.atan2(e[1], e[0]); D.linePx(X(0), Y(0), X(0) + 52, Y(0), alpha(C.ink, 0.4), 1.2, [4, 4]); if (!(k === 'line' && Math.abs(v.cx) * View.s < 40)) { D.anglePx(X(0), Y(0), 36, 0, -a, C.ink, ''); D.mathLabelPx(X(0) + 42, Y(0) + (a < 0 ? -10 : 11), st >= 3 ? `${n(((p.th / SLT_D) % 360 + 540) % 360 - 180)}°` : 'θ', { color: C.ink, size: 14 }); } }
     const arrow = (d, top, col, name, val, len = 74) => { const m = Math.hypot(...d); if (!(top > 0) || m < 0.02 * top) return; const l = (0.18 + 0.82 * m / top) * len, q = [P[0] + d[0] / m * l, P[1] - d[1] / m * l]; D.arrowPx(...P, ...q, col, 3.2, 10); say(q[0] + d[0] / m * 14, q[1] - d[1] / m * 12, st >= 3 ? `${name} ${val}` : name, col, d[0] / m > 0.4 ? 'left' : d[0] / m < -0.4 ? 'right' : 'center'); }, un = (u, s) => [u[0] * s, u[1] * s];
     const F = App.graph === 'f'; footNote(D, `The arrows show ${F ? 'forces' : App.graph === 'a' ? 'accelerations' : 'velocities'}. Pick which in the graph’s menu`); if (F) { const W = v.m * v.g, top = Math.max(Math.abs(p.Nr), Math.abs(p.Ng), W); arrow(un(p.et, p.Nr), top, C.tension, 'N rod', `${n(Math.abs(p.Nr))} N`); arrow(un(p.n, p.Ng), top, C.react, 'N guide', `${n(Math.abs(p.Ng))} N`); arrow([0, -W], top, C.load, 'W', `${n(W)} N`); }
     else if (st >= 1) { if (App.graph === 'a') { const top = Math.max(p.as, Math.abs(p.across), Math.abs(p.along)); if (st >= 2) { arrow(un(p.et, p.across), top, alpha(C.react, 0.9), 'across', `${n(Math.abs(p.across))} m/s²`); arrow(un(p.er, p.along), top, alpha(C.load, 0.9), 'along', `${n(Math.abs(p.along))} m/s²`); } arrow(p.a, top, C.mom, 'a', `${n(p.as)} m/s²`); } else { if (st >= 2) { arrow(un(p.et, p.r * p.om), p.v, alpha(C.react, 0.9), 'r ω', `${n(Math.abs(p.r * p.om))} m/s`); arrow(un(p.er, p.r1), p.v, alpha(C.load, 0.9), 'r′', `${n(Math.abs(p.r1))} m/s`); } arrow(p.vel, p.v, C.pe, 'v', `${n(p.v)} m/s`); } }
@@ -17272,8 +17312,8 @@ kindScene({
       const near = [1, -1].sort((a, b) => Space.depth(ball(a), pane) - Space.depth(ball(b), pane)), side = i => { const top = P(i * v.e, zt), mid = P(i * (v.e + v.c * sn), zt - v.c * cs), low = P(i * v.e, zc); rod(low, mid, C.react, 3); rod(top, ball(i), C.ke, 4.5); T.dot(top, 4, C.ink); T.dot(mid, 3.5, C.ink); T.dot(low, 3.5, C.ink); const q = ball(i); T.dot(q, 12, C.ink); T.dot(q, 10, C.heat); }; side(near[0]);
       rod(P(-pinR, zt), P(pinR, zt), C['ink-2'], 5); rod(P(-pinR, zc), P(pinR, zc), C['ink-2'], 4); if (v.k || v.F0) { const top = zt - 0.03 * L, bot = zc + H / 2, m = 90, q = Array.from({ length: m + 1 }, (_, i) => { const f = i / m, b = f * 14 * Math.PI; return add(mul(u, 0.05 * L * Math.cos(b)), mul(w, 0.05 * L * Math.sin(b)), [0, 0, bot + (top - bot) * f]); }); T.path(q, C.tension, 2); } T.drum([0, 0, zc], [0, 0, 1], hub, H, C.tension, u); side(near[1]);
       if (st < 1) { T.say(ball(1), 'm', C.ink, 12, -14); T.say([0, 0, zc], 'collar', C.ink, 16, 14); continue; }
-      const Q = ball(1), mg = v.m * GOV_G, out = v.m * p.r * r.w ** 2, dn = p.P / 2, big = Math.max(mg, out, dn), f = x => (0.15 + 0.85 * x / big) * 0.4 * s; T.arrow(Q, [0, 0, -1], f(mg), C.load, st >= 3 ? `m g ${n(mg)} N` : 'm g', 3, 10, 14); if (out > 0) T.arrow(Q, u, f(out), C.mom, st >= 3 ? `m r ω² ${n(out)} N` : 'm r ω²', 3, 10, -8); if (dn > 0.004 * big) T.arrow([0, 0, zc], [0, 0, -1], f(dn), C.tension, st >= 3 ? `P ${n(p.P)} N` : 'P', 3, -10, 12);
-      if (st >= 2) { T.arrow([0, 0, 1.1 * zt], [0, 0, 1], 0.2 * s, C.pe, st >= 3 ? `ω ${n(r.w)} rad/s` : 'ω', 2.6, 10, 4); T.say(P(v.e + 0.55 * L * sn, zt - 0.45 * L * cs), st >= 3 ? `θ ${n(p.a / GOV_D)}°` : 'θ', C.ke, 12, -12); }
+      const Q = ball(1), away = T.px(Q)[0] < T.px([0, 0, Q[2]])[0] ? -1 : 1, /* names go on the side away from the shaft */ mg = v.m * GOV_G, out = v.m * p.r * r.w ** 2, dn = p.P / 2, big = Math.max(mg, out, dn), f = x => (0.15 + 0.85 * x / big) * 0.4 * s; T.arrow(Q, [0, 0, -1], f(mg), C.load, st >= 3 ? `m g ${n(mg)} N` : 'm g', 3, 10 * away, 14); if (out > 0) T.arrow(Q, u, f(out), C.mom, st >= 3 ? `m r ω² ${n(out)} N` : 'm r ω²', 3, 10 * away, -8); if (dn > 0.004 * big) T.arrow([0, 0, zc], [0, 0, -1], f(dn), C.tension, st >= 3 ? `P ${n(p.P)} N` : 'P', 3, -10 * away, 12);
+      if (st >= 2) { T.arrow([0, 0, 1.1 * zt], [0, 0, 1], 0.2 * s, C.pe, st >= 3 ? `ω ${n(r.w)} rad/s` : 'ω', 2.6, 10, 4); T.say(P(v.e + 0.55 * L * sn, zt - 0.45 * L * cs), st >= 3 ? `θ ${n(p.a / GOV_D)}°` : 'θ', C.ke, 12 * away, -12); }
     }
   },
   _describe(S) {
@@ -17466,7 +17506,7 @@ const Perch = {
     if (q.still) { q.T = 3; q.run = null; q.end = 'still'; q.lo = q.hi = q.last = q.a0; q.fast = 0; }
     else {
       const top = Math.sqrt(size / q.i0) + q.c / q.i0, full = 5 * 2 * Math.PI / wn * Math.max(1, Math.min(z, 12)), dt = Math.min(0.03 / Math.sqrt(size / q.i0), q.c ? 0.25 * q.i0 / q.c : 1e9, full / 600), T0 = Math.min(full, 50000 * dt), cut = T0 < full, fn = q.f = y => [y[1], (-Perch.V(q, y[0]).V1 - q.c * y[1] - Perch.I1(q, y[0]) * y[1] * y[1] / 2) / Perch.I(q, y[0])]; if ((cut && T0 < 1.5 * full / 5) || !Number.isFinite(top)) { bad.push(q.c && 0.25 * q.i0 / q.c < 0.03 / Math.sqrt(size / q.i0) ? 'The damper is so strong that the motion is too slow to follow. Make it weaker.' : 'The spring nearly balances the load, so the swing is too slow to show. Change one of them a little.'); return q; }
-      /* close to its fixed end, the spring swings around quickly, so the steps shrink with its length */ const pace = k !== 'coil' && v.k && v.l0 ? y => Math.min(dt, 0.04 * Math.hypot(q.b * Math.cos(y[0]) - v.X, q.b * Math.sin(y[0]) - v.Y) / (q.b * Math.max(Math.abs(y[1]), 1e-12))) : dt; q.run = Tracer.run(fn, [q.a0, 0], T0, pace, 120000); if (q.run.stuck) { bad.push('This swing is too quick to follow in small steps. Make the springs weaker.'); return q; } q.T = T0; q.end = 'time';
+      /* close to its fixed end, the spring swings around quickly, so the steps shrink with its length */ const dn = k === 'fold' ? dt / 3 : dt, pace = k !== 'coil' && v.k && v.l0 ? y => Math.min(dn, 0.04 * Math.hypot(q.b * Math.cos(y[0]) - v.X, q.b * Math.sin(y[0]) - v.Y) / (q.b * Math.max(Math.abs(y[1]), 1e-12))) : dn; q.run = Tracer.run(fn, [q.a0, 0], T0, pace, 160000); if (q.run.stuck) { bad.push('This swing is too quick to follow in small steps. Make the springs weaker.'); return q; } q.T = T0; q.end = 'time';
       const Y = q.run.y; if (k === 'fold') for (let i = 1; i < Y.length; i++) if (Math.abs(Y[i][0]) >= q.lim) { let lo = q.run.t[i - 1], hi = q.run.t[i]; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if (Math.abs(Tracer.at(q.run, m)[0]) < q.lim) lo = m; else hi = m; } q.T = lo; q.end = 'shut'; break; }
       const most = g => Tracer.most(q.run, 0, q.T, g); q.lo = -most(y => -y[0]); q.hi = most(y => y[0]); q.fast = most(y => Math.abs(y[1])); [q.last, q.lastw] = Tracer.at(q.run, q.T);
       /* where it first turns back, from the energy: only without a damper */ q.over = Math.max(q.hi - q.a0, q.a0 - q.lo) > 2 * Math.PI; if (!q.c && q.end === 'time' && !q.over) { const up = q.al > 0, far = up ? q.hi : q.lo, E = a => Perch.V(q, a).V - s0.V; let lo = q.a0 + (far - q.a0) * 0.98, hi = far + (far - q.a0) * 0.02; if (E(lo) < 0 && E(hi) > 0) { for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (E(m) < 0) lo = m; else hi = m; } q.far = (lo + hi) / 2; if (up) q.hi = q.far; else q.lo = q.far; } }
@@ -17577,7 +17617,7 @@ const Buoy = {
   heel(q, a) {
     const v = q.v, c = Math.cos(a), s = Math.sin(a), P = [[-v.b / 2, -v.zg], [v.b / 2, -v.zg], [v.b / 2, v.h - v.zg], [-v.b / 2, v.h - v.zg]].map(([x, y]) => [x * c - y * s, x * s + y * c]), want = q.Aw, Y = P.map(p => p[1]).sort((x, y) => x - y);
     /* how wide it is at a height, from the two sides it cuts */
-    const span = y => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < 4; i++) { const p = P[i], r = P[(i + 1) % 4], d = r[1] - p[1]; if (Math.abs(d) < 1e-13 * (v.b + v.h)) { if (Math.abs(p[1] - y) < 1e-9 * (v.b + v.h)) { lo = Math.min(lo, p[0], r[0]); hi = Math.max(hi, p[0], r[0]); } continue; } const f = (y - p[1]) / d; if (f < -1e-9 || f > 1 + 1e-9) continue; const x = p[0] + (r[0] - p[0]) * f; lo = Math.min(lo, x); hi = Math.max(hi, x); } return [lo, hi]; };
+    const span = y => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < 4; i++) { const p = P[i], r = P[(i + 1) % 4], d = r[1] - p[1]; if (Math.abs(d) < 1e-13 * (v.b + v.h)) { if (Math.abs(p[1] - y) < 1e-9 * (v.b + v.h)) { lo = Math.min(lo, p[0], r[0]); hi = Math.max(hi, p[0], r[0]); } continue; } const f = (y - p[1]) / d; if (f < 0 || f > 1) continue; const x = p[0] + (r[0] - p[0]) * f; lo = Math.min(lo, x); hi = Math.max(hi, x); } return [lo, hi]; };
     let A = 0, Mx = 0, My = 0, line = Y[3], cut = null; for (let i = 0; i < 3 && !cut; i++) {
       const y0 = Y[i], H = Y[i + 1] - y0; if (H < 1e-12 * (v.b + v.h)) continue; const u1 = span(y0 + 0.25 * H), u2 = span(y0 + 0.75 * H), p = [0, 1].map(j => 1.5 * u1[j] - 0.5 * u2[j]), t = [0, 1].map(j => 1.5 * u2[j] - 0.5 * u1[j]), w0 = p[1] - p[0], w1 = t[1] - t[0], all = (w0 + w1) / 2 * H; let z = H; if (A + all >= want) { const need = want - A, k = (w1 - w0) / H; z = Math.min(H, 2 * need / (w0 + Math.sqrt(Math.max(0, w0 * w0 + 2 * k * need)))); }
       /* the slice from y0 up to y0 + z, in closed form: its width and its middle are straight lines in height */
@@ -17612,7 +17652,7 @@ const Buoy = {
     else {
       const wm = Math.sqrt(v.ro * g * q.A / v.m), nn = v.c / v.m, fly = 2 * (Math.abs(v.v0) + Math.sqrt(2 * g * (Math.abs(v.y0) + q.tall))) / g, full = q.sinks ? 1e9 : 5 * Math.max(2 * Math.PI / q.wn, 0) * Math.max(1, Math.min(q.zeta, 12)) + 2 * fly, dt = Math.min(0.02 / wm, nn ? 0.1 / nn : 1e9, 0.01 * Math.sqrt(q.tall / g)); let T = Math.min(full, 40000 * dt);
       if (!q.sinks && T < 1.2 * 2 * Math.PI / q.wn) { bad.push('The water’s drag is so strong that the motion is too slow to follow. Make it weaker.'); return q; }
-      q.down = Math.max(v.y0, 0) + 3 * q.tall; const need = v.v0 ? 2 : 1; this._turns(q.sinks ? Math.min(T, this._sink(q, dt)) : T, q.sinks ? 0 : 40000 * dt, T => (q.run = Tracer.run(q.f, [v.y0, v.v0], T, dt, 60000, y => [y[0], y[0] - q.tall])), need); if (q.run.stuck) { bad.push('This motion is too quick to follow. Use less mass, or a smaller speed.'); return q; } T = q.run.t[q.run.t.length - 1];
+      q.down = Math.max(v.y0, 0) + 3 * q.tall; const need = v.v0 ? 2 : 1; this._turns(q.sinks ? Math.min(T, this._sink(q, dt)) : T, q.sinks ? 0 : 40000 * dt, T => (q.run = Tracer.run(q.f, [v.y0, v.v0], T, /* shorter steps while it passes through the surface quickly */ y => (y[0] > -0.1 * q.tall && y[0] < 1.1 * q.tall ? Math.min(dt, 0.02 * q.tall / Math.max(Math.abs(y[1]), 1e-12)) : dt), 60000, y => [y[0], y[0] - q.tall])), need); if (q.run.stuck) { bad.push('This motion is too quick to follow. Use less mass, or a smaller speed.'); return q; } T = q.run.t[q.run.t.length - 1];
       q.T = T; const most = f => Tracer.most(q.run, 0, T, f); q.lo = -most(y => -y[0]); q.hi = most(y => y[0]); q.fast = most(y => Math.abs(y[1])); q.early = !q.sinks && this._flips(q.run) < need;
     }
     q.leaves = q.lo < 0 && v.y0 >= 0; q.under = q.hi > q.tall; q.last = q.run ? Tracer.at(q.run, q.T)[0] : v.y0; q.warn = q.sinks; q.warp = q.T > 14 ? q.T / 14 : q.T < 6 ? q.T / 6 : 1; const eps = 1e-3 * q.tall;
@@ -17708,7 +17748,7 @@ kindScene({
     const post = k === 'post', W = r.W, big = Math.max(W, r.full), rows = [...(r.sinks ? [['m', n(v.m), 'kg, more than the water it can push aside'], ['ρ V', n(v.ro * r.Vol), 'kg, all the way under']] : [['floats', n(r.rest), 'm deep'], ['T', n(2 * Math.PI / r.wn), 's for a small bob'], ...(v.c ? [['ζ', n(r.zeta), 'near where it floats']] : [])]), ['y', n(flat0(p.y, r.tall)), 'm now, depth of its bottom'], ['v', n(flat0(p.v, r.fast || 1)), 'm/s now, down is plus'], ['a', n(flat0(p.a, g)), 'm/s² now'], ['F', n(flat0(p.F, big)), 'N now, push of the water'], ...(v.c ? [['drag', n(flat0(p.Fd, big)), 'N now, up is plus']] : []), ...(r.fast ? [['deepest', n(r.hi), 'm'], ['highest', n(r.lo), 'm: a minus is above the water'], ['fastest', n(r.fast), 'm/s']] : [])];
     const eqs = eqRow('F = ρ g V_{wet}', go ? `= ${n(flat0(p.F, big))} N` : 'the push of the water', 'the weight of the water it moves aside') + (post ? fig('V_{wet} = ¼ π D² y', p.V, 'm³', 'the part under water', 'from y = 0 up to y = H') : fig('V_{wet} = π y² (3 D − 2 y) / 6', p.V, 'm³', 'the part under water', 'from y = 0 up to y = D')) + eqRow('m g = F', go ? (r.sinks ? 'at no depth: it sinks' : `y = ${n(r.rest)} m`) : 'where it floats') + eqRow('m a = m g − F − F_d', go ? `a = ${n(flat0(p.a, g))} m/s²` : 'the motion', v.c ? 'F_d = c v V_{wet} / V' : 'no drag here') + (r.sinks ? '' : fig('k = ρ g A_{line}', r.K, 'N/m', 'the water is a spring this stiff', 'the area at the surface') + fig('ω_n = √(k / m)', r.wn, 'rad/s', 'a small bob'));
     /* the volume and the energy again, by slices */ const slice = (y, f) => { const H = post ? v.H : v.D, s = Math.min(Math.max(y, 0), H), N = 400; let a = 0; for (let i = 0; i < N; i++) { const z = (i + 0.5) * s / N; a += (post ? Math.PI * v.D ** 2 / 4 : Math.PI * z * (v.D - z)) * f(z); } return a * s / N; }, y = r.sinks ? r.tall : r.rest, V = slice(y, () => 1); let move = '';
-    if (r.run) { const pw = W * (Math.abs(r.hi) + Math.abs(r.lo) + r.tall) + v.m * r.fast ** 2 + r.full * r.hi, h = Math.min(1e-3 * Math.sqrt(v.m / (v.ro * g * r.A)), 1e-3 * (v.c ? v.m / v.c : 1e9), r.T / 10), t = Math.min(Math.max(p.t, 2 * h), r.T - 2 * h), E = q => v.m * q.v ** 2 / 2 + Buoy.lift(r, q.y) - W * q.y; move = v.c ? checkRow('dE/dt + drag’s power', near(t, h, E) + Buoy.at(r, t).power, 1e-4 * pw * (r.wn || Math.sqrt(g / r.tall)) + 1e-4 * r.full * r.fast, 'from nearby moments') : checkRow('energy now − energy at the start', E(p) - v.m * v.v0 ** 2 / 2 - Buoy.lift(r, v.y0) + W * v.y0, 1e-6 * pw, 'height, water, and motion'); }
+    if (r.run) { const pw = W * (Math.abs(r.hi) + Math.abs(r.lo) + r.tall) + v.m * r.fast ** 2 + r.full * Math.max(r.hi, 0), h = Math.min(1e-3 * Math.sqrt(v.m / (v.ro * g * r.A)), 1e-3 * r.tall / Math.max(r.fast, 1e-12), 1e-3 * (v.c ? v.m / v.c : 1e9), r.T / 10), t = Math.min(Math.max(p.t, 2 * h), r.T - 2 * h), E = q => v.m * q.v ** 2 / 2 + Buoy.lift(r, q.y) - W * q.y; move = v.c ? checkRow('dE/dt + drag’s power', near(t, h, E) + Buoy.at(r, t).power, 1e-4 * pw * (r.wn || Math.sqrt(g / r.tall)) + 1e-4 * r.full * r.fast + 1e-14 * pw / h, 'from nearby moments') : checkRow('energy now − energy at the start', E(p) - v.m * v.v0 ** 2 / 2 - Buoy.lift(r, v.y0) + W * v.y0, 1e-6 * pw, 'height, water, and motion'); }
     return { rows, eqs, check: (r.sinks ? checkRow('V under water, two ways', V - r.Vol, 1e-4 * r.Vol, 'a formula, and 400 slices') : checkRow('weight − push, where it floats', W - v.ro * g * V, 1e-4 * W, 'from 400 slices')) + move };
   },
   series(S) { const p = S.now, m = FLO_GRAPHS[App.graph] ? App.graph : 'a', on = q => (m === q ? 1 : 2), v = S.w.v; if (!p) return []; if (S.w.kind === 'raft') return [{ label: 'θ', value: p.a / FLO_D, color: C.ke, unit: '°', axis: on('a') }, { label: 'Water', value: p.M, color: C.react, unit: 'N·m', axis: on('m') }, ...(v.c ? [{ label: 'Drag', value: p.Mc, color: C.mom, unit: 'N·m', axis: on('m') }] : []), { label: 'Height', value: p.U - S.r.W * Math.min(...S.r.rests.map(q => Buoy.heel(S.r, q.a).up)), color: C.pe, unit: 'J', axis: on('e') }, { label: 'Motion', value: p.K, color: C.ke, unit: 'J', axis: on('e') }];
@@ -19691,8 +19731,8 @@ kindScene({
     const X = G.X(0), Y = G.Y(0), arc = (t, w, col) => { if (Math.abs(t) > 4) { const R = 40; D.anglePx(X, Y, R, 0, -t * D1, col, ''); G.tag(X + (R + 20) * Math.cos(t / 2 * D1), Y - (R + 18) * Math.sin(t / 2 * D1), go ? `${n(Math.abs(t), '1')}°` : w, col); } }; if (st >= 1) { arc(r.th1, 'θ₁', C.ke); arc(-r.th2, 'θ₂', C.tension); }
     const ball = (q, m, col, name) => { const R = rad(m) / s; D.circle(...q, R, { fill: C.paper }); D.circle(...q, R, { fill: alpha(col, 0.65), stroke: C.ink, w: 1.8 }); if (rad(m) > 9 && lab) D.textPx(G.X(q[0]), G.Y(q[1]), name, { font: FONT.ui(11, 800), align: 'center', color: C.ink }); };
     if (burst && !p.hit) { ball(p.A, v.m1 + v.m2, C.heat, ''); } else { ball(p.B, v.m2, C.tension, '2'); ball(p.A, v.m1, C.ke, '1'); }
-    if (st >= 1) { const off = (q, w, m, col, t) => { const l = Math.hypot(...w); if (l < 1e-9 * top) return; const e = [w[0] / l, w[1] / l], R = (rad(m) + 2) / s; G.arrow([q[0] + e[0] * R, q[1] + e[1] * R], w, top, col, t, 52); }; off(p.A, p.va, burst && !p.hit ? big : v.m1, C.ke, go ? `${n(Math.hypot(...p.va), 'm/s')} m/s` : p.hit ? 'v₁' : 'v'); if (p.hit) off(p.B, p.vb, v.m2, C.tension, go ? `${n(Math.hypot(...p.vb), 'm/s')} m/s` : 'v₂'); }
-    if (st >= 2) centerMark(D, ...p.G, lab && Math.min(Math.hypot(p.G[0] - p.A[0], p.G[1] - p.A[1]), Math.hypot(p.G[0] - p.B[0], p.G[1] - p.B[1])) * s > 34 ? 'center of mass' : '', C.mom); if (lab) footNote(D, burst ? 'Seen from above' : 'Seen from above. The balls are not to scale');
+    if (st >= 1) { const off = (q, w, m, col, t) => { const l = Math.hypot(...w); if (l < 1e-9 * top) return; const e = [w[0] / l, w[1] / l], R = (rad(m) + 2) / s; G.arrow([q[0] + e[0] * R, q[1] + e[1] * R], w, top, col, '', 52); const L = Math.max(12, 52 * l / top) / 2, up = e[0] < 0 || (e[0] < 1e-9 && e[1] < 0) ? -1 : 1, low = m === v.m2 && p.hit && q === p.B ? -1 : 1; /* the speed goes beside its arrow, off the path */ G.tag(G.X(q[0]) + e[0] * (rad(m) + 2 + L) - 15 * low * up * e[1], G.Y(q[1]) - e[1] * (rad(m) + 2 + L) - 15 * low * up * e[0], t, col, Math.abs(e[1]) < 0.35 ? 'center' : -low * up * e[1] > 0 ? 'left' : 'right'); }; off(p.A, p.va, burst && !p.hit ? big : v.m1, C.ke, go ? `${n(Math.hypot(...p.va), 'm/s')} m/s` : p.hit ? 'v₁' : 'v'); if (p.hit) off(p.B, p.vb, v.m2, C.tension, go ? `${n(Math.hypot(...p.vb), 'm/s')} m/s` : 'v₂'); }
+    if (st >= 2) centerMark(D, ...p.G, lab && Math.min(Math.hypot(p.G[0] - p.A[0], p.G[1] - p.A[1]), Math.hypot(p.G[0] - p.B[0], p.G[1] - p.B[1])) * s > 34 ? 'center of mass' : '', C.mom, p.hit ? {} : { dy: 26, left: true }); if (lab) footNote(D, burst ? 'Seen from above' : 'Seen from above. The balls are not to scale');
   },
   _describe(S) {
     const v = S.w.v, k = S.w.kind, n = (x, u) => said(x, u); if (k === 'burst') return `A body of ${n(v.m1 + v.m2)} kg ${v.v ? `moves at ${n(v.v)} m/s` : 'is at rest'}. It breaks into pieces of ${n(v.m1)} kg and ${n(v.m2)} kg, and the burst adds ${n(v.E)} J of motion energy. Seen by a rider ${v.v ? 'who moves along at the old velocity' : 'who stays at rest'}, the first piece leaves at ${n(v.ph)}° from ${v.v ? 'the old path' : 'the x axis'}. How do the pieces move, seen from the ground?`;
@@ -21990,7 +22030,7 @@ kindScene({
     r.P.forEach((P, i) => D.poly(P, { close: false, stroke: cols[i], w: i === 1 ? 2.6 : 3, dash: (k === 'arc' ? [null, [8, 5], [3, 5]] : [[9, 5], [3, 5], null])[i] }));
     if (k === 'slide') { dot2(D, r.A, 'A', { lab, at: false, left: true }); dot2(D, r.C, 'C', { lab, at: false, color: C.load, left: true, dy: 15 }); } else if (k === 'shore') { dot2(D, r.A, 'A', { lab, at: false, left: true }); const X = View.X(r.best), Y = View.Y(0); if (st >= 2) { D.linePx(X, Y - 44, X, Y + 44, alpha(C.ink, 0.7), 1.4, [4, 4]); if (lab) { D.textPx(X - 8, Y - 38, 'θ₁', { font: FONT.math(14), align: 'right', color: C.pe, bg: alpha(C.paper, 0.8) }); D.textPx(X + 8, Y + 38, 'θ₂', { font: FONT.math(14), align: 'left', color: C.pe, bg: alpha(C.paper, 0.8) }); } } }
     dot2(D, r.B, k === 'arc' ? 'lands' : 'B', { lab, at: false });
-    if (lab) { const w = View.w < 560, y0 = w ? 72 : 92; (k === 'arc' && !st ? ['Ball 1', 'Ball 2', 'Ball 3'] : T).forEach((t, i) => { const s = `${t}${st >= 3 ? `: ${k === 'arc' ? `${num(r.S[i], 4)} J·s` : `${n(r.t[i])} s`}` : ''}`, x = w ? 12 + i * (View.w - 24) / 3 : 16, y = w ? y0 : y0 + i * 18; D.dotPx(x + 4, y, 4, cols[i]); D.textPx(x + 12, y, w && st >= 3 ? s.replace('Yours, by C', 'Yours').replace(' J·s', '') : s, { font: FONT.ui(w ? 11 : 12.5, 750), align: 'left', color: cols[i], bg: alpha(C.paper, 0.85) }); }); }
+    if (lab) { const w = View.w < 560, y0 = w ? 72 : 89; (k === 'arc' && !st ? ['Ball 1', 'Ball 2', 'Ball 3'] : T).forEach((t, i) => { const s = `${t}${st >= 3 ? `: ${k === 'arc' ? `${num(r.S[i], 4)} J·s` : `${n(r.t[i])} s`}` : ''}`, x = w ? 12 + i * (View.w - 24) / 3 : 16, y = w ? y0 : y0 + i * 16; D.dotPx(x + 4, y, 4, cols[i]); D.textPx(x + 12, y, w && st >= 3 ? s.replace('Yours, by C', 'Yours').replace(' J·s', '') : s, { font: FONT.ui(w ? 11 : 12.5, 750), align: 'left', color: cols[i], bg: alpha(C.paper, 0.85), still: true }); }); }
     p.on.forEach((q, i) => { const X = View.X(q.x[0]), Y = View.Y(q.x[1]); D.dotPx(X, Y, 8.5, C.ink); D.dotPx(X, Y, 6.5, cols[i]); });
   },
   _describe(S) { const v = S.w.v, n = (x, u) => said(x, u), k = S.w.kind; return k === 'slide' ? `A bead slides from rest down a smooth wire from A to B, which is ${n(v.X)} m across and ${n(v.H)} m down. Compare a straight wire, a wire through your point C at (${n(v.cx, 'm')}, ${n(v.cy, 'm')}) m, and the quickest wire of all.` : k === 'shore' ? `A lifeguard at A, ${n(v.ya)} m from the water, sees a swimmer at B, ${n(v.X)} m along the shore and ${n(v.yb)} m out. The lifeguard does ${n(v.v1)} m/s on the sand and ${n(v.v2)} m/s in the water. Where should they go in to get there first?` : `A ${n(v.m)} kg ball is thrown from the origin and is at (${n(v.X, 'm')}, ${n(v.Y, 'm')}) m after ${n(v.T)} s. Compare its action with that of two pretend flights whose height has ${Math.round(v.n) === 1 ? 'a bump' : `${Math.round(v.n)} waves`} of ${n(v.e)} m added, and then taken away.`; },
@@ -22378,7 +22418,7 @@ const Corral = {
       if (!q.open) { const N = 1200, md = (q.r1 + q.r2) / 2, am = (q.r2 - q.r1) / 2; let t = 0, f = 0; for (let i = 0; i < N; i++) { const s = -Math.PI / 2 + Math.PI * (i + 0.5) / N, r = md + am * Math.sin(s), dt = am * Math.cos(s) / Math.sqrt(Math.max(1e-300, 2 * (q.E - this.U(q, r)) / q.mu)); t += dt; f += dt * Math.abs(q.h) / (r * r); } q.P = 2 * t * Math.PI / N; q.turn = 2 * f * Math.PI / N; }
     }
     if (q.open) { q.vinf = Math.sqrt(Math.max(0, 2 * q.E)); q.T = 7 * Math.max(q.r0, q.rc) / Math.hypot(q.vt, q.vr); } else { q.T = 5 * q.P; for (let i = 1; i <= 6; i++) { const z = q.turn * i / (2 * Math.PI); if (Math.abs(z - Math.round(z)) < 2e-5 * i) { q.closes = i; q.around = Math.round(z); break; } } }
-    q.tr = Tracer.run(y => [y[1], -this.dU(q, y[0]) / q.mu, q.h / (y[0] * y[0])], [q.r0, q.vr, 0], q.T, y => Math.min(0.025 * y[0] * y[0] / Math.abs(q.h), 0.012 / q.wr)); if (q.tr.stuck) { bad.push('This one takes too many steps to follow. Give it more speed across.'); return q; } q.warp = q.T / 12;
+    q.tr = Tracer.run(y => [y[1], -this.dU(q, y[0]) / q.mu, q.h / (y[0] * y[0])], [q.r0, q.vr, 0], q.T, y => Math.min(0.025 * y[0] / Math.hypot(q.h / y[0], y[1]), 0.012 / q.wr)); if (q.tr.stuck) { bad.push('This one takes too many steps to follow. Give it more speed across.'); return q; } q.warp = q.T / 12;
     const L = k === 'star' ? 'AU' : 'm', Z = k === 'star' ? 'years' : 's';
     q.say = q.open ? `It has more energy than the rim of the valley, so it never comes back. Its closest point is ${n4(q.r1, L)} ${L}, and far away it still does ${n4(q.vinf * c)} km/s.` : q.round ? `It sits at the bottom of the valley, so it goes around in a circle of ${n4(q.rc, L)} ${L}.` : `It moves between ${n4(q.r1, L)} and ${n4(q.r2)} ${L}, in and out every ${n4(q.P)} ${Z}. It turns ${n4(q.turn * D)}° each time, so its path ${q.closes ? `closes after ${q.closes === 1 ? 'one trip' : `${q.closes} trips`}` : 'doesn\'t close in six trips'}.`;
     q.ok = true; return q;
