@@ -1,0 +1,83 @@
+/* ENG's offline helper: saves the front page, the category pages, Show Me How, and the apps, so one Home Screen icon opens
+   everything without a connection. Made by the site build (Manifest 1.23): never edit it by hand.
+   An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
+   Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
+   Requests to other sites are never touched. */
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","game-physics","formula-tables"];
+/* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
+const FILES={
+ "./": "f200efea32f7",
+ "./manifest.webmanifest": "af8d8dac0bd1",
+ "./icon-192.png": "3e02d1a3e93e",
+ "./icon-512.png": "7191459a799c",
+ "./apple-touch-icon.png": "23f38b160609",
+ "./formulas/": "1960ab0c74a2",
+ "./physics-for-games/": "59a30736d260",
+ "./mechanics/": "7b7b1477d771",
+ "./install/": "2de9f70b276a",
+ "./mechanics-lab/": "38f124c94c2b",
+ "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
+ "./mechanics-lab/icon-192.png": "6470cb960786",
+ "./mechanics-lab/icon-512.png": "9b8a546fb171",
+ "./mechanics-lab/apple-touch-icon.png": "bbdc01c37841",
+ "./mechanics-lab-engines/": "e71dad08bed7",
+ "./mechanics-lab-engines/manifest.webmanifest": "6e4ffada05ff",
+ "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
+ "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
+ "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
+ "./game-physics/": "6615f809a537",
+ "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
+ "./game-physics/icon-192.png": "5ed0e701796e",
+ "./game-physics/icon-512.png": "304a4f5f84e5",
+ "./game-physics/apple-touch-icon.png": "6da3fbc44a2b",
+ "./formula-tables/": "9837c1dc4dbf",
+ "./formula-tables/manifest.webmanifest": "35350a745c3c",
+ "./formula-tables/icon-192.png": "10110844116f",
+ "./formula-tables/icon-512.png": "6e13008dfdc3",
+ "./formula-tables/apple-touch-icon.png": "9766b3b9e71c"
+};
+const abs=f=>new URL(f,self.registration.scope).href,key=f=>abs(f)+'?v='+FILES[f],BY=new Map(Object.keys(FILES).map(f=>[new URL(abs(f)).pathname,f]));
+const page=a=>'./'+a+'/',inApp=f=>APPS.some(a=>f.startsWith(page(a))),CORE=Object.keys(FILES).filter(f=>!inApp(f)||f.endsWith('/icon-192.png'));
+const load=async(c,f)=>{
+  if(await c.match(key(f)))return;
+  const r=await fetch(key(f),{cache:'no-store'});if(!r.ok)throw new Error(f+': '+r.status);
+  const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(!h.startsWith(FILES[f]))throw new Error(f+' is not the version listed here');
+  await c.put(key(f),new Response(b,{headers:{'Content-Type':r.headers.get('Content-Type')||''}}));
+};
+/* four at a time; what is saved before a dropped connection is kept, so the next try carries on from there */
+const save=async(list,tell)=>{
+  const c=await caches.open(NAME),left=list.slice();let bad=null;
+  await Promise.all([1,2,3,4].map(async()=>{while(left.length){const f=left.shift();try{await load(c,f);if(tell&&f.endsWith('/'))await tell()}catch(e){bad=bad||e}}}));
+  if(bad)throw bad;
+};
+const state=async()=>{const c=await caches.open(NAME),ks=new Set((await c.keys()).map(r=>r.url));
+  return{all:Object.keys(FILES).every(f=>ks.has(key(f))),games:APPS.length,saved:APPS.filter(a=>ks.has(key(page(a)))).length}};
+/* older copies go only once every new one is here */
+const tidy=async()=>{const c=await caches.open(NAME),keep=new Set(Object.keys(FILES).map(key));for(const r of await c.keys())if(!keep.has(r.url))await c.delete(r)};
+self.addEventListener('install',e=>{e.waitUntil(save(CORE).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+/* the front page asks for everything to be saved, and hears how far it is */
+let busy=null,ears=[];
+const tell=async more=>{const s=await state();s.more=more;ears.forEach(p=>p.postMessage(s))};
+self.addEventListener('message',e=>{
+  if(!e.data||e.data.ask!=='offline'||!e.ports[0])return;
+  ears.push(e.ports[0]);
+  busy=busy||save(Object.keys(FILES),()=>tell(true)).then(tidy).catch(()=>{}).then(()=>tell(false)).then(()=>{busy=null;ears=[]},()=>{busy=null;ears=[]});
+  e.waitUntil(busy);
+});
+const AWAY='<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Needs a Connection</title><style>:root{color-scheme:light dark}body{font:18px/1.5 system-ui,sans-serif;max-width:32em;margin:12vh auto;padding:0 20px}a{display:inline-block;padding:12px 0}</style><h1>Needs a Connection</h1><p>This page isn’t saved on your device. Connect to the internet, then try again.</p><a href="'+self.registration.scope+'">‹ Back to ENG</a></html>';
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url),path=u.pathname.replace(/\/index\.html$/,'/'),nav=e.request.mode==='navigate';
+  if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(nav&&!BY.has(path)&&BY.has(path+'/')){e.respondWith(Response.redirect(path+'/'+u.search));return}
+  if(!BY.has(path)){if(nav)e.respondWith(fetch(e.request).catch(()=>new Response(AWAY,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})));return}
+  /* this version's copy, or the one before it until the new one is saved */
+  const saved=()=>caches.open(NAME).then(c=>c.match(key(BY.get(path))).then(r=>r||c.match(u.origin+path,{ignoreSearch:true})));
+  if(!nav||!navigator.onLine){e.respondWith(saved().then(r=>r||fetch(e.request)));return}
+  e.respondWith(new Promise(done=>{
+    let sent=false;const send=r=>{if(!sent&&r){sent=true;clearTimeout(t);done(r)}};
+    const t=setTimeout(()=>saved().then(send,()=>{}),WAIT);
+    fetch(e.request).then(r=>r.status<500?send(r):saved().then(s=>send(s||r)),()=>saved().then(s=>send(s||Response.error()),()=>send(Response.error())));
+  }));
+});

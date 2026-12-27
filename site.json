@@ -6,11 +6,12 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.7.0",
+    "version": "0.8.0",
     "date": "27 Dec 2026",
-    "changes": "Instructions, Saves, Credits, and Share in the bar each have an icon now. New in 0.6.1: ‹ DIS at the top now shows DIS's own bead logo."
+    "changes": "Works offline: opening ENG once online saves every tool on the device, and a line on the front page says when they are all saved. New in 0.7.0: Instructions, Saves, Credits, and Share in the bar each have an icon."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
+  "offline": true,
   "share": true,
   "parent": {
     "short": "DIS",
@@ -53,7 +54,7 @@
     "## How it works",
     "",
     "- `src/` holds the published copy of each tool, one HTML file each. `site.json` lists them.",
-    "- `node tools/cli.js site site.json .` builds a folder for each tool: the tool (`index.html`), Home Screen icons, `manifest.webmanifest`, and `sw.js`, an offline helper. It also builds the front page and this README.",
+    "- `node tools/cli.js site site.json .` builds a folder for each tool: the tool (`index.html`), Home Screen icons, `manifest.webmanifest`, and `sw.js`, an offline helper. It also builds the front page, this README, and a `sw.js` at the top, which saves every tool from one visit to the front page.",
     "- To add, update or remove a tool, follow `AGENTS.md`. It's written for any AI assistant or person. The rules every tool follows are in `HOUSE-RULES.md`.",
     "",
     "## License",

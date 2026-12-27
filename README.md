@@ -19,7 +19,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 ## How it works
 
 - `src/` holds the published copy of each tool, one HTML file each. `site.json` lists them.
-- `node tools/cli.js site site.json .` builds a folder for each tool: the tool (`index.html`), Home Screen icons, `manifest.webmanifest`, and `sw.js`, an offline helper. It also builds the front page and this README.
+- `node tools/cli.js site site.json .` builds a folder for each tool: the tool (`index.html`), Home Screen icons, `manifest.webmanifest`, and `sw.js`, an offline helper. It also builds the front page, this README, and a `sw.js` at the top, which saves every tool from one visit to the front page.
 - To add, update or remove a tool, follow `AGENTS.md`. It's written for any AI assistant or person. The rules every tool follows are in `HOUSE-RULES.md`.
 
 ## License
