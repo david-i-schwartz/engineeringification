@@ -1,5 +1,5 @@
 /* ENG's offline helper: saves the front page, the category pages, Show Me How, and the apps, so one Home Screen icon opens
-   everything without a connection. Made by the site build (Manifest 1.23): never edit it by hand.
+   everything without a connection. Made by the site build (Manifest 1.24): never edit it by hand.
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
@@ -15,22 +15,22 @@ const FILES={
  "./physics-for-games/": "59a30736d260",
  "./mechanics/": "7b7b1477d771",
  "./install/": "2de9f70b276a",
- "./mechanics-lab/": "27ed2a6758d9",
+ "./mechanics-lab/": "5a3e8cd7e1c9",
  "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
  "./mechanics-lab/icon-192.png": "6470cb960786",
  "./mechanics-lab/icon-512.png": "9b8a546fb171",
  "./mechanics-lab/apple-touch-icon.png": "bbdc01c37841",
- "./mechanics-lab-engines/": "6faab2a54fda",
+ "./mechanics-lab-engines/": "8c9a2664f5db",
  "./mechanics-lab-engines/manifest.webmanifest": "6e4ffada05ff",
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./game-physics/": "6615f809a537",
+ "./game-physics/": "67eb6889f89e",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",
  "./game-physics/icon-512.png": "304a4f5f84e5",
  "./game-physics/apple-touch-icon.png": "6da3fbc44a2b",
- "./formula-tables/": "9837c1dc4dbf",
+ "./formula-tables/": "272af01fd955",
  "./formula-tables/manifest.webmanifest": "35350a745c3c",
  "./formula-tables/icon-192.png": "10110844116f",
  "./formula-tables/icon-512.png": "6e13008dfdc3",
