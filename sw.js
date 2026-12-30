@@ -3,17 +3,17 @@
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
-const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","game-physics","formula-tables"];
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "f81f2f963fb2",
+ "./": "08438458976d",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "1960ab0c74a2",
  "./physics-for-games/": "59a30736d260",
- "./mechanics/": "9a8254b70f44",
+ "./mechanics/": "c402847e2b5d",
  "./install/": "2de9f70b276a",
  "./mechanics-lab/": "82e070a851a4",
  "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
@@ -25,6 +25,11 @@ const FILES={
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
+ "./continuum-mechanics/": "4176158231c5",
+ "./continuum-mechanics/manifest.webmanifest": "578a01da7cee",
+ "./continuum-mechanics/icon-192.png": "37ee8007097e",
+ "./continuum-mechanics/icon-512.png": "644f6e325d53",
+ "./continuum-mechanics/apple-touch-icon.png": "8381e6b9d782",
  "./game-physics/": "7445e29e3543",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",

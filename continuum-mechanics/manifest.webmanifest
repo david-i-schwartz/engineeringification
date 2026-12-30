@@ -1,0 +1,28 @@
+{
+  "name": "CONTM: Continuum Mechanics Tutorial",
+  "short_name": "CONTM",
+  "description": "Cut a bar, a pond, or a plate into pieces and solve it: finite differences, meshes, and finite elements, each with its algorithm, formulas, and code.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#0E7C7B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

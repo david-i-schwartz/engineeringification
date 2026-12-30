@@ -15,6 +15,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 
 - [`mechanics-lab/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab/): MOT, Mechanics Overlay Tutorial
 - [`mechanics-lab-engines/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/): MOTE, Mechanics Overlay Tutorial, Engines Edition
+- [`continuum-mechanics/`](https://david-i-schwartz.github.io/engineeringification/continuum-mechanics/): CONTM, Continuum Mechanics Tutorial
 
 ## How it works
 

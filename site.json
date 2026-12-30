@@ -81,6 +81,14 @@
       "category": "Mechanics"
     },
     {
+      "file": "src/continuum-mechanics.html",
+      "folder": "continuum-mechanics",
+      "code": "CONTM",
+      "name": "Continuum Mechanics Tutorial",
+      "tagline": "Cut a bar, a pond, or a plate into pieces and solve it: finite differences, meshes, and finite elements, each with its algorithm, formulas, and code.",
+      "category": "Mechanics"
+    },
+    {
       "file": "src/game-physics.html",
       "folder": "game-physics",
       "code": "GPHYS",
