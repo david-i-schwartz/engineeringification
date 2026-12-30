@@ -609,6 +609,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.13.1</b> (30 Dec 2026): A much softer kick in Kick the Cairn, so the stones land where you can see them, on a phone too. The arrow is easier to aim, and the phone shows more of the ground. One new example still kicks much too hard. If your browser kept a pile from 1.13, its kick is toned down too.</li>
             <li><b>1.13</b> (30 Dec 2026): Five new scenes. In Kick the Cairn, you aim a boot at a pile of oval stones, choose how hard to kick, and watch the stones fly, hit each other, and roll to rest. You also see why smooth ovals won't stay in a tall pile, and what a small flat spot does for them. Four more show soft bodies: A Blob of Springs, A Blob That Keeps Its Volume, Shape Matching, and Finite Elements Beside Springs. You drop, throw, and hang them, and you see what each way is good at and where it goes wrong.</li>
             <li><b>1.12</b> (26 Dec 2026): Every scene now shows its code in C++, C#, Python, or JavaScript, with ten math libraries to choose from, or none. Tap any underlined part of the code to see its formula, with the numbers from the step on screen. That includes the 3-D scenes, with their cross products and quaternions.</li>
             <li><b>1.11</b> (26 Dec 2026): In Push Apart and Bounce, How It Works shows the code in C++, C#, Python, or JavaScript, and you choose the math library. Tap an underlined part of the code to see its formula, with the scene's own numbers.</li>
@@ -3335,26 +3336,29 @@ const Cairn = {
   },
   at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)); return { t, i, ...r.run[i] }; },
 };
-const CAIRN_KEY = 'gphys:cairn', CAIRN_KINDS = { cairn: 'The cairn and the kick' };
+const CAIRN_KEY = 'gphys:cairn2', CAIRN_OLD = 'gphys:cairn', CAIRN_KINDS = { cairn: 'The cairn and the kick' };
 const CAIRN_SHOWN = { cairn: [['kick', 'Kick: speed', 0, 20, 'm/s'], ['ang', 'Kick: angle up', -30, 80, '°'], ['y', 'Kick: height of the toe', 0.05, 1.5, 'm'], ['leg', 'Kick: mass behind it', 0.5, 50, 'kg'], ['w', 'Bottom stone: width', 0.15, 0.6, 'm'], ['flat', 'Height ÷ width', 0.15, 1, ''], ['taper', 'Next stone ÷ last stone', 0.7, 1, ''], ['mu', 'Friction μ', 0, 2, ''], ['e', 'Bounce e', 0, 1, ''], ['roll', 'Flat spot: half its width', 0, 30, 'mm'], ['off', 'Stones off center by', 0, 30, 'mm'], ['g', 'Gravity g', 0, 25, 'm/s²']] };
 const CAIRN_FIELDS = { cairn: [...CAIRN_SHOWN.cairn, ['n', 'Stones', 1, 8, ''], ['does', 'Kick it', 0, 1, ''], ['ghost', 'Stones ignore each other', 0, 1, ''], ['passes', 'Passes', 1, 50, ''], ['rate', 'Steps each second', 30, 480, ''], ['slow', 'Slow motion', 1, 10, '']] };
-const CAIRN_PILE = { n: 7, w: 0.3, flat: 0.33, taper: 0.88, kick: 9, ang: 35, y: 0.1, leg: 6, does: 1, ghost: 0, mu: 0.6, e: 0.3, roll: 8, off: 3, g: 9.81, passes: 10, rate: 240, slow: 3 };
+const CAIRN_PILE = { n: 7, w: 0.3, flat: 0.33, taper: 0.88, kick: 4, ang: 35, y: 0.1, leg: 6, does: 1, ghost: 0, mu: 0.6, e: 0.3, roll: 8, off: 3, g: 9.81, passes: 10, rate: 240, slow: 3 };
 const CAIRN_STARTS = {
   kick: ['A good kick, low and rising', () => kindState('cairn', { ...CAIRN_PILE })],
-  bottom: ['Kick out the bottom stone', () => kindState('cairn', { ...CAIRN_PILE, y: 0.06, ang: 0, kick: 12 })],
-  clip: ['Knock off the top', () => kindState('cairn', { ...CAIRN_PILE, y: 0.36, ang: 0 })],
+  bottom: ['Kick out the bottom stone', () => kindState('cairn', { ...CAIRN_PILE, y: 0.06, ang: 0, kick: 7 })],
+  clip: ['Knock off the top', () => kindState('cairn', { ...CAIRN_PILE, y: 0.36, ang: 0, kick: 3 })],
   tap: ['A gentle push', () => kindState('cairn', { ...CAIRN_PILE, y: 0.2, ang: 0, kick: 1.5 })],
   alone: ['Leave it alone, and it stands', () => kindState('cairn', { ...CAIRN_PILE, does: 0 })],
   smooth: ['Perfect ovals: no flat spots', () => kindState('cairn', { ...CAIRN_PILE, does: 0, roll: 0 })],
   thin: ['Four thin ovals, and no flat spots', () => kindState('cairn', { ...CAIRN_PILE, does: 0, roll: 0, n: 4, flat: 0.25 })],
   moon: ['The same good kick, on the Moon', () => kindState('cairn', { ...CAIRN_PILE, g: 1.62 })],
+  hard: ['Much too hard: they fly out of the picture', () => kindState('cairn', { ...CAIRN_PILE, kick: 12 })],
   fast: ['A common mistake: steps too long', () => kindState('cairn', { ...CAIRN_PILE, n: 5, kick: 20, ang: 0, y: 0.2, rate: 30 })],
   ghost: ['A common mistake: no stone-to-stone hits', () => kindState('cairn', { ...CAIRN_PILE, ghost: 1 })],
 };
 /* ===== Kick the cairn: the scene ===== */
 const Kicker = kindStore(CAIRN_KEY, CAIRN_STARTS, CAIRN_FIELDS, 'kick', 'cairn');
+/* version 1.13 kicked more than twice as hard. A pile saved there keeps everything, with its kick toned down */
+{ const load = Kicker.load; Kicker.load = function () { try { if (!localStorage.getItem(CAIRN_KEY)) { const w = this.clean(JSON.parse(localStorage.getItem(CAIRN_OLD))); if (w) { if (w.v.rate >= 60) w.v.kick = Math.round(w.v.kick * 4 / 9 * 4) / 4; return w; } } } catch (e) { /* start fresh */ } return load.call(this); }; }
 const CAIRN_PICKS = { does: ['The Boot', [[1, 'Kick it'], [0, 'Leave it alone']]], n: ['Stones in the Pile', [1, 2, 3, 4, 5, 6, 7, 8]], slow: ['Playback', [[1, 'Real time'], [2, '2 times slower'], [3, '3 times slower'], [6, '6 times slower'], [10, '10 times slower']]], ghost: ['Stone-to-Stone Hits', [[0, 'On'], [1, 'Off (a mistake)']]], passes: ['Passes Each Step', [1, 2, 4, 10, 20, 50]], rate: ['Steps Each Second', [30, 60, 120, 240, 480]] };
-const CAIRN_REACH = 0.035; // how long the aiming arrow is, in meters for each m/s
+const CAIRN_REACH = 0.08; // how long the aiming arrow is, in meters for each m/s
 kindScene({
   id: 'cairn', group: 'Game Physics', topic: 'Stacking', title: 'Kick the cairn', short: 'Kick the Cairn', specName: 'cairn', atlas: ['collision.resolve.simultaneous-resting', 'collision.resolve.linear-angular-2d'], noGrid: true, tall: true,
   pad: narrow => ({ l: 14, r: 14, t: narrow ? 72 : 78, b: narrow ? 96 : 84 }),
@@ -3367,7 +3371,7 @@ kindScene({
   idea: { cairn: 'Two ovals touch at just one point. To find it, the engine looks at their shadows along many directions. If any direction shows a gap, they are apart. If not, the direction where the shadows overlap least is the way to push. Then it solves for the pushes in passes, as in Resting and Stacking. One point can\'t hold a stone level, though. A smooth oval on another oval rocks like a chair, and a tall pile of them falls with nobody near it. Real stones touch on a small flat spot, so this scene gives each contact one. The push may act anywhere on the spot, and that is enough to hold the pile. It also makes rolling stones stop. The boot is one more oval. It has mass, so stones slow it down, but the leg holds it up and keeps it level. After the kick, each stone in the air just falls: gravity is the only thing acting on it until the next hit. A small change in the aim can change which stones hit each other, so two kicks that look alike can end differently. A real cairn can mark a trail, so please leave those standing.' },
   _aim(v) { const a = v.ang * Math.PI / 180, L = 0.16 + CAIRN_REACH * v.kick; return [-Cairn.BACK + L * Math.cos(a), v.y + L * Math.sin(a)]; },
   bounds(S) {
-    const r = S.r, v = S.w.v, H = r.high, wide = View.w < 560 ? 2 : 4.2, tip = r.kicks ? this._aim(v) : [0, 0], x1 = Math.max(0.9, Math.min(wide, r.far + 0.25), tip[0] + 0.05), left = Math.min(-Cairn.BACK - 0.35, ...r.run.filter((_, i) => i % 12 === 0).flatMap(q => q.B.slice(1, r.n + 1).map(b => Math.max(-1.2, b.p[0] - b.w / 2))));
+    const r = S.r, v = S.w.v, H = r.high, wide = View.w < 560 ? 3.2 : 4.2, tip = r.kicks ? this._aim(v) : [0, 0], x1 = Math.max(0.9, Math.min(wide, r.far + 0.25), tip[0] + 0.05), left = Math.min(-Cairn.BACK - 0.35, ...r.run.filter((_, i) => i % 12 === 0).flatMap(q => q.B.slice(1, r.n + 1).map(b => Math.max(-1.2, b.p[0] - b.w / 2))));
     return boxFrame([[left, -0.05], [x1, Math.max(H + 0.1, tip[1] + 0.05, Math.min(r.top + 0.12, 0.62 * (x1 - left)))]]);
   },
   handles(S) {

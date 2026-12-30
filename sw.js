@@ -25,7 +25,7 @@ const FILES={
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./game-physics/": "1f3ae69c11b8",
+ "./game-physics/": "0be5d8615234",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",
  "./game-physics/icon-512.png": "304a4f5f84e5",
