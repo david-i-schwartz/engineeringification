@@ -281,6 +281,11 @@ table.cand tr.obs td:first-child { font-weight: 700; }
 .sources a { color: var(--react); display: inline-block; padding: 5px 0; }
 
 dialog#intake { width: min(760px, calc(100% - 32px)); max-height: calc(100% - 40px); border: 1px solid var(--rule); border-radius: 10px; padding: 0; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+#dev-wait { width: min(420px, calc(100% - 32px)); margin: auto auto calc(16px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+#dev-wait::backdrop { background: transparent; }
+#dev-wait h2 { margin: 0; font-size: 16px; } #dev-wait p { margin: 6px 0; font-size: 13.5px; } #dev-wait .btn, .dev-row .btn { min-height: 44px; }
+.dev-row { margin: 8px 0; } .dev-say { font-weight: 700; margin: 8px 0; }
+#dev-out { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: color-mix(in srgb, var(--chip) 50%, transparent); padding: 8px; border-radius: 6px; margin: 0; }
 dialog::backdrop { background: rgba(8, 19, 31, .45); }
 .intake-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); }
 .intake-head h2 { margin: 0; font-size: 17px; font-weight: 800; flex: 1; }
@@ -492,9 +497,21 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
           <summary>On Your Phone</summary>
           <p class="small">Open <b>david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/</b> in Safari on an iPhone or iPad, or in Chrome on Android. iPhone and iPad: tap Share, then Add to Home Screen. Android: tap Install, or the ⋮ menu and Add to Home screen. A tablet held sideways gives the scene the most room.</p>
         </details>
+        <details class="mini" data-ui="device">
+          <summary>Check My Device</summary>
+          <p class="small">See how well this app runs here. It takes about 10 seconds, plays a few of the heaviest scenes, and then puts everything back as it was. Nothing is sent or saved.</p>
+          <div class="dev-row"><button class="btn" id="dev-go" type="button">Check My Device</button></div>
+          <div id="dev-result" hidden>
+            <p class="dev-say" id="dev-say" role="status"></p>
+            <pre id="dev-out" tabindex="0" aria-label="The result, as text"></pre>
+            <div class="dev-row"><button class="btn" id="dev-copy" type="button">Copy Result</button></div>
+            <p class="small">To share it, copy it and paste it into a message. It says what device and browser you have, and nothing about you or your work here. One check is only a sample: a warm device, a low battery, or other open apps can slow it down.</p>
+          </div>
+        </details>
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.40</b> (30 Dec 2026): Check My Device, under About: it times a few of the heaviest scenes on your own phone, tablet, or computer, and shows how well the app runs there. The result is text that you can copy and share. Nothing is sent or saved.</li>
             <li><b>1.39</b> (30 Dec 2026): Crankshafts and engines: five new scenes, with 56 examples. Where Cranks Break: the stress at the pin’s fillet from bending and twisting, the safety factor against a fatigue crack, and where a hand formula stops and a finite element model has to take over. The Crank That Twists: a crank’s own rhythms, the engine speeds that hit them, and a damper that calms them. Forces in One Cylinder: gas, moving parts, and torque, all the way around. Flywheels Even Out the Push: how much flywheel an engine or a punch press needs. Which Engines Shake: 19 engines in 3D, from one cylinder to twelve. Six new glossary words.</li>
             <li><b>1.38</b> (27 Dec 2026): Fixes from a full check of version 1.37. In Build Your Own, very stiff springs and bumpers now move correctly, and the Engines Edition says so when a spring is too stiff for an engine. Speed arrows on hanging blocks point along the motion with every engine, and speeds no longer land on another block. Beside an engine, the page says what its numbers average, and explains tipping, MuJoCo's rope tension, and how each engine bounces. Two-Cable Support gives its angles to two decimals, so your answer matches the solution. Some right answers were marked with a ✗ (in Off-Center Hits, Central Force Motion, Levers on Springs, and Floating and Bobbing), and labels sat on lines in seven scenes. Both are fixed.</li>
             <li><b>1.37</b> (26 Dec 2026): Six new scenes, with 54 examples, on loads in beams, cables, and plates: cables whose load grows, curves, or sits on one part; the pull, shear, bending, and torque inside beams that turn corners or curve in 3D; beams joined by a pin; two materials that share a load between walls, in a tube, in a tightened bolt, or in a shaft, with heat; pressure that changes both ways across a plate, and footings that lift; and gates that curve under the water. Two new glossary words. In four older scenes (the truss bridge, two-cart collision, two-cable support, and ballistic pendulum), labels no longer cover lines or each other.</li>
@@ -789,12 +806,19 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
     <button class="btn btn-primary" id="intake-go" type="button">Build scene</button>
   </div>
 </dialog>
+<dialog id="dev-wait" aria-labelledby="dev-title">
+  <h2 id="dev-title">Checking This Device</h2>
+  <p id="dev-now" role="status"></p>
+  <p class="small">Keep this page in front until it's done.</p>
+  <button class="btn" id="dev-stop" type="button">Stop</button>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
 /* ===== What this app tells the kit about itself ===== */
 const APP = {
   start: 'cradle', // the scene a new visitor sees first
+  device: ['collision', 'plate', 'shaking'], // the slowest scenes, for Check My Device: tests/speed.py lists them
   tryFind: 'spring or 3D', tryGloss: 'slug or moment', glossMore: '<p class="menu-key">For areas, volumes, centroids, and moments of inertia, see <a href="https://david-i-schwartz.github.io/engineeringification/formula-tables/" rel="noopener">Open Formula Tables</a>.</p>', // the examples in the two search boxes
   engines: {
     own: { name: 'Built-In Solver', kind: 'This app\'s own solver. It is the reference the others are checked against.',
@@ -24175,6 +24199,92 @@ function initIntake() {
   $('#intake-stop').onclick = () => Intake.ctl && Intake.ctl.abort();
 }
 
+/* ===== Check My Device =====
+   Times this app on the device it is open on: how long it took to open, how fast the processor is, and how smoothly the heaviest
+   scenes play. APP.device, if an app has it, lists those scenes. Nothing is sent or stored: the result is text on the screen.
+   A modal dialog covers the app meanwhile, so that nobody can edit a test scene, and everything goes back as it was afterward.
+   The limits that a build must meet on simulated phones are in tests/limits.json; tests/speed.py enforces them. */
+const Device = {
+  SMOOTH: 50, SLOW: 15, SECONDS: 2, // frames a second, and how long each scene plays
+  opened: null, running: false, stopped: false, text: '',
+  /* boot() calls this. A page opened in a background tab waits for its first frame, so its time would mean nothing. */
+  start() {
+    if (document.visibilityState === 'visible') requestAnimationFrame(() => setTimeout(() => { this.opened = performance.now(); }));
+    $('#dev-go').onclick = () => this.run(); $('#dev-stop').onclick = () => { this.stopped = true; };
+    $('#dev-wait').addEventListener('cancel', e => { e.preventDefault(); this.stopped = true; });
+    $('#dev-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(this.text); toast('Copied the result'); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($('#dev-out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Selected: copy it from your browser\'s menu, or press Ctrl+C or ⌘C'); }
+    };
+  },
+  /* Two short jobs, building text and copying lists, scored so that the numbers sit on the scale of Lighthouse's BenchmarkIndex. */
+  score(ms = 400) {
+    const spin = job => { const t0 = performance.now(); let n = 0, t; do { for (let k = 0; k < 10; k++) job(n++); t = performance.now() - t0; } while (t < ms); return n / t * 100; };
+    let kept = 0; const a = [], b = []; for (let i = 0; i < 100000; i++) a[i] = b[i] = i;
+    const words = spin(() => { let s = ''; for (let i = 0; i < 10000; i++) s += 'a'; kept += s.length; });
+    const lists = spin(n => { const from = n % 2 ? b : a, to = n % 2 ? a : b; for (let i = 0; i < from.length; i++) to[i] = from[i]; });
+    return kept > 0 && a[7] === 7 ? Math.round((words + lists) / 2) : 0;
+  },
+  /* The next frame, or false if the page is hidden or Stop was pressed. A hidden page gets no frames, so a timer looks too. */
+  frame() { return new Promise(done => { let over = false; const end = v => { if (!over) { over = true; clearInterval(iv); done(v); } }, iv = setInterval(() => { if (this.stopped || document.hidden) end(false); }, 100); requestAnimationFrame(ts => end(this.stopped || document.hidden ? false : ts)); }); },
+  /* A scene that keeps saved work shows its first built-in example here, so that every device plays the same thing. */
+  async scene(id) {
+    const def = App.defs[id], St = def.store, was = St && St.w, had = St && St.undo;
+    try {
+      if (St && def.starts) { St.w = Object.values(def.starts)[0][1](); St.undo = []; }
+      const t0 = performance.now(); loadScenario(id, { silent: true }); setStage(3); draw(); const open = performance.now() - t0, gaps = [];
+      let work = 0, last = await this.frame(), first = last; if (last === false) return null;
+      while (last - first < this.SECONDS * 1000) {
+        if (!App.playing && def.step) { if (App.cur.t) resetCur(); App.playing = true; } // a short run starts over
+        if (!App.playing) App.dirty = App.panelDirty = true; // nothing moves here, so draw every frame, as dragging a point does
+        const ts = await this.frame(); if (ts === false) return null;
+        work += Math.max(0, performance.now() - ts); gaps.push(ts - last); last = ts;
+      }
+      const slow = gaps.slice().sort((x, y) => x - y)[Math.floor(0.95 * (gaps.length - 1))];
+      return { id, name: Nav.where(id).label, open, fps: 1000 * gaps.length / (last - first), slow, work: work / gaps.length };
+    } finally { App.playing = false; if (St) { St.w = was; St.undo = had; } }
+  },
+  keep() { const { cur, stage, layers, tool, speed, history, histNext, graph } = App, sp = typeof Space === 'undefined' ? null : { a: Space.a, e: Space.e, mode: Space.mode, c: Space.c, R: Space.R }; return { app: { cur, stage, layers, tool, speed, history, histNext, graph }, sp, x: scrollX, y: scrollY }; },
+  back(k) {
+    Object.assign(App, k.app, { playing: false, hover: null, drag: null, dirty: true, panelDirty: true }); if (k.sp) Object.assign(Space, k.sp);
+    $('.viewport').classList.toggle('tall', !!App.cur.def.tall); buildParamsUI(); buildToolsUI(); buildLayersUI(); resizeCanvas(); renderAll(); updateNav(); draw(); scrollTo(k.x, k.y);
+  },
+  async run() {
+    if (this.running) return; this.running = true; this.stopped = false;
+    const box = $('#dev-wait'), say = t => { $('#dev-now').textContent = t; }, k = this.keep(), rows = []; let score = 0;
+    try {
+      say('Timing the processor…'); box.showModal(); scrollTo(0, 0); App.playing = false; App.speed = 1;
+      if (k.sp) { Space.loadOnce(); [, Space.a, Space.e] = Space.PRESETS.iso; Space.mode = 'one'; }
+      if (await this.frame() !== false && await this.frame() !== false) {
+        score = this.score(); const ids = (APP.device || [APP.start]).filter(id => App.defs[id]);
+        for (const id of ids) { say(`Playing scene ${rows.length + 1} of ${ids.length}: ${Nav.where(id).label}…`); if (await this.frame() === false) break; const r = await this.scene(id); if (!r) break; rows.push(r); }
+        if (rows.length < ids.length) rows.length = 0;
+      }
+    } catch (e) { rows.length = 0; console.warn('Check My Device:', e); } finally { box.close(); this.back(k); this.running = false; }
+    if (!rows.length) { toast(this.stopped ? 'Stopped. Everything is as it was.' : 'The check couldn\'t finish. Keep this page in front while it runs, and try again.', 4500); $('#dev-go').focus(); return; }
+    await this.show(score, rows);
+  },
+  async show(score, rows) {
+    const low = Math.min(...rows.map(r => r.fps)), good = low >= this.SMOOTH, ok = low >= this.SLOW, capped = !good && rows.every(r => r.work < 12);
+    const verdict = good ? 'Smooth on this device.' : ok ? 'Usable on this device, but not smooth.' : 'Too slow on this device.';
+    const n = performance.getEntriesByType('navigation')[0], s = x => `${(x / 1000).toFixed(x < 9950 ? 1 : 0)} s`, got = n && n.responseEnd > 0 ? n.responseEnd - n.startTime : 0, kept = n && n.decodedBodySize && !n.transferSize;
+    let model = ''; try { const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']); model = [h.model, h.platform, h.platformVersion].filter(Boolean).join(' '); } catch (e) { /* only some browsers say */ }
+    const ver = $('[data-ui="version"] li b');
+    this.text = [
+      `${$('.brand h1').textContent} ${ver ? ver.textContent : ''}: ${verdict}`,
+      ...(capped ? ['The work took little time, so the screen or a battery saver is probably holding the rate down.'] : []), '',
+      this.opened ? `Opened in ${s(this.opened)}${got > 50 ? `, with ${s(got)} of that to get the file` : ''}${kept ? ' (from a copy already on this device)' : ''}` : 'Opening time: not measured, because the page opened in the background',
+      `Processor score: ${score} (a mid-range phone is about 1000, and a slow one about 260)`,
+      ...rows.map(r => `${r.name}: ${Math.round(r.fps)} frames a second, slow frames ${Math.round(r.slow)} ms, work ${r.work.toFixed(1)} ms, opens in ${Math.round(r.open)} ms`), '',
+      `Device: ${model || 'the browser doesn\'t say'}`, `Screen: ${innerWidth} × ${innerHeight}, ${+devicePixelRatio.toFixed(2)} pixels per point`,
+      `Processor cores: ${navigator.hardwareConcurrency || 'not given'}. Memory: ${navigator.deviceMemory ? `${navigator.deviceMemory} GB or more` : 'not given'}`,
+      `Browser: ${navigator.userAgent}`, `Checked: ${new Date().toISOString().slice(0, 10)}`,
+    ].join('\n');
+    $('#dev-out').textContent = this.text; $('#dev-result').hidden = false;
+    for (let d = $('#dev-result').closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    $('#dev-say').textContent = verdict; $('#dev-result').scrollIntoView({ block: 'nearest' }); $('#dev-copy').focus({ preventScroll: true });
+  },
+};
 /* ===== Boot ===== */
 function togglePlay() {
   const S = App.cur;
@@ -24222,6 +24332,7 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { App.dirty = true; App.panelDirty = true; renderAll(); });
   requestAnimationFrame(frame);
   initTutor();
+  Device.start();
   window.MOL = {
     ...(APP.expose ? APP.expose() : {}),
     App, View, load: (id, o) => loadScenario(id, o || {}), stage: setStage, tool: setTool,

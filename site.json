@@ -77,7 +77,7 @@
       "code": "MOTE",
       "oldCodes": ["MOLE"],
       "name": "Mechanics Overlay Tutorial, Engines Edition",
-      "tagline": "The same tutorial with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 12 MB.",
+      "tagline": "The same tutorial with a physics engine picker: run a build on MuJoCo or Rapier beside the exact solution. About 16 MB.",
       "category": "Mechanics"
     },
     {
