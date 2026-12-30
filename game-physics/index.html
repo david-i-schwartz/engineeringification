@@ -587,9 +587,14 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
             <li>Where They Touch: <code>collision.resolve.contact-point-convex-2d</code> and <code>collision.sat.manifold</code></li>
             <li>Friction in a Hit: <code>physics.friction.linear-2d</code> and <code>physics.friction.rolling-2d</code></li>
             <li>Resting and Stacking: <code>collision.resolve.simultaneous-resting</code></li>
+            <li>Kick the Cairn: <code>collision.resolve.simultaneous-resting</code> and <code>collision.resolve.linear-angular-2d</code></li>
             <li>Turning in 3-D: <code>math.frames</code> and <code>physics.integration.euler-angular</code></li>
             <li>Boxes That Hit in 3-D: <code>collision.sat.3d-obb</code> and <code>collision.resolve.convex-3d</code></li>
             <li>Ropes and Cloth From Springs: <code>physics.spring-network</code> and <code>physics.position-based</code></li>
+            <li>A Blob of Springs: <code>physics.soft.mass-spring-2d</code> and <code>physics.spring-damping</code></li>
+            <li>A Blob That Keeps Its Volume: <code>physics.soft.mass-spring-2d</code> and <code>physics.position-based</code></li>
+            <li>Shape Matching: <code>physics.position-based</code> and <code>physics.soft.mass-spring-2d</code></li>
+            <li>Finite Elements Beside Springs: <code>physics.soft.fem-1d</code>, in 2D here, and <code>physics.soft.mass-spring-2d</code></li>
             <li>Joints and Chains: <code>physics.joints</code> and <code>collision.resolve.simultaneous-resting</code></li>
             <li>Steering and Flocks: <code>physics.integration</code> and <code>partition.grid</code></li>
             <li>Sparks, Smoke, and Wind: <code>physics.drag-2d</code> and <code>physics.integration</code></li>
@@ -604,6 +609,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.13</b> (30 Dec 2026): Five new scenes. In Kick the Cairn, you aim a boot at a pile of oval stones, choose how hard to kick, and watch the stones fly, hit each other, and roll to rest. You also see why smooth ovals won't stay in a tall pile, and what a small flat spot does for them. Four more show soft bodies: A Blob of Springs, A Blob That Keeps Its Volume, Shape Matching, and Finite Elements Beside Springs. You drop, throw, and hang them, and you see what each way is good at and where it goes wrong.</li>
             <li><b>1.12</b> (26 Dec 2026): Every scene now shows its code in C++, C#, Python, or JavaScript, with ten math libraries to choose from, or none. Tap any underlined part of the code to see its formula, with the numbers from the step on screen. That includes the 3-D scenes, with their cross products and quaternions.</li>
             <li><b>1.11</b> (26 Dec 2026): In Push Apart and Bounce, How It Works shows the code in C++, C#, Python, or JavaScript, and you choose the math library. Tap an underlined part of the code to see its formula, with the scene's own numbers.</li>
             <li><b>1.10</b> (26 Dec 2026): Three new scenes, and more trees. Joints and Chains has a bar on a pin, a chain, a bridge, and a ragdoll. Steering and Flocks has characters that chase, dodge, and move as a flock. Sparks, Smoke, and Wind has up to 1,500 particles, and shows why a lot of drag can blow up. Fewer Pairs to Test now also has a k-d tree and a box tree.</li>
@@ -644,10 +650,10 @@ const APP = {
   tutor: {
     intro: 'You are the tutor inside "Game Physics Tutorial", an interactive app that shows how game engines move things, find collisions, and answer them. The students are learning to program games.',
     ties: '- Tie every explanation to what the game loop does at each step, and to something visible in the scene. Say which numbers are the engine\'s approximation and which are exact.',
-    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, ropes and cloth from springs, joints and ragdolls, steering and flocks, particles and drag, billiard balls from one to many, and the broad phase',
+    notes: 'short notes on time steps, overlap tests, swept tests, contact resolution, turning and hits in 3D, ropes and cloth from springs, soft bodies (springs, pressure, shape matching, and triangle finite elements), joints and ragdolls, steering and flocks, particles and drag, billiard balls from one to many, a kicked pile of oval stones, and the broad phase',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Rope, Roper, ROPE_STARTS, ROPE_FIELDS, Joint, Joiner, JOINT_STARTS, JOINT_FIELDS, Flock, Flocker, FLOCK_STARTS, FLOCK_FIELDS, Sparks, Sparker, SPARKS_STARTS, SPARKS_FIELDS, Balls, Racker, BALLS_STARTS, BALLS_FIELDS, Pairs }),
+  expose: () => ({ Steps, Touch, Toucher, TOUCH_STARTS, TOUCH_FIELDS, Gap, Gapper, GAP_STARTS, GAP_FIELDS, Fast, Bounce, Spin, Spinner, SPIN_STARTS, SPIN_FIELDS, Points, Meeter, POINTS_STARTS, POINTS_FIELDS, Grip, Gripper, GRIP_STARTS, GRIP_FIELDS, Cairn, Kicker, CAIRN_STARTS, CAIRN_FIELDS, Turn3, Turner3, TURN3_STARTS, TURN3_FIELDS, Hit3, Hitter3, HIT3_STARTS, HIT3_FIELDS, Rope, Roper, ROPE_STARTS, ROPE_FIELDS, Soft, SoftBlob, Blobber, BLOB_STARTS, BLOB_FIELDS, SoftPuff, Puffer, PUFF_STARTS, PUFF_FIELDS, SoftMatch, Matcher, MATCH_STARTS, MATCH_FIELDS, SoftFem, Femmer, FEM_STARTS, FEM_FIELDS, Joint, Joiner, JOINT_STARTS, JOINT_FIELDS, Flock, Flocker, FLOCK_STARTS, FLOCK_FIELDS, Sparks, Sparker, SPARKS_STARTS, SPARKS_FIELDS, Balls, Racker, BALLS_STARTS, BALLS_FIELDS, Pairs }),
 };
 /* =====================================================================
    Game Physics Tutorial — core
@@ -780,12 +786,12 @@ function segDist(px, py, ax, ay, bx, by) {
 const Units = (() => {
   const FT = 0.3048, IN = 0.0254, LBM = 0.45359237, LBF = LBM * 9.80665, SLUG = LBF / FT;
   const SI = { m: 1, mm: 1e-3, cm: 1e-2, km: 1e3, kg: 1, g: 1e-3, N: 1, kN: 1e3, 'N·m': 1, 'kN·m': 1e3, 'N/m': 1, 'kN/m': 1e3, J: 1, kJ: 1e3, W: 1, kW: 1e3, Pa: 1, kPa: 1e3, MPa: 1e6,
-    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'km²/s²': 1e6, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3, 'kg·mm': 1e-3, 'm/s³': 1, 'm/s⁴': 1, '1/m': 1, '1/m²': 1, '1/(m·s²)': 1, 'N/s': 1, 'N/s²': 1, 'N/m²': 1, 'N·m/s': 1, 'N·m/s²': 1, 'N·m·s': 1, 'km³/s²': 1e9, 'km²/s': 1e6, 'µN': 1e-6, 'µm/s²': 1e-6, 'W/m²': 1 };
+    'm/s': 1, 'mm/s': 1e-3, 'km/h': 1 / 3.6, 'km/s': 1e3, 'm²/s²': 1, 'km²/s²': 1e6, 'm/s²': 1, 'mm²': 1e-6, 'mm³': 1e-9, 'mm⁴': 1e-12, 'm²': 1, 'm³': 1, 'm³/s': 1, 'kg/m³': 1, 'N/m³': 1, 'kN/m³': 1e3, 'kg·m²': 1, 'kg·m/s': 1, 'kg·m²/s': 1, 'N·s': 1, 'N·s/m': 1, 'kN·m²': 1e3, 'kg/m': 1, 'kg/s': 1, 'L/s': 1e-3, 'kg·mm': 1e-3, 'm/s³': 1, 'm/s⁴': 1, '1/m': 1, '1/m²': 1, '1/(m·s²)': 1, 'N/s': 1, 'N/s²': 1, 'N/m²': 1, 'N·m/s': 1, 'N·m/s²': 1, 'N·m·s': 1, 'km³/s²': 1e9, 'km²/s': 1e6, 'µN': 1e-6, 'µm/s²': 1e-6, 'W/m²': 1, 'kN·m/rad': 1e3 };
   const US = { ft: FT, in: IN, mi: 5280 * FT, slug: SLUG, lbm: LBM, lbf: LBF, kip: 1e3 * LBF, 'lbf·ft': LBF * FT, 'kip·ft': 1e3 * LBF * FT, 'lbf/ft': LBF / FT, 'kip/ft': 1e3 * LBF / FT, 'ft·lbf': LBF * FT, 'ft·lbf/s': LBF * FT, hp: 550 * LBF * FT,
     psi: LBF / IN ** 2, 'psf': LBF / FT ** 2, 'ft/s': FT, 'in/s': IN, mph: 5280 * FT / 3600, 'mi/s': 5280 * FT, 'ft²/s²': FT ** 2, 'mi²/s²': (5280 * FT) ** 2, 'ft/s²': FT, 'in²': IN ** 2, 'in³': IN ** 3, 'in⁴': IN ** 4, 'ft²': FT ** 2, 'ft³': FT ** 3, 'ft³/s': FT ** 3, 'slug/ft³': SLUG / FT ** 3, 'lbf/ft³': LBF / FT ** 3,
-    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'lbm·in': LBM * IN, 'ft/s³': FT, 'ft/s⁴': FT, '1/ft': 1 / FT, '1/ft²': 1 / FT ** 2, '1/(ft·s²)': 1 / FT, 'lbf/s': LBF, 'lbf/s²': LBF, 'lbf/ft²': LBF / FT ** 2, 'lbf·ft/s': LBF * FT, 'lbf·ft/s²': LBF * FT, 'lbf·ft·s': LBF * FT, 'gal/min': 231 * IN ** 3 / 60, 'mi³/s²': (5280 * FT) ** 3, 'mi²/s': (5280 * FT) ** 2, 'µlbf': 1e-6 * LBF, 'µin/s²': 1e-6 * IN, 'ft·lbf/(s·ft²)': LBF / FT };
+    'slug·ft²': SLUG * FT ** 2, 'slug·ft/s': SLUG * FT, 'slug·ft²/s': SLUG * FT ** 2, 'lbf·s': LBF, 'lbf·s/ft': LBF / FT, 'kip·ft²': 1e3 * LBF * FT ** 2, 'slug/ft': SLUG / FT, 'slug/s': SLUG, 'lbm·in': LBM * IN, 'ft/s³': FT, 'ft/s⁴': FT, '1/ft': 1 / FT, '1/ft²': 1 / FT ** 2, '1/(ft·s²)': 1 / FT, 'lbf/s': LBF, 'lbf/s²': LBF, 'lbf/ft²': LBF / FT ** 2, 'lbf·ft/s': LBF * FT, 'lbf·ft/s²': LBF * FT, 'lbf·ft·s': LBF * FT, 'gal/min': 231 * IN ** 3 / 60, 'mi³/s²': (5280 * FT) ** 3, 'mi²/s': (5280 * FT) ** 2, 'µlbf': 1e-6 * LBF, 'µin/s²': 1e-6 * IN, 'ft·lbf/(s·ft²)': LBF / FT, 'lbf·ft/rad': LBF * FT };
   const TO = { m: 'ft', mm: 'in', cm: 'in', km: 'mi', kg: 'slug', g: 'lbm', N: 'lbf', kN: 'kip', 'N·m': 'lbf·ft', 'kN·m': 'kip·ft', 'N/m': 'lbf/ft', 'kN/m': 'kip/ft', J: 'ft·lbf', kJ: 'ft·lbf', W: 'ft·lbf/s', kW: 'hp', Pa: 'psi', kPa: 'psi', MPa: 'psi',
-    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'km²/s²': 'mi²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min', 'kg·mm': 'lbm·in', 'm/s³': 'ft/s³', 'm/s⁴': 'ft/s⁴', '1/m': '1/ft', '1/m²': '1/ft²', '1/(m·s²)': '1/(ft·s²)', 'N/s': 'lbf/s', 'N/s²': 'lbf/s²', 'N/m²': 'lbf/ft²', 'N·m/s': 'lbf·ft/s', 'N·m/s²': 'lbf·ft/s²', 'N·m·s': 'lbf·ft·s', 'km³/s²': 'mi³/s²', 'km²/s': 'mi²/s', 'µN': 'µlbf', 'µm/s²': 'µin/s²', 'W/m²': 'ft·lbf/(s·ft²)' };
+    'm/s': 'ft/s', 'mm/s': 'in/s', 'km/h': 'mph', 'km/s': 'mi/s', 'm²/s²': 'ft²/s²', 'km²/s²': 'mi²/s²', 'm/s²': 'ft/s²', 'mm²': 'in²', 'mm³': 'in³', 'mm⁴': 'in⁴', 'm²': 'ft²', 'm³': 'ft³', 'm³/s': 'ft³/s', 'kg/m³': 'slug/ft³', 'N/m³': 'lbf/ft³', 'kN/m³': 'lbf/ft³', 'kg·m²': 'slug·ft²', 'kg·m/s': 'slug·ft/s', 'kg·m²/s': 'slug·ft²/s', 'N·s': 'lbf·s', 'N·s/m': 'lbf·s/ft', 'kN·m²': 'kip·ft²', 'kg/m': 'slug/ft', 'kg/s': 'slug/s', 'L/s': 'gal/min', 'kg·mm': 'lbm·in', 'm/s³': 'ft/s³', 'm/s⁴': 'ft/s⁴', '1/m': '1/ft', '1/m²': '1/ft²', '1/(m·s²)': '1/(ft·s²)', 'N/s': 'lbf/s', 'N/s²': 'lbf/s²', 'N/m²': 'lbf/ft²', 'N·m/s': 'lbf·ft/s', 'N·m/s²': 'lbf·ft/s²', 'N·m·s': 'lbf·ft·s', 'km³/s²': 'mi³/s²', 'km²/s': 'mi²/s', 'µN': 'µlbf', 'µm/s²': 'µin/s²', 'W/m²': 'ft·lbf/(s·ft²)', 'kN·m/rad': 'lbf·ft/rad' };
   const LIST = Object.keys(SI), esc1 = s => s.replace(/[/()]/g, '\\$&'), U = LIST.slice().sort((a, b) => b.length - a.length).map(esc1).join('|');
   const END = '(?![A-Za-z0-9_·/²³⁴⁵′Α-Ωα-ω])';
   const key = 'gphys:units', S0 = '\uE000', S1 = '\uE001', OFF = 0xE100;
@@ -1105,7 +1111,7 @@ const D = {
   anglePx(cx, cy, r, a0, a1, color, label) { // angles in screen radians (y down)
     const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath();
     c.arc(cx, cy, r, a0, a1, a1 < a0); c.stroke(); c.restore();
-    if (label) { const am = (a0 + a1) / 2; this.mathLabelPx(cx + Math.cos(am) * (r + 13), cy + Math.sin(am) * (r + 13), label, { color, align: 'center', size: 14, bg: false }); }
+    if (label) { const am = (a0 + a1) / 2, far = r + Math.max(13, 5 + Math.abs(Math.cos(am)) * label.length * 4.2 + Math.abs(Math.sin(am)) * 8); /* clear of the arc, however long the name is */ this.mathLabelPx(cx + Math.cos(am) * far, cy + Math.sin(am) * far, label, { color, align: 'center', size: 14, bg: false }); }
   },
   handle(x, y, state) {
     const X = View.X(x), Y = View.Y(y), c = this.ctx;
@@ -1900,9 +1906,14 @@ const SCENES = { // scene id -> [label, other words to find it by]
   points: ['Where They Touch', 'collision response contact point manifold clipping clip reference incident side face edge penetration depth resting stacking sutherland hodgman'],
   grip: ['Friction in a Hit', 'collision response coulomb friction impulse tangent slide slip grip stick cone mu coefficient backspin english rough slick glancing'],
   stack: ['Resting and Stacking', 'collision response gravity resting contact stack pile crates tower jitter wobble sink topple fall balance solver iterations passes sequential impulses warm starting baumgarte slop mass ratio'],
+  cairn: ['Kick the Cairn', 'collision detection response oval ellipse ellipses stone stones rock rocks pile stack boot foot fly flying scatter topple knock over smash destroy illegal trail hiking rolling resistance flat spot stable equilibrium curvature separating axis gravity impulse solver passes moon'],
   turn3: ['Turning in 3-D', 'rotation orientation quaternion normalize matrix spin angular velocity momentum inertia tensor gyroscopic euler tumble flip middle intermediate axis tennis racket dzhanibekov frame world body rigid'],
   hit3: ['Boxes That Hit in 3-D', 'collision detection response separating axis theorem sat obb 15 fifteen axes edge cross product contact manifold clipping impulse friction inertia tensor crate tumble land corner beam plank rigid body gravity rest 3d'],
   rope: ['Ropes and Cloth From Springs', 'spring network mass damper hooke stiff stability explode blow up chain string bridge fabric flag curtain spider web soft body position based dynamics pbd verlet constraint length stretch shear bend diagonal tension'],
+  blob: ['A Blob of Springs', 'soft body jelly gelatin gelatinous slime squishy deformable mass spring damper lattice mesh triangle wobble jiggle bounce collapse inside out inverted stiff blow up'],
+  puff: ['A Blob That Keeps Its Volume', 'soft body jelly balloon water ball bubble pressure volume area conservation preserve shoelace formula inflate pump skin membrane squash ideal gas bulk modulus constraint pbd'],
+  match: ['Shape Matching', 'soft body jelly deformable meshless goal rest shape best fit rotation polar decomposition procrustes kabsch position based stiffness rigid stable'],
+  fem: ['Finite Elements Beside Springs', 'fem finite element method analysis fea soft body jelly rubber cork triangle mesh strain stress youngs modulus poisson ratio corotated corotational constant strain elastic deformation gradient hang sag'],
   joint: ['Joints and Chains', 'pin hinge revolute joint constraint chain ragdoll doll figure character bridge door gate pendulum motor limit stop sequential impulses solver iterations passes warm starting baumgarte drift mass ratio wrecking ball'],
   flock: ['Steering and Flocks', 'steering behavior behaviour boids reynolds seek arrive pursue pursuit evade flee chase avoid obstacle dodge separation alignment cohesion crowd swarm herd school bird fish npc ai agent enemy wander'],
   sparks: ['Sparks, Smoke, and Wind', 'particle system emitter pool effects vfx fire explosion burst fountain rain snow leaves smoke gust turbulence curl noise drag air resistance terminal speed exponential decay damping swap remove lifetime'],
@@ -1913,12 +1924,12 @@ const IN_3D = new Set(['turn3', 'hit3']);
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['The Game Loop', 'Where is it at the next step?', [['Time Steps', ['steps']], ['Turning', ['turn3']]]],
   ['Finding Hits', 'Do they touch?', [['Overlap Tests', ['touch', 'gap', 'convex']], ['Fast Objects', ['fast']], ['Points of Contact', ['points']]]],
-  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack']], ['Many Hits', ['balls']], ['Hits in 3-D', ['hit3']]]],
-  ['Things That Bend', 'How does it hold together?', [['Springs', ['rope']], ['Joints', ['joint']]]],
+  ['Answering Hits', 'What does the engine do about it?', [['One Hit', ['bounce', 'spin']], ['Friction', ['grip']], ['Stacking', ['stack', 'cairn']], ['Many Hits', ['balls']], ['Hits in 3-D', ['hit3']]]],
+  ['Things That Bend', 'How does it hold together?', [['Springs', ['rope']], ['Soft Bodies', ['blob', 'puff', 'match', 'fem']], ['Joints', ['joint']]]],
   ['Crowds and Effects', 'How do you move hundreds at once?', [['Steering', ['flock']], ['Particles', ['sparks']]]],
   ['Doing Less Work', 'Which tests can it skip?', [['Broad Phase', ['pairs']]]],
 ];
-const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'balls', 'spin', 'points', 'grip', 'stack', 'hit3']], ['Bend and Stretch', ['rope', 'joint']], ['Fill the World', ['sparks', 'flock']], ['Make It Fast', ['pairs']]] };
+const COURSES = { course: [['Move Things', ['steps', 'turn3']], ['Test for Hits', ['touch', 'gap', 'convex', 'fast']], ['Respond', ['bounce', 'balls', 'spin', 'points', 'grip', 'stack', 'cairn', 'hit3']], ['Bend and Stretch', ['rope', 'blob', 'puff', 'match', 'fem', 'joint']], ['Fill the World', ['sparks', 'flock']], ['Make It Fast', ['pairs']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'gphys:find';
@@ -1998,7 +2009,7 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Pound-Force", "lbf", "A push or a pull: the pull of standard gravity on one pound-mass, about 4.448 N. One pound-force gives one slug an acceleration of 1 ft/s².", [], "lb pounds force weight english imperial slug"],
     ["Slug", "", "The US unit of mass that makes F = m a work with no extra number: about 32.174 lbm, or 14.594 kg. Slugs times ft/s² gives pounds-force.", [], "mass english imperial slugs"],
     ["Newton", "N", "The metric unit of force: 1 N = 1 kg·m/s². A small apple weighs about 1 N. A kilonewton (kN) is 1,000 N.", [], "force kilonewton kn"],
-    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", ["stack"], "gravity pound kilogram"],
+    ["Mass and Weight", "m and W", "Mass is how much matter there is, and weight is the pull of gravity on it: W = m g. A 10 kg crate weighs 98.1 N on Earth and about 16 N on the Moon, but it is 10 kg in both places.", ["stack", "cairn"], "gravity pound kilogram"],
     ["Consistent Units", "", "A set of units that fit together with no extra factors. Kilograms, meters, seconds, and newtons are one set. Slugs, feet, seconds, and pounds-force are another. Convert into one set before you start.", [], "system convert slug pound"],
     ["Unit Conversion", "", "Multiplying by a fraction equal to one, such as 0.3048 m over 1 ft, so the old unit cancels and the new one stays.", [], "convert change factor"],
     ["Radian", "rad", "The angle whose arc is as long as its radius, about 57.3°. A full turn is 2π radians. Formulas such as v = ω r only work in radians.", [], "angle degree degrees"],
@@ -2007,86 +2018,98 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Scalar", "", "A quantity with a size and no direction, such as mass, time, or energy.", [], "number"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
-    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["balls", "gap", "bounce", "spin", "points", "grip", "convex", "hit3"], "direction cosine"],
+    ["Unit Vector", "i, j, k", "An arrow of length one that shows only direction. A force is its size times a unit vector.", ["balls", "gap", "bounce", "spin", "points", "grip", "convex", "hit3", "cairn"], "direction cosine"],
     ["Dot Product", "A · B", "Multiplies two vectors into a number: how much of one lies along the other, times the other. It gives work, and the angle between two lines.", ["balls", "gap", "points", "convex", "hit3"], "scalar product angle"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
     ["Line, Ray, and Segment", "", "A line goes on forever both ways, a ray has one end, and a segment has two. All three can use the same equation: only the allowed values of t differ.", [], "raycast raycasting distance"],
-    ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack"], "centre gravity balance"],
-    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["joint", "spin", "grip", "turn3", "hit3"], "rotational rotation"],
+    ["Center of Mass", "G", "The average position of all the mass in a body. Forces move this point as if all the mass were there.", ["stack", "cairn", "match"], "centre gravity balance"],
+    ["Mass Moment of Inertia", "I", "How hard a body is to spin up about an axis: each bit of mass times its distance squared, all added up. Mass far from the axis counts most.", ["joint", "spin", "grip", "turn3", "hit3", "cairn"], "rotational rotation"],
     ["Principal Axes", "", "The directions where a shape’s second moment of area, or a body’s moment of inertia, is largest and smallest. A body spun about one of them turns smoothly, with no wobble.", ["turn3"], "mohr rotate"],
     ["Inertia Tensor", "", "The three moments of inertia and three products of inertia of a body, in one table. It turns any angular velocity into the angular momentum that goes with it.", ["turn3", "hit3"], "matrix 3d"],
   ]],
   ["Motion", "Where will it go?", [
-    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["balls", "steps", "fast", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
+    ["Velocity", "v", "How fast the position changes, and which way, in m/s or ft/s. Speed is its size alone.", ["balls", "steps", "fast", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "speed"],
     ["Acceleration", "a", "How fast the velocity changes, in m/s² or ft/s². Braking and turning at a steady speed are both accelerations.", ["steps"], "speed up slow down deceleration"],
     ["Acceleration of Gravity", "g", "How fast a falling body speeds up near the ground: about 9.81 m/s², or 32.2 ft/s². The agreed standard value is 9.80665 m/s².", [], "free fall constant weight"],
-    ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps"], "throw launch trajectory parabola"],
-    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3"], "frame observer boat"],
-    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["joint", "spin", "grip", "stack", "turn3", "hit3"], "rotation spin rpm omega"],
+    ["Projectile Motion", "", "Flight with only gravity acting. The level part of the speed stays the same, and the upright part changes at g, so the path is a parabola.", ["steps", "cairn"], "throw launch trajectory parabola"],
+    ["Relative Velocity", "v_B/A", "How something moves as seen by a moving observer: v_B − v_A. A boat’s speed over the ground is its speed in the water plus the current.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "frame observer boat"],
+    ["Radius of Curvature", "ρ", "The radius of the circle that best fits a curve at one point. A tight bend has a small one.", ["cairn"], "curve bend"],
+    ["Angular Velocity", "ω", "How fast something turns, in radians per second. A point at distance r from a fixed axis moves at v = ω r.", ["joint", "spin", "grip", "stack", "turn3", "hit3", "cairn"], "rotation spin rpm omega"],
   ]],
   ["Forces at Rest", "Will it hold?", [
     ["Force", "F", "A push or a pull. It has a size, a direction, and a line that it acts along. Units: N or lbf.", [], "newton pound vector"],
-    ["Equilibrium", "ΣF = 0, ΣM = 0", "All the forces add up to zero, and so do all the moments. Nothing speeds up, slows down, or starts to turn.", ["stack"], "balance sum"],
+    ["Equilibrium", "ΣF = 0, ΣM = 0", "All the forces add up to zero, and so do all the moments. Nothing speeds up, slows down, or starts to turn.", ["stack", "cairn"], "balance sum"],
     ["Moment", "M", "The turning effect of a force about a point: the force times the shortest distance from the point to its line. Units: N·m or lbf·ft. Also called torque.", ["spin", "grip", "hit3"], "torque turn lever arm"],
     ["Normal Force", "N", "The push a surface gives at right angles to itself. It is not always equal to the weight: on a ramp it is smaller.", ["stack"], "contact"],
-    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["joint", "grip", "stack", "hit3"], "static kinetic slip"],
-    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip", "stack", "hit3"], "mu static kinetic"],
+    ["Friction", "f", "The force along a surface that resists sliding. A body at rest gets only as much as it needs, up to μs N. Once it slides, friction is μk N.", ["joint", "grip", "stack", "hit3", "cairn", "blob", "puff", "match", "fem"], "static kinetic slip"],
+    ["Coefficient of Friction", "μs, μk", "A number with no units that tells how grippy two surfaces are together. The value for holding, μs, is usually a bit larger than the value for sliding, μk.", ["grip", "stack", "hit3", "cairn", "blob", "puff", "match", "fem"], "mu static kinetic"],
     ["Friction Angle", "φ", "The most a surface’s whole push can lean away from straight out of the surface before it slips. Its tangent is the coefficient of friction: tan φ = μ.", ["grip"], "cone of friction angle of repose"],
+    ["Pressure", "p", "Force spread over an area. Units: Pa (N/m²) or psi (lbf/in²). In a still liquid it grows with depth: p = ρ g h.", ["puff"], "fluid pascal psi hydrostatic"],
+    ["Stable Equilibrium", "", "Balance that comes back after a nudge, like a ball in a bowl. A ball on a hilltop is in balance too, but it is unstable.", ["cairn"], "stability potential energy"],
   ]],
   ["Forces in Motion", "What makes it speed up or turn?", [
     ["Inertia", "", "A body’s tendency to keep the motion it has. More mass means more inertia.", [], "mass"],
     ["Newton’s Second Law", "ΣF = m a", "The forces on a body add up to its mass times its acceleration. In US units, use slugs for the mass to get pounds-force.", [], "law force mass acceleration"],
     ["Newton’s Third Law", "", "If A pushes on B, B pushes back on A just as hard, the opposite way. The two forces act on different bodies, so they never cancel on one free-body diagram.", [], "action reaction law pair"],
     ["Rigid Body", "", "A body whose size matters and whose shape doesn’t change. It can move and turn at once.", [], "rotation"],
-    ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["rope", "steps"], "hooke constant spring"],
-    ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["sparks", "rope"], "damper dashpot ratio critical"],
-    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["rope", "steps"], "vibration oscillation period"],
+    ["Spring Stiffness", "k", "Force per length of stretch, in N/m or lbf/in. A spring follows Hooke’s law while F = k x holds.", ["rope", "steps", "blob", "puff"], "hooke constant spring"],
+    ["Damping", "c", "A force that opposes motion and takes energy out of a vibration, such as a shock absorber. Here it is proportional to the speed.", ["sparks", "rope", "blob", "puff", "fem"], "damper dashpot ratio critical"],
+    ["Natural Frequency", "ω_n", "How fast a system swings when you let it go: the square root of k/m for a mass on a spring. Stiffer is faster, and heavier is slower.", ["rope", "steps", "blob", "fem"], "vibration oscillation period"],
     ["Frequency and Period", "f and T", "Frequency is the number of swings in a second (Hz), and period is the time for one swing. Each is one over the other, and ω = 2π f.", [], "hertz cycle"],
   ]],
   ["Conservation Laws", "What stays the same?", [
     ["Conservation Law", "", "A rule that some total stays the same unless something crosses the boundary you drew. It links before to after without following every step between.", [], "conserved"],
-    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["balls", "rope", "steps", "bounce", "spin", "grip", "stack", "hit3"], "joule"],
-    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["balls", "rope", "steps", "turn3", "bounce", "spin", "grip", "stack", "hit3"], "speed"],
-    ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["rope", "steps"], "gravity spring stored elastic"],
+    ["Energy", "E", "The ability to do work, in joules or foot-pounds. It changes form, but the total is conserved.", ["balls", "rope", "steps", "bounce", "spin", "grip", "stack", "hit3", "cairn", "blob", "puff", "match", "fem"], "joule"],
+    ["Kinetic Energy", "½ m v²", "The energy of motion. Twice the speed means four times the energy. A turning body adds ½ I ω².", ["balls", "rope", "steps", "turn3", "bounce", "spin", "grip", "stack", "hit3", "cairn", "blob", "puff", "match", "fem"], "speed"],
+    ["Potential Energy", "m g h, ½ k x²", "Stored energy that a position gives back, such as a raised weight or a squeezed spring.", ["rope", "steps", "cairn", "blob", "puff", "match", "fem"], "gravity spring stored elastic"],
     ["Linear Momentum", "p = m v", "Mass times velocity, a vector. With no outside push, the total stays the same through any collision.", ["balls", "bounce", "spin", "grip", "hit3"], "conservation"],
-    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3"], "momentum"],
+    ["Impulse", "J = F Δt", "A force times how long it acts, in N·s or lbf·s. It equals the change in momentum. A small force for a long time can match a big force for a short one.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "momentum"],
     ["Elastic and Inelastic Collisions", "", "In an elastic collision, the total kinetic energy is the same after as before. In an inelastic one, some becomes heat, sound, and dents. Momentum is conserved in both.", [], "impact bounce"],
-    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["sparks", "balls", "bounce", "spin", "grip", "stack", "hit3"], "bounce impact elastic"],
+    ["Coefficient of Restitution", "e", "How bouncy a hit is: the speed of separation over the speed of approach. It is 1 for a perfect bounce and 0 when the bodies don’t separate.", ["sparks", "balls", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "bounce impact elastic"],
     ["Angular Momentum", "H = I ω", "The turning version of momentum. For a particle it is m v times the distance to its line of motion. With no outside moment it stays the same, so a skater who pulls in spins faster.", ["spin", "grip", "turn3", "hit3"], "conservation spin skater"],
   ]],
   ["Game Physics", "How does an engine fake it?", [
-    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["balls", "rope", "steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3"], "integrator frame"],
+    ["Time Step", "Δt", "The slice of time an engine moves ahead at once, often 1/60 of a second. Smaller steps are more accurate and cost more work.", ["balls", "rope", "steps", "turn3", "fast", "bounce", "spin", "grip", "stack", "hit3", "cairn", "blob", "puff", "match", "fem"], "integrator frame"],
     ["Integrator", "", "The rule that turns acceleration into a new speed and position at each time step. Different rules gain or lose a little energy.", ["steps"], "euler verlet"],
-    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack", "hit3"], "inverse static wall"],
-    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["balls", "touch", "gap", "fast", "convex", "hit3"], "contact overlap"],
-    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["balls", "bounce", "spin", "grip", "stack", "hit3"], "impulse solver"],
-    ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["balls", "fast"], "collision continuous"],
+    ["Infinite Mass", "", "How engines treat walls and floors: a body that nothing can move. In code its “inverse mass” is zero, so every push changes its velocity by nothing.", ["bounce", "spin", "grip", "stack", "hit3", "cairn"], "inverse static wall"],
+    ["Collision Detection", "", "Finding out whether two shapes touch, and where. It comes before deciding what the touch does.", ["balls", "touch", "gap", "fast", "convex", "hit3", "cairn"], "contact overlap"],
+    ["Contact Resolution", "", "Giving touching bodies the impulses that stop them from passing through each other, and make them bounce or rub.", ["balls", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "impulse solver"],
+    ["Tunneling", "", "A fast body passing through a thin wall because it was on one side at one time step and on the other side at the next.", ["balls", "fast", "cairn"], "collision continuous"],
     ["Explicit Euler", "", "The simplest integrator: move with the old speed, then change the speed. It adds energy to springs and orbits, so they grow until they blow up.", ["sparks", "rope", "steps"], "forward euler integration"],
-    ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["rope", "steps"], "symplectic euler integration"],
+    ["Semi-Implicit Euler", "", "Change the speed first, then move with the new speed. It costs the same as explicit Euler, and keeps springs and orbits from gaining energy without end. Many game engines use it.", ["rope", "steps", "blob", "puff", "match", "fem"], "symplectic euler integration"],
     ["Verlet Integration", "", "An integrator that uses the acceleration at both the old and the new place. Halving the step cuts its error to about a quarter.", ["steps"], "velocity verlet leapfrog"],
     ["Runge-Kutta Method", "RK4", "An integrator that samples the motion four times in each step and blends the results. It is very accurate for smooth motion, and costs four times as much work.", ["steps"], "rk4 integration"],
-    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["sparks", "rope", "steps", "turn3"], "blow up explode stiff"],
+    ["Numerical Stability", "", "A stable method keeps its errors from growing without end. A step that is too long for a stiff spring makes most methods unstable, and things in the game fly apart.", ["sparks", "rope", "steps", "turn3", "blob", "puff", "match", "fem"], "blow up explode stiff"],
     ["Bounding Box", "AABB", "A box around a shape. An axis-aligned one stays upright, with its sides along the x and y axes, so testing two of them takes only a few comparisons.", ["touch"], "aabb axis aligned"],
-    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "overlap"],
-    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["balls", "touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3"], "collision normal"],
+    ["Penetration Depth", "", "How far two shapes overlap, measured along the shortest way out.", ["touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3", "cairn"], "overlap"],
+    ["Contact Normal", "n", "The direction to push two touching shapes apart, as a unit vector. Bounces happen along it.", ["balls", "touch", "gap", "bounce", "spin", "points", "grip", "stack", "convex", "hit3", "cairn"], "collision normal"],
     ["Contact Manifold", "", "All the points where two bodies touch, with the direction to push and a depth at each one. Two flat boxes need one or two points. In 3D, two boxes need up to eight.", ["points", "spin", "stack", "hit3"], "contact points"],
     ["Clipping", "", "Cutting a line or a shape where it crosses another line, and keeping only the part on one side. Engines clip one side of a box against another to find where they touch.", ["points", "hit3"], "clip cut sutherland hodgman"],
-    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing. In 3D, so do the directions square to an edge of each shape.", ["gap", "spin", "points", "grip", "convex", "hit3"], "sat gap projection obb"],
+    ["Separating Axis Theorem", "SAT", "Two convex shapes are apart exactly when their shadows on some line have a gap between them. For flat shapes with straight sides, only the directions their sides face need testing. In 3D, so do the directions square to an edge of each shape.", ["gap", "spin", "points", "grip", "convex", "hit3", "cairn"], "sat gap projection obb"],
     ["Quaternion", "q", "Four numbers that say how something is turned in 3D. Its length has to be 1, so engines scale it back to 1 (normalize it) after each step. It has no angles where it gets stuck, and it is easy to step forward.", ["turn3", "hit3"], "rotation orientation normalize hamilton gimbal lock"],
     ["Gyroscopic Term", "−ω × (I ω)", "The part of a turning body’s motion that changes its spin even when nothing pushes on it. It makes an uneven box tumble. Many games leave it out to save time and stay steady.", ["turn3"], "gyroscope torque tumble euler precession"],
     ["Convex Shape", "", "A shape with no dents: a straight line between any two of its points stays inside it. Circles, triangles, and boxes are convex, and a star is not.", ["convex"], "concave dent hull"],
-    ["Support Point", "", "The point of a shape that is farthest along a given direction. For a polygon, it is always a corner. GJK and EPA ask a shape for nothing else.", ["convex"], "support function farthest extreme"],
+    ["Support Point", "", "The point of a shape that is farthest along a given direction. For a polygon, it is always a corner. GJK and EPA ask a shape for nothing else.", ["convex", "cairn"], "support function farthest extreme"],
     ["Minkowski Difference", "A − B", "The shape made by subtracting every point of B from every point of A. Two shapes touch exactly when their difference holds the origin.", ["convex"], "minkowski sum configuration space cso"],
     ["GJK Algorithm", "GJK", "A way to tell if two convex shapes touch. It looks for a triangle of support points around the origin of their Minkowski difference. It is named for Gilbert, Johnson, and Keerthi.", ["convex"], "gilbert johnson keerthi simplex"],
     ["EPA Algorithm", "EPA", "The expanding polytope algorithm. It starts from the last triangle of GJK, and pushes out the edge nearest the origin until it reaches the outline. That gives the depth and the direction of the overlap.", ["convex"], "expanding polytope penetration depth"],
     ["Swept Test", "", "A test of the whole path a body takes during a step, not only where it ends. It finds the moment of first touch, so nothing gets through.", ["balls", "fast"], "continuous collision detection ccd time of impact"],
     ["Substep", "", "One of several smaller time steps taken inside a full one. More of them make motion more accurate and stop some tunneling, and cost more work.", ["fast"], "smaller step"],
-    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3"], "penetration resolution push out"],
-    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["joint", "rope", "stack", "hit3"], "iteration iterations solver sequential impulses gauss-seidel"],
-    ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["joint", "stack", "hit3"], "warm start cache memory remember"],
+    ["Position Correction", "", "Moving overlapping bodies apart after a hit is found. The lighter body moves more, and a body with infinite mass doesn’t move at all.", ["joint", "balls", "bounce", "spin", "grip", "stack", "hit3", "cairn"], "penetration resolution push out"],
+    ["Solver Pass", "", "One round in which an engine visits every point of contact and corrects its push. Fixing one point upsets its neighbors, so engines take several passes in each step.", ["joint", "rope", "stack", "hit3", "cairn"], "iteration iterations solver sequential impulses gauss-seidel"],
+    ["Warm Starting", "", "Starting each point of contact from the push it had a step ago, instead of from nothing. A resting stack needs nearly the same pushes every time, so this saves many passes.", ["joint", "stack", "hit3", "cairn"], "warm start cache memory remember"],
     ["Broad Phase and Narrow Phase", "", "Two stages of finding hits. The broad phase quickly rules out pairs that are far apart. The narrow phase tests each pair that is left with care.", ["flock", "balls", "pairs"], "spatial partition pairs"],
-    ["Mass-Spring Net", "", "Points with mass, joined by springs and dampers. Games use one for ropes, cloth, webs, and soft bodies. Stiffer springs, or more and lighter points, need shorter time steps.", ["rope"], "mass-spring system network mesh rope cloth web soft body"],
-    ["Position-Based Dynamics", "", "A way to move ropes and cloth with no springs. Each point moves as if it were free, and then several passes put the points back at the right distances. The speed comes from how far each point moved.", ["rope"], "pbd constraint projection verlet length passes"],
+    ["Mass-Spring Net", "", "Points with mass, joined by springs and dampers. Games use one for ropes, cloth, webs, and soft bodies. Stiffer springs, or more and lighter points, need shorter time steps.", ["rope", "blob", "puff", "match", "fem"], "mass-spring system network mesh rope cloth web soft body"],
+    ["Position-Based Dynamics", "", "A way to move ropes and cloth with no springs. Each point moves as if it were free, and then several passes put the points back at the right distances. The speed comes from how far each point moved.", ["rope", "puff", "match"], "pbd constraint projection verlet length passes"],
+    ["Soft Body", "", "A body that bends, stretches, and squashes, such as jelly, rubber, or a balloon. Engines build one from points joined by springs, from points that follow a goal shape, or from finite elements.", ["blob", "puff", "match", "fem"], "deformable jelly blob gelatin squishy"],
+    ["Shoelace Formula", "", "The area inside a loop of points: half the sum of x_i y_{i+1} − y_i x_{i+1}, once around. It is above 0 if the points go counterclockwise.", ["puff", "blob", "fem"], "area polygon outline"],
+    ["Bulk Modulus", "B", "How hard a material is to squeeze into a smaller volume, in Pa. A large B means that the volume hardly changes.", ["puff"], "compress pressure volume stiffness"],
+    ["Shape Matching", "", "A way to move a soft body with no springs. At each step, every point goes part of the way to its place in the best-fitting copy of the rest shape.", ["match"], "goal meshless rest shape"],
+    ["Finite Element Method", "", "A way to find how a body bends and stretches. Cut it into small, simple pieces, work out the pull of each piece on its corners, and add them up.", ["fem"], "fem fea triangle mesh element analysis"],
+    ["Strain", "ε", "How much a material is stretched or squeezed, compared with its size at rest. It has no units: 0.01 is 1% longer.", ["fem"], "stretch deformation"],
+    ["Stress", "σ", "Force inside a material, spread over an area, in Pa. In an elastic material, more strain means more stress.", ["fem"], "pascal elastic force area"],
+    ["Young's Modulus", "E", "How stiff a material is when it is pulled one way: stress divided by strain, in Pa. Steel's is about 200 GPa, and soft jelly's is only a few kPa.", ["fem"], "elastic modulus stiffness youngs"],
+    ["Poisson's Ratio", "ν", "How much a material gets thinner when it is stretched: the sideways strain divided by the strain along the pull. Cork is near 0, and rubber is near 0.5.", ["fem"], "poissons thinner sideways"],
     ["Spatial Grid", "", "Equal cells laid over the world. Each body goes into every cell it reaches, and only bodies that share a cell are tested against each other.", ["flock", "pairs"], "uniform grid hash partition"],
     ["Joint", "", "A rule that ties two bodies together, such as a pin at an elbow or a hinge on a door. The engine keeps it by pushing the two bodies until they move as one at that point.", ["joint"], "pin hinge revolute ball socket constraint"],
     ["Ragdoll", "", "A figure made of rigid parts joined at the hips, knees, shoulders, and elbows. Physics moves it instead of an animator, often when a character falls.", ["joint"], "doll figure character limp fall"],
@@ -3229,6 +3252,183 @@ kindScene({
     kindPanel(Stacker, box, 'st', STACK_STARTS, STACK_SHOWN, STACK_KINDS);
   },
 });
+/* ===== Kick the cairn: the solver =====
+   A game loop with gravity, the ground, and a pile of up to eight oval stones. After half a second a boot swings through it, and the stones fly, hit each other, and roll to rest.
+   Two ovals touch at one point. To find it, look for the direction with the widest gap between their shadows: the overlap test for ovals. Then the pushes are solved in passes, as in Resting and Stacking,
+   with one more push at each point: a twist that resists rolling. It stands for the small flat spot where two real stones touch: the push can act anywhere on the spot, so up to half its width off center.
+   Units: m, s, kg, rad/s, N·s, J. Body 0 is the ground, with inverse mass 0. The stones follow, from the bottom up, and the boot comes last while it swings. n points from body i to body j, and i < j. */
+const Cairn = {
+  RUN: 4, WAIT: 0.5, BACK: 0.45, PAST: 0.75, ROCK: 2600, DEEP: 0.8, // seconds in a run and before the kick, where the boot starts, how far past the middle it goes, kg/m³, and how deep a stone is, as a share of its width
+  TOE: [0.26, 0.09], CALM: 0.3, SHARE: 0.2, SLOP: 0.0005, LOOKS: 16, TURN: 0.4, HALVES: 24, // the toe's size, no bounce below this speed (or below what gravity adds in a step and a half), the share of the overlap fixed each step, the overlap left alone, and how hard the test looks
+  VARY: [[1, 1], [0.94, 1.06], [1.05, 0.94], [0.95, 1.08], [1.04, 0.95], [0.96, 1.05], [1.03, 0.97], [1, 1.02]], // so that no two stones look alike
+  SIDE: [0, 1, -0.8, 0.9, -1, 0.7, -0.9, 0.8], // which way each stone is off center
+  cross: (a, b) => a[0] * b[1] - a[1] * b[0],
+  oval(m, w, h, p, v = [0, 0]) { return { m, w, h, p, v, q: 0, o: 0, im: 1 / m, ii: 20 / (m * (w * w + h * h)), fall: 1 }; }, // a solid ellipsoid
+  /* from the center of an oval to its farthest point along n */
+  reach(b, n) { const c = Math.cos(b.q), s = Math.sin(b.q), x = (n[0] * c + n[1] * s) * b.w / 2, y = (n[1] * c - n[0] * s) * b.h / 2, L = Math.hypot(x, y), X = x / L * b.w / 2, Y = y / L * b.h / 2; return [X * c - Y * s, X * s + Y * c]; },
+  /* the gap between two ovals' shadows along the direction at angle t. The slope says which way to turn for a wider gap */
+  look(a, b, t) { const n = [Math.cos(t), Math.sin(t)], sa = this.reach(a, n), sb = this.reach(b, n), x = b.p[0] - a.p[0] - sa[0] - sb[0], y = b.p[1] - a.p[1] - sa[1] - sb[1]; return { n, sa, sb, gap: x * n[0] + y * n[1], slope: y * n[0] - x * n[1] }; },
+  meet(a, b) {
+    if (!a.im) { const s = this.reach(b, [0, -1]), p = [b.p[0] + s[0], b.p[1] + s[1]]; return p[1] > 0 ? null : { n: [0, 1], depth: -p[1], p }; }
+    const r = (Math.max(a.w, a.h) + Math.max(b.w, b.h)) / 2; if ((b.p[0] - a.p[0]) ** 2 + (b.p[1] - a.p[1]) ** 2 > r * r) return null;
+    const turn = this.TURN; let best = 0, wide = -1e9; for (let k = 0; k < this.LOOKS; k++) { const g = this.look(a, b, k * turn).gap; if (g > 0) return null; if (g > wide) { wide = g; best = k; } }
+    let lo = (best - 1) * turn, hi = (best + 1) * turn; for (let k = 0; k < this.HALVES; k++) { const t = (lo + hi) / 2; if (this.look(a, b, t).slope > 0) lo = t; else hi = t; }
+    const c = this.look(a, b, (lo + hi) / 2); return c.gap > 0 ? null : { n: c.n, depth: -c.gap, p: [(a.p[0] + c.sa[0] + b.p[0] - c.sb[0]) / 2, (a.p[1] + c.sa[1] + b.p[1] - c.sb[1]) / 2] };
+  },
+  /* how fast the point of b leaves the point of a, along n and along t */
+  rel(c, B) { const a = B[c.i], b = B[c.j], x = b.v[0] - b.o * c.rB[1] - a.v[0] + a.o * c.rA[1], y = b.v[1] + b.o * c.rB[0] - a.v[1] - a.o * c.rA[0]; return [x * c.n[0] + y * c.n[1], x * c.t[0] + y * c.t[1]]; },
+  give(c, B, jn, jt, jr) { const a = B[c.i], b = B[c.j], J = [c.n[0] * jn + c.t[0] * jt, c.n[1] * jn + c.t[1] * jt]; a.v[0] -= J[0] * a.im; a.v[1] -= J[1] * a.im; a.o -= (this.cross(c.rA, J) + jr) * a.ii; b.v[0] += J[0] * b.im; b.v[1] += J[1] * b.im; b.o += (this.cross(c.rB, J) + jr) * b.ii; },
+  ready(B, old, s) {
+    const all = [];
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      if (s.ghost && i) continue; const q = this.meet(B[i], B[j]); if (!q) continue;
+      const a = B[i], b = B[j], n = q.n, t = [-n[1], n[0]], rA = [q.p[0] - a.p[0], q.p[1] - a.p[1]], rB = [q.p[0] - b.p[0], q.p[1] - b.p[1]], k = u => a.im + b.im + this.cross(rA, u) ** 2 * a.ii + this.cross(rB, u) ** 2 * b.ii, c = { i, j, p: q.p, depth: q.depth, n, t, rA, rB, kn: k(n), kt: k(t), kr: a.ii + b.ii, jn: 0, jt: 0, jr: 0 };
+      const vn = this.rel(c, B)[0]; c.want = this.SHARE / s.h * Math.max(0, q.depth - this.SLOP); if (-vn > s.calm) c.want = Math.max(c.want, -s.e * vn);
+      const z = old.find(z => z.i === i && z.j === j); if (z) { c.jn = z.jn; c.jt = z.jt; c.jr = z.jr; } all.push(c);
+    }
+    for (const c of all) this.give(c, B, c.jn, c.jt, c.jr); return all;
+  },
+  /* one pass: the drag on rolling, friction, and then the push along n, at every point in turn. Each limit is on the total so far */
+  pass(all, B, s) {
+    for (const c of all) {
+      const jr = c.kr ? clamp(c.jr - (B[c.j].o - B[c.i].o) / c.kr, -s.roll * c.jn, s.roll * c.jn) : 0; this.give(c, B, 0, 0, jr - c.jr); c.jr = jr;
+      const jt = clamp(c.jt - this.rel(c, B)[1] / c.kt, -s.mu * c.jn, s.mu * c.jn); this.give(c, B, 0, jt - c.jt, 0); c.jt = jt;
+      const jn = Math.max(0, c.jn + (c.want - this.rel(c, B)[0]) / c.kn); this.give(c, B, jn - c.jn, 0, 0); c.jn = jn;
+    }
+  },
+  step(B0, old, s) {
+    const B = B0.map(b => ({ ...b, p: [...b.p], v: [b.v[0], b.v[1] - s.g * s.h * b.fall] })), all = this.ready(B, old, s); for (let k = 0; k < s.passes; k++) this.pass(all, B, s);
+    for (const b of B) { b.p[0] += b.v[0] * s.h; b.p[1] += b.v[1] * s.h; b.q += b.o * s.h; } return { B, all };
+  },
+  /* the pile: each stone is a bit smaller than the one below, and sits in the middle of it */
+  pile(v) {
+    const B = [{ m: 0, w: 0, h: 0, p: [0, 0], v: [0, 0], q: 0, o: 0, im: 0, ii: 0, fall: 0 }]; let y = 0, W = v.w;
+    for (let k = 0; k < Math.round(v.n); k++) { const w = W * this.VARY[k][0], h = W * v.flat * this.VARY[k][1]; B.push(this.oval(this.ROCK * Math.PI / 6 * w * h * w * this.DEEP, w, h, [v.off / 1000 * this.SIDE[k], y + h / 2])); y += h; W *= v.taper; } return B;
+  },
+  boot(v) { const a = v.ang * Math.PI / 180; return { ...this.oval(v.leg, ...this.TOE, [-this.BACK, v.y], [v.kick * Math.cos(a), v.kick * Math.sin(a)]), ii: 0, fall: 0, boot: true }; }, // the leg keeps it level, and holds it up
+  settings(v) { const h = 1 / Math.round(v.rate); return { h, g: v.g, calm: Math.max(this.CALM, 1.5 * v.g * h), passes: Math.round(v.passes), mu: v.mu, e: v.e, roll: v.roll / 1000, ghost: v.ghost >= 0.5 }; },
+  /* would the pile stand with nobody near it? First, with flat spots: at each level, the weight above must act over the spot, no farther from its middle than half its width */
+  spots(B, half) {
+    const S = B.filter(b => !b.boot), out = []; for (let k = 1; k < S.length; k++) { const up = S.slice(k), M = up.reduce((s, b) => s + b.m, 0), X = up.reduce((s, b) => s + b.m * b.p[0], 0) / M, a = S[k - 1], c = this.meet({ ...a, p: [a.p[0], a.p[1] + 1e-3] }, S[k]), at = c ? c.p[0] : S[k].p[0]; out.push({ M, off: X - at }); } return { levels: out, holds: out.every(z => Math.abs(z.off) <= half) };
+  },
+  /* Second, with perfect ovals: tilt each stone a little, let them roll on each other without slipping, and see if the weight always has to go up.
+     The height gained is ½ Σ of a table times the tilts; the pile stands if every number in `pivots` is above 0 */
+  balance(B) {
+    const S = B.slice(1).filter(b => !b.boot), n = S.length, R = S.map(b => b.w * b.w / (2 * b.h)), H = S.map(b => b.h / 2), D = new Array(n).fill(0), E = new Array(n).fill(0), pivots = [];
+    S.forEach((b, k) => { const W = S.slice(k).reduce((s, z) => s + z.m, 0); D[k] += W * (R[k] - H[k]); if (k) { const d = R[k - 1] + R[k]; D[k] -= W * R[k] ** 2 / d; D[k - 1] += W * (R[k - 1] - H[k - 1] - R[k - 1] ** 2 / d); E[k] = -W * R[k - 1] * R[k] / d; } });
+    for (let k = 0; k < n; k++) pivots.push(D[k] - (k ? (pivots[k - 1] ? E[k] ** 2 / pivots[k - 1] : Infinity) : 0)); const bad = pivots.findIndex(x => !(x > 0)); return { pivots, D, E, stands: bad < 0, bad: bad + 1 };
+  },
+  quick(b) { return Math.hypot(...b.v) + Math.abs(b.o) * Math.max(b.w, b.h) / 2; },
+  energy(B, g) { let move = 0, spin = 0, high = 0; for (const b of B) if (b.im && !b.boot) { move += b.m * (b.v[0] ** 2 + b.v[1] ** 2) / 2; spin += b.o * b.o / b.ii / 2; high += b.m * g * b.p[1]; } return { move, spin, high }; },
+  solve(w) {
+    const v = w.v, s = this.settings(v), h = s.h, N = Math.round(this.RUN / h), n = Math.round(v.n), go = Math.round(this.WAIT / h), run = [{ B: this.pile(v), all: [] }], bal = this.balance(run[0].B), spots = this.spots(run[0].B, s.roll), firm = spots.holds, kicks = v.does >= 0.5 && v.kick > 0; let hit = -1, off = -1, path = 0;
+    for (let i = 1; i <= N; i++) {
+      const z = run[i - 1], q = this.step(z.B, z.all, s); if (kicks && i === go) q.B.push(this.boot(v)); else if (q.B.length > n + 1) { const b = q.B[n + 1]; path += Math.hypot(...b.v) * h; if (hit < 0 && q.all.some(c => c.j === n + 1 && c.i > 0)) hit = i; if (path > this.BACK + this.PAST || i > go + 1 / h || b.v[0] <= 0) { q.B.pop(); off = i; } } run.push(q);
+    }
+    const start = run[0].B, end = run[N].B, st = B => B.slice(1, n + 1), gone = st(end).map((b, k) => Math.hypot(b.p[0] - start[k + 1].p[0], b.p[1] - start[k + 1].p[1])), moved = gone.filter((d, k) => d > 0.3 * start[k + 1].h).length, far = Math.max(...st(end).map(b => Math.abs(b.p[0])));
+    const pre = run[Math.min(go, N)].B, early = st(pre).some((b, k) => Math.hypot(b.p[0] - start[k + 1].p[0], b.p[1] - start[k + 1].p[1]) > 0.3 * start[k + 1].h || Math.abs(b.q) > 0.2);
+    let top = 0, fast = 0; run.forEach((q, i) => { for (const b of st(q.B)) { top = Math.max(top, b.p[1]); if (i > go || !kicks) fast = Math.max(fast, Math.hypot(...b.v)); } }); const still = st(end).every(b => this.quick(b) < 0.05);
+    const x3 = x => num(x, 3), of = moved === 1 ? `1 of ${n} stones` : `${moved} of ${n} stones`, rest = still ? '' : '. Some are still moving', high = start[n].p[1] + start[n].h / 2, jump = v.kick * h;
+    const say = s.ghost ? 'The stones pass through each other, so the pile sinks into itself. That is wrong' : !kicks ? (moved ? `Nobody touched it, and ${of} fell anyway${rest}` : n === 1 ? 'The stone stays where it is' : 'It stands, with nobody near it') : early ? `It falls before the kick gets there. ${of} moved${rest}` : !moved && jump > this.TOE[0] && v.y < high ? `The boot jumps ${x3(jump)} m in each step, so it goes right through the pile. That is wrong` : hit < 0 ? 'The boot misses the pile' : moved ? `Kicked! ${of} moved. The farthest is ${x3(far)} m from the middle${rest}` : 'Kicked, but no stone went anywhere';
+    const mass = st(start).reduce((q, b) => q + b.m, 0); bal.W = mass * s.g;
+    return { ok: true, bad: [], w, s, h, N, n, run, go, hit, off, bal, mass, spots, firm, kicks, gone, moved, far, top, fast, still, early, high, T: N * h, warp: 1 / v.slow, warn: s.ghost || (kicks && (hit < 0 || (!moved && jump > this.TOE[0]))) || (!kicks && moved > 0 && firm), say };
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)); return { t, i, ...r.run[i] }; },
+};
+const CAIRN_KEY = 'gphys:cairn', CAIRN_KINDS = { cairn: 'The cairn and the kick' };
+const CAIRN_SHOWN = { cairn: [['kick', 'Kick: speed', 0, 20, 'm/s'], ['ang', 'Kick: angle up', -30, 80, '°'], ['y', 'Kick: height of the toe', 0.05, 1.5, 'm'], ['leg', 'Kick: mass behind it', 0.5, 50, 'kg'], ['w', 'Bottom stone: width', 0.15, 0.6, 'm'], ['flat', 'Height ÷ width', 0.15, 1, ''], ['taper', 'Next stone ÷ last stone', 0.7, 1, ''], ['mu', 'Friction μ', 0, 2, ''], ['e', 'Bounce e', 0, 1, ''], ['roll', 'Flat spot: half its width', 0, 30, 'mm'], ['off', 'Stones off center by', 0, 30, 'mm'], ['g', 'Gravity g', 0, 25, 'm/s²']] };
+const CAIRN_FIELDS = { cairn: [...CAIRN_SHOWN.cairn, ['n', 'Stones', 1, 8, ''], ['does', 'Kick it', 0, 1, ''], ['ghost', 'Stones ignore each other', 0, 1, ''], ['passes', 'Passes', 1, 50, ''], ['rate', 'Steps each second', 30, 480, ''], ['slow', 'Slow motion', 1, 10, '']] };
+const CAIRN_PILE = { n: 7, w: 0.3, flat: 0.33, taper: 0.88, kick: 9, ang: 35, y: 0.1, leg: 6, does: 1, ghost: 0, mu: 0.6, e: 0.3, roll: 8, off: 3, g: 9.81, passes: 10, rate: 240, slow: 3 };
+const CAIRN_STARTS = {
+  kick: ['A good kick, low and rising', () => kindState('cairn', { ...CAIRN_PILE })],
+  bottom: ['Kick out the bottom stone', () => kindState('cairn', { ...CAIRN_PILE, y: 0.06, ang: 0, kick: 12 })],
+  clip: ['Knock off the top', () => kindState('cairn', { ...CAIRN_PILE, y: 0.36, ang: 0 })],
+  tap: ['A gentle push', () => kindState('cairn', { ...CAIRN_PILE, y: 0.2, ang: 0, kick: 1.5 })],
+  alone: ['Leave it alone, and it stands', () => kindState('cairn', { ...CAIRN_PILE, does: 0 })],
+  smooth: ['Perfect ovals: no flat spots', () => kindState('cairn', { ...CAIRN_PILE, does: 0, roll: 0 })],
+  thin: ['Four thin ovals, and no flat spots', () => kindState('cairn', { ...CAIRN_PILE, does: 0, roll: 0, n: 4, flat: 0.25 })],
+  moon: ['The same good kick, on the Moon', () => kindState('cairn', { ...CAIRN_PILE, g: 1.62 })],
+  fast: ['A common mistake: steps too long', () => kindState('cairn', { ...CAIRN_PILE, n: 5, kick: 20, ang: 0, y: 0.2, rate: 30 })],
+  ghost: ['A common mistake: no stone-to-stone hits', () => kindState('cairn', { ...CAIRN_PILE, ghost: 1 })],
+};
+/* ===== Kick the cairn: the scene ===== */
+const Kicker = kindStore(CAIRN_KEY, CAIRN_STARTS, CAIRN_FIELDS, 'kick', 'cairn');
+const CAIRN_PICKS = { does: ['The Boot', [[1, 'Kick it'], [0, 'Leave it alone']]], n: ['Stones in the Pile', [1, 2, 3, 4, 5, 6, 7, 8]], slow: ['Playback', [[1, 'Real time'], [2, '2 times slower'], [3, '3 times slower'], [6, '6 times slower'], [10, '10 times slower']]], ghost: ['Stone-to-Stone Hits', [[0, 'On'], [1, 'Off (a mistake)']]], passes: ['Passes Each Step', [1, 2, 4, 10, 20, 50]], rate: ['Steps Each Second', [30, 60, 120, 240, 480]] };
+const CAIRN_REACH = 0.035; // how long the aiming arrow is, in meters for each m/s
+kindScene({
+  id: 'cairn', group: 'Game Physics', topic: 'Stacking', title: 'Kick the cairn', short: 'Kick the Cairn', specName: 'cairn', atlas: ['collision.resolve.simultaneous-resting', 'collision.resolve.linear-angular-2d'], noGrid: true, tall: true,
+  pad: narrow => ({ l: 14, r: 14, t: narrow ? 72 : 78, b: narrow ? 96 : 84 }),
+  notes: ['oval-overlap', 'cairn', 'sequential-impulses', 'warm-start', 'overlap-fix'], store: Kicker, solver: Cairn, pre: 'cn', starts: CAIRN_STARTS, fields: CAIRN_FIELDS, kinds: CAIRN_KINDS,
+  family: 'a pile of ellipses in 2D on flat ground with gravity, bounce, Coulomb friction, and rolling resistance, hit by a level elliptical boot that gravity skips and that cannot turn; overlap found by searching directions for the widest gap between shadows; solved with sequential impulses, warm starting, and Baumgarte overlap correction', signs: 'x right, y up; tilts and spins counterclockwise; stone 1 is on the ground; the boot starts on the left',
+  toolTips: { move: 'Drag the ring on the boot up or down, and drag the tip of the arrow to aim and to set the speed' },
+  questions: ['How does the engine know where two ovals touch?', 'Why does a tall pile of smooth ovals fall?', 'What does the flat spot do?', 'Why does the same kick send stones farther on the Moon?'],
+  guess: { cairn: 'Before you press Play: how many stones will move, and how far will they go?' },
+  look: { cairn: ['Press Play. The pile stands for half a second, and then the boot swings.', 'Drag the tip of the arrow to aim, and pull it out for a harder kick. Drag the boot up or down to choose what it hits.', 'Kick out the bottom stone. What happens to the stones above it?', 'Try "Perfect ovals: no flat spots", and leave the pile alone. Why does it fall?'] },
+  idea: { cairn: 'Two ovals touch at just one point. To find it, the engine looks at their shadows along many directions. If any direction shows a gap, they are apart. If not, the direction where the shadows overlap least is the way to push. Then it solves for the pushes in passes, as in Resting and Stacking. One point can\'t hold a stone level, though. A smooth oval on another oval rocks like a chair, and a tall pile of them falls with nobody near it. Real stones touch on a small flat spot, so this scene gives each contact one. The push may act anywhere on the spot, and that is enough to hold the pile. It also makes rolling stones stop. The boot is one more oval. It has mass, so stones slow it down, but the leg holds it up and keeps it level. After the kick, each stone in the air just falls: gravity is the only thing acting on it until the next hit. A small change in the aim can change which stones hit each other, so two kicks that look alike can end differently. A real cairn can mark a trail, so please leave those standing.' },
+  _aim(v) { const a = v.ang * Math.PI / 180, L = 0.16 + CAIRN_REACH * v.kick; return [-Cairn.BACK + L * Math.cos(a), v.y + L * Math.sin(a)]; },
+  bounds(S) {
+    const r = S.r, v = S.w.v, H = r.high, wide = View.w < 560 ? 2 : 4.2, tip = r.kicks ? this._aim(v) : [0, 0], x1 = Math.max(0.9, Math.min(wide, r.far + 0.25), tip[0] + 0.05), left = Math.min(-Cairn.BACK - 0.35, ...r.run.filter((_, i) => i % 12 === 0).flatMap(q => q.B.slice(1, r.n + 1).map(b => Math.max(-1.2, b.p[0] - b.w / 2))));
+    return boxFrame([[left, -0.05], [x1, Math.max(H + 0.1, tip[1] + 0.05, Math.min(r.top + 0.12, 0.62 * (x1 - left)))]]);
+  },
+  handles(S) {
+    const v = S.w.v; if (S.t > 0 || v.does < 0.5) return []; const tip = this._aim(v), hold = { start: () => Kicker.mark(), end: () => Kicker.endDrag() };
+    return [{ id: 'y', x: -Cairn.BACK, y: v.y, ...hold, drag: (x, y) => Kicker.nudge('y', Units.snap(y, 0.01)) }, { id: 'aim', x: tip[0], y: tip[1], ...hold, drag: (x, y) => { const X = x + Cairn.BACK, Y = y - v.y; Kicker.nudge('ang', Math.round(Math.atan2(Y, Math.max(X, 0.02)) * 180 / Math.PI)); Kicker.nudge('kick', Units.snap((Math.hypot(X, Y) - 0.16) / CAIRN_REACH, 0.25)); } }];
+  },
+  engine(S) { const s = S.r.s; return `ovals${s.ghost ? ' that ignore each other' : ''} · ${s.passes} ${s.passes === 1 ? 'pass' : 'passes'} each step · ${Math.round(S.w.v.rate)} steps each second`; },
+  _oval: b => Array.from({ length: 40 }, (_, k) => { const a = k * Math.PI / 20, c = Math.cos(b.q), s = Math.sin(b.q), x = b.w / 2 * Math.cos(a), y = b.h / 2 * Math.sin(a); return [b.p[0] + x * c - y * s, b.p[1] + x * s + y * c]; }),
+  /* a boot around its toe: the oval at the front is the only part that hits anything */
+  _boot(D, x, y, faint) {
+    const [w, h] = Cairn.TOE, at = (a, b) => [x + a * w, y + b * h], col = C.load, leg = [at(0.42, -0.32), at(0.5, 0), at(0.4, 0.34), at(0.12, 0.62), at(-0.12, 1.1), at(-0.16, 2.9), at(-0.72, 2.9), at(-0.7, 0.9), at(-0.78, 0), at(-0.72, -0.4), at(-0.2, -0.5), at(0.2, -0.47)];
+    D.poly(leg, { fill: alpha(col, faint ? 0.1 : 0.22), stroke: alpha(col, faint ? 0.5 : 0.9), w: 1.8 }); for (const k of [1.2, 1.7, 2.2]) D.line(...at(-0.14, k), ...at(-0.36, k + 0.12), alpha(col, 0.7), 1.4); D.poly(this._oval({ p: [x, y], w, h, q: 0 }), { stroke: col, w: 2, fill: alpha(col, 0.18) });
+  },
+  draw(S, D, o) {
+    const r = S.r, p = S.now, v = S.w.v, st = o.stage, lab = o.layers.labels, stones = p.B.slice(1, r.n + 1), boot = p.B[r.n + 1], cols = [C.react, C['ink-2'], C.ke], small = View.w < 560;
+    const say = (X, Y, t, col, al = 'center') => { if (lab) D.textPx(X, Y, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+    D.ground(View.wx(0), 0, View.wx(View.w), { color: C.ink });
+    if (p.i > r.go || !r.kicks) for (let k = 1; k <= r.n; k++) if (r.gone[k - 1] > 0.05) { const path = []; for (let i = 0; i <= p.i; i += 4) path.push(r.run[i].B[k].p); path.push(p.B[k].p); D.poly(path, { close: false, stroke: alpha(cols[(k - 1) % 3], 0.45), w: 1.3 }); }
+    if (boot) this._boot(D, ...boot.p); else if (r.kicks && p.i < r.go) this._boot(D, -Cairn.BACK, v.y, p.t > 0);
+    stones.forEach((b, k) => {
+      const col = cols[k % 3], c = Math.cos(b.q), s = Math.sin(b.q), at = (x, y) => [b.p[0] + x * b.w * c - y * b.h * s, b.p[1] + x * b.w * s + y * b.h * c]; D.poly(this._oval(b), { fill: alpha(col, 0.32), stroke: col, w: 2 });
+      D.poly([at(-0.36, 0.08), at(-0.12, 0.16), at(0.1, 0.02), at(0.34, 0.1)], { close: false, stroke: alpha(col, 0.75), w: 1.3 }); // a vein, so that you can see it turn
+    });
+    if (st >= 1) for (const c of p.all) { if (o.layers.forces && c.jn > 0) { const J = [c.n[0] * c.jn + c.t[0] * c.jt, c.n[1] * c.jn + c.t[1] * c.jt], L = Math.hypot(...J), F = L / r.h, big = r.bal.W; if (F > 0.01 * big) D.force(c.p[0], c.p[1], J[0] / L, J[1] / L, { scale: clamp(F / big, 0, 1.4) * 42, min: 6, max: 64, color: C.load, w: 2.2, head: 8, label: null }); } D.dotPx(View.X(c.p[0]), View.Y(c.p[1]), 3.6, C.ink); D.dotPx(View.X(c.p[0]), View.Y(c.p[1]), 2.2, C.hi); }
+    if (p.t === 0 && r.kicks) {
+      const tip = this._aim(v), a = v.ang * Math.PI / 180, go = [-Cairn.BACK + Cairn.PAST * 1.1 * Math.cos(a), v.y + Cairn.PAST * 1.1 * Math.sin(a)]; D.line(-Cairn.BACK, v.y, ...go, alpha(C.load, 0.55), 1.4, [5, 5]);
+      D.arrowPx(View.X(-Cairn.BACK), View.Y(v.y), View.X(tip[0]), View.Y(tip[1]), C.load, 3, 12); say(View.X(tip[0]), View.Y(tip[1]) - 24, `${num(v.kick, 3)} m/s`, C.load);
+    }
+    if (p.t > 0 && !small && st >= 1) say(View.w - 16, View.h - 44, p.i < r.go && r.kicks ? 'nobody has touched it yet' : '', C['ink-2'], 'right');
+    const out = stones.filter(b => View.X(b.p[0]) > View.w + 6), wayUp = stones.filter(b => View.Y(b.p[1]) < -6 && View.X(b.p[0]) <= View.w); if (out.length) { const f = Math.max(...out.map(b => b.p[0])); say(View.w - 14, View.Y(0) - 26, `${out.length} past the edge, up to ${num(f, 3)} m →`, C.ink, 'right'); } if (wayUp.length) say(View.w / 2, small ? 84 : 90, `${wayUp.length} above the picture ↑`, C.ink);
+    if (S.over && !out.length && r.moved) { const b = stones.reduce((x, y) => (Math.abs(y.p[0]) > Math.abs(x.p[0]) ? y : x)); say(View.X(b.p[0]), View.Y(b.p[1]) - 26, `${num(Math.abs(b.p[0]), 3)} m`, C.ink); }
+  },
+  _describe(S) {
+    const v = S.w.v, r = S.r, n = (x, u) => said(x, u), k = r.n;
+    return `${k === 1 ? 'One oval stone sits on flat ground.' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][k]} oval stones are piled on flat ground, up to ${num(r.high, 3)} m.`} The bottom one is about ${n(v.w)} m wide, and its height is about ${n(v.flat, '1')} of its width.${k > 1 ? ` Each stone is about ${n(v.taper, '1')} times as wide as the one below it, and up to ${n(v.off)} mm off center.` : ''} ${v.roll ? `They touch on flat spots ${n(2 * v.roll)} mm wide.` : 'They are perfect ovals, with no flat spots.'} ${r.kicks ? `After ${n(Cairn.WAIT)} s, a boot with ${n(v.leg)} kg behind it kicks at ${n(v.kick)} m/s, ${v.ang ? `${n(Math.abs(v.ang), '1')}° ${v.ang > 0 ? 'upward' : 'downward'}` : 'straight ahead'}, from ${n(v.y)} m up.` : 'Nobody touches the pile.'} Gravity is ${n(v.g)} m/s², the friction is μ = ${n(v.mu, '1')}, and the bounce is e = ${n(v.e, '1')}. ${r.kicks ? 'Where do the stones go?' : 'Does the pile stand?'}`;
+  },
+  _ask: () => ({ given: 'The size and shape of the stones, their flat spots, the kick, the friction, the bounce, and gravity', find: 'How many stones move, how far they go, and whether the pile would stand by itself', assume: `Solid ovals of rock, ${num(Cairn.ROCK, 4)} kg/m³, that never break, moving in one flat plane. The leg holds the boot up and level. There is no air` }),
+  _now(S) { const p = S.now, r = S.r, st = p.B.slice(1, r.n + 1); return `step ${p.i} of ${r.N}. ${p.all.length} ${p.all.length === 1 ? 'pair touches' : 'pairs touch'}. The fastest stone moves at ${num(Math.max(...st.map(b => Math.hypot(...b.v))), 3)} m/s.`; },
+  _eqs(S, st) {
+    const r = S.r, v = S.w.v, s = r.s, go = st >= 3, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u), c = S.now.all.find(z => z.i > 0) || S.now.all[0], b = r.run[0].B[1], lv = r.spots.levels, worst = lv.reduce((a, z) => Math.max(a, Math.abs(z.off)), 0), quiet = r.kicks && !r.early ? r.run[r.go - 1] : !r.kicks && r.still && !r.moved ? r.run[r.N] : null, W = r.bal.W, held = quiet ? quiet.all.filter(z => z.i === 0).reduce((q, z) => q + z.jn, 0) / r.h : 0;
+    const eqs = eqRow('gap(n) = (x_B − x_A) · n − reach_A(n) − reach_B(n)', go && c ? `widest: ${n(-c.depth)} m` : '', 'a gap above 0 along any n means that they are apart') + eqRow('reach(n) = √((a n_x)² + (b n_y)²)', '', 'for an oval with half sizes a and b, with n in its own axes')
+      + eqRow('j_n′ = max(0, j_n + (u − v_n) / K_nn)', go && c ? `= ${n(c.jn)} N·s` : '', 'the push. u is the parting speed to reach. The total never pulls') + eqRow('|j_t| ≤ μ j_n', go && c ? `${n(Math.abs(c.jt))}, limit ${n(s.mu * c.jn)} N·s` : '', 'friction') + eqRow('|j_r| ≤ s j_n', go && c ? `${n(Math.abs(c.jr))}, limit ${n(s.roll * c.jn)} N·m·s` : '', 's is half the width of the flat spot. The push can act up to s off center')
+      + eqRow('m = ρ π w h d / 6', go ? `= ${n(b.m)} kg` : '', `the bottom stone, as deep as ${num(Cairn.DEEP, 2)} of its width`) + eqRow('I = m (w² + h²) / 20', go ? `= ${n(1 / b.ii)} kg·m²` : '', 'a solid oval stone, turning in the picture') + eqRow('R = w² / (2 h)', go ? `= ${n(b.w * b.w / (2 * b.h))} m` : '', 'how curved the top and the bottom of a stone are: its radius of curvature there')
+      + eqRow('h_c < R_1 R_2 / (R_1 + R_2)', '', 'when one smooth stone rocks back on another. h_c is the height of its center above the contact. A pile needs more than this, because each stone also carries the ones above it');
+    return { rows: [['stones that moved', `${r.moved} of ${r.n}`, ''], ['the farthest at the end', n(r.far), 'm'], ['the highest any stone got', n(r.top), 'm'], ['fastest stone', n(r.fast), 'm/s'], ...(r.kicks ? [['the boot hits at', r.hit < 0 ? 'never' : n(r.hit * r.h), r.hit < 0 ? '' : 's']] : []), ['mass of the pile', n(r.mass), 'kg'], ['stands on its flat spots', r.firm ? 'yes' : 'no', ''], ['would stand as perfect ovals', r.bal.stands ? 'yes' : `no, stone ${r.bal.bad} rocks over`, '']], eqs,
+      check: checkRow('a contact that pulls', S.now.all.reduce((q, z) => Math.min(q, z.jn), 0), 1e-12, 'pushes only') + (quiet ? checkRow('push from the ground − weight, in N', held - W, 0.02 * W, `within 2% of ${n(W)} N, ${r.kicks ? 'just before the kick' : 'at the last step'}`) : '') + (r.firm ? checkRow('weight off center, in m', worst, s.roll + 1e-12, `no more than ${n(1000 * s.roll)} mm at any level, so the flat spots hold`) : '') };
+  },
+  ledger(S) {
+    if (!S.now) return null; const r = S.r, e = Cairn.energy(S.now.B, r.s.g);
+    return { title: 'Energy of the stones', groups: [{ name: 'Energy', unit: 'J', items: [{ label: 'Moving', value: e.move, color: C.mom }, { label: 'Spinning', value: e.spin, color: C.ke }, { label: 'Height above the ground', value: e.high, color: C.pe }] }] };
+  },
+  series(S) { const p = S.now; if (!p) return []; const st = p.B.slice(1, S.r.n + 1); return [{ label: 'Highest stone', value: Math.max(...st.map(b => b.p[1])), color: C.pe, unit: 'm' }, { label: 'Fastest stone', value: Math.max(...st.map(b => Math.hypot(...b.v))), color: C.mom, unit: 'm/s', axis: 2 }]; },
+  _answers(r) { const f = x => +(+x).toPrecision(6); return { stones: r.n, stones_that_moved: r.moved, farthest_from_the_middle_m: f(r.far), highest_center_m: f(r.top), fastest_stone_m_s: f(r.fast), boot_hits_at_s: r.hit < 0 ? 'never' : f(r.hit * r.h), all_at_rest_at_the_end: r.still, pile_mass_kg: f(r.mass), stands_on_its_flat_spots: r.firm, would_stand_as_perfect_ovals: r.bal.stands }; },
+  hints: [['Watch the stones above the ones that the boot hits.', 'Slow the playback down to see who hits whom.'], ['Which direction shows the least overlap between two ovals?', 'Where can the push act, if the stones touch on a flat spot?'], ['The curve under a flat stone has a large radius, so the stone rocks back.', 'A stone in the air has only gravity acting on it.'], ['Compare the farthest stone on Earth with the Moon example.', 'Set the flat spot to 0, and leave the pile alone.']],
+  paramsUI(S, box) {
+    const v = S.w.v, d = document.createElement('div'); d.className = 'bench';
+    for (const [k, [t, list]] of Object.entries(CAIRN_PICKS)) { const all = list.map(x => (Array.isArray(x) ? x : [x, String(x)])); if (!all.some(x => x[0] === v[k])) all.push([v[k], num(v[k], 3)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="cn-${k}">${t}</label><select id="cn-${k}">${all.map(([x, y]) => `<option value="${x}">${y}</option>`).join('')}</select></div>`); }
+    box.appendChild(d); for (const k of Object.keys(CAIRN_PICKS)) { const s = d.querySelector(`#cn-${k}`); s.value = String(v[k]); s.onchange = () => { Kicker.set(k, +s.value); const again = document.getElementById(`cn-${k}`); if (again) again.focus(); }; }
+    kindPanel(Kicker, box, 'cn', CAIRN_STARTS, CAIRN_SHOWN, CAIRN_KINDS);
+  },
+});
 /* ===== Turning in 3-D: the solver =====
    A solid box that nothing pushes on, turned the way a game engine does it: a quaternion q for how it is turned, a spin w in the world's axes, and
    one small change to each at every step. The true motion runs beside it, from Euler's equations in much smaller steps (V3.turning).
@@ -3730,6 +3930,335 @@ kindScene({
     for (const k of Object.keys(list)) { const s = d.querySelector(`#rp-${k}`); s.value = String(v[k]); s.onchange = () => { Roper.set(k, +s.value); const again = document.getElementById(`rp-${k}`); if (again) again.focus(); }; }
     const one = S.w.kind === 'rope' ? (Math.round(v.ends) === 1 ? 'span' : 'ang') : '', shown = { [S.w.kind]: ROPE_SHOWN[S.w.kind].filter(f => f[0] !== one && !(Math.round(v.how) === 2 && (f[0] === 'k' || f[0] === 'c'))) }; kindPanel(Roper, box, 'rp', ROPE_STARTS, shown, ROPE_KINDS);
   },
+});
+/* ===== Soft bodies: the solvers =====
+   Four ways to make a blob, one scene each. They share the mesh, the ground, a round post, and the loop.
+   Blob: points joined by springs. Puff: a ring of springs around a fixed area. Match: no springs at all; each step pulls the points toward the best-fitting copy of the rest shape.
+   Fem: triangles with a real material, beside a blob of springs on the same mesh.
+   Points touch the ground and the post; the sides between them don't, and a blob can't touch itself. Every step is semi-implicit Euler: speed first, and then the place.
+   Units: m, s, kg, N, Pa. x runs right and y runs up. The blobs are flat, and DEEP thick, so 2D areas stand for volumes. */
+const Soft = {
+  G: 9.81, DEEP: 0.3, PASSES: 3, // gravity; how thick a blob is, in m; and how often a step puts the area right
+  /* a box of n squares across, or a disc of n rings. Points around (0, 0), triangles counterclockwise, and the outline in order */
+  mesh(v) {
+    const n = Math.round(v.n), P = [], tri = [], extra = [], ring = [], diag = [];
+    if (v.shape < 0.5) {
+      const m = Math.max(1, Math.round(n * v.h / v.w)), id = (i, j) => j * (n + 1) + i; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) P.push([v.w * (i / n - 0.5), v.h * (j / m - 0.5)]);
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), d = id(i, j + 1); if ((i + j) % 2) { tri.push([a, b, d], [b, c, d]); diag.push([b, d]); extra.push([a, c]); } else { tri.push([a, b, c], [a, c, d]); diag.push([a, c]); extra.push([b, d]); } }
+      for (let i = 0; i < n; i++) ring.push(id(i, 0)); for (let j = 0; j < m; j++) ring.push(id(n, j)); for (let i = n; i > 0; i--) ring.push(id(i, m)); for (let j = m; j > 0; j--) ring.push(id(0, j));
+    } else {
+      P.push([0, 0]); const at = (r, k) => (r ? 1 + 3 * r * (r - 1) + ((k % (6 * r)) + 6 * r) % (6 * r) : 0);
+      for (let r = 1; r <= n; r++) for (let k = 0; k < 6 * r; k++) { const q = Math.PI * k / (3 * r); P.push([v.w / 2 * r / n * Math.cos(q), v.h / 2 * r / n * Math.sin(q)]); }
+      for (let r = 1; r <= n; r++) for (let s = 0; s < 6; s++) for (let k = 0; k < r; k++) { const o = s * r + k, i = s * (r - 1) + k; tri.push([at(r, o), at(r, o + 1), at(r - 1, i)]); if (k < r - 1) tri.push([at(r - 1, i), at(r, o + 1), at(r - 1, i + 1)]); }
+      for (let k = 0; k < 6 * n; k++) ring.push(at(n, k));
+      const far = new Map(); for (const t of tri) for (let i = 0; i < 3; i++) { const a = t[i], b = t[(i + 1) % 3], key = `${Math.min(a, b)},${Math.max(a, b)}`, c = t[(i + 2) % 3]; if (far.has(key)) extra.push([far.get(key), c]); else far.set(key, c); } // across each side that two triangles share
+    }
+    return { P, tri, extra, ring, diag };
+  },
+  area: (a, b, c) => ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2,
+  /* the area inside an outline, by the shoelace formula */
+  inside(ring, x) { let A = 0; for (let k = 0; k < ring.length; k++) { const a = 2 * ring[k], b = 2 * ring[(k + 1) % ring.length]; A += x[a] * x[b + 1] - x[b] * x[a + 1]; } return A / 2; },
+  /* masses that match the mesh: each triangle gives a third of its share to each corner */
+  weigh(net, m) {
+    const A = net.tri.map(t => this.area(...t.map(i => net.P[i]))), all = A.reduce((s, a) => s + a, 0), M = net.P.map(() => 0); net.tri.forEach((t, k) => t.forEach(i => { M[i] += m * A[k] / all / 3; }));
+    const c = [0, 1].map(d => net.P.reduce((s, p, i) => s + M[i] * p[d], 0) / m); return { ...net, P: net.P.map(p => [p[0] - c[0], p[1] - c[1]]), A, A0: all, mass: M, im: M.map(z => 1 / z) }; // (0, 0) is the middle of the mass
+  },
+  /* the springs: on the outline, on the sides inside, and across. k gives the stiffness of each of the three */
+  springs(net, [rim, side, across]) {
+    const seen = new Map(), key = (a, b) => `${Math.min(a, b)},${Math.max(a, b)}`; for (const t of net.tri) for (let i = 0; i < 3; i++) { const q = key(t[i], t[(i + 1) % 3]); seen.set(q, seen.has(q) ? side : rim); }
+    if (net.diag) for (const q of net.diag) seen.set(key(...q), across); if (across) for (const e of net.extra) seen.set(key(...e), across); return [...seen].filter(z => z[1] !== null).map(([q, k]) => { const [a, b] = q.split(',').map(Number); return { a, b, k, rest: Math.hypot(net.P[b][0] - net.P[a][0], net.P[b][1] - net.P[a][1]) }; });
+  },
+  /* turned, lifted to its starting height, and thrown */
+  place(net, v, x0 = 0) {
+    const q = v.tilt * Math.PI / 180, c = Math.cos(q), s = Math.sin(q), R = net.P.map(p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c]), low = Math.min(...R.map(p => p[1])), x = Float64Array.from(R.flatMap(p => [p[0] + x0, p[1] - low + v.drop])), u = new Float64Array(x.length); for (let i = 0; i < u.length; i += 2) { u[i] = v.vx; u[i + 1] = v.vy; } return [x, u];
+  },
+  world(v, x0 = 0) { return { h: 1 / Math.round(v.rate), g: this.G, mu: v.mu, post: v.post > 0 ? { x: x0 + v.px, y: v.post, r: v.post } : null }; }, // the post is a disc that sits on the ground
+  /* a point that went into something comes back out, loses the speed that took it in, and rubs */
+  out(x, u, i, nx, ny, deep, mu) { x[i] += nx * deep; x[i + 1] += ny * deep; const vn = u[i] * nx + u[i + 1] * ny; if (vn >= 0) return; const tx = -ny, ty = nx, vt = u[i] * tx + u[i + 1] * ty, f = clamp(vt, mu * vn, -mu * vn); u[i] -= vn * nx + f * tx; u[i + 1] -= vn * ny + f * ty; },
+  land(x, u, W, im) { const p = W.post; for (let i = 0; i < x.length; i += 2) { if (im && !im[i >> 1]) continue; if (p) { const dx = x[i] - p.x, dy = x[i + 1] - p.y, L = Math.hypot(dx, dy); if (L < p.r && L > 0) this.out(x, u, i, dx / L, dy / L, p.r - L, W.mu); } if (x[i + 1] < 0) this.out(x, u, i, 0, 1, -x[i + 1], W.mu); } },
+  /* add the pull of every spring to f. A spring here pushes back when it is short */
+  pull(S, c, x, u, f) { for (const z of S) { const a = 2 * z.a, b = 2 * z.b, dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], L = Math.hypot(dx, dy); if (!L) continue; const nx = dx / L, ny = dy / L, F = z.k * (L - z.rest) + c * ((u[b] - u[a]) * nx + (u[b + 1] - u[a + 1]) * ny); f[a] += F * nx; f[a + 1] += F * ny; f[b] -= F * nx; f[b + 1] -= F * ny; } },
+  /* speed, and then the place, for every point that can move */
+  move(net, x, u, f, W) { const X = new Float64Array(x), U = new Float64Array(u); for (let i = 0; i < x.length; i += 2) { const w = net.im[i >> 1]; if (!w) continue; U[i] += f[i] * w * W.h; U[i + 1] += (f[i + 1] * w - W.g) * W.h; X[i] += U[i] * W.h; X[i + 1] += U[i + 1] * W.h; } return [X, U]; },
+  /* ---------- four ways to take a step ---------- */
+  /* the pull and push on every point from inside the blob */
+  force(b, x, u) {
+    const f = new Float64Array(x.length); if (b.S.length) this.pull(b.S, b.c, x, u, f);
+    if (b.kind === 'puff' && b.way === 1) { const p = this.press(b, x) * this.DEEP; b.ring.forEach((i, k) => { const g = this.grow(b.ring, x, k); f[2 * i] += p * g[0]; f[2 * i + 1] += p * g[1]; }); }
+    if (b.kind === 'fem') b.tri.forEach((t, k) => { const { Px, Py } = this.element(b, k, x), e = b.el[k], v = e.area * this.DEEP; for (const d of [0, 1]) { const q = -v * (Px[d] * e.r1[0] + Py[d] * e.r1[1]), s = -v * (Px[d] * e.r2[0] + Py[d] * e.r2[1]); f[2 * t[1] + d] += q; f[2 * t[2] + d] += s; f[2 * t[0] + d] -= q + s; } });
+    return f;
+  },
+  step(b, x, u, W) {
+    const [X, U] = this.move(b, x, u, this.force(b, x, u), W), shift = (i, d, m) => { X[2 * i + d] += m; U[2 * i + d] += m / W.h; };
+    if (b.kind === 'puff' && b.way === 2) for (let go = 0; go < this.PASSES; go++) { const G = b.ring.map((_, k) => this.grow(b.ring, X, k)), sum = G.reduce((s, g, k) => s + b.im[b.ring[k]] * (g[0] ** 2 + g[1] ** 2), 0); if (!(sum > 0)) break; const t = (b.want - this.inside(b.ring, X)) / sum; b.ring.forEach((i, k) => { for (const d of [0, 1]) shift(i, d, G[k][d] * t * b.im[i]); }); }
+    if (b.kind === 'match') this.fit(b, X).goal.forEach((p, i) => { for (const d of [0, 1]) shift(i, d, (p[d] - X[2 * i + d]) * b.part); });
+    this.land(X, U, W, b.im); return [X, U];
+  },
+  /* the fastest shake of a blob at rest, in rad/s, by pushing it around in the same direction again and again, and how much damping that shake has */
+  shake(b) {
+    const x = Float64Array.from(b.P.flat()), z = new Float64Array(x.length), n = x.length, e = 1e-6, f0 = this.force(b, x, z); let v = Float64Array.from({ length: n }, (_, i) => (b.im[i >> 1] ? Math.sin(7 * i + 1) : 0)), top = 0, d = 0;
+    for (let go = 0; go < 60; go++) { const L = Math.sqrt(v.reduce((s, q) => s + q * q, 0)) || 1; v = v.map(q => q / L); const f = this.force(b, x.map((q, i) => q + e * v[i]), z), a = v.map((_, i) => -(f[i] - f0[i]) / e * b.im[i >> 1]); top = v.reduce((s, q, i) => s + q * a[i], 0); if (go > 57) { const g = this.force(b, x, v); d = v.reduce((s, q, i) => s - q * (g[i] - f0[i]) * b.im[i >> 1], 0); } if (!(top > 0)) return { w: 0, d: 0 }; v = a; } return { w: Math.sqrt(top), d };
+  },
+  /* the pressure inside pushes on every side. want is the area to keep, and B is how hard the inside is to squeeze */
+  press(b, x) { return b.way === 1 ? b.B * (1 - this.inside(b.ring, x) / b.want) : 0; },
+  /* how fast the area grows when point k of the ring moves */
+  grow(ring, x, k) { const n = ring.length, a = 2 * ring[(k + n - 1) % n], c = 2 * ring[(k + 1) % n]; return [(x[c + 1] - x[a + 1]) / 2, (x[a] - x[c]) / 2]; },
+  /* the best-fitting copy of the rest shape: its middle, its turn, and, for a part of it, its stretch with the area kept */
+  fit(b, x) {
+    let cx = 0, cy = 0, M = 0; b.mass.forEach((m, i) => { cx += m * x[2 * i]; cy += m * x[2 * i + 1]; M += m; }); cx /= M; cy /= M; let a = 0, bb = 0, c = 0, d = 0, xx = 0, xy = 0, yy = 0;
+    b.mass.forEach((m, i) => { const [qx, qy] = b.P[i], px = x[2 * i] - cx, py = x[2 * i + 1] - cy; a += m * px * qx; bb += m * px * qy; c += m * py * qx; d += m * py * qy; xx += m * qx * qx; xy += m * qx * qy; yy += m * qy * qy; });
+    const C = a + d, S = c - bb, L = Math.hypot(C, S), r = L ? [C / L, S / L] : [1, 0]; let i = [r[0], r[1]], j = [-r[1], r[0]]; const det = xx * yy - xy * xy, A = [(a * yy - bb * xy) / det, (c * yy - d * xy) / det], B = [(bb * xx - a * xy) / det, (d * xx - c * xy) / det], size = A[0] * B[1] - A[1] * B[0];
+    if (b.stretch > 0 && size > 0.1) { const k = b.stretch / Math.sqrt(size), z = 1 - b.stretch; i = [i[0] * z + A[0] * k, i[1] * z + A[1] * k]; j = [j[0] * z + B[0] * k, j[1] * z + B[1] * k]; } return { c: [cx, cy], r, i, j, goal: b.P.map(([p, q]) => [cx + i[0] * p + j[0] * q, cy + i[1] * p + j[1] * q]) };
+  },
+  /* one triangle: its stretch F, the turn R inside F, and the stress P, each as two columns. Rest sides go through the inverse of the rest triangle */
+  element(b, t, x) {
+    const e = b.el[t], [p, q, s] = b.tri[t].map(i => 2 * i), d1 = [x[q] - x[p], x[q + 1] - x[p + 1]], d2 = [x[s] - x[p], x[s + 1] - x[p + 1]], Fx = [d1[0] * e.r1[0] + d2[0] * e.r2[0], d1[1] * e.r1[0] + d2[1] * e.r2[0]], Fy = [d1[0] * e.r1[1] + d2[0] * e.r2[1], d1[1] * e.r1[1] + d2[1] * e.r2[1]];
+    const C = Fx[0] + Fy[1], S = Fx[1] - Fy[0], L = Math.hypot(C, S), Rx = L ? [C / L, S / L] : [1, 0], Ry = [-Rx[1], Rx[0]], more = Rx[0] * Fx[0] + Rx[1] * Fx[1] + Ry[0] * Fy[0] + Ry[1] * Fy[1] - 2, l = b.lam * more, P = (f, r) => [2 * b.shear * (f[0] - r[0]) + l * r[0], 2 * b.shear * (f[1] - r[1]) + l * r[1]]; return { Fx, Fy, Rx, Ry, more, Px: P(Fx, Rx), Py: P(Fy, Ry) };
+  },
+  /* the stored energy of the triangles, for the ledger and for tests */
+  stored(b, x) { if (b.kind === 'fem') return b.tri.reduce((s, _, k) => { const z = this.element(b, k, x), n = (f, r) => (f[0] - r[0]) ** 2 + (f[1] - r[1]) ** 2; return s + b.el[k].area * this.DEEP * (b.shear * (n(z.Fx, z.Rx) + n(z.Fy, z.Ry)) + b.lam * z.more ** 2 / 2); }, 0); let s = 0; for (const z of b.S || []) s += z.k * (Math.hypot(x[2 * z.b] - x[2 * z.a], x[2 * z.b + 1] - x[2 * z.a + 1]) - z.rest) ** 2 / 2; if (b.way === 1) s += b.B * this.DEEP * (this.inside(b.ring, x) - b.want) ** 2 / (2 * b.want); return s; },
+  /* ---------- building the blobs ---------- */
+  build(w) {
+    const v = w.v, id = w.scene;
+    if (id === 'puff') { const full = this.mesh({ ...v, n: v.shape < 0.5 ? Math.max(2, Math.round(v.n / 4)) : Math.max(1, Math.round(v.n / 6)) }), P = full.ring.map(i => full.P[i]), n = P.length, ring = P.map((_, i) => i), mass = P.map(() => v.m / n), A0 = this.inside(ring, P.flat()); return [{ kind: 'puff', P, tri: [], ring, mass, im: mass.map(m => 1 / m), A0, way: Math.round(v.way), B: v.B, want: A0 * v.fill / 100, c: v.c, S: ring.map(i => { const b = (i + 1) % n; return { a: i, b, k: v.k, out: true, rest: Math.hypot(P[b][0] - P[i][0], P[b][1] - P[i][1]) }; }) }]; }
+    const net = this.weigh(this.mesh(v), v.m), some = Math.round(v.links); if (id === 'blob') return [{ kind: 'blob', ...net, c: v.c, S: this.springs(net, [v.k, some ? v.k : null, some === 2 ? v.k : null]) }];
+    if (id === 'match') return [{ kind: 'match', ...net, S: [], part: v.part / 100, stretch: v.stretch / 100 }];
+    const el = net.tri.map((t, k) => { const [a, b, c] = t.map(i => net.P[i]), x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = c[0] - a[0], y2 = c[1] - a[1], D = x1 * y2 - x2 * y1; return { r1: [y2 / D, -x2 / D], r2: [-y1 / D, x1 / D], area: net.A[k] }; }), E = v.E * this.DEEP, k = this.like(net, E), top = Math.max(...net.P.map(p => p[1])), hold = new Set(w.kind === 'hang' ? net.P.flatMap((p, i) => (p[1] > top - 1e-9 ? [i] : [])) : []), base = { ...net, im: net.im.map((m, i) => (hold.has(i) ? 0 : m)), hold, c: v.c };
+    return [{ kind: 'fem', ...base, el, shear: v.E / (2 * (1 + v.nu)), lam: v.E * v.nu / (1 - v.nu * v.nu), S: this.springs(net, [0, 0, 0]) }, { kind: 'blob', twin: true, ...base, k, S: this.springs(net, k) }];
+  },
+  /* Springs that act like a sheet with stiffness E t. In a net of squares the diagonals get half of the sides' k, and in a net of equal triangles every k is the same.
+     A side on the outline has material on one side only, so it gets half. Both nets act as if ν = 1/3, and no choice of k can change that while every direction stays alike */
+  like: (net, E) => (net.diag.length ? [3 / 8 * E, 3 / 4 * E, 3 / 8 * E] : [Math.sqrt(3) / 4 * E, Math.sqrt(3) / 2 * E, 0]),
+  solve(w) {
+    const v = w.v, hang = w.kind === 'hang', B = this.build(w), h = 1 / Math.round(v.rate), N = Math.round(v.secs / h), gap = B.length > 1 ? 0.75 * Math.max(v.w, v.h) + 0.1 : 0, X0 = B.length > 1 ? [-gap, gap] : [0], W = X0.map(x => ({ ...this.world(v, x), h, ...(hang ? { post: null } : {}) }));
+    const run = [B.map((b, i) => { const [x, u] = this.place(b, hang ? { ...v, tilt: 0, vx: 0, vy: 0, drop: 0 } : v, X0[i]); if (hang) for (let j = 1; j < x.length; j += 2) x[j] += 1.2 * v.h; return { x, u }; })]; let blow = 0; const big = 30 * Math.max(v.w, v.h, v.drop, 1) + 30 * Math.hypot(v.vx, v.vy);
+    for (let i = 1; i <= N && !blow; i++) { const q = B.map((b, j) => { const [x, u] = this.step(b, run[i - 1][j].x, run[i - 1][j].u, W[j]); return { x, u }; }); for (const z of q) for (let j = 0; j < z.x.length; j++) if (!(Math.abs(z.x[j]) < big) || !(Math.abs(z.u[j]) < 400)) blow = i; if (!blow) run.push(q); }
+    const tops = B.map(b => (b.kind === 'match' ? null : this.shake(b))), lim = Math.min(...tops.map(q => (q && q.w ? (Math.sqrt(q.d ** 2 + 4 * q.w ** 2) - q.d) / q.w ** 2 : Infinity))); // the longest steady step near rest, as in Ropes and Cloth
+    const last = run.length - 1, seen = B.map((b, i) => this.look(b, run, i)), it = seen[0]; const r = { ok: true, bad: [], w, B, W, h, run, N: last, blow, X0, hang, seen, tops, lim, T: Math.max(last, 1) * h, warp: 1 / v.slow };
+    return Object.assign(r, this.tell(r, it, seen[1]));
+  },
+  span(x, d) { let lo = Infinity, hi = -Infinity; for (let i = d; i < x.length; i += 2) { lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); } return [lo, hi]; },
+  flips(b, x) { return b.tri.filter(t => this.area(...t.map(i => [x[2 * i], x[2 * i + 1]])) <= 0).length; },
+  middle(b, x) { let a = 0, c = 0, M = 0; b.mass.forEach((m, i) => { a += m * x[2 * i]; c += m * x[2 * i + 1]; M += m; }); return [a / M, c / M]; },
+  /* how wide the blob is halfway up, by its rest shape */
+  waist(b, x) { const near = Math.min(...b.P.map(p => Math.abs(p[1]))), row = b.P.flatMap((p, i) => (Math.abs(p[1]) < near + 1e-9 ? [x[2 * i]] : [])); return Math.max(...row) - Math.min(...row); },
+  /* what happened to one blob */
+  look(b, run, j) {
+    const N = run.length - 1, x0 = run[0][j].x, tall = x => { const [a, c] = this.span(x, 1); return c - a; }, wide = x => { const [a, c] = this.span(x, 0); return c - a; }, every = Math.max(1, Math.floor(N / 240)); let small = 1, flat = Infinity, turned = 0; for (let i = 0; i <= N; i += every) { const x = run[i][j].x; small = Math.min(small, this.inside(b.ring, x) / b.A0); flat = Math.min(flat, tall(x)); turned = Math.max(turned, this.flips(b, x)); }
+    const tail = run.slice(Math.floor(N * 0.85)).filter((_, i) => i % 6 === 0), mean = f => tail.reduce((s, q) => s + f(q[j].x), 0) / tail.length, speed = Math.max(...tail.map(q => { const c = q[j].u; let s = 0; for (let i = 0; i < c.length; i += 2) s = Math.max(s, Math.hypot(c[i], c[i + 1])); return s; }));
+    return { small, flat, turned, flips: this.flips(b, run[N][j].x), tall0: tall(x0), wide0: wide(x0), tall: mean(tall), wide: mean(wide), area: mean(x => this.inside(b.ring, x) / b.A0), speed, still: speed < 0.03 };
+  },
+  tell(r, a, b) {
+    const mm = x => num(Math.round(1e4 * x) / 10 || 0, 3), slim = j => mm(this.waist(r.B[j], r.run[0][j].x) - this.waist(r.B[j], r.run[r.N][j].x)), { w, blow, h } = r, v = w.v, id = w.scene, pc = x => `${num(100 * x, 3)}%`, end = a.still ? '' : '. It is still moving at the end', slow = `after ${num(blow * h, 2)} s. A step of 1/${Math.round(v.rate)} s is too long for something this stiff`, give = (state, say) => ({ state, say, warn: state !== 'holds' }), low = `At its flattest, it was ${num(1000 * a.flat, 3)} mm high`, many = r.B[0].tri.length;
+    if (blow) return give('blows', id === 'fem' ? `One of the blobs blows up ${slow}` : `The blob blows up ${slow}`);
+    if (id === 'puff') { const kept = a.area * r.B[0].A0 / r.B[0].want; return a.area < 0.05 ? give('flat', 'The skin falls flat, because nothing holds it up') : kept < 0.8 ? give('sags', `It sags. It ends with ${pc(kept)} of the area that it should keep`) : give('holds', `It lands, and it ends with ${pc(kept)} of the area that it should keep. ${low}${end}`); }
+    if (id === 'fem') {
+      if (a.flips || b.flips) return give('folds', `${a.flips && b.flips ? 'Both blobs end folded over' : a.flips ? 'The finite elements end folded over' : 'The springs end folded over, and the finite elements spring back'}. ${a.flips + b.flips} triangles are inside out`);
+      return give('holds', r.hang ? `Hanging, the finite elements stretch by ${num(1000 * (a.tall - a.tall0), 3)} mm, and the springs by ${num(1000 * (b.tall - b.tall0), 3)} mm. The waist of the finite elements gets ${slim(0)} mm thinner, and the springs' waist ${slim(1)} mm` : `Both land and spring back. At their flattest, the finite elements were ${num(1000 * a.flat, 3)} mm high, and the springs ${num(1000 * b.flat, 3)} mm`);
+    }
+    if (a.area < 0.05) return give('flat', 'The blob falls flat, because nothing holds it up'); if (a.flips) return give('folds', `The blob ends folded over on itself. ${a.flips} of its ${many} triangles are inside out`);
+    if (a.area < 0.85) return give('sags', `It sags. Its area ends at ${pc(a.area)} of where it started`); return give('holds', `It lands and springs back. ${low}${a.turned ? `, and ${a.turned} of its ${many} triangles were inside out for a moment` : ''}${end}`);
+  },
+  at(r, t) { const i = Math.min(r.N, Math.floor(t / r.h + 1e-6)); return { t, i, q: r.run[i] }; },
+  /* the parts of energy, in J: moving, height, and stored */
+  energy(r, i, j) { const b = r.B[j], { x, u } = r.run[i][j]; let ke = 0, up = 0; b.mass.forEach((m, k) => { ke += m * (u[2 * k] ** 2 + u[2 * k + 1] ** 2) / 2; up += m * this.G * x[2 * k + 1]; }); return { ke, up, in: this.stored(b, x) }; },
+  /* each scene's own solver */
+  for(scene) { return { solve: w => Soft.solve({ ...w, scene }), at: (r, t) => Soft.at(r, t) }; },
+};
+const SOFT_SHAPE = [['w', 'Blob: width', 0.1, 1, 'm'], ['h', 'Blob: height', 0.1, 1, 'm'], ['m', 'Blob: mass', 1, 200, 'kg']], SOFT_THROW = [['drop', 'Starts above the ground by', 0, 2, 'm'], ['tilt', 'Starts turned by', -180, 180, '°'], ['vx', 'Thrown to the right at', -5, 5, 'm/s'], ['vy', 'Thrown up at', -5, 5, 'm/s'], ['mu', 'Friction μ', 0, 2, ''], ['post', 'Post: radius', 0, 0.3, 'm'], ['px', 'Post: x', -1, 1, 'm']];
+const SOFT_RUN = [['shape', 'Shape', 0, 1, ''], ['rate', 'Steps each second', 30, 1920, ''], ['slow', 'Slow motion', 1, 10, ''], ['secs', 'Seconds', 1, 5, 's']], SOFT_K = ['k', 'Stiffness of each spring', 0, 1e6, 'N/m'], SOFT_C = ['c', 'Damping of each spring', 0, 200, 'N·s/m'];
+const SOFT_THROWN = { w: 0.3, h: 0.3, m: 25, drop: 0.4, tilt: 15, vx: 0, vy: 0, mu: 0.6, post: 0, px: 0.05, rate: 480, slow: 3, secs: 2, shape: 0 };
+/* A blob of springs */
+const SoftBlob = Soft.for('blob'), BLOB_KEY = 'gphys:blob', BLOB_KINDS = { drop: 'A blob of springs' }, BLOB_SHOWN = { drop: [...SOFT_SHAPE, SOFT_K, SOFT_C, ...SOFT_THROW] }, BLOB_FIELDS = { drop: [...BLOB_SHOWN.drop, ['n', 'Squares or rings', 2, 6, ''], ['links', 'Springs', 0, 2, ''], ...SOFT_RUN] };
+const BLOB_ONE = { ...SOFT_THROWN, k: 20000, c: 40, n: 4, links: 2 }, blobStart = v => () => kindState('drop', { ...BLOB_ONE, ...v });
+const BLOB_STARTS = {
+  drop: ['Drop a square blob', blobStart({})],
+  round: ['Drop a round blob', blobStart({ shape: 1, k: 40000, n: 3 })],
+  soft: ['Springs that are too soft', blobStart({ k: 3000 })],
+  rim: ['Springs on the outline only', blobStart({ links: 0 })],
+  lean: ['No springs across the squares', blobStart({ links: 1, tilt: 0, vx: 2, mu: 1 })],
+  stiff: ['Very stiff, with the same step', blobStart({ k: 200000 })],
+  fine: ['Very stiff, with shorter steps', blobStart({ k: 200000, rate: 960 })],
+  ring: ['Hardly any damping', blobStart({ c: 1, tilt: 0 })],
+  post: ['Land on a post', blobStart({ post: 0.1, px: 0.03, tilt: 0, k: 12000 })],
+  throw: ['Throw it', blobStart({ vx: 1.5, vy: 2, secs: 2.5 })],
+};
+/* A blob that keeps its volume */
+const SoftPuff = Soft.for('puff'), PUFF_KEY = 'gphys:puff', PUFF_KINDS = { drop: 'A skin around a fixed area' }, PUFF_SHOWN = { drop: [['w', 'Blob: width', 0.1, 1, 'm'], ['h', 'Blob: height', 0.1, 1, 'm'], ['m', 'Skin: mass', 1, 200, 'kg'], ['k', 'Stiffness of each skin spring', 0, 1e5, 'N/m'], SOFT_C, ['B', 'Bulk stiffness inside', 0, 1e6, 'Pa'], ['fill', 'Area to keep, of the start', 20, 300, '%'], ...SOFT_THROW] }, PUFF_FIELDS = { drop: [...PUFF_SHOWN.drop, ['n', 'Points in the skin', 12, 48, ''], ['way', 'Inside', 0, 2, ''], ...SOFT_RUN] };
+const PUFF_ONE = { ...SOFT_THROWN, k: 2000, c: 8, n: 24, way: 1, B: 30000, fill: 100, shape: 1, tilt: 0, m: 10, rate: 240 }, puffStart = v => () => kindState('drop', { ...PUFF_ONE, ...v });
+const PUFF_STARTS = {
+  drop: ['Pressure holds it up', puffStart({})],
+  skin: ['Nothing inside', puffStart({ way: 0 })],
+  fixed: ['Put the area right directly', puffStart({ way: 2 })],
+  weak: ['Pressure that is too weak', puffStart({ B: 1000 })],
+  square: ['A square skin', puffStart({ shape: 0 })],
+  pump: ['Pump it up', puffStart({ fill: 180, drop: 0.1 })],
+  leak: ['Let half of it out', puffStart({ fill: 50 })],
+  post: ['Land on a post', puffStart({ way: 2, post: 0.08, px: 0.02 })],
+  stiff: ['Very stiff inside, with the same step', puffStart({ B: 1e6 })],
+};
+/* Shape matching */
+const SoftMatch = Soft.for('match'), MATCH_KEY = 'gphys:match', MATCH_KINDS = { drop: 'A blob with no springs' }, MATCH_SHOWN = { drop: [...SOFT_SHAPE, ['part', 'Part of the way to the goal, each step', 0, 100, '%'], ['stretch', 'Stretch that the goal allows', 0, 90, '%'], ...SOFT_THROW] }, MATCH_FIELDS = { drop: [...MATCH_SHOWN.drop, ['n', 'Squares or rings', 2, 6, ''], ...SOFT_RUN] };
+const MATCH_ONE = { ...SOFT_THROWN, part: 5, stretch: 0, n: 4, rate: 240, slow: 2, tilt: 25 }, matchStart = v => () => kindState('drop', { ...MATCH_ONE, ...v });
+const MATCH_STARTS = {
+  drop: ['Go 5% of the way each step', matchStart({})],
+  firm: ['Go 30% of the way', matchStart({ part: 30 })],
+  rigid: ['Go all the way', matchStart({ part: 100 })],
+  long: ['The same 5%, with longer steps', matchStart({ rate: 60 })],
+  stretch: ['Let the goal stretch', matchStart({ stretch: 60 })],
+  round: ['A round blob', matchStart({ shape: 1, n: 3 })],
+  post: ['Land on a post', matchStart({ post: 0.1, px: 0.06, tilt: 0 })],
+  throw: ['Throw it', matchStart({ vx: 1.5, vy: 2, secs: 2.5 })],
+};
+/* Finite elements, beside springs */
+const SoftFem = Soft.for('fem'), FEM_KEY = 'gphys:fem', FEM_KINDS = { drop: 'Drop two blobs', hang: 'Hang two blobs by the top' }, FEM_STUFF = [...SOFT_SHAPE, ['E', "Young's modulus E", 1000, 1e6, 'Pa'], ['nu', "Poisson's ratio ν", 0, 0.5, ''], ['c', 'Damping along each side', 0, 200, 'N·s/m']], FEM_THROW = SOFT_THROW.filter(f => f[0] !== 'post' && f[0] !== 'px'), FEM_SHOWN = { drop: [...FEM_STUFF, ...FEM_THROW], hang: FEM_STUFF }, FEM_MORE = [['n', 'Squares or rings', 2, 6, ''], ...SOFT_RUN], FEM_FIELDS = { drop: [...FEM_SHOWN.drop, ...FEM_MORE], hang: [...FEM_STUFF, ...FEM_THROW, ...FEM_MORE] };
+const FEM_ONE = { ...Object.fromEntries(Object.entries(SOFT_THROWN).filter(([k]) => k !== 'post' && k !== 'px')), E: 100000, nu: 0.33, c: 40, n: 4 }, femStart = (v, kind = 'drop') => () => kindState(kind, { ...FEM_ONE, ...v });
+const FEM_STARTS = {
+  drop: ['The same stiffness, two ways', femStart({})],
+  soft: ['Make both of them softer', femStart({ E: 12000 })],
+  round: ['Two round blobs', femStart({ shape: 1, n: 3, E: 60000 })],
+  hang: ['Hang them by the top', femStart({ E: 15000, c: 60, secs: 3, slow: 1 }, 'hang')],
+  cork: ['Hang them, with ν = 0, like cork', femStart({ E: 15000, c: 60, nu: 0, secs: 3, slow: 1 }, 'hang')],
+  rubber: ['Hang them, with ν near 0.5, like rubber', femStart({ E: 15000, c: 60, nu: 0.49, secs: 3, slow: 1 }, 'hang')],
+  high: ['Drop them from higher', femStart({ E: 40000, drop: 1.2, secs: 2.5 })],
+  stiff: ['Very stiff, with the same step', femStart({ E: 1e6 })],
+};
+/* ===== Soft bodies: the scenes =====
+   Four scenes that share their blob, their picture, and their panel. softScene() adds what is the same, and each scene below says what is its own. */
+const SOFT_MESH = { n: ['Squares on a Side, or Rings', [2, 3, 4, 5, 6]] }, SOFT_SHAPES = { shape: ['Shape', [[0, 'Square'], [1, 'Round']]] };
+const SOFT_TIME = { post: ['Post Under It', [[0, 'None'], [0.08, 'Small'], [0.1, 'Medium'], [0.16, 'Large']]], rate: ['Steps Each Second', [60, 120, 240, 480, 960, 1920]], slow: ['Playback', [[1, 'Real time'], [2, '2 times slower'], [3, '3 times slower'], [6, '6 times slower'], [10, '10 times slower']]], secs: ['Time to Show', [[1, '1 s'], [2, '2 s'], [2.5, '2.5 s'], [3, '3 s'], [5, '5 s']]] };
+const SOFT_REACH = 0.05, SOFT_ARROW = 0.2; // the throw's arrow: meters for each m/s, and its length when there is no throw
+function softScene({ id, pre, store, solver, starts, shown, fields, kinds, picks, first, eqs, rows, checks, paint, tell, ...own }) {
+  const n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 4, u);
+  kindScene({
+    id, group: 'Game Physics', topic: 'Soft Bodies', noGrid: true, tall: true, pad: narrow => ({ l: 18, r: 18, t: narrow ? 78 : 84, b: narrow ? 92 : 80 }), store, solver, pre, starts, fields, kinds,
+    signs: 'x right, y up; a pull is plus when a spring is too long; areas are for a blob 0.3 m thick', toolTips: { move: 'Drag the ring to lift the blob, and drag the tip of the arrow to throw it' }, ...own,
+    bounds(S) {
+      const r = S.r, all = [[-0.2, -0.03], [0.2, 0.2]], big = 3 * Math.max(S.w.v.w, S.w.v.h) + S.w.v.drop; for (let i = 0; i <= 40; i++) for (const q of r.run[Math.floor(i * r.N / 40)]) for (let j = 0; j < q.x.length; j += 2) all.push(r.blow ? [clamp(q.x[j], -big, big), clamp(q.x[j + 1], 0, big)] : [q.x[j], q.x[j + 1]]);
+      if (!r.hang) { r.W.forEach(W => { if (W.post) all.push([W.post.x - W.post.r, 0], [W.post.x + W.post.r, 2 * W.post.r]); }); const [a, b] = this._aim(S); all.push([a, b]); } const [[a, b], [c, d]] = around(all), m = 0.05 * Math.max(c - a, d - b); return boxFrame([[a - m, b - m], [c + m, d + m]]);
+    },
+    _mid: S => Soft.middle(S.r.B[0], S.r.run[0][0].x), _aim(S) { const { vx, vy } = S.w.v, [a, b] = this._mid(S), s = Math.hypot(vx, vy), q = s ? (SOFT_ARROW + SOFT_REACH * s) / s : 0; return s ? [a + vx * q, b + vy * q] : [a + SOFT_ARROW, b]; },
+    handles(S) {
+      if (!S.ok || S.t > 0 || S.r.hang) return []; const v = S.w.v, m = this._mid(S), tip = this._aim(S), up = m[1] - v.drop, hold = { start: () => store.mark(), end: () => store.endDrag() };
+      return [{ id: 'drop', x: m[0], y: m[1], ...hold, drag: (x, y) => store.nudge('drop', Units.snap(y - up, 0.01)) }, { id: 'aim', x: tip[0], y: tip[1], ...hold, drag: (x, y) => { const X = x - m[0], Y = y - m[1], L = Math.hypot(X, Y), s = Math.max(0, (L - SOFT_ARROW) / SOFT_REACH); store.nudge('vx', L ? Units.snap(s * X / L, 0.1) : 0); store.nudge('vy', L ? Units.snap(s * Y / L, 0.1) : 0); } }];
+    },
+    draw(S, D, o) {
+      if (!S.ok) return; const r = S.r, p = S.now, v = S.w.v, lab = o.layers.labels, small = View.w < 560, far = 50; const at = (q, i) => [clamp(q.x[2 * i], -far, far), clamp(q.x[2 * i + 1], -far, far)];
+      const say = (X, Y, t, col, al = 'center') => { if (lab) D.textPx(X, Y, t, { font: FONT.ui(12, 750), align: al, color: col, bg: alpha(C.paper, 0.85) }); };
+      if (!r.hang) { D.ground(View.wx(0), 0, View.wx(View.w), { color: C.ink }); for (const W of r.W) if (W.post) D.poly(Array.from({ length: 40 }, (_, k) => [W.post.x + W.post.r * Math.cos(k * Math.PI / 20), W.post.y + W.post.r * Math.sin(k * Math.PI / 20)]), { fill: alpha(C['ink-2'], 0.25), stroke: C.ink, w: 1.6 }); }
+      r.B.forEach((b, j) => {
+        const q = p.q[j]; if (b.tri.length) b.tri.forEach(t => { const c = t.map(i => at(q, i)), e = Soft.area(...c) / Soft.area(...t.map(i => b.P[i])) - 1, bad = e <= -1, k = Math.min(1, Math.abs(e) / 0.15); D.poly(c, { fill: bad ? alpha(C.load, 0.85) : alpha(e > 0 ? C.load : C.react, 0.08 + 0.5 * k), stroke: alpha(C['ink-2'], b.kind === 'blob' ? 0 : 0.55), w: 1 }); });
+        else D.poly(b.ring.map(i => at(q, i)), { fill: alpha(C.react, 0.16) });
+        if (b.kind === 'blob' || b.kind === 'puff') for (const z of b.S) { const e = (Math.hypot(q.x[2 * z.b] - q.x[2 * z.a], q.x[2 * z.b + 1] - q.x[2 * z.a + 1]) / z.rest - 1) / 0.25, k = Math.min(1, Math.abs(e)), skin = b.kind === 'puff'; D.line(...at(q, z.a), ...at(q, z.b), alpha(C['ink-2'], 0.75), skin ? 3 : 1.4); if (k > 0.1) D.line(...at(q, z.a), ...at(q, z.b), alpha(e > 0 ? C.load : C.react, k), skin ? 3 : 2); }
+        else D.poly(b.ring.map(i => at(q, i)), { stroke: C.ink, w: 2 });
+        b.mass.forEach((_, i) => { const [x, y] = at(q, i), held = !b.im[i]; if (held) D.poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => [View.wx(View.X(x) + 5 * a), View.wy(View.Y(y) + 5 * c)]), { fill: C.ink }); else D.dotPx(View.X(x), View.Y(y), b.kind === 'puff' ? 3.4 : 2.4, C.ink); });
+        if (paint) paint(S, D, o, b, q, say, small);
+        if (r.B.length > 1) { const [c, d] = Soft.span(q.x, 0), [, top] = Soft.span(q.x, 1), X = clamp(View.X((c + d) / 2), 70, View.w - 70); say(X, clamp(View.Y(top) - 16, 92, View.h), j ? 'springs' : 'finite elements', C.ink); }
+      });
+      if (p.t === 0 && !r.hang) { const m = this._mid(S), tip = this._aim(S), s = Math.hypot(v.vx, v.vy); D.arrowPx(View.X(m[0]), View.Y(m[1]), View.X(tip[0]), View.Y(tip[1]), C.mom, 3, 11); say(View.X(tip[0]) + 14, View.Y(tip[1]) - 14, s ? `${num(s, 3)} m/s` : 'throw', C.mom, 'left'); }
+      if (lab) { const y = View.h - (small ? 34 : 38); let x = 16; for (const [t, col] of id === 'puff' ? [['too long', C.load], ['too short', C.react]] : [['stretched', C.load], ['squeezed', C.react]]) { D.dotPx(x + 4, y, 4, col); D.textPx(x + 13, y, t, { font: FONT.ui(12, 750), align: 'left', color: C['ink-2'], bg: alpha(C.paper, 0.85) }); x += 13 + 7 * t.length + 18; } }
+    },
+    _describe(S) {
+      const w = S.w, v = w.v, k = (x, u) => said(x, u), two = S.r.B.length > 1, it = two ? 'they' : 'it', shape = Math.round(v.shape) ? 'round' : v.w === v.h ? 'square' : 'box-shaped', post = v.post > 0 && !S.r.hang ? ` ${two ? 'Each lands near a round post' : 'A round post stands under it'}, ${k(2 * v.post)} m high.` : '';
+      const go = S.r.hang ? ' They hang by their top edges, starting unstretched.' : ` ${two ? 'They start' : 'It starts'} ${k(v.drop)} m above the ground${v.tilt ? `, turned by ${k(v.tilt)}°` : ''}${v.vx || v.vy ? `, and ${it} ${two ? 'are' : 'is'} thrown at ${num(Math.hypot(v.vx, v.vy), 3)} m/s` : ''}.`;
+      return `${two ? `Two ${shape} blobs, side by side, are each` : `A ${shape} blob is`} ${k(v.w)} m wide and ${k(v.h)} m high, with a mass of ${k(v.m)} kg. ${tell(S, k)}${go}${post} The engine takes ${Math.round(v.rate)} steps each second. What happens?`;
+    },
+    _now(S) { const q = S.now.q[0], b = S.r.B[0], [lo, hi] = Soft.span(q.x, 1), f = Soft.flips(b, q.x); return `step ${S.now.i} of ${S.r.N}. ${S.r.B.length > 1 ? 'The finite element blob' : 'The blob'} is ${num(1000 * (hi - lo), 3)} mm high, with ${num(100 * Soft.inside(b.ring, q.x) / b.A0, 3)}% of its starting area${f ? `, and ${f} of its triangles are inside out` : ''}.`; },
+    _eqs(S, st) {
+      const r = S.r, b = r.B[0], q = S.now.q[0], go = st >= 3, need = r.B.map((_, j) => r.tops[j]).filter(t => t && t.w), f = Soft.force(b, q.x, q.u), pull = [0, 1].map(d => b.mass.reduce((s, _, i) => s + f[2 * i + d], 0)), size = Math.max(1e-9, ...f.map(Math.abs)), a = r.seen[0], M = b.mass.reduce((s, m) => s + m, 0);
+      const move = eqRow('v = v + (F / m − g) h', '', 'for every point: speed first') + eqRow('x = x + v h', go ? `h = ${n(r.h)} s` : '', 'then the place, with the new speed');
+      return { rows: [['at its flattest', n(1000 * a.flat), 'mm'], ['fastest point near the end', r.blow ? 'it blew up' : n(a.speed), r.blow ? '' : 'm/s'], ...(rows ? rows(S, n) : []), ...(need.length ? [['steps each second it needs, about', String(Math.ceil(1 / r.lim)), '']] : [])], eqs: eqs(S, go, n) + move + (need.length ? eqRow('h < (√(d² + 4 ω²) − d) / ω²', go ? `= ${n(r.lim)} s` : '', 'the longest steady step near rest. ω is the fastest shake of the blob, and d is how quickly its damping calms that shake') : ''),
+        check: (id === 'match' ? '' : checkRow('Σ of the pulls inside, in N', Math.max(...pull.map(Math.abs)) / size, 1e-9, 'they cancel out, next to the largest one')) + (checks ? checks(S, M, n) : '') };
+    },
+    ledger(S) {
+      if (!S.now || !S.ok) return null; const r = S.r, ok = x => (isFinite(x) ? clamp(x, -1e9, 1e9) : 1e9); return { title: 'Energy in the blob', groups: r.B.map((b, j) => { const e = Soft.energy(r, S.now.i, j); return { name: r.B.length > 1 ? (j ? 'Springs' : 'Finite elements') : 'Energy', unit: 'J', items: [{ label: 'Moving', value: ok(e.ke), color: C.ke }, { label: r.hang ? 'Height' : 'Height above the ground', value: ok(e.up), color: C.pe }, ...(id === 'match' ? [] : [{ label: 'Stored inside', value: ok(e.in), color: C.load }])] }; }) };
+    },
+    series(S) { if (!S.now || !S.ok) return []; return S.r.B.length > 1 ? S.r.B.map((b, j) => { const [a, c] = Soft.span(S.now.q[j].x, 1); return { label: j ? 'Height of the springs' : 'Height of the finite elements', value: clamp(1000 * (c - a), 0, 1e5), color: j ? C.load : C.react, unit: 'mm' }; }) : [{ label: 'Height of the blob', value: clamp(1000 * (([a, c]) => c - a)(Soft.span(S.now.q[0].x, 1)), 0, 1e5), color: C.react, unit: 'mm' }, { label: 'Area', value: clamp(100 * Soft.inside(S.r.B[0].ring, S.now.q[0].x) / S.r.B[0].A0, -1e4, 1e4), color: C.load, unit: '%', axis: 2 }]; },
+    _answers(r) { const f = x => +(+x).toPrecision(6), one = (a, b) => ({ flattest_height_m: f(a.flat), height_near_the_end_m: f(a.tall), area_near_the_end_percent_of_start: f(100 * a.area), triangles: b.tri.length, triangles_inside_out_at_the_end: a.flips, points: b.mass.length, springs: b.kind === 'blob' || b.kind === 'puff' ? b.S.length : 0 }); return { state: r.state, blew_up_at_s: r.blow ? f(r.blow * r.h) : null, ...(r.B.length > 1 ? { finite_elements: one(r.seen[0], r.B[0]), springs: one(r.seen[1], r.B[1]) } : one(r.seen[0], r.B[0])), steps_per_second: Math.round(1 / r.h), ...(isFinite(r.lim) ? { steps_per_second_needed_about: Math.ceil(1 / r.lim) } : {}) }; },
+    paramsUI(S, box) {
+      const v = S.w.v, d = document.createElement('div'), list = Object.fromEntries(Object.entries({ ...SOFT_SHAPES, ...picks, ...SOFT_TIME }).filter(([k]) => fields[S.w.kind].some(f => f[0] === k))), many = Object.keys(kinds).length > 1; d.className = 'bench';
+      if (many) d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="${pre}-kind">What to Do</label><select id="${pre}-kind">${Object.entries(kinds).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>`);
+      for (const [k, [t, opts]] of Object.entries(list)) { const all = opts.map(x => (Array.isArray(x) ? x : [x, String(x)])); if (!all.some(x => x[0] === v[k])) all.push([v[k], num(v[k], 3)]); d.insertAdjacentHTML('beforeend', `<div class="b-row"><label for="${pre}-${k}">${t}</label><select id="${pre}-${k}">${all.map(([x, y]) => `<option value="${x}">${y}</option>`).join('')}</select></div>`); }
+      box.appendChild(d); if (many) { const s = d.querySelector(`#${pre}-kind`); s.value = S.w.kind; s.onchange = () => { store.mark(); store.w = starts[first[s.value]][1](); store.refresh(); const again = document.getElementById(`${pre}-kind`); if (again) again.focus(); }; }
+      for (const k of Object.keys(list)) { const s = d.querySelector(`#${pre}-${k}`); s.value = String(v[k]); s.onchange = () => { store.set(k, +s.value); const again = document.getElementById(`${pre}-${k}`); if (again) again.focus(); }; }
+      const skip = new Set(['post', ...(own.hide ? own.hide(v) : [])]); if (!(v.post > 0)) skip.add('px'); kindPanel(store, box, pre, starts, { [S.w.kind]: shown[S.w.kind].filter(f => !skip.has(f[0])) }, kinds);
+    },
+  });
+}
+/* the spring that is off by the most, with its numbers */
+const softWorst = (b, q) => { const all = b.S.map(z => { const d = [q.x[2 * z.b] - q.x[2 * z.a], q.x[2 * z.b + 1] - q.x[2 * z.a + 1]], L = Math.hypot(...d), e = L - z.rest, apart = L ? ((q.u[2 * z.b] - q.u[2 * z.a]) * d[0] + (q.u[2 * z.b + 1] - q.u[2 * z.a + 1]) * d[1]) / L : 0; return { z, L, e, apart, F: z.k * e + b.c * apart }; }); return all.reduce((a, c) => (Math.abs(c.e) / c.z.rest > Math.abs(a.e) / a.z.rest ? c : a)); };
+const softSpring = (S, go, n) => { const q = softWorst(S.r.B[0], S.now.q[0]); return eqRow('e = L − L_0', go ? `= ${n(1000 * q.e)} mm` : '', go ? 'for the spring that is off by the most' : 'how much longer than at rest') + eqRow('F = k e + c (v_B − v_A) · n', go ? `= ${n(q.F)} N` : '', 'the pull on both ends. n points from A to B. These springs also push when they are too short'); };
+
+/* ---------- 1. a blob of springs ---------- */
+const Blobber = kindStore(BLOB_KEY, BLOB_STARTS, BLOB_FIELDS, 'drop', 'blob');
+softScene({
+  id: 'blob', pre: 'bb', store: Blobber, solver: SoftBlob, starts: BLOB_STARTS, shown: BLOB_SHOWN, fields: BLOB_FIELDS, kinds: BLOB_KINDS, title: 'A blob of springs', short: 'A Blob of Springs', specName: 'spring_blob', atlas: ['physics.soft.mass-spring-2d', 'physics.spring-damping'],
+  notes: ['soft-springs', 'soft-inside-out', 'spring-net', 'stiff-springs'], family: 'a soft body in 2D: point masses joined by damped springs along the sides of a triangle mesh and across it, with gravity, a flat ground, a round post, and friction, stepped with semi-implicit Euler',
+  picks: { links: ['Springs', [[2, 'Sides and across'], [1, 'Sides only'], [0, 'Outline only']]], ...SOFT_MESH },
+  questions: ['Why does the blob need springs across its middle?', 'How can a blob get stuck inside out?', 'What makes it blow up?', 'What does damping do to the wobble?'], guess: { drop: 'Before you press Play: will the blob keep its shape, fall flat, or blow up?' },
+  look: { drop: ['Press Play. Red parts are stretched, and blue parts are squeezed.', 'Try the example called "Springs on the outline only". Why does it fall flat?', 'Try "Springs that are too soft". Watch for solid red triangles, which are inside out.', 'Now try "Very stiff, with the same step". What do shorter steps change?'] },
+  idea: { drop: 'A blob can be a net of points and springs, like the cloth in Ropes and Cloth From Springs, but its springs also push back when they are squeezed. The outline alone can\'t stand up, because a loop of springs can fold flat with every spring at its own length. Springs through the middle stop that. In a square, the four sides can still lean over, so it also needs springs across the corners. Then the blob lands, wobbles, and comes back. But a spring only knows how long it is. It doesn\'t know which side of the blob it is on. If a hard landing pushes a point through to the other side of a triangle, every spring can be happy with the triangle inside out, and the blob stays folded. Stiffer springs help, but they shake faster, so they need shorter steps. Another problem is that k is not a property of jelly or rubber. If you cut the blob into more pieces, you have to choose a new k by hand. The scene Finite Elements Beside Springs shows a way around both problems.' },
+  tell: (S, k) => { const v = S.w.v, b = S.r.B[0]; return `It is made of ${b.mass.length} points and ${b.S.length} springs, ${['on its outline only', 'along the sides of its pieces', 'along the sides of its pieces and across them'][Math.round(v.links)]}. Each spring has a stiffness of ${k(v.k)} N/m.`; },
+  eqs: (S, go, n) => softSpring(S, go, n), rows: (S, n) => [['points', String(S.r.B[0].mass.length), ''], ['springs', String(S.r.B[0].S.length), ''], ['triangles inside out at the end', String(S.r.seen[0].flips), '']],
+  engine: S => `springs · semi-implicit Euler · ${Math.round(S.w.v.rate)} steps each second`,
+  _ask: () => ({ given: 'The shape, the springs, the mass, the throw, and how the engine takes its steps', find: 'Whether the blob keeps its shape, falls flat, folds over, or blows up', assume: 'The points hit the ground and the post, but the sides between them don\'t. The blob can\'t feel itself, so parts of it can pass through each other. Everything is in one flat plane' }),
+  hints: [['Which springs would stop a square from leaning over?', 'Look for solid red triangles.'], ['A spring only knows its own length.', 'A stiffer spring turns around sooner, so it needs shorter steps.'], ['Compare the steps that it needs with the steps that you take.', 'Four times the stiffness needs twice the steps.'], ['Change the number of squares and keep k. Does the blob act the same?', 'Turn the damping down to 0. Where does the energy go?']],
+});
+
+/* ---------- 2. a skin around a fixed area ---------- */
+const Puffer = kindStore(PUFF_KEY, PUFF_STARTS, PUFF_FIELDS, 'drop', 'blob');
+softScene({
+  id: 'puff', pre: 'pf', store: Puffer, solver: SoftPuff, starts: PUFF_STARTS, shown: PUFF_SHOWN, fields: PUFF_FIELDS, kinds: PUFF_KINDS, title: 'A blob that keeps its volume', short: 'A Blob That Keeps Its Volume', specName: 'pressure_blob', atlas: ['physics.soft.mass-spring-2d', 'physics.position-based'],
+  notes: ['soft-pressure', 'shoelace', 'position-based'], family: 'a soft body in 2D: a closed ring of springs, held up by a pressure that grows as its area shrinks, or by moving its points until the area is right, with gravity, a flat ground, a round post, and friction, stepped with semi-implicit Euler',
+  picks: { way: ['What Holds It Up', [[0, 'Nothing'], [1, 'Pressure inside'], [2, 'Put the area right directly']]], n: ['Points in the Skin', [12, 18, 24, 36, 48]] }, hide: v => (Math.round(v.way) === 1 ? [] : Math.round(v.way) === 2 ? ['B'] : ['B', 'fill']),
+  questions: ['How does the engine find the area inside the skin?', 'Why does a square skin turn round?', 'What does the pressure push on?', 'How is putting the area right different from pressure?'], guess: { drop: 'Before you press Play: how flat will the blob get, and will it keep its area?' },
+  look: { drop: ['Press Play, with Forces turned on. The arrows show the pressure on the skin.', 'Try "Nothing inside". What did the pressure do?', 'Try "Pressure that is too weak". How much of its area does it keep?', 'Choose "Put the area right directly". The area stays the same, whatever the stiffness.'] },
+  idea: { drop: 'A water balloon has no springs inside. Its skin is a loop of springs, and what is inside keeps the same volume. This blob is flat, so its area stands for the volume. The engine finds the area from the corners alone, with the shoelace formula. If the area is too small, the pressure goes up, and it pushes every side of the skin straight out. If the area is too large, the pressure pulls back in. A stiffer inside holds the area closer, but it shakes faster, so it needs shorter steps. The other way uses no pressure at all. After each step, it moves every point a little, along the direction that changes the area the fastest, until the area is right. That can\'t blow up from being too stiff, and the area comes out right however hard you throw it. Either way, only the area is kept. Nothing remembers the shape, so a square skin turns round, because a round shape needs the least skin for its area.' },
+  tell: (S, k) => { const v = S.w.v, way = Math.round(v.way); return `It is a skin of ${Math.round(S.r.B[0].mass.length)} points in a ring, joined by springs with a stiffness of ${k(v.k)} N/m. ${way === 0 ? 'There is nothing inside.' : way === 1 ? `The pressure inside tries to keep ${v.fill === 100 ? 'its area' : `${k(v.fill)}% of its starting area`}, with a bulk stiffness of ${k(v.B)} Pa.` : `After each step, the engine moves the points until the area is ${v.fill === 100 ? 'right again' : `${k(v.fill)}% of the start`}.`}`; },
+  eqs: (S, go, n) => { const b = S.r.B[0], q = S.now.q[0], A = Soft.inside(b.ring, q.x); return eqRow('A = ½ Σ (x_i y_{i+1} − y_i x_{i+1})', go ? `= ${n(A)} m²` : '', 'the shoelace formula, once around the skin') + (b.way === 1 ? eqRow('p = B (1 − A / A_0)', go ? `= ${n(Soft.press(b, q.x))} Pa` : '', `the pressure${go ? `. A_0 is ${n(b.want)} m²` : ''}`) + eqRow('F_i = p t ∇_i A', '', 'the push on point i, for a blob of thickness t') : '') + (b.way ? eqRow('∇_i A = ½ (y_{i+1} − y_{i−1}, x_{i−1} − x_{i+1})', '', 'how the area grows when point i moves') : '') + (b.way === 2 ? eqRow('s = (A_0 − A) / Σ w_i |∇_i A|²', go ? `A_0 = ${n(b.want)} m²` : '', 'w = 1/m') + eqRow('x_i = x_i + s w_i ∇_i A', '', `for every point, ${Soft.PASSES} times. The speed gets the same change, divided by h`) : '') + softSpring(S, go, n); },
+  rows: (S, n) => { const a = S.r.seen[0], b = S.r.B[0]; return [...(b.way ? [['area near the end, of what it should keep', n(100 * a.area * b.A0 / b.want), '%']] : []), ['least area on the way, of the start', n(100 * a.small), '%']]; },
+  checks: (S, M, n) => { const b = S.r.B[0], q = S.now.q[0], A = b.ring.reduce((s, i, k) => { const g = Soft.grow(b.ring, q.x, k); return s + g[0] * q.x[2 * i] + g[1] * q.x[2 * i + 1]; }, 0) / 2; return checkRow('area by shoelace − area from its growth, in m²', Soft.inside(b.ring, q.x) - A, 1e-9 * Math.max(1, Math.abs(A)), 'A = ½ Σ x_i · ∇_i A, because an area grows with the square of the size'); },
+  paint(S, D, o, b, q, say) { if (!o.layers.forces || b.way !== 1 || o.stage < 1) return; const p = Soft.press(b, q.x), k = clamp(p / Math.max(1, 0.1 * b.B), -1, 1) * 26; if (Math.abs(k) < 3) return; b.ring.forEach((i, j) => { const g = Soft.grow(b.ring, q.x, j), L = Math.hypot(...g); if (!L) return; const X = View.X(q.x[2 * i]), Y = View.Y(q.x[2 * i + 1]), a = g[0] / L, c = -g[1] / L; D.arrowPx(X - a * (Math.abs(k) + 6), Y - c * (Math.abs(k) + 6), X - a * 6, Y - c * 6, C.mom, 1.8, 6); }); },
+  engine: S => `${['a skin only', 'pressure', 'area put right directly'][Math.round(S.w.v.way)]} · ${Math.round(S.w.v.rate)} steps each second`,
+  _ask: () => ({ given: 'The skin, what is inside it, the throw, and how the engine takes its steps', find: 'How flat the blob gets, and how much of its area it keeps', assume: 'The blob is flat, so its area stands for its volume. All the mass is in the skin, and the skin can pass through itself. The points hit the ground and the post, but the sides between them don\'t' }),
+  hints: [['Watch the area on the graph.', 'The skin is red where it is stretched.'], ['The area comes from the corners alone.', 'The pressure pushes straight out from every side.'], ['A larger B keeps the area closer, but it needs shorter steps.', 'Nothing here remembers the shape.'], ['Why does the square skin turn round?', 'Pump it to 180%. What holds it in?']],
+});
+
+/* ---------- 3. shape matching ---------- */
+const Matcher = kindStore(MATCH_KEY, MATCH_STARTS, MATCH_FIELDS, 'drop', 'blob');
+softScene({
+  id: 'match', pre: 'mt', store: Matcher, solver: SoftMatch, starts: MATCH_STARTS, shown: MATCH_SHOWN, fields: MATCH_FIELDS, kinds: MATCH_KINDS, title: 'Shape matching', short: 'Shape Matching', specName: 'shape_matching', atlas: ['physics.position-based', 'physics.soft.mass-spring-2d'],
+  notes: ['shape-matching', 'best-turn', 'position-based'], family: 'a soft body in 2D made of points with no springs, pulled at each step toward the best-fitting turned copy of its rest shape, or a blend of that and the best stretched copy with its area kept, with gravity, a flat ground, a round post, and friction', picks: SOFT_MESH,
+  questions: ['How does the engine find the best turn?', 'Why can\'t it blow up?', 'Why does a longer step make it softer?', 'What does the goal\'s stretch add?'], guess: { drop: 'Before you press Play: with no springs at all, what will pull the points back into shape?' },
+  look: { drop: ['Press Play. The dashed outline is the goal: the rest shape, moved and turned to fit the points.', 'Try "Go all the way". What kind of body is that?', 'Try "The same 5%, with longer steps". Why is it so much softer?', 'Try "Let the goal stretch". How does the dashed outline change?'] },
+  idea: { drop: 'This blob has no springs. It just remembers where every point was at rest. In each step, the points first move as if they were free. Then the engine takes the rest shape, puts its middle on the middle of the points, and turns it until it fits them best. That copy is the goal, and every point goes part of the way to it. If the part is 100%, the blob is rigid. If the part is small, it is soft. No force can overshoot, because a point never goes past its goal, so it doesn\'t blow up however stiff it is. That is why games use it. It isn\'t real physics, though. The part is taken once in each step, so more steps each second make the same blob stiffer. Also, each point only knows the goal and not its neighbors, so the bottom of the blob gets squashed while the top hardly changes. A goal that only turns can\'t bend or stretch. If you let the goal stretch a little, with its area kept, the whole blob can lean and squash.' },
+  tell: (S, k) => { const v = S.w.v; return `It is made of ${S.r.B[0].mass.length} points and no springs. In each step, every point goes ${k(v.part)}% of the way to its goal${v.stretch ? `. The goal is a blend: ${k(v.stretch)}% of it is the rest shape stretched to fit, and the rest of it is only turned` : ', a turned copy of the rest shape'}.`; },
+  eqs: (S, go, n) => { const b = S.r.B[0], f = Soft.fit(b, S.now.q[0].x); return eqRow('c = Σ m_i x_i / Σ m_i', go ? `= ${n(f.c[0])} m across, ${n(f.c[1])} m up` : '', 'the middle of the points') + eqRow('a = Σ m_i q_x (x_i − c),  b = Σ m_i q_y (x_i − c)', '', 'where the two axes of the rest shape went. q is a point\'s place in the rest shape') + eqRow('θ = atan2(a_y − b_x, a_x + b_y)', go ? `= ${n(Math.atan2(f.r[1], f.r[0]) * 180 / Math.PI)}°` : '', 'the turn that fits best') + eqRow('goal = c + R(θ) q', '', b.stretch ? 'then blended with the best stretched copy' : 'the rest shape, moved and turned') + eqRow('x = x + α (goal − x)', go ? `α = ${n(b.part)}` : '', 'part of the way. The speed gets the same change, divided by h') + eqRow('k ≈ α m / h²', go ? `= ${n(b.part / S.r.h ** 2 * S.w.v.m)} N/m` : '', 'the stiffness that acts about the same, for the whole blob. It depends on the step h'); },
+  rows: (S, n) => [['points', String(S.r.B[0].mass.length), ''], ['acts about as stiff as', n(S.r.B[0].part / S.r.h ** 2 * S.w.v.m), 'N/m'], ['triangles inside out at the end', String(S.r.seen[0].flips), '']],
+  checks: (S, M) => { const b = S.r.B[0], q = S.now.q[0], f = Soft.fit(b, q.x), off = [0, 1].map(d => b.mass.reduce((s, m, i) => s + m * (f.goal[i][d] - q.x[2 * i + d]), 0) / M), turn = b.mass.reduce((s, m, i) => { const [x, y] = b.P[i], gx = f.r[0] * x - f.r[1] * y, gy = f.r[1] * x + f.r[0] * y; return s + m * (gx * (q.x[2 * i + 1] - f.c[1]) - gy * (q.x[2 * i] - f.c[0])); }, 0); return checkRow('Σ m (goal − x) / Σ m, in m', Math.max(...off.map(Math.abs)), 1e-9, 'the goal doesn\'t push the blob as a whole') + checkRow('Σ m (R q) × (x − c) / Σ m |q|²', turn / b.mass.reduce((s, m, i) => s + m * (b.P[i][0] ** 2 + b.P[i][1] ** 2), 0), 1e-9, 'no other turn fits better'); },
+  paint(S, D, o, b, q) { const f = Soft.fit(b, q.x).goal; D.poly(b.ring.map(i => f[i]), { stroke: C.mom, w: 2, dash: [6, 5] }); if (o.layers.forces) b.mass.forEach((_, i) => { const X = View.X(q.x[2 * i]), Y = View.Y(q.x[2 * i + 1]), A = View.X(f[i][0]), B = View.Y(f[i][1]); if (Math.hypot(A - X, B - Y) > 6) D.arrowPx(X, Y, A, B, C.mom, 1.6, 6); }); },
+  engine: S => `shape matching · ${num(S.w.v.part, 3)}% each step · ${Math.round(S.w.v.rate)} steps each second`,
+  _ask: () => ({ given: 'The rest shape, how far the points go toward the goal in each step, the throw, and the step', find: 'How much the blob squashes, and whether it gets its shape back', assume: 'The mass is in the points, and there are no springs or forces inside. The points hit the ground and the post, but the sides between them don\'t' }),
+  hints: [['The dashed outline only moves and turns, unless you let it stretch.', 'Which points are the farthest from their goals?'], ['Think about 100%: every point lands on its goal.', 'Twice as many steps means twice as many pulls.'], ['The part acts like a stiffness of about α m / h².', 'Compare 60 steps each second with 240.'], ['How would you keep the blob the same when the step changes?', 'Why doesn\'t a point ever overshoot?']],
+});
+
+/* ---------- 4. finite elements beside springs ---------- */
+const Femmer = kindStore(FEM_KEY, FEM_STARTS, FEM_FIELDS, 'drop', 'blobs');
+/* the triangle that is stretched or squeezed the most */
+const softElement = (b, q) => b.tri.map((_, k) => ({ k, ...Soft.element(b, k, q.x) })).map(z => ({ ...z, far: Math.hypot(z.Fx[0] - z.Rx[0], z.Fx[1] - z.Rx[1], z.Fy[0] - z.Ry[0], z.Fy[1] - z.Ry[1]) })).reduce((a, c) => (c.far > a.far ? c : a));
+softScene({
+  id: 'fem', pre: 'fe', store: Femmer, solver: SoftFem, starts: FEM_STARTS, shown: FEM_SHOWN, fields: FEM_FIELDS, kinds: FEM_KINDS, first: { drop: 'drop', hang: 'hang' }, title: 'Finite elements beside springs', short: 'Finite Elements Beside Springs', specName: 'fem_blob', atlas: ['physics.soft.fem-1d', 'physics.soft.mass-spring-2d'],
+  notes: ['finite-elements', 'take-out-turn', 'springs-like-material', 'soft-inside-out'], family: 'two soft bodies in 2D on the same triangle mesh: linear triangle finite elements with corotated linear elasticity in plane stress, and springs whose stiffness is chosen to match the same Young\'s modulus; gravity, a flat ground, and friction; stepped with semi-implicit Euler',
+  picks: SOFT_MESH, questions: ['What is a finite element?', 'What do E and ν mean?', 'Why take out the turn first?', 'What can\'t the springs copy?'], guess: { drop: 'Before you press Play: both blobs have the same stiffness. Will they land the same way?', hang: 'Before you press Play: both blobs have the same stiffness. Which one will stretch more, and which one will get thinner?' },
+  look: { drop: ['Press Play. The two blobs have the same mesh, mass, and stiffness, and they start the same way.', 'Try "Make both of them softer". Which one gets its shape back?', 'Change the number of squares. You don\'t have to choose a new stiffness, because E belongs to the material.', 'Try "Hang them by the top" and compare the two stretches.'], hang: ['Press Play. The two blobs stretch by nearly the same amount.', 'Try ν = 0, like cork, and then ν near 0.5, like rubber. Which blob\'s waist changes?', 'Double E. What happens to the stretch?', 'The held points are the black squares along the top.'] },
+  idea: { drop: 'Springs only know their lengths. A finite element is a whole piece of material: here, a triangle. From the three corners, the engine works out how the triangle was stretched and turned, as two arrows that show where its rest axes went. Turning doesn\'t strain anything, so it takes the turn out first. What is left is the strain. The material then says how hard it pushes back. Two numbers describe it: Young\'s modulus E, which says how stiff it is, and Poisson\'s ratio ν, which says how much it gets thinner when you stretch it. The triangle shares that push among its corners, and the rest is the same game loop as before. The blob on the right has the same mesh, with springs chosen to act like the same E. In a gentle landing, the two look alike. In a hard one, the springs can get stuck inside out. A triangle that is inside out knows that it is wrong, so it pushes itself back. This is the simplest kind of finite element. The strain is the same everywhere in a triangle, so a coarse mesh acts too stiff when it bends.', hang: 'Hang a soft blob, and its own weight stretches it. The part near the top carries the most, so it stretches the most. When a material is pulled one way, it usually gets thinner the other way. Poisson\'s ratio ν says how much. Cork has a ν near 0, so it hardly gets thinner. Rubber has a ν near 0.5, so it keeps its volume. In a finite element, ν is just a number that you choose. A net of springs has no such number. Laid out like this one, with the same pull in every direction, it always acts as if ν were 1/3, whatever its stiffness. So the two blobs match best with ν near 0.33, and their waists differ the most when ν is near 0 or 0.5.' },
+  tell: (S, k) => `Both have the same mesh of ${S.r.B[0].tri.length} triangles. The left one is made of finite elements, with Young's modulus E = ${k(S.w.v.E)} Pa and Poisson's ratio ν = ${num(S.w.v.nu, 3)}. The right one has springs chosen to match E.`,
+  eqs: (S, go, n) => { const b = S.r.B[0], z = softElement(b, S.now.q[0]), P = v => `(${n(v[0], '1')}, ${n(v[1], '1')})`, big = Math.hypot(...z.Px, ...z.Py); return eqRow('F = [x_B − x_A, x_C − x_A] D^{−1}', go ? `= ${P(z.Fx)}, ${P(z.Fy)}` : '', go ? 'its two columns, for the triangle that is strained the most' : 'where the rest shape\'s axes went. D holds the same two sides at rest') + eqRow('R = the turn inside F', go ? `= ${n(Math.atan2(z.Rx[1], z.Rx[0]) * 180 / Math.PI)}°` : '', 'found as in Shape Matching') + eqRow('G = E / (2 (1 + ν))', go ? `= ${n(b.shear)} Pa` : '', 'the shear modulus') + eqRow('λ = E ν / (1 − ν²)', go ? `= ${n(b.lam)} Pa` : '', 'for a thin sheet that is free to change its thickness') + eqRow('P = 2 G (F − R) + λ tr(R^T F − I) R', go ? `size ${n(big)} Pa` : '', 'the stress. It is 0 when F is only a turn') + eqRow('[F_B, F_C] = −V P D^{−T}', go ? `V = ${n(b.el[z.k].area * Soft.DEEP)} m³` : '', 'the pull on two corners, for a triangle with volume V') + eqRow('F_A = −F_B − F_C', '', 'the three pulls add to 0') + eqRow(b.diag.length ? 'k = ¾ E t' : 'k = ½ √3 E t', go ? `= ${n(S.r.B[1].k[1])} N/m` : '', b.diag.length ? 'for the springs, on the sides inside a net of squares. The outline and the diagonals get half' : 'for the springs, inside a net of equal triangles. The outline gets half. In a round blob this is only close, because its triangles are not all equal'); },
+  rows: (S, n) => { const [a, b] = S.r.seen, r = S.r, w = j => Soft.waist(r.B[j], r.run[0][j].x) - Soft.waist(r.B[j], r.run[r.N][j].x); return [['springs, at their flattest', n(1000 * b.flat), 'mm'], ...(r.hang && !r.blow ? [['finite elements stretch by', n(1000 * (a.tall - a.tall0)), 'mm'], ['springs stretch by', n(1000 * (b.tall - b.tall0)), 'mm'], ['waist of the finite elements shrinks by', n(1000 * w(0)), 'mm'], ['waist of the springs shrinks by', n(1000 * w(1)), 'mm']] : []), ['triangles inside out at the end', `${a.flips}, and ${b.flips} with springs`, '']]; },
+  checks: (S, M, n) => { const r = S.r, b = r.B[0]; if (!r.hang || r.blow || !r.seen[0].still) return ''; const { x, u } = r.run[r.N][0], f = Soft.force(b, x, u), up = -[...b.hold].reduce((s, i) => s + f[2 * i + 1], 0), W = b.mass.reduce((s, m, i) => s + (b.im[i] ? m : 0), 0) * Soft.G; return checkRow('pull at the top − weight below it, in N', up - W, 0.02 * W, `within 2% of ${n(W)} N, at the last step`); },
+  engine: S => `triangles and springs · semi-implicit Euler · ${Math.round(S.w.v.rate)} steps each second`,
+  _ask: kind => ({ given: 'The shape, the mesh, the mass, E, and ν', find: kind === 'hang' ? 'How much each blob stretches, and how much its waist shrinks' : 'How each blob lands, and whether it gets its shape back', assume: 'A thin sheet that is free to change its thickness. The stress grows in step with the strain, even for a large strain. The two blobs never touch each other, and neither one can feel itself' }),
+  hints: [['Solid red triangles are inside out.', 'The two blobs start with the same mesh and the same mass.'], ['E says how stiff the material is, and ν says how much it gets thinner.', 'Turning a blob doesn\'t strain it.'], ['A net of springs like this one always acts as if ν = 1/3.', 'Compare the waists when they hang.'], ['A long bar under its own weight stretches by ρ g L² / (2 E).', 'Use a finer mesh. Does the stretch change much?']],
 });
 /* ===== Joints and chains: the solver =====
    Rigid bars held together by pins. A pin says that two points stay together, so it corrects the speeds of its two bars until the
@@ -5342,6 +5871,414 @@ ${warm ? `  for (c in all) {
   }
   return all;
 }`.replace('Contact[] step(Box[] B, Contact[] last, Settings s)', warm ? '$&' : 'Contact[] step(Box[] B, Settings s)').replace('Pass in the contacts of the last step, and keep the ones that come back', warm ? '$&' : 'It returns the contacts, but the next step forgets them'); },
+  /* the four soft bodies share their points, the ground, the post, and the last lines of a step */
+  softTop: more => `struct Point {
+  vec2 x, v;
+  float im;  // 1 / mass (held: 0)
+${more}}
+struct World {
+  float dt, g, mu;  // step, gravity, friction
+  vec2 post;  // the middle of a round post
+  float r;  // its radius, or 0 for none
+}
+// push a point back out along n, and rub
+void out(Point p, vec2 n, float deep, float mu) {
+  p.x += n * deep;
+  let vn = dot(p.v, n);
+  if (vn >= 0.0) return;
+  let t = vec2(-n.y, n.x);
+  let most = -mu * vn;
+  let rub = clamp(dot(p.v, t), -most, most);
+  p.v -= n * vn + t * rub;
+}
+
+void land(Point[] P, World w) {
+  for (p in P) {
+    if (p.im == 0.0) continue;
+    let d = p.x - w.post;
+    let L = length(d);
+    if (L < w.r && L > 0.0) {
+      out(p, d / L, w.r - L, w.mu);
+    }
+    if (p.x.y < 0.0) {
+      out(p, vec2(0.0, 1.0), -p.x.y, w.mu);
+    }
+  }
+}
+`,
+  SOFTLINK: `struct Link {
+  int a, b;  // which points
+  float rest;  // length at rest
+  float k;  // stiffness
+}
+// every spring pulls or pushes on both its ends
+void springs(Point[] P, Link[] all, float c, vec2[] f) {
+  for (l in all) {
+    let a = P[l.a];
+    let b = P[l.b];
+    let d = b.x - a.x;
+    let L = length(d);
+    if (L == 0.0) continue;
+    let n = d / L;
+    let parting = dot(b.v - a.v, n);
+    let pull = l.k * (L - l.rest) + c * parting;
+    f[l.a] = f[l.a] + n * pull;
+    f[l.b] = f[l.b] - n * pull;
+  }
+}
+`,
+  SOFTMOVE: `// speed first, and then the place
+void move(Point[] P, vec2[] f, World w) {
+  for (i from 0 to count(P)) {
+    let p = P[i];
+    if (p.im == 0.0) continue;
+    p.v += f[i] * (p.im * w.dt);
+    p.v -= vec2(0.0, w.g * w.dt);
+    p.x += p.v * w.dt;
+  }
+}
+`,
+  SOFTZERO: `  vec2[] f;
+  for (i from 0 to count(P)) {
+    f.push(vec2(0.0, 0.0));
+  }`,
+  blob() { return `${this.softTop('')}${this.SOFTLINK}${this.SOFTMOVE}
+void step(Point[] P, Link[] links, float c, World w) {
+${this.SOFTZERO}
+  springs(P, links, c, f);
+  move(P, f, w);
+  land(P, w);
+}`; },
+  /* P goes around the skin, counterclockwise */
+  puff(way) { return `${this.softTop('')}${this.SOFTLINK}${this.SOFTMOVE}${way ? `
+// the area inside the skin: the shoelace formula
+float inside(Point[] P) {
+  let sum = 0.0;
+  for (i from 0 to count(P)) {
+    let a = P[i].x;
+    let b = P[(i + 1) % count(P)].x;
+    sum += a.x * b.y - a.y * b.x;
+  }
+  return sum / 2.0;
+}
+
+// how fast the area grows as point i moves
+vec2 grow(Point[] P, int i) {
+  let many = count(P);
+  let a = P[(i + many - 1) % many].x;
+  let b = P[(i + 1) % many].x;
+  return vec2(b.y - a.y, a.x - b.x) * 0.5;
+}
+` : ''}
+void step(Point[] P, Link[] skin, float c, ${way === 1 ? 'float want, float bulk, float thick, ' : way === 2 ? 'float want, int passes, ' : ''}World w) {
+${this.SOFTZERO}
+  springs(P, skin, c, f);
+${way === 1 ? `
+  // pressure pushes every side of the skin out
+  let pressure = bulk * (1.0 - inside(P) / want);
+  for (i from 0 to count(P)) {
+    let push = pressure * thick;
+    f[i] = f[i] + grow(P, i) * push;
+  }
+` : ''}  move(P, f, w);
+${way === 2 ? `
+  // move the points until the area is right
+  for (go from 0 to passes) {
+    vec2[] G;
+    let sum = 0.0;
+    for (i from 0 to count(P)) {
+      let g = grow(P, i);
+      G.push(g);
+      sum += P[i].im * dot(g, g);
+    }
+    if (sum == 0.0) break;
+    let s = (want - inside(P)) / sum;
+    for (i from 0 to count(P)) {
+      let fix = G[i] * (s * P[i].im);
+      P[i].x += fix;
+      P[i].v += fix / w.dt;
+    }
+  }
+` : ''}  land(P, w);
+}`; },
+  match(stretch) { return `${this.softTop('  vec2 q;  // its place in the rest shape\n')}
+void step(Point[] P, float part, ${stretch ? 'float stretch, ' : ''}World w) {
+  // 1. move every point as if it were free
+  let mid = vec2(0.0, 0.0);
+  let mass = 0.0;
+  for (p in P) {
+    p.v -= vec2(0.0, w.g * w.dt);
+    p.x += p.v * w.dt;
+    mid += p.x / p.im;
+    mass += 1.0 / p.im;
+  }
+  mid = mid / mass;
+
+  // 2. how the rest shape's two axes moved
+  let a = vec2(0.0, 0.0);
+  let b = vec2(0.0, 0.0);
+${stretch ? '  let xx = 0.0;\n  let xy = 0.0;\n  let yy = 0.0;\n' : ''}  for (p in P) {
+    let d = (p.x - mid) / p.im;
+    a += d * p.q.x;
+    b += d * p.q.y;
+${stretch ? '    xx += p.q.x * p.q.x / p.im;\n    xy += p.q.x * p.q.y / p.im;\n    yy += p.q.y * p.q.y / p.im;\n' : ''}  }
+
+  // 3. the turn that fits best
+  let turn = vec2(a.x + b.y, a.y - b.x);
+  let L = length(turn);
+  let i = vec2(1.0, 0.0);
+  if (L > 0.0) i = turn / L;
+  let j = vec2(-i.y, i.x);
+${stretch ? `
+  // 4. blend in the stretch, with its area kept
+  let det = xx * yy - xy * xy;
+  let sa = (a * yy - b * xy) / det;
+  let sb = (b * xx - a * xy) / det;
+  let size = sa.x * sb.y - sa.y * sb.x;
+  if (size > 0.1) {
+    let k = stretch / sqrt(size);
+    i = i * (1.0 - stretch) + sa * k;
+    j = j * (1.0 - stretch) + sb * k;
+  }
+` : ''}
+  // ${stretch ? 5 : 4}. go part of the way to the goal
+  for (p in P) {
+    let goal = mid + i * p.q.x + j * p.q.y;
+    let go = (goal - p.x) * part;
+    p.x += go;
+    p.v += go / w.dt;
+  }
+  land(P, w);
+}`; },
+  fem() { return `${this.softTop('')}${this.SOFTLINK}${this.SOFTMOVE}
+struct Tri {
+  int a, b, c;  // which points
+  vec2 r1, r2;  // the rest sides, inverted
+  float size;  // its volume at rest
+}
+
+void triangles(Point[] P, Tri[] all, float shear, float lam, vec2[] f) {
+  for (t in all) {
+    // 1. where the rest shape's two axes went: F
+    let u = P[t.b].x - P[t.a].x;
+    let v = P[t.c].x - P[t.a].x;
+    let Fx = u * t.r1.x + v * t.r2.x;
+    let Fy = u * t.r1.y + v * t.r2.y;
+
+    // 2. take out the turn: only a stretch pushes
+    let turn = vec2(Fx.x + Fy.y, Fx.y - Fy.x);
+    let L = length(turn);
+    let i = vec2(1.0, 0.0);
+    if (L > 0.0) i = turn / L;
+    let j = vec2(-i.y, i.x);
+
+    // 3. the stress, from the material
+    let more = dot(i, Fx) + dot(j, Fy) - 2.0;
+    let twice = 2.0 * shear;
+    let Sx = (Fx - i) * twice + i * (lam * more);
+    let Sy = (Fy - j) * twice + j * (lam * more);
+
+    // 4. the pull on each corner. They add to 0
+    let fb = (Sx * t.r1.x + Sy * t.r1.y) * t.size;
+    let fc = (Sx * t.r2.x + Sy * t.r2.y) * t.size;
+    f[t.b] = f[t.b] - fb;
+    f[t.c] = f[t.c] - fc;
+    f[t.a] = f[t.a] + fb + fc;
+  }
+}
+
+void step(Point[] P, Tri[] tris, float shear, float lam, Link[] sides, float c, World w) {
+${this.SOFTZERO}
+  triangles(P, tris, shear, lam, f);
+  springs(P, sides, c, f);  // k = 0: dampers only
+  move(P, f, w);
+  land(P, w);
+}`; },
+  cairn(ghost) { return `struct Oval {
+  vec2 x, v;  // center, velocity
+  vec2 half;  // half sizes
+  float angle;  // radians
+  float w;  // spin, radians per second
+  float im;  // 1 / mass, 0 for the ground
+  float ii;  // 1 / inertia, 0 for the ground and the boot
+  float fall;  // 1, or 0 if gravity skips it
+}
+struct Contact {
+  vec2 p;  // where
+  float depth;
+  vec2 n;  // from a to b
+  int a, b;  // which bodies
+  vec2 t, ra, rb;
+  float kn, kt, kr;
+  float want;  // parting speed to reach
+  float jn, jt, jr;  // pushes and twist so far
+}
+struct Settings {
+  float g, h;  // gravity, time step
+  int passes;
+  float mu, e;  // friction, bounce
+  float spot;  // half of a flat spot's width
+  float calm;  // no bounce below this
+  float share;  // of the overlap to fix
+  float allowed;  // overlap left alone
+}
+${this.CROSS}${this.SWING}
+// from the center to the farthest point along n
+vec2 reach(Oval o, vec2 n) {
+  let i = vec2(cos(o.angle), sin(o.angle));
+  let j = vec2(-i.y, i.x);
+  let e = normalize(vec2(dot(n, i) * o.half.x, dot(n, j) * o.half.y));
+  return i * (e.x * o.half.x) + j * (e.y * o.half.y);
+}
+
+// two ovals, seen along one direction
+struct Look {
+  vec2 n, p, q;  // p: a's farthest point, q: b's
+  float gap;  // between their shadows
+  float slope;  // above 0: turn left for more gap
+}
+Look seen(Oval a, Oval b, float angle) {
+  let n = vec2(cos(angle), sin(angle));
+  let p = a.x + reach(a, n);
+  let q = b.x - reach(b, n);
+  let d = q - p;
+  return Look{n, p, q, dot(d, n), cross(n, d)};
+}
+
+Contact? touch(Oval a, Oval b) {
+  // the ground is everything below y = 0
+  if (a.im == 0.0) {
+    let low = b.x + reach(b, vec2(0.0, -1.0));
+    if (low.y > 0.0) return none;
+    return Contact{low, -low.y, vec2(0.0, 1.0)};
+  }
+  // too far apart to touch, however they turn
+  let far = max(a.half.x, a.half.y) + max(b.half.x, b.half.y);
+  let d = b.x - a.x;
+  if (dot(d, d) > far * far) return none;
+  // look all around. Any gap means no hit
+  let turn = 0.4;
+  let best = 0.0;
+  let widest = -1e9;
+  for (k from 0 to 16) {
+    let angle = float(k) * turn;
+    let gap = seen(a, b, angle).gap;
+    if (gap > 0.0) return none;
+    if (gap > widest) {
+      widest = gap;
+      best = angle;
+    }
+  }
+  // close in on the widest, by halves
+  let lo = best - turn;
+  let hi = best + turn;
+  for (k from 0 to 24) {
+    let mid = (lo + hi) / 2.0;
+    if (seen(a, b, mid).slope > 0.0) lo = mid;
+    else hi = mid;
+  }
+  let s = seen(a, b, (lo + hi) / 2.0);
+  if (s.gap > 0.0) return none;
+  return Contact{(s.p + s.q) / 2.0, -s.gap, s.n};
+}
+
+// how fast the point of b leaves a's
+vec2 parting(Contact c, Oval[] B) {
+  let a = B[c.a];
+  let b = B[c.b];
+  let va = a.v + swing(a.w, c.ra);
+  let vb = b.v + swing(b.w, c.rb);
+  return vb - va;
+}
+// a push J, and a twist
+void give(Contact c, vec2 J, float twist, Oval[] B) {
+  let a = B[c.a];
+  let b = B[c.b];
+  a.v -= J * a.im;
+  b.v += J * b.im;
+  a.w -= (cross(c.ra, J) + twist) * a.ii;
+  b.w += (cross(c.rb, J) + twist) * b.ii;
+}
+// how easily a push along u changes the speed along u
+float ease(Contact c, Oval a, Oval b, vec2 u) {
+  let x = cross(c.ra, u);
+  let y = cross(c.rb, u);
+  return a.im + b.im + x * x * a.ii + y * y * b.ii;
+}
+
+// one step. B[0] is the ground, then the stones, and then the boot while it swings. Pass in the contacts of the last step, and keep the ones that come back
+Contact[] step(Oval[] B, Contact[] last, Settings s) {
+  // 1. gravity
+  for (b in B) {
+    b.v += vec2(0.0, -s.g * s.h * b.fall);
+  }
+
+  // 2. every point of contact
+  Contact[] all;
+  for (i from 0 to count(B)) {
+    for (j from i + 1 to count(B)) {
+${ghost ? '      // a mistake: only the ground counts\n      if (i > 0) continue;\n' : ''}      let found = touch(B[i], B[j]);
+      if (isnone(found)) continue;
+      let c = value(found);
+      c.a = i;
+      c.b = j;
+      c.t = vec2(-c.n.y, c.n.x);
+      c.ra = c.p - B[i].x;
+      c.rb = c.p - B[j].x;
+      c.kn = ease(c, B[i], B[j], c.n);
+      c.kt = ease(c, B[i], B[j], c.t);
+      c.kr = B[i].ii + B[j].ii;
+      let vn = dot(parting(c, B), c.n);
+      let deep = c.depth - s.allowed;
+      c.want = s.share / s.h * max(0.0, deep);
+      if (-vn > s.calm) c.want = max(c.want, -s.e * vn);
+      // start from the last step's push
+      for (o in last) {
+        if (o.a == i && o.b == j) {
+          c.jn = o.jn;
+          c.jt = o.jt;
+          c.jr = o.jr;
+        }
+      }
+      all.push(c);
+    }
+  }
+  for (c in all) {
+    give(c, c.n * c.jn + c.t * c.jt, c.jr, B);
+  }
+
+  // 3. the passes
+  for (k from 0 to s.passes) {
+    for (c in all) {
+      // the flat spot resists rolling
+      if (c.kr > 0.0) {
+        let spin = B[c.b].w - B[c.a].w;
+        let top = s.spot * c.jn;
+        let jr = clamp(c.jr - spin / c.kr, -top, top);
+        give(c, vec2(0.0, 0.0), jr - c.jr, B);
+        c.jr = jr;
+      }
+      // friction, up to its limit
+      let vt = dot(parting(c, B), c.t);
+      let most = s.mu * c.jn;
+      let jt = clamp(c.jt - vt / c.kt, -most, most);
+      give(c, c.t * (jt - c.jt), 0.0, B);
+      c.jt = jt;
+      // the push: its total never pulls
+      let vn = dot(parting(c, B), c.n);
+      let jn = max(0.0, c.jn + (c.want - vn) / c.kn);
+      give(c, c.n * (jn - c.jn), 0.0, B);
+      c.jn = jn;
+    }
+  }
+
+  // 4. move, with the new speeds
+  for (b in B) {
+    b.x += b.v * s.h;
+    b.angle += b.w * s.h;
+  }
+  return all;
+}`; },
   convex(most = 60) { return `// corners in order around the shape, in world space, or none for an ellipse
 struct Shape {
   vec2[] pts;
@@ -6609,7 +7546,7 @@ Pair[] findPairs(vec2[] p, float r) {
 }`;
   },
   /* what the scene on screen is running */
-  now(S) { const v = S.w && S.w.v, s = S.r && S.r.s; switch (S.def.id) { case 'touch': return this.touch(S.w.kind); case 'fast': return this.fast(S.p.method); case 'spin': return this.spin(v.one === 1); case 'grip': return this.grip(v.split === 1); case 'balls': return this.balls(s.how); case 'sparks': return this.sparks(s.exact); case 'flock': return this.flock(S.w.kind, (S.w.kind === 'posts' ? v.dodge : v.how) >= 0.5, v.run >= 0.5); case 'joint': return this.joint(S.w.kind === 'doll', s.warm); case 'rope': return this.rope(s.how); case 'stack': return this.stack(v.warm >= 0.5); case 'turn3': return this.turn3(Math.round(v.how), Math.round(v.fix) === 1); case 'hit3': return this.hit3(s.edges, s.one, s.turn); case 'convex': return this.convex(Math.round(v.most)); case 'points': return this.points(v.clip === 0); default: return this[S.def.id](S.p); } },
+  now(S) { const v = S.w && S.w.v, s = S.r && S.r.s; switch (S.def.id) { case 'touch': return this.touch(S.w.kind); case 'fast': return this.fast(S.p.method); case 'spin': return this.spin(v.one === 1); case 'grip': return this.grip(v.split === 1); case 'balls': return this.balls(s.how); case 'sparks': return this.sparks(s.exact); case 'flock': return this.flock(S.w.kind, (S.w.kind === 'posts' ? v.dodge : v.how) >= 0.5, v.run >= 0.5); case 'joint': return this.joint(S.w.kind === 'doll', s.warm); case 'rope': return this.rope(s.how); case 'stack': return this.stack(v.warm >= 0.5); case 'cairn': return this.cairn(s.ghost); case 'puff': return this.puff(Math.round(v.way)); case 'match': return this.match(v.stretch > 0); case 'turn3': return this.turn3(Math.round(v.how), Math.round(v.fix) === 1); case 'hit3': return this.hit3(s.edges, s.one, s.turn); case 'convex': return this.convex(Math.round(v.most)); case 'points': return this.points(v.clip === 0); default: return this[S.def.id](S.p); } },
   /* The inputs of the step that the scene is about to take, so that a tapped call can show real numbers.
      at(S) gives { n, i, args(i), when(i) }: n steps in all, the one on screen, its inputs, and a few words about it. n is 1 in a scene that stands still. */
   at(S) {
@@ -6623,9 +7560,12 @@ Pair[] findPairs(vec2[] p, float r) {
       case 'fast': { const p = S.p, b = { c: [p.x0, 0], half: [p.b / 2, p.b / 2] }, wall = { c: [Fast.WALL + p.w / 2, 0], half: [p.w / 2, Fast.HALF] }; return still(p.method === 'swept' ? [b, [r.vx, r.vy], wall, r.T] : [b, [r.vx, r.vy], wall, r.h, r.n], 'for the whole flight, from its start'); }
       case 'spin': case 'grip': { const f = r.f, q = f || r.run[0]; return still([body(q.a), body(q.b), v.e, ...(id === 'grip' ? [v.mu] : [])], f ? 'from the first hit' : 'from the start, because nothing hits'); }
       case 'stack': { const s = r.s; return run(r.N, S.now.i, i => { const q = r.run[i], set = { g: Stack.G, h: s.h, passes: s.passes, mu: s.mu, e: s.e, calm: s.calm, share: s.share, allowed: s.slop }; return [q.B.map(body), ...(s.warm ? [q.all.map(c => ({ p: c.p, a: c.i, b: c.j, jn: c.jn, jt: c.jt }))] : []), set]; }); }
+      case 'cairn': { const s = r.s; return run(r.N, S.now.i, i => { const q = r.run[i]; return [q.B.map(b => ({ x: b.p, v: b.v, half: [b.w / 2, b.h / 2], angle: b.q, w: b.o, im: b.im, ii: b.ii, fall: b.fall })), q.all.map(c => ({ p: c.p, a: c.i, b: c.j, jn: c.jn, jt: c.jt, jr: c.jr })), { g: s.g, h: s.h, passes: s.passes, mu: s.mu, e: s.e, spot: s.roll, calm: s.calm, share: Cairn.SHARE, allowed: Cairn.SLOP }]; }); }
       case 'turn3': return run(r.n, S.now.i, i => [{ q: r.run[i].q, w: r.run[i].w, I: r.I, ...(r.how >= 3 ? { L: r.L0 } : {}) }, r.h]);
       case 'hit3': { const s = r.s, one = b => ({ x: b.p, v: b.v, q: b.q, w: b.w, half: b.s.map(x => x / 2), im: b.im, ii: b.i }); return run(r.N, S.now.i, i => { const q = r.run[i]; return [one(q.B[0]), one(q.B[1]), q.all.map(c => ({ p: c.p, n: c.n, t: c.t, u: c.u, jn: c.jn, jt: c.jt[0], ju: c.jt[1] })), { g: s.g, h: s.h, passes: s.passes, mu: s.mu, e: s.e, calm: Hit3.CALM, share: Hit3.SHARE, allowed: Hit3.SLOP }]; }); }
       case 'rope': { const s = r.s, net = r.net; return run(r.run.length - 1, S.now.i, i => { const [x, u] = r.run[i]; return [net.mass.map((m, j) => ({ x: xy(x, j), v: xy(u, j), im: m ? 1 / m : 0 })), net.S.map(z => ({ a: z.a, b: z.b, rest: z.rest, push: !!z.push })), { dt: s.h, g: [0, -Rope.G], wind: [s.wind, 0], air: net.air, ...(s.how === 2 ? { passes: s.passes } : { k: net.k, c: net.c }) }]; }); }
+      case 'blob': case 'puff': case 'match': case 'fem': { const b = r.B[0], W = r.W[0], P = W.post, world = { dt: r.h, g: W.g, mu: W.mu, post: P ? [P.x, P.y] : [0, 0], r: P ? P.r : 0 }, links = b.S.map(z => ({ a: z.a, b: z.b, rest: z.rest, k: z.k }));
+        return run(r.N, S.now.i, i => { const { x, u } = r.run[i][0], pts = b.mass.map((_, j) => ({ x: xy(x, j), v: xy(u, j), im: b.im[j], ...(id === 'match' ? { q: b.P[j] } : {}) })); return id === 'match' ? [pts, b.part, ...(b.stretch > 0 ? [b.stretch] : []), world] : id === 'fem' ? [pts, b.tri.map(([a, c, d], k) => ({ a, b: c, c: d, r1: b.el[k].r1, r2: b.el[k].r2, size: b.el[k].area * Soft.DEEP })), b.shear, b.lam, links, b.c, world] : [pts, links, b.c, ...(id === 'puff' && b.way === 1 ? [b.want, b.B, Soft.DEEP] : id === 'puff' && b.way === 2 ? [b.want, Soft.PASSES] : []), world]; }); }
       case 'balls': { const s = r.s; return run(r.N, S.now.i, i => { const [x, u] = r.run[i]; return [r.net.m.map((m, j) => ({ x: xy(x, j), v: xy(u, j), im: 1 / m })), { half: [Balls.W / 2, Balls.H / 2], r: Balls.R, eBall: s.eb, eRail: s.ec, slow: s.mu * Balls.G }, s.h]; }); }
       case 'joint': { const s = r.s, net = r.net, doll = w.kind === 'doll'; return run(r.N, S.now.i, i => { const [x, u, M] = r.run[i], B = net.B.map((b, j) => ({ x: [x[3 * j], x[3 * j + 1]], angle: x[3 * j + 2], v: [u[3 * j], u[3 * j + 1]], w: u[3 * j + 2], im: 1 / b.m, ii: 1 / b.I })), hold = at => B.push({ x: at, im: 0, ii: 0 }) - 1, m = k => (M ? M[k] : 0), J = net.J.length;
         const pins = net.J.map((j, k) => ({ a: j.a < 0 ? hold(j.at) : j.a, b: j.b < 0 ? hold(j.at) : j.b, sa: j.sa, sb: j.sb, lo: j.lo ?? -1e6, hi: j.hi ?? 1e6, rest: j.rest, rub: j.fr, P: [m(5 * k), m(5 * k + 1)], low: m(5 * k + 2), high: m(5 * k + 3), slide: m(5 * k + 4) })), set = { dt: s.h, g: Joint.G, passes: s.passes, share: s.share, ...(doll ? { mu: s.mu } : {}) }; return doll ? [B, pins, net.F.map((f, k) => ({ b: f.b, s: f.s, r: f.R, up: m(5 * J + 2 * k), along: m(5 * J + 2 * k + 1) })), set] : [B, pins, set]; }); }
@@ -7261,6 +8201,13 @@ const Algo = {
         ...(s.warm ? [[2, 'c.jn, c.jt = its pushes from the last step', hit && was.length ? `${n(was[0].jn)} N·s` : '', hit && was.length > 0], [2, 'give them to both crates', '', hit && was.length > 0]] : [[2, 'c.jn = 0,  c.jt = 0   // no memory', '', hit]]),
         [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`, '', hit], [2, 'for each point c, from the floor up:'], [3, 'jt = clamp(c.jt - vt/Ktt, -mu*c.jn, mu*c.jn)', hit ? `${n(c.jt)} N·s` : '', hit], [3, 'give t * (jt - c.jt),  c.jt = jt', '', hit], [3, 'jn = max(0, c.jn + (c.want - vn) / Knn)', hit ? `${n(c.jn)} N·s` : '', hit], [3, 'give n * (jn - c.jn),  c.jn = jn', '', hit], [1, 'x += v * dt,  angle += w * dt'], [1, '// the floor now holds, in all', on ? `${n(floor)} N` : '']], after: `${hit ? 'The numbers are for the first point, after the last pass. ' : ''}To give a push is to change v and w of the crate above, and to change the one below the opposite way. vn and vt are worked out again at every visit.` };
     },
+    cairn(S) {
+      const r = S.r, s = r.s, p = S.now, on = p.i > 0, B = p.B, q = p.all.filter(c => c.i > 0), c = q.find(z => z.j === r.n + 1) || q[0] || p.all[0], hit = on && !!c, was = hit ? r.run[p.i - 1].all.find(z => z.i === c.i && z.j === c.j) : null, who = k => (k === 0 ? 'the ground' : k > r.n ? 'the boot' : `stone ${k}`), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), kicks = r.kicks, swing = B.length > r.n + 1;
+      return { name: 'A Pile of Ovals, Solved in Passes', lines: [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start'], [1, 'v.y -= g * dt   // every stone, not the boot', `${n(s.g * r.h)} m/s`],
+        ...(s.ghost ? [[1, 'for each stone and the ground:   // a mistake', '', true]] : [[1, 'for each pair:', on ? `${p.all.length} ${p.all.length === 1 ? 'touches' : 'touch'}` : '']]), [2, 'look along 16 directions n:'], [3, 'gap = dot(B.x - A.x, n) - reach(A) - reach(B)'], [3, 'if gap > 0: no hit'], [2, 'turn n, by halves, until the gap is widest', hit ? `(${n(c.n[0], '1')}, ${n(c.n[1], '1')})` : '', hit], [2, 'depth = -gap,  p = where they touch', hit ? `${n(1000 * c.depth)} mm` : '', hit],
+        [2, 'want = max(push out, -e * vn)', hit ? `${n(c.want)} m/s` : '', hit], [2, 'start from the last step\'s jn, jt, jr', hit && was ? `${n(was.jn)} N·s` : '', !!was], [1, `repeat ${s.passes} ${s.passes === 1 ? 'time' : 'times'}:   // the passes`, '', hit], [2, 'for each contact:'], [3, 'jr = clamp(jr - spin/Kr, -spot*jn, spot*jn)', hit ? `${n(c.jr)} N·m·s` : '', hit], [3, 'jt = clamp(jt - vt/Ktt, -mu*jn, mu*jn)', hit ? `${n(c.jt)} N·s` : '', hit], [3, 'jn = max(0, jn + (want - vn) / Knn)', hit ? `${n(c.jn)} N·s` : '', hit], [1, 'x += v * dt,  angle += w * dt'], ...(kicks ? [[1, `if t is ${Cairn.WAIT} s: add the boot`, swing ? 'it swings' : r.off >= 0 && p.i >= r.off ? 'it is gone' : '', swing], [1, 'if the boot has swung past: take it out']] : [])],
+        after: `${hit ? `The numbers are for the contact between ${who(c.i)} and ${who(c.j)}, after the last pass. ` : ''}Each change in jn, jt, or jr changes v and w of both bodies at once. spot is half the width of the flat spot where two stones touch, and spin is how fast one turns against the other.` };
+    },
     convex(S) {
       const r = S.r, i = S.def._i(S), f = i >= 1 && i <= r.steps.length ? r.steps[i - 1] : null, last = i > r.steps.length, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), vec = (a, u) => `(${n(a[0], u)}, ${n(a[1], u)})${u === '1' ? '' : ' ' + u}`, G = f && f.phase === 'gjk' ? f : null, E = f && f.phase === 'epa' ? f : null, m = Math.round(S.w.v.most), turn = G && G.reach >= 0 && !G.inside;
       return { name: 'GJK and EPA', lines: [[0, 'far(d): return A.farthest(d) - B.farthest(-d)', f ? vec(f.w, 'm') : '', !!f], [0, '// GJK: is the origin inside A - B?'], [0, 'd = unit(A.center - B.center),  T = {}'], [0, 'repeat:', G ? `round ${G.i}` : ''], [1, 'w = far(d)', G ? `d = ${vec(G.d, '1')}` : '', !!G], [1, 'if dot(w, d) < 0: return apart', G ? `${n(G.reach)} m` : '', (!!G && G.reach < 0) || (last && r.touch === false)], [1, 'add w to T', G ? `${G.pts.length} ${G.pts.length === 1 ? 'point' : 'points'}` : '', !!G && G.reach >= 0], [1, 'if triangle T holds the origin: go to EPA', G && G.pts.length === 3 ? (G.inside ? 'yes' : 'no') : '', !!G && !!G.inside], [1, 'keep the edge of T that the origin is past', G && G.drop ? 'dropped a point' : '', !!turn && G.pts.length === 3], [1, 'd = square to T, toward the origin', '', !!turn],
@@ -7281,6 +8228,16 @@ const Algo = {
         ...(s.edges ? [[1, 'if n came from two edges:', on ? (edge ? 'yes' : 'no') : ''], [2, 'one point, halfway between the edges', edge ? `${n(-h.gap)} m deep` : '', edge]] : []), [1, s.edges ? 'else:' : '// one side against the other'], [2, 'cut one side at the 4 edges of the other', on && !edge ? `${h.all} ${h.all === 1 ? 'point' : 'points'}` : '', on && !edge], ...(s.one ? [[2, 'keep only the deepest point   // a mistake', '', on && !edge]] : []),
         [1, s.turn ? 'iI = R * inverse(I) * transpose(R)' : 'iI = inverse(I)   // R left out: a mistake', '', got], [1, 'want = max(push out, -e * vn)   // each point', got ? `${n(c.want)} m/s` : '', got], [1, `repeat ${s.passes} times:   // the passes`, '', got], [2, 'for each point:'], [3, 'jt = jt - vt / Kt   // two parts each', got ? `(${n(c.jt[0], '1')}, ${n(c.jt[1], '1')}) N·s` : '', got], [3, 'if length(jt) > mu * jn: shorten jt to it', got ? (c.slides ? 'yes, it slides' : 'no, it grips') : ''], [3, 'jn = max(0, jn + (want - vn) / Kn)', got ? `${n(c.jn)} N·s` : '', got], [3, 'v += J / m,  w += iI * cross(r, J)', '', got],
         [1, 'x += v * dt'], [1, 'turn q, with L = I * w kept   // Turning in 3-D']], after: `${on ? `The numbers are from the last hit, at step ${k}${got ? ', for its first point' : ''}. ` : ''}half(A) is how far A reaches along u. J is what one visit adds to the push, and A gets the opposite. Pushes carry over from the last step, as in Resting and Stacking.` };
+    },
+    blob(S) { return this.softBody(S); }, puff(S) { return this.softBody(S); }, match(S) { return this.softBody(S); }, fem(S) { return this.softBody(S); },
+    softBody(S) {
+      const r = S.r, b = r.B[0], p = S.now, on = p.i > 0, q = p.q[0], id = S.def.id, n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), way = b.way, fast = q.u.reduce((s, _, i) => (i % 2 ? s : Math.max(s, Math.hypot(q.u[i], q.u[i + 1]))), 0), top = [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start']];
+      const land = [[1, 'for each point in the ground or the post:'], [2, 'move it out, and stop the inward part of v'], [2, 'rub: take up to mu times that from the rest']], go = [[1, 'for each point:', `${b.im.filter(z => z).length} points`], [2, 'v += (F / m - g) * dt   // speed first', on ? `${n(fast)} m/s, fastest` : ''], [2, 'x += v * dt']], lim = b.kind === 'match' ? [] : [[0, r.h < r.lim ? '// dt is short enough near rest' : '// dt is too long for something this stiff', `limit ${n(r.lim)} s`, r.h >= r.lim]];
+      if (id === 'match') { const f = Soft.fit(b, q.x), far = Math.max(...f.goal.map((g, i) => Math.hypot(g[0] - q.x[2 * i], g[1] - q.x[2 * i + 1]))); return { name: 'Shape Matching', lines: [...top, [1, 'for each point:', `${b.mass.length} points`], [2, 'v.y -= g * dt,  x += v * dt   // as if free'], [1, 'c = the middle of the points', `${n(f.c[1])} m up`], [1, 'a = sum of m * q.x * (x - c)'], [1, 'b = sum of m * q.y * (x - c)'], [1, 'turn = the angle of (a.x + b.y, a.y - b.x)', `${n(Math.atan2(f.r[1], f.r[0]) * 180 / Math.PI)}°`], ...(b.stretch ? [[1, 'A = the best stretched copy, area kept'], [1, `axes = ${+(1 - b.stretch).toPrecision(3)} * turned + ${+b.stretch.toPrecision(3)} * A`]] : []), [1, 'for each point:'], [2, `goal = c + q in the ${b.stretch ? 'new' : 'turned'} axes`, `${n(1000 * far)} mm off, at most`], [2, `go = (goal - x) * ${+b.part.toPrecision(3)}`], [2, 'x += go,  v += go / dt'], ...land], after: 'q is a point\'s place in the rest shape, seen from its middle. The numbers are for the end of the step.' }; }
+      const z = softWorst(b, q), pull = [[1, 'for each spring from A to B:', `${b.S.length} springs`], [2, 'd = xB - xA,  L = length(d),  n = d / L', `${n(z.L)} m`], [2, 'pull = k * (L - rest) + c * dot(vB - vA, n)', `${n(z.F)} N`], [2, 'F[A] += pull * n,  F[B] -= pull * n']], said = 'The numbers are for the spring that is off by the most.';
+      if (id === 'blob') return { name: 'A Blob of Springs', lines: [...top, ...pull, ...go, ...land, ...lim], after: `${said} n is a unit vector. A spring here also pushes when it is too short.` };
+      if (id === 'puff') { const A = Soft.inside(b.ring, q.x); return { name: way === 2 ? 'A Skin, With Its Area Put Right' : way ? 'A Skin With Pressure Inside' : 'A Skin With Nothing Inside', lines: [...top, ...pull, ...(way === 1 ? [[1, 'A = half the sum of cross(x[i], x[i+1])', `${n(A)} m²`], [1, 'p = B * (1 - A / A0)', `${n(Soft.press(b, q.x))} Pa`], [1, 'for each point i:'], [2, 'grow = half of (x[i+1] - x[i-1]), turned out'], [2, 'F[i] += p * thick * grow']] : []), ...go, ...(way === 2 ? [[1, `repeat ${Soft.PASSES} times:   // put the area right`], [2, 'grow = how the area grows, for each point'], [2, 's = (A0 - A) / sum of w * dot(grow, grow)', `A is ${n(A)} m²`], [2, 'x += s * w * grow,  v += s * w * grow / dt']] : []), ...land, ...lim], after: `${said}${way ? ` A0 is the area to keep, ${n(b.want)} m².` : ''}${way === 2 ? ' w is 1 / m.' : ''}` }; }
+      const e = softElement(b, q); return { name: 'Triangles as Finite Elements', lines: [...top, [1, 'for each triangle A, B, C:', `${b.tri.length} triangles`], [2, 'F = [xB - xA, xC - xA] * restInverse', `area × ${n(e.Fx[0] * e.Fy[1] - e.Fx[1] * e.Fy[0], '1')}`], [2, 'R = the turn that is closest to F', `${n(Math.atan2(e.Rx[1], e.Rx[0]) * 180 / Math.PI)}°`], [2, 'more = trace(R\' * F) - 2   // growth', n(e.more, '1')], [2, 'P = 2 * G * (F - R) + lam * more * R', `${n(Math.hypot(...e.Px, ...e.Py))} Pa`], [2, '[fB, fC] = -volume * P * restInverse\''], [2, 'F[B] += fB,  F[C] += fC,  F[A] -= fB + fC'], [1, 'for each side: a damper, c * dot(vB - vA, n)'], ...go, ...land, ...lim], after: 'The numbers are for the triangle that is strained the most, in the blob on the left. A \' means that rows and columns trade places. The blob on the right uses springs, as in A Blob of Springs.' };
     },
     rope(S) {
       const r = S.r, { s, net } = r, p = S.now, on = p.i > 0, q = S.def._one(S), n = (x, u) => num(Math.abs(x) < 1e-12 ? 0 : x, 3, u), pbd = s.how === 2, F = pbd && on ? Rope.pulls(r, p.i)[q.k] : 0, top = [[0, `dt = 1 / ${Math.round(S.w.v.rate)}`, `${n(r.h)} s`], [0, 'for each step:', on ? `step ${p.i} of ${r.N}` : 'at the start']], share = 'n is a unit vector from A to B, and w is 1 / m, or 0 for a held point.';
@@ -7382,6 +8339,10 @@ const NOTES = [
     sources: [{ title: 'A Brief Review and a New Treatment for Rigid Bodies Collision Models (2001)', url: 'https://scielo.br/scielo.php?pid=S0100-73862001000100006&script=sci_arttext', by: 'Edson Cataldo and Rubens Sampaio' }] },
   { id: 'sequential-impulses', title: 'Many pushes, solved in passes', tags: 'sequential impulses iterations passes solver stack resting accumulated clamp gauss seidel', text: 'In a stack, a push at one point changes the speeds at its neighbors. Instead of solving for every push at once, many engines visit the points one at a time and correct each one, and then go around again. Each point keeps a running total. The total can shrink, but it can never pull, and friction is limited by the total push at its own point. More passes get closer to the right answer. Tall stacks, and heavy crates on light ones, need the most.',
     sources: [{ title: 'Fast and Simple Physics using Sequential Impulses (slides, GDC 2006)', url: 'https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf', by: 'Erin Catto' }] },
+  { id: 'oval-overlap', title: 'Overlap of two ovals', tags: 'ellipse oval overlap separating axis shadow support gap direction search bisection cairn stone', text: 'An oval has no flat sides, so there is no short list of directions to test. But a gap between two shadows still proves that the ovals are apart. So look along a ring of directions, stop at the first gap, and keep the direction where the shadows overlap least. Then narrow it down: at the best direction, the line between the two farthest points runs along that same direction. Those two points give the depth, and the place where the ovals touch.',
+    sources: [{ title: 'Collision Detection Using the Separating Axis Theorem', url: 'https://code.tutsplus.com/collision-detection-using-the-separating-axis-theorem--gamedev-169t', by: 'Tuts+' }] },
+  { id: 'cairn', title: 'Why smooth stones fall', tags: 'cairn oval ellipse stable equilibrium rocking radius curvature pile flat spot rolling resistance stone', text: 'A rounded stone on top of another one rocks back only if its center is low enough. With radii of curvature R1 and R2 where they touch, and the center at a height h above that point, it rocks back when h is less than R1 R2 / (R1 + R2). In a pile, each stone also carries the ones above it, so a tall pile of smooth ovals falls even when every pair would be fine alone. Real stones touch on small flat or rough spots. The push can move across the spot, and that holds the pile up. Real cairns can mark a trail. The National Park Service asks people not to knock them down, add to them, or build new ones.',
+    sources: [{ title: 'Rock Cairns', url: 'https://www.nps.gov/articles/rockcairns.htm', by: 'National Park Service' }] },
   { id: 'warm-start', title: 'Remembering the last pushes', tags: 'warm starting cache coherence impulses contact id', text: 'A crate at rest needs nearly the same push at every step. If the engine keeps each point\'s push, and matches it to the same point in the next step, the passes start close to the answer. Without that memory, every step starts from 0, and a few passes are not enough to hold up a tall stack.',
     sources: [{ title: 'Solver2D', url: 'https://box2d.org/posts/2024/02/solver2d/', by: 'Erin Catto' }] },
   { id: 'overlap-fix', title: 'Fixing overlap a little at a time', tags: 'baumgarte slop overlap penetration correction jitter energy sink', text: 'Small errors let resting crates sink into each other. One common fix, called Baumgarte stabilization, asks for a small parting speed that removes a share of the overlap in each step. A larger share works faster, but it also adds speed, so the stack can jitter or jump. Engines leave a tiny overlap alone, called the slop. That way, the crates stay in touch from step to step.',
@@ -7408,6 +8369,24 @@ const NOTES = [
     sources: [{ title: 'Computer Graphics, lecture 8 (slides, 2012)', url: 'https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/ce70cf21eff2e6e3cdfcd2908e331596_MIT6_837F12_Lec08.pdf', by: 'MIT OpenCourseWare' }] },
   { id: 'position-based', title: 'Fixing the lengths directly', tags: 'position based dynamics pbd verlet constraint projection passes iterations stretch', text: 'Position-based dynamics uses no spring forces. Move every point as if it were free, and then visit each pair and move its two points until their distance is right. The lighter point moves more. Fixing one pair upsets its neighbors, so go around several times. Then take the speed from how far each point moved. There is no pull to overshoot, so long steps are safe. The cost is that the stiffness depends on the passes and the steps. Too few passes make a rope that stretches, mostly under a heavy weight.',
     sources: [{ title: 'Position Based Dynamics (2006)', url: 'https://diglib.eg.org/items/deb0a7a1-2ddf-496f-889a-fe0df1feeb73', by: 'Matthias Müller and others' }] },
+  { id: 'soft-springs', title: 'A blob made of springs', tags: 'soft body jelly mass spring mesh triangle square shear lean diagonal outline', text: 'Put points inside the blob as well as on its outline, and join neighbors with damped springs that both pull and push. The outline alone falls flat, because a loop can fold with every spring at its own length. Triangles hold their shape, because three lengths fix a triangle. Squares do not, so give each one springs across its corners. The stiffness k is a choice, not a property of the material. A finer mesh, or one laid out another way, needs a new k to act the same.',
+    sources: [{ title: 'Elastic Moduli of Simple Mass Spring Models (2015)', url: 'https://users.fuw.edu.pl/~piotrek/publications/Vis_Comput2015.pdf', by: 'Maciej Kot and others' }] },
+  { id: 'soft-inside-out', title: 'Triangles that turn inside out', tags: 'inverted element fold flip negative area triangle mesh soft body', text: 'Go around a triangle counterclockwise, and its area by the shoelace formula is above 0. If a corner is pushed through the opposite side, the area drops below 0. The three lengths can still be right, so springs see nothing wrong, and the blob can stay folded. An engine can use stiffer springs, shorter steps, or a push that depends on the area. The finite elements here take out the best turn first, and what is left over pushes an inside-out triangle back.',
+    sources: [{ title: 'FEM Simulation of 3D Deformable Solids, Part 1 (2012)', url: 'https://alecjacobson.com/seminar/sifakis-course-notes-2012.pdf', by: 'Eftychios Sifakis' }] },
+  { id: 'soft-pressure', title: 'Pressure inside a skin', tags: 'pressure volume balloon gas bulk modulus soft body skin membrane area', text: 'Pressure pushes every side of the skin straight out, with a force of pressure times length times thickness, and each end of the side gets half. Added up, the push on a point is the pressure times the way the area grows when that point moves. This scene uses p = B (1 − A / A_0), which is 0 at the right area and pulls in when the area is too large, much like a liquid. For a gas, use a pressure that goes as 1 / A.',
+    sources: [{ title: 'Pressure Model of Soft Body Simulation (2004)', url: 'https://arxiv.org/abs/physics/0407003', by: 'Maciej Matyka and Mark Ollila' }] },
+  { id: 'shoelace', title: 'The area inside a loop of points', tags: 'shoelace formula polygon area cross product outline', text: 'Go around the loop, and add up x_i y_{i+1} − y_i x_{i+1} for each side. Half of the sum is the area. It is above 0 when the points go counterclockwise, and below 0 when they go clockwise. Each term is twice the area of a thin triangle from (0, 0) to one side, and the parts outside the loop cancel out. It takes one trip around, for any shape that doesn\'t cross itself.',
+    sources: [] },
+  { id: 'shape-matching', title: 'Shape matching', tags: 'meshless goal rest shape rigid soft alpha beta stretch position based', text: 'Remember where each point sits in the rest shape. In each step, find the copy of that shape that fits the points best, and move each point a part α of the way to its place in the copy. No point goes past its goal, so the pull itself never adds energy the way a stiff spring can. But α is taken once per step, so the same α is stiffer with more steps. To keep a blob the same, make α grow with the step. Blending in a stretched copy lets the whole blob lean or squash, and dividing by the change in area keeps the goal\'s size.',
+    sources: [{ title: 'Meshless Deformations Based on Shape Matching (2005)', url: 'https://cg.informatik.uni-freiburg.de/publications/2005_SIGGRAPH_deformationShapeMatching.pdf', by: 'Matthias Müller and others' }] },
+  { id: 'best-turn', title: 'The turn that fits best', tags: 'rotation polar decomposition procrustes kabsch atan2 best fit least squares', text: 'To find the turn that brings a rest shape closest to its points, multiply each point\'s place, seen from the middle, by its rest place and its mass, and add them up. That gives a 2 by 2 matrix. In 2D, the best turn has an angle of atan2(a_y − b_x, a_x + b_y), where a and b are the columns. In 3D there is no formula this short, so engines use a polar decomposition.',
+    sources: [{ title: 'Meshless Deformations Based on Shape Matching (2005)', url: 'https://cg.informatik.uni-freiburg.de/publications/2005_SIGGRAPH_deformationShapeMatching.pdf', by: 'Matthias Müller and others' }] },
+  { id: 'finite-elements', title: 'What a finite element does', tags: 'fem finite element triangle strain stress deformation gradient young modulus poisson ratio constant strain', text: 'Cut the body into triangles. In each one, compare two sides now with the same two sides at rest. That gives F, which says how the triangle is stretched and turned. The material turns F into a stress, and the stress times the rest area and the thickness gives the pull on each corner. The stiffness comes from the material, not from the mesh. In this simplest element, the strain is the same all over the triangle, so a coarse mesh is too stiff in bending. A finer mesh gets closer to the truth, and needs shorter steps.',
+    sources: [{ title: 'FEM Simulation of 3D Deformable Solids, Part 1 (2012)', url: 'https://alecjacobson.com/seminar/sifakis-course-notes-2012.pdf', by: 'Eftychios Sifakis' }] },
+  { id: 'take-out-turn', title: 'Taking out the turn', tags: 'corotated corotational linear elasticity rotation strain', text: 'The simplest rule for stress takes every change as a strain, even a plain turn. A blob that rolls would then swell for no reason. So the engine first finds the turn R that is closest to F, and only F − R makes stress. This is called corotated linear elasticity. It is easy to compute, and a turn costs nothing. It is still a simple rule: for very large stretches, real rubber gets stiffer or softer in ways that this doesn\'t show.',
+    sources: [{ title: 'FEM Simulation of 3D Deformable Solids, Part 1 (2012)', url: 'https://alecjacobson.com/seminar/sifakis-course-notes-2012.pdf', by: 'Eftychios Sifakis' }] },
+  { id: 'springs-like-material', title: 'Springs that act like a material', tags: 'spring lattice young modulus poisson ratio one third calibration stiffness', text: 'For a net laid out the same way everywhere, you can work out the k that acts like a Young\'s modulus E. In a sheet of thickness t made of equal triangles, k = ½ √3 E t. In a net of squares, use ¾ E t on the sides and half of that on both diagonals. Springs on the outline get half, because there is material on one side only. Poisson\'s ratio is another matter. A flat net of plain springs that acts the same in every direction always has ν = 1/3, so springs like these can\'t copy cork or rubber.',
+    sources: [{ title: 'Elastic Moduli of Simple Mass Spring Models (2015)', url: 'https://users.fuw.edu.pl/~piotrek/publications/Vis_Comput2015.pdf', by: 'Maciej Kot and others' }] },
   { id: 'ninety', title: 'Why two balls leave at 90°', tags: 'billiards pool 90 ninety degree rule cut angle elastic equal mass perpendicular tangent line', text: 'The push acts along the line between the two centers. With equal masses and a perfect bounce, the cue ball gives up all of its velocity along that line, and keeps the part across it. So the balls leave at right angles, whatever the aim. A real hit loses a little speed, and then the angle is smaller. With e = 0.94 and an aim that cuts the second ball by 30°, it is 87°. Friction between the balls lowers it a little more. This scene leaves that out.',
     sources: [{ title: 'TP A.5: The effects of ball inelasticity and friction on the 90° rule', url: 'https://drdavepoolinfo.com/technical_proofs/new/TP_A-5.pdf', by: 'David G. Alciatore' }] },
   { id: 'billiard-numbers', title: 'Numbers from a real table', tags: 'billiards pool table size ball diameter mass restitution cushion rolling resistance cloth spin', text: 'The table is 2.54 m by 1.27 m inside its cushions, and a ball is 57.15 mm wide with a mass of 0.156 to 0.170 kg. Measured bounces are about 0.92 to 0.98 between balls and 0.6 to 0.9 off a cushion, and rolling drag is about 0.005 to 0.015 times the weight. A real ball also spins. It slides at first and then rolls, and its spin can carry it on, or pull it back, after a hit. The discs here have no spin.',
