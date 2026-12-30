@@ -1,10 +1,10 @@
 /* MOT's offline helper: keeps a copy so the Home Screen app opens without a connection, and fetches new versions when online.
    On a very weak signal the app's own page waits at most 3 seconds for the network, then opens from the saved copy (Manifest 1.24).
    Only the app's own files get the time limit; other requests go to the network as before, and requests to other sites are never touched. */
-const CACHE='mot-6maaq5',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'],WAIT=3000;
+const CACHE='mot-y7ucq6',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'],WAIT=3000;
 const OWN=new Set(FILES.map(f=>new URL(f,self.registration.scope).pathname));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('mot-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&['mot-','mol-'].some(p=>k.startsWith(p))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
   let keep=Promise.resolve();
