@@ -6,14 +6,14 @@
 const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "08438458976d",
+ "./": "d0b1a10cafc1",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "1960ab0c74a2",
  "./physics-for-games/": "59a30736d260",
- "./mechanics/": "c402847e2b5d",
+ "./mechanics/": "f4b074a43754",
  "./install/": "2de9f70b276a",
  "./mechanics-lab/": "9744a0cfd4f8",
  "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
@@ -25,8 +25,8 @@ const FILES={
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./continuum-mechanics/": "be9e06483480",
- "./continuum-mechanics/manifest.webmanifest": "578a01da7cee",
+ "./continuum-mechanics/": "c811705bc798",
+ "./continuum-mechanics/manifest.webmanifest": "fe6fb7578da3",
  "./continuum-mechanics/icon-192.png": "37ee8007097e",
  "./continuum-mechanics/icon-512.png": "644f6e325d53",
  "./continuum-mechanics/apple-touch-icon.png": "8381e6b9d782",

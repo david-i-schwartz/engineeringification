@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Continuum Mechanics Tutorial</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Interactive scenes on finite differences, meshes, and finite elements: heat, waves, bars, beams, and stress.">
+<meta name="description" content="Interactive scenes on finite differences, meshes, finite elements, and boundary elements: heat, waves, bars, beams, stress, and flow.">
 <style>
 /* Layout concept: a drafting table. The viewport is an engineering computation pad (light) or a blueprint (dark);
    the right column is the worksheet: Given / Find, equations, ledgers, tutor. Physics quantities own the colour;
@@ -569,9 +569,9 @@ details.pk-words[open]>summary::after{content:"\2212"}
           <summary>Learn the Ideas</summary>
           <p class="small">The open textbooks and references behind the notes and equations:</p>
           <ul class="sources" id="sources"></ul>
-          <p class="small">The scenes go in order. Finite differences come first, because they need only points in a row. Meshes cut up shapes that a row of points can't cover. Finite elements then say how hard each piece pushes back.</p>
+          <p class="small">The scenes go in order. Finite differences come first, because they need only points in a row. Meshes cut up shapes that a row of points can't cover. Finite elements then say how hard each piece pushes back. Boundary elements come last. They cut up only the outline.</p>
           <p class="small">For exact statics and dynamics, see <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab/" rel="noopener">Mechanics Overlay Tutorial</a>. For soft bodies made of finite elements, see <a href="https://david-i-schwartz.github.io/engineeringification/game-physics/" rel="noopener">Game Physics Tutorial</a>.</p>
-          <p class="small">These scenes teach. Don't use them to design a real part.</p>
+          <p class="small">These scenes teach. Don't use them to design a real part or a real wing.</p>
         </details>
         <details class="mini" data-ui="phone">
           <summary>On Your Phone</summary>
@@ -591,6 +591,7 @@ details.pk-words[open]>summary::after{content:"\2212"}
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>0.2</b> (31 Dec 2026): a new scene, Flow Past a Shape, on boundary elements. It has a round or slim shape, a wing, and a shape you draw yourself.</li>
             <li><b>0.1.3</b> (31 Dec 2026): new help in pictures, in How to Use It, under About.</li>
             <li><b>0.1</b> (30 Dec 2026): The first ten scenes. Four on finite differences: Slope From Neighbors, Heat Along a Bar, Waves on a String, and Ripples on a Pond. Two on meshes: Cut It Into Triangles, and Good and Bad Triangles. Four on finite elements: A Bar in Pieces, A Beam in Pieces, Stress Around a Hole, and Stress at a Step. Every scene shows its steps, its formulas, and its main step in C++, C#, Python, and JavaScript.</li>
           </ul>
@@ -818,14 +819,14 @@ const PK=(()=>{const{text:T,field:F,btn:B,soft:S,tap:P,stack:K,say:Q,color:O,ico
 const APP = {
   start: 'slope', // the scene a new visitor sees first
   device: ['step', 'hole', 'pond'], // the slowest scenes, for Check My Device: tests/speed.py lists them
-  tryFind: 'heat or stress', tryGloss: 'mesh', glossMore: '<p class="menu-key">For statics and dynamics, see <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab/" rel="noopener">Mechanics Overlay Tutorial</a>. For game engines, see <a href="https://david-i-schwartz.github.io/engineeringification/game-physics/" rel="noopener">Game Physics Tutorial</a>.</p>',
+  tryFind: 'heat or flow', tryGloss: 'mesh', glossMore: '<p class="menu-key">For statics and dynamics, see <a href="https://david-i-schwartz.github.io/engineeringification/mechanics-lab/" rel="noopener">Mechanics Overlay Tutorial</a>. For game engines, see <a href="https://david-i-schwartz.github.io/engineeringification/game-physics/" rel="noopener">Game Physics Tutorial</a>.</p>',
   tutor: {
-    intro: 'You are the tutor inside "Continuum Mechanics Tutorial", an interactive app that shows how computers solve problems about heat, waves, and stress by cutting things into pieces.',
+    intro: 'You are the tutor inside "Continuum Mechanics Tutorial", an interactive app that shows how computers solve problems about heat, waves, stress, and flow by cutting things into pieces.',
     ties: '- Tie every explanation to the pieces, points, or triangles on the screen, and to the numbers they hold. Say which numbers are the computer\'s approximation and which are exact.',
-    notes: 'short notes on finite differences, rounding, heat along a bar, stable time steps, implicit steps, waves on a string and on shallow water, triangle meshes, Delaunay flips, mesh quality, finite elements for bars, beams, and plates, stress concentration, and checking that a mesh is fine enough',
+    notes: 'short notes on finite differences, rounding, heat along a bar, stable time steps, implicit steps, waves on a string and on shallow water, triangle meshes, Delaunay flips, mesh quality, finite elements for bars, beams, and plates, stress concentration, checking that a mesh is fine enough, boundary elements, flow with no friction, and lift',
   },
   /* for tests and for tinkering in the console */
-  expose: () => ({ Slope, Sloper, SLOPE_STARTS, SLOPE_FIELDS, Heat, Heater, HEAT_STARTS, HEAT_FIELDS, Str, Stringer, STRING_STARTS, STRING_FIELDS, Pond, Ponder, POND_STARTS, POND_FIELDS, Cut, Cutter, CUT_STARTS, CUT_FIELDS, Good, Gooder, GOOD_STARTS, GOOD_FIELDS, Bar, Barrer, BAR_STARTS, BAR_FIELDS, Beam, Beamer, BEAM_STARTS, BEAM_FIELDS, Plane, Hole, Holer, HOLE_STARTS, HOLE_FIELDS, Mesher, Step, Stepper, STEP_STARTS, STEP_FIELDS, Programs, How }),
+  expose: () => ({ Slope, Sloper, SLOPE_STARTS, SLOPE_FIELDS, Heat, Heater, HEAT_STARTS, HEAT_FIELDS, Str, Stringer, STRING_STARTS, STRING_FIELDS, Pond, Ponder, POND_STARTS, POND_FIELDS, Cut, Cutter, CUT_STARTS, CUT_FIELDS, Good, Gooder, GOOD_STARTS, GOOD_FIELDS, Bar, Barrer, BAR_STARTS, BAR_FIELDS, Beam, Beamer, BEAM_STARTS, BEAM_FIELDS, Plane, Hole, Holer, HOLE_STARTS, HOLE_FIELDS, Mesher, Step, Stepper, STEP_STARTS, STEP_FIELDS, Flow, Flower, FLOW_STARTS, FLOW_FIELDS, Programs, How }),
 };
 /* =====================================================================
    Continuum Mechanics Tutorial — core
@@ -1804,7 +1805,7 @@ function renderLive() {
   liveTick++;
   if (!Seen.busy()) { Seen.late = false; renderLedger(); renderWork(); renderSpec(); return; }
   if ((!App.playing || liveTick % 2 === 0) && Seen.has($('#card-ledger'))) renderLedger();
-  if ((!App.playing || liveTick % 6 === 0) && Seen.has($('#card-eq'))) renderWork();
+  if ((!App.playing || liveTick % 6 === 0) && !App.cur.waits && Seen.has($('#card-eq'))) renderWork();
   Seen.late = true; // the problem spec, at least
 }
 function toast(msg, ms = 2600) {
@@ -1873,8 +1874,14 @@ function kindScene(o) {
     idle: moves ? S => (o.still && S.ok && o.still(S) ? 'Nothing moves here, so there is nothing to play. Change a value below.' : '') : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
+    /* A solver with startOnly works out a whole run, which can take longer than a frame. On a device where it does, a drag works out only the start, which is all
+       that the picture shows, and letting go works out the rest. Until then the numbers in the worksheet wait (S.waits, in renderLive) */
+    _solveRun(S, w) {
+      if (S.waits = !!(o.solver.startOnly && App.drag && S._ms > 8)) { S.r = o.solver.solve(w, true); if (S.r.ok) Object.assign(S.r, { startOnly: true, say: 'Let go to see what happens', warn: false }); return; }
+      const t = performance.now(); S.r = o.solver.solve(w); S._ms = performance.now() - t;
+    },
     solve(S) {
-      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig || (S.r.quick && !App.drag)) { /* quick: a drag may leave out the slow part, until you let go */ S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
+      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig || (S.r.startOnly && !App.drag)) { /* startOnly: a drag may leave out the slow part, until you let go */ S._sig = sig; this._solveRun(S, w); S.t = 0; } } else S.r = o.solver.solve(w);
       const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; if (r.ok) S.def.histDt = Math.min(Math.max(1 / 30, r.T / 600), r.T / 240); /* a smooth graph, for a run of any length */ }
        const guess = r.ok && App.stage === 0 && o.guess && o.guess[w.kind]; /* a scene that asks for a guess holds its answer until the next step */
       S.banner = guess ? { text: guess, kind: 'ok' } : r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
@@ -1957,14 +1964,16 @@ const SCENES = { // scene id -> [label, other words to find it by]
   beam: ['A Beam in Pieces', 'finite element method fem fea euler bernoulli bending deflection hermite cubic cantilever simply supported moment slope shelf consistent load'],
   hole: ['Stress Around a Hole', 'finite element method fem fea plate plane stress concentration factor kirsch heywood triangle linear quadratic convergence crack'],
   step: ['Stress at a Step', 'finite element method fem fea fillet shoulder notch corner stress concentration factor stepped bar shaft fatigue convergence'],
+  flow: ['Flow Past a Shape', 'boundary element method bem panel method hess smith source vortex airfoil aerofoil wing lift kutta joukowski bernoulli pressure drag streamline potential flow cylinder fluid air water aerodynamics'],
 };
 const IN_3D = new Set();
 const IDEAS = [ // [name, the question it answers, [[topic, [scene ids]]]]
   ['Finite Differences', 'How does a computer see change?', [['Change From Point to Point', ['slope']], ['Heat', ['heat']], ['Waves', ['string', 'pond']]]],
   ['Meshes', 'How do you cut up a shape?', [['Making Triangles', ['cut']], ['Judging Triangles', ['good']]]],
   ['Finite Elements', 'What does each piece push back with?', [['Pieces in a Line', ['bar', 'beam']], ['Pieces in a Plate', ['hole', 'step']]]],
+  ['Boundary Elements', 'What if you cut up only the outline?', [['Flow', ['flow']]]],
 ];
-const COURSES = { course: [['Finite Differences', ['slope', 'heat', 'string', 'pond']], ['Meshes', ['cut', 'good']], ['Finite Elements', ['bar', 'beam', 'hole', 'step']]] };
+const COURSES = { course: [['Finite Differences', ['slope', 'heat', 'string', 'pond']], ['Meshes', ['cut', 'good']], ['Finite Elements', ['bar', 'beam', 'hole', 'step']], ['Boundary Elements', ['flow']]] };
 const FIND_VIEWS = { ideas: 'Big Ideas', course: 'Course Order' };
 /* ===== Find a Scene: the menu. The app's catalog.js says which scenes there are and how they are grouped ===== */
 const FIND_KEY = 'contm:find';
@@ -2047,11 +2056,11 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Rounding", "", "Shortening a number to the digits you can trust. Round once, at the end: rounding along the way lets small errors grow.", ["slope"], "significant figures"],
     ["Scientific Notation", "6.0 × 10³", "A number from 1 up to 10, times a power of ten. It keeps very large and small numbers readable and shows how many figures count.", [], "exponent power ten"],
     ["Exponent", "xⁿ", "How many times a number multiplies itself: 2³ = 2 × 2 × 2 = 8. When you multiply powers of the same number, add the exponents. A negative exponent means one over: 10⁻² = 1/100.", [], "power square cube number theory"],
-    ["Simultaneous Equations", "", "Several equations that must all be true at once. You need as many independent equations as unknowns, which is why a flat rigid body can have only three unknown forces.", ["heat", "bar", "beam"], "algebra system linear matrix"],
+    ["Simultaneous Equations", "", "Several equations that must all be true at once. You need as many independent equations as unknowns, which is why a flat rigid body can have only three unknown forces.", ["heat", "bar", "beam", "flow"], "algebra system linear matrix"],
     ["Vector", "", "A quantity with a size and a direction, such as a force or a velocity. It is drawn as an arrow. Vectors add tip to tail.", [], "arrow magnitude direction"],
     ["Component", "Fx, Fy", "The part of a vector along one axis. Components turn one slanted arrow into two or three easy sums.", [], "resolve axis"],
     ["Coordinate System", "x, y, z", "An origin and a set of directions to measure from. Any choice gives the same physics, so pick the one that makes the numbers easy, such as axes along a ramp.", [], "axes origin frame cartesian"],
-    ["Matrix", "", "A grid of numbers. It can hold a whole set of equations, or turn, stretch, and move every point of a shape at once.", ["bar", "beam"], "matrices transform linear algebra"],
+    ["Matrix", "", "A grid of numbers. It can hold a whole set of equations, or turn, stretch, and move every point of a shape at once.", ["bar", "beam", "flow"], "matrices transform linear algebra"],
     ["Second Moment of Area", "I", "How far a shape’s area is spread from an axis, in units of length to the fourth power. It tells how well a beam’s cross-section resists bending. Also called the area moment of inertia.", ["beam"], "inertia beam stiffness"],
   ]],
   ["Motion", "Where will it go?", [
@@ -2101,10 +2110,17 @@ const GLOSS = [ // [group, its question, [[term, symbol or short form, definitio
     ["Courant Number", "C", "How many cells a wave crosses in one step. If it is too big, an explicit method blows up.", ["string", "pond"], "cfl step stability"],
     ["Mesh", "", "A shape cut into simple pieces, such as triangles, with no gaps and no overlaps.", ["cut", "good", "hole", "step"], "grid triangles pieces"],
     ["Delaunay Triangulation", "", "A way to join points into triangles so that no point is inside the circle through any triangle’s corners. It avoids thin triangles as far as the points allow.", ["cut"], "mesh flip circle"],
-    ["Mesh Convergence", "", "The answer settling as the mesh gets finer. If it still moves, the mesh is too rough.", ["bar", "beam", "hole", "step"], "refine trust check"],
+    ["Mesh Convergence", "", "The answer settling as the mesh gets finer. If it still moves, the mesh is too rough.", ["bar", "beam", "hole", "step", "flow"], "refine trust check"],
     ["Stiffness Matrix", "K", "The table that says how hard each joint pushes back when each joint moves. Solve K u = f for the moves u.", ["bar", "beam"], "finite element assembly"],
     ["Plane Stress", "", "The stress in a thin, flat part that nothing pushes on through its thickness.", ["hole", "step"], "plate sheet"],
     ["Fillet", "r", "A rounded inside corner. The bigger its radius, the less the stress crowds there.", ["step"], "corner radius step notch"],
+    ["Boundary Element Method", "", "A way to solve a problem by cutting only the outline of a shape into pieces, and not the space around it.", ["flow"], "bem panel source outline"],
+    ["Ideal Flow", "", "The flow of a pretend fluid that has no friction. It is close to real flow in front of a shape and around slim ones, but it has no wake and no drag.", ["flow"], "potential inviscid frictionless"],
+    ["Streamline", "", "A line that the fluid follows in a steady flow. Where streamlines crowd together, the fluid is fast.", ["flow"], "flow line dye"],
+    ["Swirl (Circulation)", "Γ", "How much a flow goes around a shape: its speed along a loop, added up all the way around.", ["flow"], "circulation vortex gamma"],
+    ["Lift", "", "The part of a fluid's push that is square to its flow. For a wing it is ρ U Γ for each meter of span.", ["flow"], "wing airfoil force"],
+    ["Kutta Condition", "", "The rule that fluid leaves the sharp tail of a wing smoothly. It decides how much swirl, and so how much lift, there is.", ["flow"], "tail trailing edge wing"],
+    ["Bernoulli's Rule", "p + ½ ρ V²", "In a steady flow with no friction, fluid presses less where it is faster.", ["flow"], "pressure speed"],
   ]],
 ];
 const GLOSS_UNITS = [["Length", "1 ft", "0.3048 m (exact)"], ["", "1 in", "25.4 mm (exact)"], ["Mass", "1 lbm", "0.4536 kg"], ["", "1 slug", "14.59 kg"], ["Force", "1 lbf", "4.448 N"], ["", "1 kip", "4.448 kN"], ["Moment", "1 lbf·ft", "1.356 N·m"], ["Pressure", "1 psi", "6.895 kPa"], ["Stiffness", "1 lbf/in", "175.1 N/m"], ["Energy", "1 ft·lbf", "1.356 J"], ["Power", "1 hp", "745.7 W"], ["Speed", "1 mph", "1.609 km/h"], ["Gravity", "32.2 ft/s²", "9.81 m/s²"]]; // [quantity, one US unit, the same in metric]
@@ -2152,7 +2168,7 @@ Nav.menus.gloss = Gloss;
 function cutScene({ store, pre, starts, fields, kinds, picks = {}, first = {}, hide, ...own }) {
   kindScene({
     group: 'Continuum Mechanics', noGrid: true, noScale: true, tall: true, store, pre, starts, fields, kinds, ...own,
-    spec(S) { return { [own.specName]: S.w, solver: 'Built-in solver (approximate, by finite differences or finite elements)', results: this._results(S) }; },
+    spec(S) { return { [own.specName]: S.w, solver: 'Built-in solver (approximate, by finite differences, finite elements, or boundary elements)', results: this._results(S) }; },
     ...(own.solver.at ? { h: S => (S.ok ? S.r.T / 1500 : 1 / 240) } : {}),
     paramsUI(S, box) {
       const v = S.w.v, d = document.createElement('div'), here = fields[S.w.kind].map(f => f[0]), list = Object.entries(picks).filter(([k]) => here.includes(k)), many = Object.keys(kinds).length > 1; d.className = 'bench';
@@ -2411,7 +2427,7 @@ const Pond = {
     /* the first half step: a run that starts at rest gets half a push, so its timing is right */
     const q = c * c * dt / (dx * dx), keep = Math.exp(-(v.damp || 0) * dt), every = Math.max(1, Math.ceil(N / this.KEEP)), sum = a => a.reduce((s, z) => s + z, 0), V0 = sum(h) * dx * dx, frames = [Float32Array.from(h)], seen = [h[0]]; this.step(h, u, W, n, q / 2, dt, 1); seen.push(h[0]); let blow = 0, k = 1; const far = 5 * A; if (every === 1) frames.push(Float32Array.from(h));
     if (!quick) for (k = 2; k <= N; k++) { this.step(h, u, W, n, q, dt, keep); seen.push(h[0]); if (k % every === 0) { frames.push(Float32Array.from(h)); let m = 0; for (const z of h) m = Math.max(m, Math.abs(z)); if (!(m <= far)) { blow = k; break; } } }
-    const M = blow || N, V1 = sum(h) * dx * dx, r = { ok: true, v, slosh, n, L, dx, dt, c, C, lim: dx / (c * Math.SQRT2), W, shape, frames, every, N: M, T: M * dt, blow, V0, V1, A, seen, cells: sum(W), quick }; r.warp = slosh ? Math.max(1, r.T / 12) : Math.min(1, r.T / 6);
+    const M = blow || N, V1 = sum(h) * dx * dx, r = { ok: true, v, slosh, n, L, dx, dt, c, C, lim: dx / (c * Math.SQRT2), W, shape, frames, every, N: M, T: M * dt, blow, V0, V1, A, seen, cells: sum(W), startOnly: quick }; r.warp = slosh ? Math.max(1, r.T / 12) : Math.min(1, r.T / 6);
     if (slosh) { r.sl = this.slosh(L, c, n, dt); r.err = Math.abs(seen[M] - A * Math.cos(Math.PI / (2 * n)) * Math.cos(r.sl.w * M * dt)); }
     r.warn = !!blow || r.C > Math.SQRT1_2; r.say = blow ? `It blows up. This grid needs at least ${Math.ceil(1 / r.lim)} steps each second` : r.warn ? `The steps are too long. This grid will blow up soon with fewer than ${Math.ceil(1 / r.lim)} each second` : slosh ? `By the end, the corner is off by ${num(1000 * r.err, 2)} mm` : quick ? 'Let go, and then press Play to drop it here' : `The ripples travel at ${num(c, 3)} m/s, and the water keeps its volume`; return r;
   },
@@ -2959,6 +2975,170 @@ cutScene({
   _answers(r) { return { largest_stress_mpa: +r.top.toPrecision(5), stress_concentration_factor: +r.K.toPrecision(5), degrees_around_the_fillet: +r.angle.toPrecision(3), triangles_in_the_half: r.M.T.length, unknowns: r.R.unknowns, ...(r.curve ? { factor_with_the_finest_mesh: +r.best.toPrecision(5) } : {}), shape: 'flat bar, not a round shaft' }; },
   hints: [['Look in the fillets.', 'The outside corners carry almost nothing.'], ['The pull has to turn the corner. A gentle turn is easier.', 'A perfectly sharp corner has no answer that settles.'], ['Find the plain stress in the narrow part first.', 'Then multiply by K.'], ['Go up one mesh. Did K move by more than 1%?', 'Halve the radius. Does K double?']],
 });
+/* ===== Flow past a shape, by boundary elements =====
+   Smooth flow with no friction, in two dimensions. Only the outline is cut into pieces. Each piece blows fluid out, or sucks it in, just hard enough that none crosses the outline
+   (constant-strength source pieces, after Hess and Smith). A wing also has one swirl, spread evenly around its outline, set so that the flow leaves its tail smoothly (the Kutta condition).
+   Outlines run counterclockwise, and n points out of the shape. Lengths are in m, and speeds in m/s. The wind blows toward +x, and the shape is tilted, nose up when the tilt is plus.
+   Nothing here knows about the page. */
+const Flow = {
+  FLUIDS: { 1.2: 'Air', 1000: 'Water' }, FINE: 200, // FINE: pieces in the outline that a shape with no exact answer is compared with
+  turn: (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)],
+  /* what a piece from a to b does at p, when it blows out 1 m²/s from each meter: [vx, vy]. A swirl piece does the same, turned by 90° */
+  piece(ax, ay, bx, by, px, py) {
+    const l = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / l, ty = (by - ay) / l, x = (px - ax) * tx + (py - ay) * ty, y = (px - ax) * ty - (py - ay) * tx, along = Math.log((x * x + y * y) / ((x - l) * (x - l) + y * y)) / (4 * Math.PI), out = Math.atan2(y * l, x * (x - l) + y * y) / (2 * Math.PI);
+    return [along * tx + out * ty, along * ty - out * tx];
+  },
+  /* the wing: a circle through 1 is mapped to a wing outline with a sharp tail at 1 (Kármán and Trefftz). The circle's middle sets how thick and how bent the wing is, so its flow is known exactly */
+  map(e, k, tau) {
+    const m = 2 - tau / Math.PI, R = Math.hypot(1 + e, k), b = Math.asin(k / R), div = (a, b) => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+    /* w = m (1 + q) / (1 − q), with q = ((z − 1) / (z + 1))^m */
+    const at = t => { const z = [-e + R * Math.cos(t - b), k + R * Math.sin(t - b)], u = div([z[0] - 1, z[1]], [z[0] + 1, z[1]]); const a = Math.atan2(u[1], u[0]), r = Math.hypot(...u) ** m, q = [r * Math.cos(m * a), r * Math.sin(m * a)]; const w = div([1 + q[0], q[1]], [1 - q[0], -q[1]]); return { z, q, w: [m * w[0], m * w[1]] }; };
+    /* how much the map stretches: |dw/dz| = 4 m² |q| / (|z² − 1| |1 − q|²) */
+    const grow = t => { const { z, q } = at(t), s = [z[0] ** 2 - z[1] ** 2 - 1, 2 * z[0] * z[1]]; return 4 * m * m * Math.hypot(...q) / (Math.hypot(...s) * ((1 - q[0]) ** 2 + q[1] ** 2)); };
+    return { m, R, b, at, grow };
+  },
+  sizes(M) { let x0 = 9, x1 = -9; const P = []; for (let i = 0; i < 240; i++) { const p = M.at(i / 240 * 2 * Math.PI).w; P.push(p); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); } const c = x1 - x0, N = 40, up = Array(N).fill(-9), dn = Array(N).fill(9); /* the top and the bottom at the same x */
+    for (let i = 0; i < 240; i++) { const a = P[i], b = P[(i + 1) % 240]; for (let j = 0; j < N; j++) { const x = x0 + (j + 0.5) / N * c; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const y = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); up[j] = Math.max(up[j], y); dn[j] = Math.min(dn[j], y); } } }
+    return { x0, c, thick: Math.max(...up.map((y, j) => y - dn[j])) / c, bend: Math.max(...up.map((y, j) => (y + dn[j]) / 2)) / c }; },
+  wings: new Map(),
+  /* the circle that gives a wing of this thickness and bend, both as parts of its length */
+  wing(thick, bend) {
+    const key = `${thick} ${bend}`, was = this.wings.get(key); if (was) return was; const tau = 1.5 * thick; let e = 0.5 * thick, k = 2 * bend, M, s; for (let i = 0; i < 12; i++) { M = this.map(e, k, tau); s = this.sizes(M); const dt = thick - s.thick, db = bend - s.bend; if (Math.abs(dt) + Math.abs(db) < 1e-7) break; e = Math.max(0, e + 0.75 * dt); k += 2 * db; }
+    const W = { ...M, ...s }; this.wings.set(key, W); if (this.wings.size > 60) this.wings.delete(this.wings.keys().next().value); return W;
+  },
+  /* the outline: at(s) is its point for s from 0 to 1, counterclockwise from the tail, and speed(s) is the exact speed there along the outline, over U, or null */
+  shape(w) {
+    const v = w.v, a = w.kind === 'own' ? 0 : -v.tilt * Math.PI / 180, T = 2 * Math.PI;
+    if (w.kind === 'round') { const A = v.L / 2, B = v.H / 2, c = Math.cos(a), s = Math.sin(a); return { size: Math.max(v.L, v.H), chord: v.L, at: q => this.turn([A * Math.cos(T * q), B * Math.sin(T * q)], a), speed: q => { const x = Math.cos(T * q), y = Math.sin(T * q); return -(A + B) * (y * c + x * s) / Math.hypot(A * y, B * x); }, lift: 0 }; }
+    if (w.kind === 'wing') {
+      const W = this.wing(v.thick / 100, v.bend / 100), g = v.L / W.c, mid = W.x0 + W.c / 2, h = -a, G = v.kutta === 1 ? Math.sin(h + W.b) : 0; // the angle of the wind in the wing's own frame is h
+      return { size: v.L, chord: v.L, at: q => { const p = W.at(T * q).w; return this.turn([(p[0] - mid) * g, p[1] * g], a); }, speed: q => { const t = T * q; if (Math.min(q, 1 - q) < 1e-9) return null; return -(2 * Math.sin(t - W.b - h) + 2 * G) / W.grow(t); }, lift: 8 * Math.PI * W.R * G / W.c, tail: true };
+    }
+    /* your own: 8 distances from the middle, joined by smooth curves */
+    const R = Array.from({ length: 8 }, (_, i) => v[`r${i}`]), at = q => { const z = q * 8, i = Math.floor(z), f = z - i, [p, b, c, d] = [-1, 0, 1, 2].map(k => R[(i + k + 8) % 8]), r = b + f * (c - p) / 2 + f * f * (p - 2.5 * b + 2 * c - d / 2) + f ** 3 * (1.5 * (b - c) + (d - p) / 2); return this.turn([r * Math.cos(T * q), r * Math.sin(T * q)], a); };
+    const P = Array.from({ length: 96 }, (_, i) => at(i / 96)), wide = Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])); return { size: 2 * Math.max(...R), chord: wide, at, speed: null, lift: 0 };
+  },
+  cut: (F, n) => Array.from({ length: n }, (_, i) => F.at(i / n)),
+  /* solves for the strength of every piece: q in m²/s from each meter, over U, and the swirl g. P: the points, tail first */
+  strengths(P, kutta) {
+    const n = P.length, N = n + (kutta ? 1 : 0), A = Array.from({ length: N }, () => new Float64Array(N + 1)), E = P.map((a, i) => { const b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, l, tx: (b[0] - a[0]) / l, ty: (b[1] - a[1]) / l, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; });
+    const S = Array.from({ length: n }, () => new Float64Array(n)), V = Array.from({ length: n }, () => new Float64Array(n)); // the speed that piece j gives along piece i, as a source and as a swirl
+    for (let i = 0; i < n; i++) {
+      const e = E[i]; let swirl = 0; for (let j = 0; j < n; j++) { const o = E[j], [x, y] = i === j ? [e.ty / 2, -e.tx / 2] : this.piece(o.a[0], o.a[1], o.b[0], o.b[1], e.x, e.y), out = x * e.ty - y * e.tx, along = x * e.tx + y * e.ty; A[i][j] = out; S[i][j] = along; V[i][j] = out; swirl -= along; } // a swirl is a source's flow turned by 90°: (x, y) becomes (−y, x)
+      if (kutta) A[i][n] = swirl; A[i][N] = -e.ty;
+    }
+    if (kutta) { const a = E[0], b = E[n - 1]; let s = 0; for (let j = 0; j < n; j++) { A[n][j] = S[0][j] + S[n - 1][j]; s += V[0][j] + V[n - 1][j]; } A[n][n] = s; A[n][N] = -(a.tx + b.tx); }
+    const x = this.gauss(A), q = x.slice(0, n), g = kutta ? x[n] : 0, along = E.map((e, i) => { let s = e.tx; for (let j = 0; j < n; j++) s += S[i][j] * q[j] + V[i][j] * g; return s; }); return { E, q, g, along };
+  },
+  gauss(A) {
+    const n = A.length; for (let k = 0; k < n; k++) { let p = k; for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i; const R = A[p]; A[p] = A[k]; A[k] = R; for (let i = k + 1; i < n; i++) { const Q = A[i], m = Q[k] / R[k]; if (m) for (let j = k + 1; j <= n; j++) Q[j] -= m * R[j]; } }
+    const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let s = A[i][n]; for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j]; x[i] = s / A[i][i]; } return x;
+  },
+  /* the flow at any point outside, over U */
+  speed(r, x, y) { let u = 1, w = 0; const { E, q, g } = r; for (let j = 0; j < E.length; j++) { const e = E[j], X = (x - e.a[0]) * e.tx + (y - e.a[1]) * e.ty, Y = (x - e.a[0]) * e.ty - (y - e.a[1]) * e.tx, d = X * (X - e.l) + Y * Y, a = Math.log((X * X + Y * Y) / ((X - e.l) * (X - e.l) + Y * Y)) / (4 * Math.PI), o = Math.atan2(Y * e.l, d) / (2 * Math.PI), vx = a * e.tx + o * e.ty, vy = a * e.ty - o * e.tx; u += q[j] * vx - g * vy; w += q[j] * vy + g * vx; } return [u, w]; },
+  /* solves one outline of n pieces, and adds up what the pressure does to it. Forces are for each meter of span */
+  run(w, n) {
+    const F = this.shape(w), kutta = w.kind === 'wing' && w.v.kutta === 1, r = this.strengths(this.cut(F, n), kutta), { E, along } = r, half = 0.5 * w.v.rho * w.v.U ** 2; let fx = 0, fy = 0, leak = 0, round = 0, top = 0;
+    E.forEach((e, i) => { const p = half * (1 - along[i] ** 2); fx -= p * e.ty * e.l; fy += p * e.tx * e.l; leak += r.q[i] * e.l; round += e.l; if (Math.abs(along[i]) > Math.abs(along[top])) top = i; });
+    return { ...r, F, n, kutta, drag: fx, push: fy, leak, round, top, fast: Math.abs(along[top]), half, swirl: -r.g * round * w.v.U, lift: -r.g * round * 2 * half, CL: -2 * r.g * round / F.chord, off: F.speed ? this.miss(F, along) : null };
+  },
+  /* the typical (root-mean-square) miss in the speed along the outline, over U, leaving out the last bit at a sharp tail */
+  miss(F, along) { const n = along.length; let s = 0, k = 0; along.forEach((z, i) => { const q = (i + 0.5) / n; if (F.tail && Math.min(q, 1 - q) < 0.06) return; s += (z - F.speed(q)) ** 2; k++; }); return Math.sqrt(s / k); },
+  /* how much still crosses the middle of the worst piece, over U. Solving should leave only rounding */
+  through(r) { let m = 0; r.E.forEach((e, i) => { let s = e.ty + r.q[i] / 2; r.E.forEach((o, j) => { if (i === j) return; const [x, y] = this.piece(o.a[0], o.a[1], o.b[0], o.b[1], e.x, e.y); s += (r.q[j] * x - r.g * y) * e.ty - (r.q[j] * y + r.g * x) * e.tx; }); m = Math.max(m, Math.abs(s)); }); return m; },
+  /* how close to the outline a point is, and whether it is inside */
+  near(E, x, y) { let d = 1e9, inside = false; for (const e of E) { const s = Math.max(0, Math.min(e.l, (x - e.a[0]) * e.tx + (y - e.a[1]) * e.ty)); d = Math.min(d, Math.hypot(x - e.a[0] - s * e.tx, y - e.a[1] - s * e.ty)); if ((e.a[1] > y) !== (e.b[1] > y) && x < e.a[0] + (y - e.a[1]) / (e.b[1] - e.a[1]) * (e.b[0] - e.a[0])) inside = !inside; } return { d, inside }; },
+  /* a line that the fluid follows, from (x, y) until it passes x = far: [x, y, time × U]. Steps are short near the shape. */
+  follow(r, x, y, far) {
+    const L = r.F.size, out = [[x, y, 0]]; let t = 0, d = this.near(r.E, x, y).d; for (let k = 0; k < 400 && x < far; k++) {
+      const h = Math.max(0.02 * L, Math.min(0.16 * L, 0.3 * d)), a = this.speed(r, x, y), s = Math.hypot(...a) || 1e-9, b = this.speed(r, x + h / 2 * a[0] / s, y + h / 2 * a[1] / s), z = Math.hypot(...b) || 1e-9; x += h * b[0] / z; y += h * b[1] / z; t += h / Math.max(z, 1e-3); const near = this.near(r.E, x, y); if (near.inside) break; d = near.d; out.push([x, y, t]);
+    } return out;
+  },
+  last: {},
+  solve(w, quick) {
+    const v = w.v, n = Math.round(v.n / 2) * 2, r = this.run(w, n), own = w.kind === 'own', L = r.F.size; Object.assign(r, { ok: true, v, kind: w.kind, T: 3 * L / v.U, water: v.rho > 100, startOnly: !!quick }); r.warp = r.T / 9; // a run takes about 9 s to watch
+    if (own) { const key = JSON.stringify(v, [...Array.from({ length: 8 }, (_, i) => `r${i}`)]); if (this.last.key !== key) { this.last = { key: null, r: null }; if (!quick) this.last = { key, r: this.run(w, this.FINE) }; } r.fine = this.last.r; } else if (!quick) r.twice = this.run(w, 2 * n);
+    r.low = r.half * (1 - r.fast ** 2); const stall = w.kind === 'wing' && Math.abs(v.tilt) > 12, boils = r.water && r.low < -99000; r.warn = stall || boils || r.fast * v.U > 100 && !r.water;
+    r.say = boils ? 'The pressure falls so low that water near the surface would boil into bubbles' : stall ? 'A real wing would stall near here: the flow would come off its top' : r.warn ? 'Air this fast gets squeezed, and this scene leaves that out' : w.kind === 'wing' ? (r.kutta ? Math.abs(r.CL) < 1e-6 ? 'Held level, an even wing gets no lift' : `The wing is lifted with ${num(r.lift, 3)} N for each meter of span` : 'With no rule for the tail, this flow gives no lift') : `The fluid is fastest at ${num(r.fast, 3)} times U, and there is no drag`; return r;
+  },
+  at: (r, t) => ({ t }),
+};
+/* ===== Flow past a shape: the scene ===== */
+const FLOW_BASE = [['rho', 'Density ρ', 0.1, 2000, 'kg/m³'], ['U', 'Speed U', 0.1, 100, 'm/s']], FLOW_PIECES = ['n', 'Pieces n', 8, 100, ''];
+const FLOW_FIELDS = {
+  round: [...FLOW_BASE, ['L', 'Length L', 0.05, 10, 'm'], ['H', 'Height H', 0.05, 10, 'm'], ['tilt', 'Nose up by', -90, 90, '°'], FLOW_PIECES],
+  wing: [...FLOW_BASE, ['kutta', 'Rule for the tail', 0, 1, ''], ['L', 'Length, front to back, L', 0.05, 10, 'm'], ['thick', 'Thickness', 4, 25, '%'], ['bend', 'Bend', 0, 9, '%'], ['tilt', 'Nose up by', -10, 20, '°'], FLOW_PIECES],
+  own: [...FLOW_BASE, ...['back', 'back, upper', 'top', 'front, upper', 'front', 'front, lower', 'bottom', 'back, lower'].map((t, i) => [`r${i}`, `Middle to ${t}`, 0.15, 1, 'm']), FLOW_PIECES],
+};
+const FLOW_KINDS = { round: 'A Round or Slim Shape', wing: 'A Wing', own: 'A Shape of Your Own' }, flowRound = o => () => kindState('round', { rho: 1.2, U: 10, L: 1, H: 1, tilt: 0, n: 40, ...o }), flowWing = o => () => kindState('wing', { rho: 1.2, U: 20, kutta: 1, L: 1, thick: 12, bend: 4, tilt: 4, n: 60, ...o }), flowOwn = (r, o) => () => kindState('own', { rho: 1.2, U: 10, ...Object.fromEntries(r.map((x, i) => [`r${i}`, x])), n: 60, ...o });
+const FLOW_STARTS = {
+  post: ['A round post in the wind', flowRound({})], few: ['A slim shape, with only 10 pieces', flowRound({ H: 0.4, n: 10 })], more: ['The same slim shape, with 40', flowRound({ H: 0.4 })], tall: ['A flat shape, broadside', flowRound({ L: 0.3 })], pier: ['A bridge pier in a river', flowRound({ rho: 1000, U: 2, L: 4, H: 1, tilt: 10 })],
+  wing: ['A wing, nose up a little', flowWing({})], norule: ['The same wing, with no rule for its tail', flowWing({ kutta: 0 })], level: ['An even wing, held level', flowWing({ bend: 0, tilt: 0 })], even: ['An even wing, nose up', flowWing({ bend: 0, tilt: 6 })], steep: ['Too steep for a real wing', flowWing({ tilt: 16 })],
+  own: ['A pebble to reshape', flowOwn([0.6, 0.45, 0.4, 0.5, 0.65, 0.5, 0.35, 0.4])], egg: ['An egg, big end first', flowOwn([0.8, 0.58, 0.45, 0.45, 0.45, 0.45, 0.45, 0.58])],
+};
+const Flower = kindStore('contm:flow', FLOW_STARTS, FLOW_FIELDS, 'post', 'shape');
+const flowFluid = v => Flow.FLUIDS[v.rho]?.toLowerCase() || `a fluid of ${num(v.rho, 3)} kg/m³`;
+cutScene({
+  id: 'flow', pre: 'fl', topic: 'Boundary Elements', title: 'Flow past a shape', short: 'Flow Past a Shape', specName: 'flow_past_a_shape', store: Flower, solver: { ...Flow, solve: w => Flow.solve(w, !!App.drag) }, starts: FLOW_STARTS, fields: FLOW_FIELDS, kinds: FLOW_KINDS, first: { round: 'post', wing: 'wing', own: 'own' }, kindName: 'The Shape',
+  picks: { rho: ['Fluid', Object.entries(Flow.FLUIDS).map(([k, t]) => [+k, t]).sort((a, b) => a[0] - b[0])], kutta: ['At the Tail', [[1, 'The flow leaves smoothly'], [0, 'No rule']]] },
+  notes: ['boundary-elements', 'ideal-flow', 'lift'], signs: 'the wind blows toward +x, y up; the nose-up angle is plus; pressures are above (plus) or below (minus) the pressure far away; forces are for each meter of span', family: 'steady two-dimensional flow with no friction and constant density past one shape, by constant-strength source pieces on its outline, with an even swirl and the Kutta condition for a wing; no wake, no stall, and no drag', toolTips: { move: 'Drag a pink ring to change the shape' },
+  questions: ['Why does nothing outside the outline need a mesh?', 'Why is there no drag?', 'What makes a wing lift?'], guess: { round: 'Before you press Play: where will the fluid be fastest?', wing: 'Before you press Play: will the dye above and below the wing reach the tail together?', own: 'Before you press Play: where will the fluid be slowest?' },
+  look: {
+    round: ['Press Play, and follow the big dots. They start in one straight column.', 'Red on the outline is where the fluid presses harder than it does far away. Blue is where it presses less.', 'Try "A slim shape, with only 10 pieces", and then "The same slim shape, with 40". Compare the small graphs.', 'Drag the top ring to make the shape taller. What happens to the speed there?'],
+    wing: ['Press Play, and follow the big dots. Do the ones above and below the wing meet again behind it?', 'Try "The same wing, with no rule for its tail". Look at the lines near the tail.', 'Drag the front ring to tilt the wing. Watch the lift.', 'Try "An even wing, held level". Is there any lift?'],
+    own: ['Drag any pink ring. The lines follow at once, because only the outline is cut into pieces.', 'Make a sharp bump. Where does the fluid speed up?', 'Try "An egg, big end first".'],
+  },
+  idea: {
+    round: 'Finite elements cut the whole space into pieces. Boundary elements cut only the outline. Each piece blows out some fluid, or sucks some in, and that flow has an exact formula everywhere. Add the wind and all the pieces, and you have a flow that obeys the rules at every point outside. Only one thing can be wrong: fluid might cross the outline. So choose the strengths so that nothing crosses the middle of any piece. That is one equation for each piece. With 40 pieces there are 40 unknowns, and a mesh of the space around would need thousands. The price is that every piece feels every other, so the table has no zeros, and the method works only where one simple rule holds everywhere. This fluid has no friction, so it closes up neatly behind the shape, and the push from behind balances the push in front. There is no drag at all. That is wrong for a real post, which leaves a wake and has a lot of drag. A real flow is close to this one only in front, and around slim shapes, outside a thin layer at the surface.',
+    wing: 'Blowing and sucking alone can\'t lift a wing. With no friction, the fluid may even whip around the sharp tail, infinitely fast. Real fluid won\'t: friction makes it leave the tail smoothly. So one more unknown is added, a swirl around the whole outline, and one more equation, which says that the speeds just above and just below the tail are equal. That is the Kutta condition. The swirl speeds up the fluid above and slows it below. Faster fluid presses less (Bernoulli), so the wing is lifted. The lift is ρ U Γ for each meter of span, where Γ is the swirl. Notice the dye: the fluid above gets to the tail first, and it never meets the fluid below again. The old story, that both halves must arrive together, is wrong. This flow has no drag and never stalls. A real wing has both troubles, and it usually stalls somewhere past 12 to 15 degrees.',
+    own: 'The method needs only an outline, so any smooth shape will do. There is no mesh to repair when the shape changes, and that is why designers like it for a first look at a wing, a ship, or a car. There is no exact answer for your shape, so the same outline is also solved with 200 pieces, and the two are compared. Fluid speeds up over bumps, where the outline bends outward, and slows down in hollows and at the front and the back, where it has to stop. Remember what is left out: friction. Behind a blunt shape, real fluid comes loose and leaves a wake.',
+  },
+  pad: narrow => ({ l: 14, r: 14, t: narrow ? 104 : 104, b: narrow ? 92 : 76 }), bounds(S) { const L = S.r.F ? S.r.F.size : 1, m = S.w.kind === 'wing' ? 0.72 : 1.05; return { x0: -1.12 * L, x1: 1.12 * L, y0: -m * L, y1: m * L }; },
+  handles(S) {
+    if (!S.ok || S.t > 0) return []; const { v, kind } = S.w, a = -v.tilt * Math.PI / 180, g = v.L > 2 ? 0.1 : v.L > 0.5 ? 0.01 : 0.005, put = (id, p, drag) => hold(Flower, { id, x: p[0], y: p[1], drag }), T = (x, y) => Flow.turn([x, y], a), nose = lim => (x, y) => { if (Math.hypot(x, y) > 0.05 * v.L) Flower.nudge('tilt', clamp(Math.round(Math.atan2(y, -x) * 180 / Math.PI), -lim[0], lim[1])); };
+    if (kind === 'own') return Array.from({ length: 8 }, (_, i) => { const q = i * Math.PI / 4, c = Math.cos(q), s = Math.sin(q); return put(`r${i}`, [v[`r${i}`] * c, v[`r${i}`] * s], (x, y) => Flower.nudge(`r${i}`, Units.snap(x * c + y * s, 0.01))); });
+    if (kind === 'round') return [put('H', T(0, v.H / 2), (x, y) => Flower.nudge('H', Units.snap(2 * Flow.turn([x, y], -a)[1], g))), put('L', T(v.L / 2, 0), (x, y) => Flower.nudge('L', Units.snap(2 * Flow.turn([x, y], -a)[0], g))), ...(Math.abs(v.L - v.H) > 0.02 * v.L ? [put('tilt', T(-v.L / 2, 0), nose([90, 90]))] : [])];
+    /* the ring that sets the thickness is on the top, and the one for the bend is under it, each at its own place along the wing, so that it only goes up and down */
+    const spot = (x, lo, hi) => { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (Flow.turn(S.r.F.at(m), -a)[0] > x * v.L) lo = m; else hi = m; } return S.r.F.at((lo + hi) / 2); }, up = spot(-0.2, 0.02, 0.48), low = spot(0.12, 0.98, 0.52), slide = (f, p, k) => (x, y) => { const d = Flow.turn([x - p[0], y - p[1]], -a)[1]; Flower.nudge(f, Math.round(2 * (v[f] + k * 100 * d / v.L)) / 2); }; return [put('tilt', S.r.F.at(0.5), nose([10, 20])), put('thick', up, slide('thick', up, 1.9)), put('bend', low, slide('bend', low, 1.1))];
+  },
+  /* the lines that the fluid follows across the picture. They are kept until the flow or the picture changes */
+  _lines(S) {
+    const r = S.r, x0 = View.wx(0), x1 = View.wx(View.w), y0 = View.wy(View.h), y1 = View.wy(0), key = [r, x0, x1, y0, y1], k = this._kept; if (k && key.every((q, i) => q === k.key[i])) return k.lines; const L = r.F.size, from = Math.min(x0, -1.12 * L) - 0.05 * L, gap = Math.max(0.1 * L, 21 / View.s), lines = [];
+    for (let i = Math.ceil(y0 / gap - 0.5); (i + 0.5) * gap <= y1; i++) lines.push(Flow.follow(r, from, (i + 0.5) * gap, x1 + 0.05 * L)); this._kept = { key, lines, from }; return lines;
+  },
+  draw(S, D, o) {
+    if (!S.ok) return; const r = S.r, { E, along, F } = r, c = D.ctx, L = F.size, lab = o.layers.labels, small = View.w < 560, lines = this._lines(S);
+    c.save(); c.beginPath(); c.rect(0, small ? 80 : 66, View.w, View.h - (small ? 136 : 66)); c.clip(); c.lineJoin = 'round'; c.strokeStyle = alpha(C['ink-2'], 0.55); c.lineWidth = 1.2; c.beginPath(); for (const l of lines) l.forEach((p, i) => (i ? c.lineTo(View.X(p[0]), View.Y(p[1])) : c.moveTo(View.X(p[0]), View.Y(p[1])))); c.stroke();
+    /* dye: a column of dots enters every 0.4 L / U. One column is bigger, so that it can be followed */
+    const now = S.now.t * r.v.U, every = 0.4 * L, mark = -0.95 * L - this._kept.from, dots = [[], []]; for (const l of lines) { let i = 1; const end = l[l.length - 1][2]; for (let m = Math.ceil((-now - mark) / every); ; m++) { const t = now + mark + m * every; if (t > end) break; while (i < l.length - 1 && l[i][2] < t) i++; const a = l[i - 1], b = l[i], f = (t - a[2]) / (b[2] - a[2]); dots[m ? 0 : 1].push([a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]); } }
+    dots.forEach((list, k) => { c.fillStyle = k ? C.mom : alpha(C['ink-2'], 0.75); c.beginPath(); for (const [x, y] of list) { const X = View.X(x), Y = View.Y(y), R = k ? 4.2 : 2; c.moveTo(X + R, Y); c.arc(X, Y, R, 0, 7); } c.fill(); }); c.restore();
+    D.poly(E.map(e => e.a), { fill: C.paper }); D.poly(E.map(e => e.a), { fill: alpha(C['ink-3'], 0.35) });
+    const cp = along.map(z => 1 - z * z), top = clamp(Math.max(...cp.map(Math.abs)), 1, 4), w = small ? 5 : 6; E.forEach((e, i) => D.line(e.a[0], e.a[1], e.b[0], e.b[1], tint(Math.sign(cp[i]) * Math.sqrt(Math.abs(cp[i]) / top)), w)); E.forEach((e, i) => { if (E.length <= 60) D.dotPx(View.X(e.a[0]), View.Y(e.a[1]), 1.8, C.ink); });
+    if (o.layers.forces && o.stage >= 1) { const big = small ? 40 : 56, skip = Math.ceil(E.length / 40); E.forEach((e, i) => { if (i % skip) return; const len = clamp(Math.abs(cp[i]) / top, 0, 1) * big; if (len < 5) return; const X = View.X(e.x), Y = View.Y(e.y), nx = e.ty, ny = e.tx, g = 5; cp[i] > 0 ? D.arrowPx(X + nx * (len + g), Y + ny * (len + g), X + nx * g, Y + ny * g, C.load, 1.6, 7) : D.arrowPx(X + nx * g, Y + ny * g, X + nx * (len + g), Y + ny * (len + g), C.react, 1.6, 7); }); }
+    if (r.kutta && Math.abs(r.lift) > 1e-6 * r.half * L && o.stage >= 2) { const p = Flow.turn([-L / 4, 0], -r.v.tilt * Math.PI / 180), s = Math.sign(r.lift), X = View.X(p[0]), Y = View.Y(p[1]); D.arrowPx(X, Y, X, Y - s * (small ? 78 : 100), C.good, 4, 14); if (lab) tag(X, Y - s * (small ? 92 : 116), o.stage >= 3 ? `lift, ${sig(r.lift)} N/m` : 'lift', C.good); }
+    else if (lab && o.stage >= 1 && r.fast < 5) { const e = E[r.top], q = small ? 24 : 30, more = o.layers.forces ? (small ? 40 : 56) : 0; tag(View.X(e.x) + e.ty * (q + more), View.Y(e.y) + e.tx * (q + more), `fastest, ${sig(r.fast * r.v.U)} m/s`, C.react); }
+    key([['presses more', C.load], ['presses less', C.react]]);
+  },
+  insetHeight: 260, inset(S, c, w, h) {
+    if (!S.ok) return; const r = S.r, a = S.w.kind === 'own' ? 0 : -S.w.v.tilt * Math.PI / 180, ends = (at, n) => { const X = Array.from({ length: n }, (_, i) => Flow.turn(at(i / n), -a)[0]); return [Math.min(...X), Math.max(...X)]; }, [lo, hi] = ends(r.F.at, 96), part = p => clamp((Flow.turn(p, -a)[0] - lo) / (hi - lo), 0, 1), of = R => { const n = R.E.length / 2, P = R.E.map((e, i) => [part([e.x, e.y]), Math.abs(R.along[i])]); return [P.slice(0, n), P.slice(n)]; }, tail = r.kind === 'wing' ? 0.01 : 0, line = Array.from({ length: 241 }, (_, i) => i / 240);
+    const [up, dn] = of(r), sure = r.F.speed ? line.filter(q => Math.min(q, 1 - q) >= tail).map(q => [part(r.F.at(q)), Math.abs(r.F.speed(q))]) : r.fine ? of(r.fine).flat() : [], top = Math.min(4, 1.12 * Math.max(...[...up, ...dn, ...sure].map(p => p[1])));
+    chart(c, w, h, { title: 'Speed along the outline, over U', x: { lo: 0, hi: 1, name: 'from the front to the back' }, y: { lo: 0, hi: top }, lines: [{ pts: up, color: C.mom, name: 'over the top', dots: r.n <= 40 }, { pts: dn, color: C.pe, name: 'under the bottom', dots: r.n <= 40 }, ...(sure.length ? [{ pts: sure, color: C.ink, name: r.F.speed ? 'exact' : '200 pieces', dash: [4, 4] }] : [])] });
+  },
+  _describe(S) {
+    const v = S.w.v, k = S.w.kind, nose = v.tilt ? `, with its nose ${v.tilt > 0 ? 'up' : 'down'} by ${said(Math.abs(v.tilt))}°` : ''; return `${flowFluid(v)[0].toUpperCase()}${flowFluid(v).slice(1)} moves at ${said(v.U)} m/s past ${k === 'round' ? `a long bar with a round or slim cross-section, ${said(v.L)} m long and ${said(v.H)} m high${nose}` : k === 'wing' ? `a long wing that is ${said(v.L)} m from front to back, ${said(v.thick)}% as thick, and bent by ${said(v.bend)}%${nose}` : 'a long bar with the shape you drew'}. The computer cuts the outline into ${Math.round(v.n / 2) * 2} pieces. ${k === 'wing' ? 'How much is the wing lifted?' : 'Where is the fluid fastest, and how fast is it?'}`;
+  },
+  _ask: k => ({ given: 'The outline, the fluid, and its speed far away', find: k === 'wing' ? 'The swirl, and the lift for each meter of span' : 'The fastest speed on the outline, and the pressure there', assume: 'The fluid has no friction, and its density doesn\'t change. The shape goes on without end into the page, and nothing else is near. So there is no wake, no drag, and no stall' }),
+  _now(S) { const L = S.r.F.size; return `far away, the fluid has gone ${sig(S.r.v.U * S.now.t)} m, or ${num(S.r.v.U * S.now.t / L, 3, '1')} times the size of the shape.`; },
+  _eqs(S, st) {
+    const r = S.r, v = r.v, go = st >= 3, wing = r.kind === 'wing', wild = wing && !r.kutta, near = r.kind === 'own' ? r.fine : r.twice, slow = r.half * (1 - r.fast ** 2);
+    return {
+      eqs: eqRow('U n_x + Σ q_j N_{ij} = 0', go ? `${r.n} equations` : '', 'nothing crosses the middle of piece i. N says how much of piece j\'s flow goes that way') + (wing ? eqRow('speed above the tail = speed below it', go ? (r.kutta ? '1 more equation' : 'left out') : '', r.kutta ? 'the Kutta condition. It sets the swirl Γ' : 'the Kutta condition. Without it, the exact speed at the sharp tail has no limit, and more pieces only make it faster') + eqRow('lift = ρ U Γ', go ? `= ${sig(r.lift)} N/m` : '', 'for each meter of span (Kutta and Joukowski)') + eqRow('C_L = lift / (½ ρ U² L)', go ? `= ${sig(r.CL, '1')}` : '', 'the lift coefficient, which has no units') : '') + eqRow('p + ½ ρ V² = the same everywhere', go ? `½ ρ U² = ${sig(r.half)} Pa` : '', 'Bernoulli: where it is faster, it presses less') + (r.kind === 'round' && Math.abs(v.L - v.H) < 1e-9 ? eqRow('V = 2 U sin θ', go ? `= ${sig(2 * v.U)} m/s at the top` : '', 'exact for a circle. Cut evenly, a circle is so even that the middles of its pieces come out exact too. Try a slim shape to see a miss. θ is measured from the front') : ''),
+      rows: [...(wing ? [['swirl Γ', sig(r.swirl), 'm²/s'], ['lift, for each meter of span', sig(r.lift), 'N/m'], ...(r.kutta ? [['exact lift', sig(r.F.lift * r.half * r.F.chord), 'N/m'], ['the same lift, from adding up the pressures', sig(r.push), 'N/m']] : [])] : []), [wild ? 'fastest at the middle of any piece' : 'fastest', sig(r.fast * v.U), 'm/s'], ['pressure there, less the pressure far away', sig(slow), 'Pa'], ...(wild ? [] : [['drag, from adding up the pressures (should be 0)', sig(Math.abs(r.drag) < 1e-9 * r.half * r.F.size ? 0 : r.drag), 'N/m']]), ...(r.off !== null ? [['typical miss in speed, as a part of U', pct(r.off < 1e-12 ? 0 : r.off), ''], ['the same, with twice as many pieces', near ? pct(near.off < 1e-12 ? 0 : near.off) : '…', '']] : [['fastest, with 200 pieces', near ? sig(near.fast * v.U) : '…', 'm/s']]), ['unknowns', String(r.n + (r.kutta ? 1 : 0)), '']],
+      check: checkRow('worst flow through the middle of any piece, as a part of U', Flow.through(r), 1e-9, 'the pieces are added up again from the start') };
+  },
+  _answers(r) { return { fastest_m_s: +(r.fast * r.v.U).toPrecision(5), pressure_there_pa: +(r.half * (1 - r.fast ** 2)).toPrecision(5), ...(r.kind === 'wing' ? { swirl_m2_s: +r.swirl.toPrecision(5), lift_n_per_m_of_span: +r.lift.toPrecision(5), exact_lift_n_per_m: +(r.F.lift * r.half * r.F.chord).toPrecision(5), lift_coefficient: +r.CL.toPrecision(5) } : {}), drag: 'none: this fluid has no friction', pieces: r.n, ...(r.off !== null ? { typical_speed_error_over_u: +r.off.toPrecision(3) } : {}) }; },
+  hints: [['The lines crowd together where the fluid is fast.', 'The column of big dots starts out straight.'], ['Each piece only blows out fluid, or sucks it in.', 'Only the middle of each piece is checked, so more pieces follow the outline better.'], ['Find ½ ρ U² first.', 'The pressure is ½ ρ (U² − V²) over what it is far away.'], ['Does the answer move when you use more pieces?', 'The drag from the pressures should be 0. What is left of it shows how rough the outline is.']],
+});
 /* ===== One source, four languages, and every math library =====
    Each scene's step is written once, in a small step language that looks like C (programs.js). Lang.parse() reads it and works out the types,
    Lang.write() prints it for one language and one library, and Lang.run() runs it in the page, so that a tapped call can show its real numbers.
@@ -2999,7 +3179,7 @@ const Lang = {
     return this.check({ top, structs, fns, consts });
   },
   /* ---------- types, sites, and what changes ---------- */
-  VEC: { vec2: 2, vec3: 3, quat: 4 }, MATH: { sqrt: 1, abs: 1, min: 2, max: 2, floor: 1, cos: 1, sin: 1, exp: 1, clamp: 3, round: 1 },
+  VEC: { vec2: 2, vec3: 3, quat: 4 }, MATH: { sqrt: 1, abs: 1, min: 2, max: 2, floor: 1, cos: 1, sin: 1, exp: 1, log: 1, atan2: 2, clamp: 3, round: 1 },
   check(P) {
     P.sites = []; const { structs, fns, consts } = P, V = this.VEC, site = (n, op) => { n.op2 = op; n.id = 's' + P.sites.length; P.sites.push(n); }, vec = t => t in V; let fn;
     const lval = n => ['var', 'dot', 'at'].includes(n.k), root = n => (n.k === 'var' ? n.v : n.k === 'dot' || n.k === 'at' ? root(n.a) : null), ref = t => t in structs || t.endsWith('[]');
@@ -3192,7 +3372,7 @@ const Lang = {
       default: }
     if (py) { const all = out.splice(0), top = l => l !== '' && !/^\s/.test(l) && !/^\)/.test(l); let deep = false; for (const l of all) { if (l === '') { out.push(l); continue; } const def = /^(@dataclass|def |class )/.test(l) && !/^@/.test(out[out.length - 1] || ''); if (top(l) && (def || (deep && l[0] !== '#') || (l[0] === '#' && deep && out[out.length - 1] === ''))) { const c = []; if (def) while (out.length && out[out.length - 1][0] === '#') c.unshift(out.pop()); while (out.length && out[out.length - 1] === '') out.pop(); if (out.length) out.push('', ''); out.push(...c); deep = false; } if (/^\s/.test(l)) deep = true; out.push(l); } }
     /* the top: what the code above turned out to need */
-    const head = [], std = []; if (cpp) { if (lib === 'none' && (used.has('len') || used.has('normq'))) inc.add('cmath'); const all = out.join('\n'); if (!/std::(sqrt|abs|floor|cos|sin|exp|round)/.test(all) && !(lib === 'none' && (used.has('len') || used.has('normq')))) inc.delete('cmath'); std.push(...['algorithm', 'cmath', 'map', 'optional', 'set', 'utility', 'vector'].filter(k => inc.has(k)).map(k => `#include <${k}>`)); head.push(...L.top(used, types), ...std, ...L.using(types)); }
+    const head = [], std = []; if (cpp) { if (lib === 'none' && (used.has('len') || used.has('normq'))) inc.add('cmath'); const all = out.join('\n'); if (!/std::(sqrt|abs|floor|cos|sin|exp|log|atan2|round)/.test(all) && !(lib === 'none' && (used.has('len') || used.has('normq')))) inc.delete('cmath'); std.push(...['algorithm', 'cmath', 'map', 'optional', 'set', 'utility', 'vector'].filter(k => inc.has(k)).map(k => `#include <${k}>`)); head.push(...L.top(used, types), ...std, ...L.using(types)); }
     if (C) { const all = out.join('\n'); if (/\bMathF?\./.test(all) || used.has('len') || used.has('normq')) if (!unity) head.push('using System;'); if (/List<|Dictionary<|HashSet</.test(all)) head.push('using System.Collections.Generic;'); head.push(...L.top(used, types)); }
     if (py) { if (used.has('math')) head.push('import math'); if (Object.keys(structs).length || lib === 'none') head.push('from dataclasses import dataclass'); if (types.size) head.push(...L.top(used, types)); } if (js && types.size) head.push(...L.top(used, types));
     const defs = L.defs && types.size ? L.defs(used, types).join('\n').split('\n') : []; while (defs.length && defs[defs.length - 1] === '') defs.pop();
@@ -3224,6 +3404,7 @@ const Programs = {
     good: () => 'struct Point { float x, y, z; }\nstruct Slope { float x, y; }\n\n// how steep a flat triangle is, along x and y\nSlope tilt(Point a, Point b, Point c) {\n  let bx = b.x - a.x;\n  let by = b.y - a.y;\n  let bz = b.z - a.z;\n  let cx = c.x - a.x;\n  let cy = c.y - a.y;\n  let cz = c.z - a.z;\n  let area2 = bx * cy - by * cx;  // near 0 is trouble\n  let sx = (bz * cy - cz * by) / area2;\n  let sy = (cz * bx - bz * cx) / area2;\n  return Slope{sx, sy};\n}',
     bar: () => '// k: the stiffness of each piece, f: the load at each joint, with the held one first.\n// Returns how far each joint moves\nfloat[] solve(float[] k, float[] f) {\n  let n = count(k);\n  float[] c;\n  float[] u;\n  c.push(0.0);\n  u.push(0.0);  // the top is held\n  // down the bar, one joint at a time\n  for (i from 1 to n + 1) {\n    let below = i < n ? k[i] : 0.0;\n    let m = k[i - 1] + below - k[i - 1] * c[i - 1];\n    c.push(below / m);\n    u.push((f[i] + k[i - 1] * u[i - 1]) / m);\n  }\n  // and back up\n  for (j from 1 to n) {\n    let i = n - j;\n    u[i] += c[i] * u[i + 1];\n  }\n  return u;\n}',
     beam: () => '// one piece: its two ends move by y and tilt by t. What pushes does that take?\nstruct Ends { float y1, t1, y2, t2; }\nstruct Pushes { float F1, M1, F2, M2; }\n\nPushes push(float EI, float l, Ends u) {\n  let k = EI / (l * l * l);\n  let y = u.y1 - u.y2;\n  let turn = l * (u.t1 + u.t2);\n  let F = k * (12.0 * y + 6.0 * turn);\n  let M = k * l * 6.0 * y;\n  let q = k * l * l * 2.0;\n  let M1 = M + q * (2.0 * u.t1 + u.t2);\n  let M2 = M + q * (u.t1 + 2.0 * u.t2);\n  return Pushes{F, M1, -F, M2};\n}',
+    flow: () => '// q: how much one piece blows out, in m²/s from each meter, g: its swirl.\n// Returns the flow that the piece from a to b adds at p\nstruct Point { float x, y; }\nstruct Flow { float x, y; }\n\nFlow piece(Point a, Point b, Point p, float q, float g) {\n  // stand on the piece: s goes along it, and t goes out of it\n  let dx = b.x - a.x;\n  let dy = b.y - a.y;\n  let l = sqrt(dx * dx + dy * dy);\n  let tx = dx / l;\n  let ty = dy / l;\n  let s = (p.x - a.x) * tx + (p.y - a.y) * ty;\n  let t = (p.x - a.x) * ty - (p.y - a.y) * tx;\n\n  // its flow along the piece, and out of it\n  let near = s * s + t * t;\n  let far = (s - l) * (s - l) + t * t;\n  let pi = 3.141592653589793;\n  let along = log(near / far) / (4.0 * pi);\n  let outward = atan2(t * l, s * (s - l) + t * t) / (2.0 * pi);\n  let x = along * tx + outward * ty;\n  let y = along * ty - outward * tx;\n\n  // a swirl is the same flow, turned by 90 degrees\n  return Flow{q * x - g * y, q * y + g * x};\n}',
     plate(S) {
       const six = Math.round(S.w.v.order) === 2; return `struct Point { float x, y; }\nstruct Move { float x, y; }\nstruct Stress { float x, y, shear; }\n\n// how each point's shape changes along s and t.\n${six ? '// Corners first, and then the middles of the sides\nPoint[] slopes(float s, float t) {\n  let r = 1.0 - s - t;\n  Point[] g;\n  g.push(Point{1.0 - 4.0 * r, 1.0 - 4.0 * r});\n  g.push(Point{4.0 * s - 1.0, 0.0});\n  g.push(Point{0.0, 4.0 * t - 1.0});\n  g.push(Point{4.0 * (r - s), -4.0 * s});\n  g.push(Point{4.0 * t, 4.0 * s});\n  g.push(Point{-4.0 * t, 4.0 * (r - t)});\n  return g;\n}' : 'Point[] slopes() {\n  Point[] g;\n  g.push(Point{-1.0, -1.0});\n  g.push(Point{1.0, 0.0});\n  g.push(Point{0.0, 1.0});\n  return g;\n}'}\n\n// P: the triangle's points, u: how they moved, E: stiffness, nu: Poisson's ratio\nStress stress(Point[] P, Move[] u, ${six ? 'float s, float t, ' : ''}float E, float nu) {\n  let g = slopes(${six ? 's, t' : ''});\n  let a = 0.0;\n  let b = 0.0;\n  let c = 0.0;\n  let d = 0.0;\n  for (i from 0 to count(P)) {\n    a += g[i].x * P[i].x;\n    b += g[i].x * P[i].y;\n    c += g[i].y * P[i].x;\n    d += g[i].y * P[i].y;\n  }\n  let J = a * d - b * c;\n\n  // the strains: two stretches and a shear\n  let ex = 0.0;\n  let ey = 0.0;\n  let exy = 0.0;\n  for (i from 0 to count(P)) {\n    let nx = (d * g[i].x - b * g[i].y) / J;\n    let ny = (a * g[i].y - c * g[i].x) / J;\n    ex += nx * u[i].x;\n    ey += ny * u[i].y;\n    exy += ny * u[i].x + nx * u[i].y;\n  }\n\n  // the metal turns strain into stress\n  let k = E / (1.0 - nu * nu);\n  let sx = k * (ex + nu * ey);\n  let sy = k * (ey + nu * ex);\n  let shear = k * (1.0 - nu) / 2.0 * exy;\n  return Stress{sx, sy, shear};\n}`;
     },
@@ -3260,13 +3441,16 @@ const How = {
     bar(S) { const r = S.r, i = r.n - 1; return { name: 'Finite Elements in One Direction', lines: [[0, 'cut the bar into pieces', `${r.n} of ${sig(1000 * r.l)} mm`], [0, 'for each piece:'], [1, 'k = E * A(middle) / l', `${sig(r.k[i] / 1000)} kN/m, the last one`], [1, 'add k to the table, at its two joints'], [0, 'put the loads on the joints', `${sig(r.f[r.n])} N at the bottom`], [0, 'take out the joint that can\'t move'], [0, 'solve K u = f', `${sig(1000 * r.u[r.n])} mm at the bottom`, true], [0, 'for each piece:'], [1, 'strain = (u[i+1] - u[i]) / l', num(r.s[i] / r.p.E, 3, '1')], [1, 'stress = E * strain', `${sig(r.s[i] / 1e6)} MPa, the last one`]], after: 'Every finite element program has these steps: cut, stiffness, join, hold, load, solve, and then stress.' }; },
     beam(S) { const r = S.r, p = r.p; return { name: 'Finite Elements for a Beam', lines: [[0, 'EI = E * b * h³ / 12', `${sig(p.EI / 1000)} kN·m²`], [0, 'for each piece:', `${r.n} of ${sig(r.l)} m`], [1, 'make its 4 by 4 table from EI and l'], [1, 'add it in, at its two joints'], [1, p.share ? 'give half of the load to each end' : 'share its load by equal work', p.q ? `${sig(p.q * r.l / 2)} N each` : '', !!p.share && p.q > 0], [0, 'take out the moves and tilts that are held', `${r.R.length} of ${2 * r.n + 2}`], [0, 'solve K u = f', `${2 * r.n + 2 - r.R.length} unknowns`, true], [0, 'for each place x:'], [1, 'y = the cubic of its piece', `${sig(1000 * r.sag)} mm at most`], [1, 'M = EI * how much that cubic curves'], [1, 'stress = M * (h / 2) / I']], after: 'The joints share both a move and a tilt, so the beam never gets a kink.' }; },
     plate(S, what) { const r = S.r, six = r.order === 2; return { name: `Finite Elements, ${six ? '6' : '3'} Points in Each`, lines: [[0, `cover ${what} with triangles`, `${r.M.T.length} triangles`], [0, 'for each triangle:'], [1, `for each of ${six ? '6 spots' : '1 spot'} inside:`], [2, 'B = how its points\' moves strain it'], [2, 'add Bᵀ D B * (area of the spot) to its table'], [1, 'add its table into K'], [0, 'share the pull among the points on the end'], [0, 'hold the lines of symmetry'], [0, 'solve K u = f', `${r.R.unknowns} unknowns`, true], [0, 'for each corner of each triangle:'], [1, 'stress = D B u'], [0, 'average what neighbors say at each point', `they differ by up to ${sig(r.gap)} MPa`], [0, 'find the largest', `${sig(r.top)} MPa`, true]], after: 'D holds E and ν, and turns strain into stress. K is mostly 0, so only a band along its diagonal is stored and solved.' }; },
+    flow(S) {
+      const r = S.r, wing = r.kind === 'wing', e = r.E[r.top]; return { name: `Boundary Elements${r.kutta ? ', With Swirl' : ''}`, lines: [[0, 'cut the outline into n pieces', `${r.n} pieces`], [0, 'for each piece i:'], [1, 'for each piece j:'], [2, 'A[i][j] = how much of j\'s flow crosses the middle of i'], [1, 'b[i] = -(how much of the wind crosses it)'], ...(wing ? [r.kutta ? [0, 'one more: the speeds at the tail are equal'] : [0, '// no rule for the tail, so there is no swirl']] : []), [0, 'solve A q = b', `${r.n + (r.kutta ? 1 : 0)} unknowns`, true], [0, 'for each piece i:'], [1, 'V = the wind + every piece, along i', `${sig(r.fast * r.v.U)} m/s at most`], [1, 'pressure = ½ * ρ * (U² - V²)', `${sig(r.half * (1 - r.along[r.top] ** 2))} Pa there`], ...(wing ? [[0, 'lift = ρ * U * swirl', `${sig(r.lift)} N/m`, true]] : []), [0, 'for a line of dye: step along the flow'], [1, 'V = the wind + every piece, at the dye']], after: 'Every piece feels every other, so the table has no zeros. That is why a method with so few unknowns can still be slow when there are thousands of pieces.' };
+    },
     hole(S) { return this.plate(S, 'a quarter of the plate'); }, step(S) { return this.plate(S, 'the top half'); },
   },
   code(t) { const k = t.indexOf('//'), c = esc(k < 0 ? t : t.slice(0, k)).replace(/\b(for each|for|if|repeat|until)\b/g, '<b>$1</b>'); return k < 0 ? c : `${c}<i>${esc(t.slice(k))}</i>`; },
   lines(S) { const a = this.of[S.def.id](S); return `<ol class="algo">${a.lines.map(([d, c, v, on]) => `<li${on ? ' class="on"' : ''} style="--d:${d}"><code>${this.code(c)}</code>${v ? `<span>${Units.html(esc(v))}</span>` : ''}</li>`).join('')}</ol>${a.after ? `<p class="small">${Units.html(esc(a.after))}</p>` : ''}`; },
   program(S) {
     const mark = this.lang === 'py' ? '#' : '//', text = Programs.text(S, this.lang), name = Programs.LANGS[this.lang];
-    return `<div class="seg" role="group" aria-label="Language">${Object.entries(Programs.LANGS).map(([k, t]) => `<button type="button" data-lang="${k}" aria-pressed="${k === this.lang}">${t}</button>`).join('')}</div><div class="cpp" tabindex="0" role="region" aria-label="${name} code"><code>${text.split('\n').map(l => { const k = l.indexOf(mark); return `<span class="ln">${k < 0 ? esc(l) : `${esc(l.slice(0, k))}<i>${esc(l.slice(k))}</i>`}\n</span>`; }).join('')}</code></div><button type="button" class="btn" data-copy>Copy ${name}</button><p class="small">This is the main step of the scene, in metric units, with no library. ${{ beam: 'It is one row of the big table, for one piece. The rest is a solver like the one in A Bar in Pieces, with more unknowns.', cut: 'It mends one edge. Call it for every pair of triangles that share an edge, until it stops saying true.', hole: 'It is the last step: from the moves to the stress. The big table is made from the same shapes.', step: 'It is the last step: from the moves to the stress. The big table is made from the same shapes.' }[S.def.id] || ''}</p>`;
+    return `<div class="seg" role="group" aria-label="Language">${Object.entries(Programs.LANGS).map(([k, t]) => `<button type="button" data-lang="${k}" aria-pressed="${k === this.lang}">${t}</button>`).join('')}</div><div class="cpp" tabindex="0" role="region" aria-label="${name} code"><code>${text.split('\n').map(l => { const k = l.indexOf(mark); return `<span class="ln">${k < 0 ? esc(l) : `${esc(l.slice(0, k))}<i>${esc(l.slice(k))}</i>`}\n</span>`; }).join('')}</code></div><button type="button" class="btn" data-copy>Copy ${name}</button><p class="small">This is the main step of the scene, in metric units, with no library. ${{ beam: 'It is one row of the big table, for one piece. The rest is a solver like the one in A Bar in Pieces, with more unknowns.', flow: 'It is what one piece does at one point. Add the wind and every piece to get the whole flow. The strengths come from a solver like solveLinear in any math library.', cut: 'It mends one edge. Call it for every pair of triangles that share an edge, until it stops saying true.', hole: 'It is the last step: from the moves to the stress. The big table is made from the same shapes.', step: 'It is the last step: from the moves to the stress. The big table is made from the same shapes.' }[S.def.id] || ''}</p>`;
   },
   html(S) { if (S.ok === false) return '<p>Fix the values below first, and the steps will run on them.</p>'; if (this.view === 'math') return Units.html(S.def.work(S, 2)); if (this.view === 'code') return this.program(S); return this.lines(S) + (this.view === 'both' ? `<h3 class="algo-f">Formulas</h3>${Units.html(S.def.work(S, 2))}` : ''); },
   async copy() { const t = Programs.text(App.cur, this.lang); try { await navigator.clipboard.writeText(t); toast(`Copied the ${Programs.LANGS[this.lang]}`); } catch (e) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(this.out.querySelector('.cpp')); s.removeAllRanges(); s.addRange(r); toast('Selected: now copy it'); } },
@@ -3320,6 +3504,12 @@ const NOTES = [
     sources: [{ title: 'Stress concentration', url: 'https://en.wikipedia.org/wiki/Stress_concentration', by: 'Wikipedia' }] },
   { id: 'fillets', title: 'Fillets', tags: 'fillet corner radius step shoulder', text: 'A fillet is a rounded inside corner. A bigger radius turns the stress more gently, so the peak is lower. The factor for a flat bar isn\'t the one for a round shaft of the same outline.',
     sources: [{ title: 'Stress concentration', url: 'https://en.wikipedia.org/wiki/Stress_concentration', by: 'Wikipedia' }] },
+  { id: 'boundary-elements', title: 'Boundary elements', tags: 'boundary element panel method source outline bem', text: 'When one simple rule holds everywhere outside a shape, only its outline has to be cut into pieces. Each piece adds a flow with a known formula, and the strengths are chosen so that nothing crosses the outline. There are few unknowns, but each piece feels every other, so the table is full.',
+    sources: [{ title: 'Boundary element method', url: 'https://en.wikipedia.org/wiki/Boundary_element_method', by: 'Wikipedia' }, { title: 'Source panel method', url: 'https://en.wikipedia.org/wiki/Source_panel_method', by: 'Wikipedia' }] },
+  { id: 'ideal-flow', title: 'Flow with no friction', tags: 'potential flow ideal drag wake bernoulli cylinder d alembert', text: 'A steady flow with no friction and no swirl closes up behind a shape, so the pressures balance and there is no drag. Real fluid has friction, comes loose behind blunt shapes, and leaves a wake. Around a circle, the ideal flow is fastest at the top and the bottom, at twice the speed far away.',
+    sources: [{ title: 'Potential flow around a circular cylinder', url: 'https://en.wikipedia.org/wiki/Potential_flow_around_a_circular_cylinder', by: 'Wikipedia' }, { title: 'D\'Alembert\'s paradox', url: 'https://en.wikipedia.org/wiki/D%27Alembert%27s_paradox', by: 'Wikipedia' }] },
+  { id: 'lift', title: 'Lift and the tail', tags: 'lift wing airfoil kutta joukowski swirl circulation stall', text: 'Fluid leaves the sharp tail of a wing smoothly. That fixes the swirl Γ around the wing, and the lift for each meter of span is ρ U Γ. The fluid above reaches the tail before the fluid below does. A real wing stalls when it is tilted too far, and this kind of flow can\'t show that.',
+    sources: [{ title: 'Kutta–Joukowski theorem', url: 'https://en.wikipedia.org/wiki/Kutta%E2%80%93Joukowski_theorem', by: 'Wikipedia' }, { title: 'Kutta condition', url: 'https://en.wikipedia.org/wiki/Kutta_condition', by: 'Wikipedia' }] },
 ];
 function searchNotes(query, k = 3) {
   const words = String(query).toLowerCase().replace(/[^a-z0-9μθ\s'-]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
