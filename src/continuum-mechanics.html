@@ -1129,7 +1129,8 @@ function resetCur() {
   const S = App.cur;
   loadScenario(S.id, { params: { ...S.p }, geom: S.geom, imported: S.imported, keepStage: true, silent: true });
 }
-function solveCur() { const S = App.cur; if (S.def.solve) S.def.solve(S); }
+/* a drag may change several values, one at a time: while it does, App.moving holds the solving back, and afterChange solves once */
+function solveCur() { if (App.moving) return; const S = App.cur; if (S.def.solve) S.def.solve(S); }
 function afterChange(opts = {}) {
   solveCur();
   if (opts.reinit) { App.cur.def.init(App.cur, {}); resetHistory(); solveCur(); }
@@ -1276,7 +1277,7 @@ function setupPointer() {
   canvas.addEventListener('pointermove', e => {
     const S = App.cur; const { px, py } = localPt(e); const wx = View.wx(px), wy = View.wy(py);
     if (App.spin) { const q = App.spin, dx = px - q.px, dy = py - q.py; if (q.moved || hyp(dx, dy) > 5) { q.moved = true; q.px = px; q.py = py; S.def.spin(S, dx, dy); App.dirty = true; canvas.style.cursor = 'grabbing'; } return; }
-    if (App.drag) { App.drag.drag(wx, wy); afterChange({ reinit: !!App.drag.reinit }); return; }
+    if (App.drag) { App.moving = true; try { App.drag.drag(wx, wy); } finally { App.moving = false; } afterChange({ reinit: !!App.drag.reinit }); return; }
     let hov = null;
     if (App.tool === 'move') { const h = hitHandle(S, px, py); if (h) hov = { kind: 'handle', id: h.id, param: h.param }; }
     if (!hov && S.def.hoverPick) { const id = S.def.hoverPick(S, wx, wy, App.tool, px, py); if (id) hov = { kind: 'pick', id }; }
@@ -1605,7 +1606,7 @@ function kindScene(o) {
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
     solve(S) {
-      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
+      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig || (S.r.quick && !App.drag)) { /* quick: a drag may leave out the slow part, until you let go */ S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
       const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; if (r.ok) S.def.histDt = Math.min(Math.max(1 / 30, r.T / 600), r.T / 240); /* a smooth graph, for a run of any length */ }
        const guess = r.ok && App.stage === 0 && o.guess && o.guess[w.kind]; /* a scene that asks for a guess holds its answer until the next step */
       S.banner = guess ? { text: guess, kind: 'ok' } : r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
@@ -2134,16 +2135,17 @@ const Pond = {
   },
   /* how fast the slowest slosh swings: the true one, and the one that a grid with these steps gives */
   slosh(L, c, n, dt) { const w = Math.PI * c / L, dx = L / n, s = c * dt / dx * Math.sin(Math.PI / (2 * n)); return { w, grid: s < 1 ? 2 * Math.asin(s) / dt : NaN }; },
-  solve(w) {
+  /* quick: only the start, for while the drop is being dragged. Letting go works out the whole run */
+  solve(w, quick) {
     const v = w.v, slosh = w.kind === 'slosh', n = Math.round(v.n), L = v.L, dx = L / n, dt = 1 / Math.round(v.rate), c = Math.sqrt(this.G * v.d), N = Math.round(v.secs / dt), shape = slosh ? 0 : Math.round(v.shape), A = v.A / 1000, C = c * dt / dx; if (N * n * n > this.MOST) return { ok: false, bad: ['That is too much work for one picture. Use fewer cells, fewer steps each second, or less time.'] };
     const W = this.water(shape, n, v.gap || 0, L), h = new Float64Array(n * n), u = new Float64Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = (i + 0.5) * dx, y = (j + 0.5) * dx; if (W[k]) h[k] = slosh ? A * Math.cos(Math.PI * x / L) : A * Math.exp(-((x - v.x) ** 2 + (y - v.y) ** 2) / v.size ** 2); }
     if (!slosh && !W[Math.min(n - 1, Math.floor(v.y / dx)) * n + Math.min(n - 1, Math.floor(v.x / dx))]) return { ok: false, bad: [shape === 1 ? 'The drop is on the wall. Move it into the water.' : 'The drop is on the island. Move it into the water.'] };
     /* the first half step: a run that starts at rest gets half a push, so its timing is right */
     const q = c * c * dt / (dx * dx), keep = Math.exp(-(v.damp || 0) * dt), every = Math.max(1, Math.ceil(N / this.KEEP)), sum = a => a.reduce((s, z) => s + z, 0), V0 = sum(h) * dx * dx, frames = [Float32Array.from(h)], seen = [h[0]]; this.step(h, u, W, n, q / 2, dt, 1); seen.push(h[0]); let blow = 0, k = 1; const far = 5 * A; if (every === 1) frames.push(Float32Array.from(h));
-    for (k = 2; k <= N; k++) { this.step(h, u, W, n, q, dt, keep); seen.push(h[0]); if (k % every === 0) { frames.push(Float32Array.from(h)); let m = 0; for (const z of h) m = Math.max(m, Math.abs(z)); if (!(m <= far)) { blow = k; break; } } }
-    const M = blow || N, V1 = sum(h) * dx * dx, r = { ok: true, v, slosh, n, L, dx, dt, c, C, lim: dx / (c * Math.SQRT2), W, shape, frames, every, N: M, T: M * dt, blow, V0, V1, A, seen, cells: sum(W) }; r.warp = slosh ? Math.max(1, r.T / 12) : Math.min(1, r.T / 6);
+    if (!quick) for (k = 2; k <= N; k++) { this.step(h, u, W, n, q, dt, keep); seen.push(h[0]); if (k % every === 0) { frames.push(Float32Array.from(h)); let m = 0; for (const z of h) m = Math.max(m, Math.abs(z)); if (!(m <= far)) { blow = k; break; } } }
+    const M = blow || N, V1 = sum(h) * dx * dx, r = { ok: true, v, slosh, n, L, dx, dt, c, C, lim: dx / (c * Math.SQRT2), W, shape, frames, every, N: M, T: M * dt, blow, V0, V1, A, seen, cells: sum(W), quick }; r.warp = slosh ? Math.max(1, r.T / 12) : Math.min(1, r.T / 6);
     if (slosh) { r.sl = this.slosh(L, c, n, dt); r.err = Math.abs(seen[M] - A * Math.cos(Math.PI / (2 * n)) * Math.cos(r.sl.w * M * dt)); }
-    r.warn = !!blow || r.C > Math.SQRT1_2; r.say = blow ? `It blows up. This grid needs at least ${Math.ceil(1 / r.lim)} steps each second` : r.warn ? `The steps are too long. This grid will blow up soon with fewer than ${Math.ceil(1 / r.lim)} each second` : slosh ? `By the end, the corner is off by ${num(1000 * r.err, 2)} mm` : `The ripples travel at ${num(c, 3)} m/s, and the water keeps its volume`; return r;
+    r.warn = !!blow || r.C > Math.SQRT1_2; r.say = blow ? `It blows up. This grid needs at least ${Math.ceil(1 / r.lim)} steps each second` : r.warn ? `The steps are too long. This grid will blow up soon with fewer than ${Math.ceil(1 / r.lim)} each second` : slosh ? `By the end, the corner is off by ${num(1000 * r.err, 2)} mm` : quick ? 'Let go, and then press Play to drop it here' : `The ripples travel at ${num(c, 3)} m/s, and the water keeps its volume`; return r;
   },
   at(r, t) { const i = Math.min(r.N, Math.floor(t / r.dt + 1e-6)), f = Math.min(r.frames.length - 1, Math.floor(i / r.every)); return { t: i * r.dt, i, f, h: r.frames[f] }; },
 };
@@ -2157,7 +2159,7 @@ const POND_STARTS = {
 };
 const Ponder = kindStore('contm:pond', POND_STARTS, POND_FIELDS, 'drop', 'pond');
 cutScene({
-  id: 'pond', pre: 'po', topic: 'Finite Differences', title: 'Ripples on a pond', short: 'Ripples on a Pond', specName: 'pond', store: Ponder, solver: Pond, starts: POND_STARTS, fields: POND_FIELDS, kinds: POND_KINDS, first: { drop: 'drop', slosh: 'slosh' }, noScale: false,
+  id: 'pond', pre: 'po', topic: 'Finite Differences', title: 'Ripples on a pond', short: 'Ripples on a Pond', specName: 'pond', store: Ponder, solver: { ...Pond, solve: w => Pond.solve(w, !!App.drag) }, starts: POND_STARTS, fields: POND_FIELDS, kinds: POND_KINDS, first: { drop: 'drop', slosh: 'slosh' }, noScale: false,
   picks: { shape: ['In the Pond', Object.entries(Pond.SHAPES).map(([k, t]) => [+k, t])] }, hide: v => (Math.round(v.shape || 0) === 0 ? ['gap'] : []),
   notes: ['shallow-water', 'cfl'], signs: 'x right, y up, seen from above; heights are above still water', family: 'long, low waves on a square pond of even depth (the linear shallow-water wave equation), on a grid of cells with walls that let nothing through, stepped with semi-implicit Euler', toolTips: { move: 'Drag the ring to move the drop' },
   questions: ['Why does the grid need so many steps?', 'Why are the ripples not quite round on a rough grid?', 'What does a wall do to a wave?'], guess: { drop: 'Before you press Play: what will the ripples do at the edges?', slosh: 'Before you press Play: will the computer\'s slosh keep time with the exact one?' },
@@ -2506,6 +2508,7 @@ const Plane = {
 /* the picture is kept until something about it changes, so a frame where nothing moved only copies it. Triangles of about one color are filled together */
 const plateKept = { key: [], el: null };
 const plateColors = (S, M, R, flip, top) => {
+  if (App.drag) { const c = D.ctx; c.save(); platePaint(c, M, R, flip, top); c.restore(); return; } // it changes every frame, so there is nothing to keep
   const k = plateKept, key = [R, top, View.X(0), View.X(1), View.Y(0), View.w, View.h, View.dpr, C.ink, C.load, C.react]; if (!k.el || key.some((x, i) => x !== k.key[i])) { k.key = key; k.el ||= document.createElement('canvas'); k.el.width = Math.round(View.w * View.dpr); k.el.height = Math.round(View.h * View.dpr); const c = k.el.getContext('2d'); c.setTransform(View.dpr, 0, 0, View.dpr, 0, 0); platePaint(c, M, R, flip, top); }
   const c = D.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(k.el, 0, 0); c.restore();
 };
@@ -2519,14 +2522,17 @@ const platePaint = (c, M, R, flip, top) => { // each triangle, cut into 4 when i
 const plateTint = z => alpha(z < 0 ? C.react : C.load, 0.03 + 0.85 * clamp(Math.abs(z), 0, 1) ** 1.3);
 const plateKey = top => keyBar(plateTint, `largest pull, 0 to ${sig(top)} MPa`);
 const plateChart = (S, c, w, h, exact) => { const r = S.r, T = r.curve.flat(), n = T.map(q => q[0]), k = T.map(q => q[1]), lo = Math.min(...k, exact || 99), hi = Math.max(...k, exact || 0), m = 0.12 * (hi - lo) || 0.1, a = 0.85 * Math.min(...n), b = 1.15 * Math.max(...n); chart(c, w, h, { title: 'How the answer settles', x: { lo: a, hi: b, log: true, name: 'triangles in the part that is solved', at: r.curve[1].map(q => q[0]), names: String }, y: { lo: lo - m, hi: hi + m, sign: ' ×' }, lines: [{ pts: r.curve[1], color: C.react, name: '6-point triangles', dots: true, at: r.order === 2 ? [r.M.T.length, r.K] : null }, { pts: r.curve[0], color: C.load, name: '3-point triangles', dash: [6, 4], dots: true, at: r.order === 1 ? [r.M.T.length, r.K] : null }, ...(exact ? [{ pts: [[a, exact], [b, exact]], color: C.good, name: 'exact' }] : [])] }); };
-/* The mesh on show is solved at once. The small graph needs eight solves, so they come afterward, a few milliseconds at a time, and the page never waits long. While a ring is being dragged, the graph waits too */
+/* The mesh on show is solved at once. The small graph needs eight solves, so they come afterward, a few milliseconds at a time, and the page never waits long. While a ring is being dragged, the graph waits too, and the mesh on show may be a rougher one: the finest that this device solves in about 8 ms, so that the picture keeps up with the finger. Letting go solves the mesh that was picked */
+const PLATE_WORK = { 1: [1, 2, 4, 8], 2: [2, 6, 14, 45] }, PLATE_NAMES = ['rough', 'medium', 'fine', 'finest']; // how much work each mesh is, about
 const plateSolver = own => {
-  const known = new Map(), order = [[2, 4], [2, 1], [2, 2], [2, 3], [1, 1], [1, 2], [1, 3], [1, 4]]; let job = null, soon = 0, last = {};
+  const known = new Map(), order = [[2, 4], [2, 1], [2, 2], [2, 3], [1, 1], [1, 2], [1, 3], [1, 4]]; let job = null, soon = 0, last = {}, pace = 0, held = null, at = 0; // pace: ms for one unit of work here
+  const pick = v => { const o = Math.round(v.order), f = Math.round(v.fine); if (!App.drag) { held = null; return f; } if (held !== App.drag) { held = App.drag; at = f; } while (at > 1 && PLATE_WORK[o][at - 1] * pace > 8) at--; return at; }, timed = (v, f, go) => { const t = performance.now(), r = go(), ms = (performance.now() - t) / PLATE_WORK[Math.round(v.order)][f - 1]; pace = pace ? (pace + ms) / 2 : ms; return r; };
   const name = w => JSON.stringify([w.kind, { ...w.v, order: 0, fine: 0 }]), next = () => {
     soon = 0; if (!job || !App.cur || App.cur.def.solver !== solver) { job = null; return; } if (App.drag) { wait(40); return; } const [o, f] = order[job.i], until = performance.now() + 8; job.now ||= own.dot(job.w, o, f); let s; do s = job.now.next(); while (!s.done && performance.now() < until); if (!s.done) { wait(4); return; } job.now = null; job.curve[o - 1][f - 1] = s.value; if (++job.i < order.length) { wait(4); return; }
     known.set(job.name, job.curve); if (known.size > 40) known.delete(known.keys().next().value); job = null; const S = App.cur; S.def.solve(S); App.dirty = true; renderAll();
   }, wait = ms => { soon ||= setTimeout(next, ms); };
-  const solver = { solve(w) { const key = name(w), full = JSON.stringify([w.kind, w.v]), curve = known.get(key), r = own.solve(w, true, curve, curve && last.full === full ? last.r : null); last = r.ok ? { full, r } : {}; if (!r.ok) job = null; else if (!curve) { if (!job || job.name !== key) job = { name: key, w: JSON.parse(JSON.stringify(w)), i: 0, curve: [[], []] }; wait(40); } return r; } }; return solver;
+  const solver = { solve(w) { const f = pick(w.v); if (App.drag) { job = null; const r = timed(w.v, f, () => own.solve({ ...w, v: { ...w.v, fine: f } }, true, known.get(name(w)))); if (r.ok && f < Math.round(w.v.fine)) { r.warn = false; r.rough = PLATE_NAMES[f - 1]; r.say = `A ${r.rough} mesh reads ${num(r.top, 3)} MPa while you drag. Let go for the ${PLATE_NAMES[Math.round(w.v.fine) - 1]} one`; } return r; }
+    const key = name(w), full = JSON.stringify([w.kind, w.v]), curve = known.get(key), was = curve && last.full === full ? last.r : null, r = was ? own.solve(w, true, curve, was) : timed(w.v, f, () => own.solve(w, true, curve)); last = r.ok ? { full, r } : {}; if (!r.ok) job = null; else if (!curve) { if (!job || job.name !== key) job = { name: key, w: JSON.parse(JSON.stringify(w)), i: 0, curve: [[], []] }; wait(40); } return r; } }; return solver;
 };
 const plateWait = (c, w, h) => { c.font = FONT.ui(12.5, 700); c.fillStyle = C['ink-2']; c.textAlign = 'center'; c.fillText('Solving the finer meshes, to compare…', w / 2, h / 2); c.textAlign = 'left'; };
 const PLATE_PICKS = { order: ['Kind of Triangle', [[1, 'Simple, 3 points'], [2, 'Better, 6 points']]], fine: ['Mesh', [[1, 'Rough'], [2, 'Medium'], [3, 'Fine'], [4, 'Finest']]] };
@@ -2581,7 +2587,7 @@ cutScene({
     const v = S.w.v, [a, b] = this._half(S), lab = o.layers.labels; if (!S.ok) { D.rect(-a, -b, 2 * a, 2 * b, { stroke: C.ink, w: 2 }); D.circle(0, 0, v.d / 2, { stroke: C.ink, w: 2 }); return; } const r = S.r, top = r.top, X = D.ctx;
     X.save(); X.beginPath(); X.rect(View.X(-a), View.Y(b), 2 * a * View.s, 2 * b * View.s); X.clip(); plateColors(S, r.M, r.R, [[1, 1], [-1, 1], [1, -1], [-1, -1]], top); X.restore(); D.circle(0, 0, v.d / 2, { stroke: C.ink, w: 2 }); if (S.w.kind === 'width') for (const s of [-1, 1]) D.line(-a, s * b, a, s * b, C.ink, 2.2);
     const m = View.w < 560 ? 3 : 5; for (let i = 0; i < m; i++) { const y = View.Y(b * (2 * (i + 0.5) / m - 1)); for (const s of [-1, 1]) D.arrowPx(View.X(s * a) + s * 5, y, View.X(s * a) + s * (View.w < 560 ? 28 : 44), y, C.mom, 2.4, 9); }
-    if (lab) { tag(View.X(0), View.Y(v.d / 2) - 14, `${sig(r.top)} MPa`, C.load); tag(View.X(0), View.Y(-v.d / 2) + 14, `d = ${sig(v.d)} mm`, C['ink-2']); if (S.w.kind === 'width') tag(View.X(-a) + 8, View.Y(b) - 12, `w = ${sig(v.w)} mm`, C['ink-2'], 'left'); } plateKey(top);
+    if (lab) { tag(View.X(0), View.Y(v.d / 2) - 14, r.rough ? `${num(r.top, 3)} MPa, ${r.rough} mesh` : `${sig(r.top)} MPa`, C.load); tag(View.X(0), View.Y(-v.d / 2) + 14, `d = ${sig(v.d)} mm`, C['ink-2']); if (S.w.kind === 'width') tag(View.X(-a) + 8, View.Y(b) - 12, `w = ${sig(v.w)} mm`, C['ink-2'], 'left'); } plateKey(top);
   },
   insetHeight: 270, inset(S, c, w, h) { if (S.ok) S.r.curve ? plateChart(S, c, w, h, S.r.endless ? 3 : 0) : plateWait(c, w, h); },
   _describe(S) { const v = S.w.v; return `A flat steel plate ${said(v.t)} mm thick has a round hole ${said(v.d)} mm across. ${S.w.kind === 'endless' ? 'The plate goes on much farther than you can see in every direction.' : `The plate is ${said(v.w)} mm wide, with the hole in the middle.`} It is pulled with ${said(v.S)} MPa far from the hole. What is the largest stress, and where is it?`; },
@@ -2673,7 +2679,7 @@ cutScene({
     const v = S.w.v, [a, b] = this._ends(S), lab = o.layers.labels, X = D.ctx, bent = S.w.kind === 'bend'; const rim = s => [[a, s * v.D / 2], [0, s * v.D / 2], [0, s * (v.d / 2 + v.r)], ...Array.from({ length: 25 }, (_, i) => { const q = Math.PI + i / 24 * Math.PI / 2; return [v.r + v.r * Math.cos(q), s * (v.d / 2 + v.r + v.r * Math.sin(q))]; }), [b, s * v.d / 2]];
     if (S.ok) { const r = S.r; X.save(); X.beginPath(); X.rect(View.X(a), 0, View.X(b) - View.X(a), View.h); X.clip(); plateColors(S, r.M, r.R, [[1, 1], [1, -1, bent]], r.top); X.restore(); } for (const s of [-1, 1]) D.poly(rim(s), { close: false, stroke: C.ink, w: 2.2 }); if (!S.ok) return; const r = S.r, small = View.w < 560;
     const m = small ? 3 : 5, far = small ? 28 : 46; for (const [x, h, s] of [[a, v.D / 2, -1], [b, v.d / 2, 1]]) for (let i = 0; i < m; i++) { const z = 2 * (i + 0.5) / m - 1, Y = View.Y(h * z), len = bent ? far * z / (1 - 1 / m) : far; if (Math.abs(len) > 3) { const p = View.X(x) + s * 5, q = p + s * Math.abs(len); len > 0 ? D.arrowPx(p, Y, q, Y, C.mom, 2.4, 9) : D.arrowPx(q, Y, p, Y, C.mom, 2.4, 9); } }
-    const [x, y] = r.spot; D.dotPx(View.X(x), View.Y(y), 5, C.ink); if (lab) { tag(View.X(x) + 12, View.Y(y) - 20, `${sig(r.top)} MPa`, C.load, 'left'); tag(View.X(a) + 8, View.Y(0), `D = ${sig(v.D)} mm`, C['ink-2'], 'left'); tag(View.X(b) - 8, View.Y(0), `d = ${sig(v.d)} mm`, C['ink-2'], 'right'); } plateKey(r.top);
+    const [x, y] = r.spot; D.dotPx(View.X(x), View.Y(y), 5, C.ink); if (lab) { tag(View.X(x) + 12, View.Y(y) - 20, r.rough ? `${num(r.top, 3)} MPa, ${r.rough} mesh` : `${sig(r.top)} MPa`, C.load, 'left'); tag(View.X(a) + 8, View.Y(0), `D = ${sig(v.D)} mm`, C['ink-2'], 'left'); tag(View.X(b) - 8, View.Y(0), `d = ${sig(v.d)} mm`, C['ink-2'], 'right'); } plateKey(r.top);
   },
   insetHeight: 270, inset(S, c, w, h) { if (S.ok) S.r.curve ? plateChart(S, c, w, h, 0) : plateWait(c, w, h); },
   _describe(S) { const v = S.w.v; return `A flat steel bar ${said(v.t)} mm thick steps down from ${said(v.D)} mm wide to ${said(v.d)} mm wide. Each inside corner is rounded, with a radius of ${said(v.r)} mm. It is ${S.w.kind === 'bend' ? `bent, so that the stress at the edge of the narrow part, far from the step, is ${said(v.S)} MPa` : `pulled along its length, so that the stress in the narrow part is ${said(v.S)} MPa`}. What is the largest stress, and where is it?`; },
