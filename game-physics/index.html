@@ -625,6 +625,7 @@ body.figure .topbar, body.figure .transport, body.figure .params { display: none
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.16</b> (31 Dec 2026): dragging keeps up with your finger. Some scenes, such as Kick the Cairn and the soft bodies, work out a whole run ahead of time, and did it again for every move of your finger. On a device where that takes too long, they now wait until you let go. Every drag ends in the same place as before.</li>
             <li><b>1.15</b> (30 Dec 2026): smoother on phones. Parts of the worksheet that are off the screen wait while a scene plays, and catch up when you scroll to them or stop.</li>
             <li><b>1.14</b> (30 Dec 2026): Check My Device, under About: it times a few of the heaviest scenes on your own phone, tablet, or computer, and shows how well the app runs there. The result is text that you can copy and share. Nothing is sent or saved.</li>
             <li><b>1.13.1</b> (30 Dec 2026): A much softer kick in Kick the Cairn, so the stones land where you can see them, on a phone too. The arrow is easier to aim, and the phone shows more of the ground. One new example still kicks much too hard. If your browser kept a pile from 1.13, its kick is toned down too.</li>
@@ -1251,7 +1252,8 @@ function resetCur() {
   const S = App.cur;
   loadScenario(S.id, { params: { ...S.p }, geom: S.geom, imported: S.imported, keepStage: true, silent: true });
 }
-function solveCur() { const S = App.cur; if (S.def.solve) S.def.solve(S); }
+/* a drag may change several values, one at a time: while it does, App.moving holds the solving back, and afterChange solves once */
+function solveCur() { if (App.moving) return; const S = App.cur; if (S.def.solve) S.def.solve(S); }
 function afterChange(opts = {}) {
   solveCur();
   if (opts.reinit) { App.cur.def.init(App.cur, {}); resetHistory(); solveCur(); }
@@ -1398,7 +1400,7 @@ function setupPointer() {
   canvas.addEventListener('pointermove', e => {
     const S = App.cur; const { px, py } = localPt(e); const wx = View.wx(px), wy = View.wy(py);
     if (App.spin) { const q = App.spin, dx = px - q.px, dy = py - q.py; if (q.moved || hyp(dx, dy) > 5) { q.moved = true; q.px = px; q.py = py; S.def.spin(S, dx, dy); App.dirty = true; canvas.style.cursor = 'grabbing'; } return; }
-    if (App.drag) { App.drag.drag(wx, wy); afterChange({ reinit: !!App.drag.reinit }); return; }
+    if (App.drag) { App.moving = true; try { App.drag.drag(wx, wy); } finally { App.moving = false; } afterChange({ reinit: !!App.drag.reinit }); return; }
     let hov = null;
     if (App.tool === 'move') { const h = hitHandle(S, px, py); if (h) hov = { kind: 'handle', id: h.id, param: h.param }; }
     if (!hov && S.def.hoverPick) { const id = S.def.hoverPick(S, wx, wy, App.tool, px, py); if (id) hov = { kind: 'pick', id }; }
@@ -1657,7 +1659,7 @@ function renderLive() {
   liveTick++;
   if (!Seen.busy()) { Seen.late = false; renderLedger(); renderWork(); renderSpec(); return; }
   if ((!App.playing || liveTick % 2 === 0) && Seen.has($('#card-ledger'))) renderLedger();
-  if ((!App.playing || liveTick % 6 === 0) && Seen.has($('#card-eq'))) renderWork();
+  if ((!App.playing || liveTick % 6 === 0) && !App.cur.waits && Seen.has($('#card-eq'))) renderWork();
   Seen.late = true; // the problem spec, at least
 }
 function toast(msg, ms = 2600) {
@@ -1726,8 +1728,14 @@ function kindScene(o) {
     idle: moves ? S => (o.still && S.ok && o.still(S) ? 'Nothing moves here, so there is nothing to play. Change a value below.' : '') : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
+    /* A solver with startOnly works out a whole run, which can take longer than a frame. On a device where it does, a drag works out only the start, which is all
+       that the picture shows, and letting go works out the rest. Until then the numbers in the worksheet wait (S.waits, in renderLive) */
+    _solveRun(S, w) {
+      if (S.waits = !!(o.solver.startOnly && App.drag && S._ms > 8)) { S.r = o.solver.solve(w, true); if (S.r.ok) Object.assign(S.r, { quick: true, say: 'Let go to see what happens', warn: false }); return; }
+      const t = performance.now(); S.r = o.solver.solve(w); S._ms = performance.now() - t;
+    },
     solve(S) {
-      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
+      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig || (S.r.quick && !App.drag)) { /* quick: a drag may leave out the slow part, until you let go */ S._sig = sig; this._solveRun(S, w); S.t = 0; } } else S.r = o.solver.solve(w);
       const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; if (r.ok) S.def.histDt = Math.min(Math.max(1 / 30, r.T / 600), r.T / 240); /* a smooth graph, for a run of any length */ }
        const guess = r.ok && App.stage === 0 && o.guess && o.guess[w.kind]; /* a scene that asks for a guess holds its answer until the next step */
       S.banner = guess ? { text: guess, kind: 'ok' } : r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
@@ -3201,8 +3209,9 @@ const Stack = {
     return { W, held, need: held.findIndex(x => Math.abs(x - W) < 0.01 * W) };
   },
   quick(b) { return Math.hypot(...b.v) + Math.abs(b.o) * Spin.reach(b); },
-  solve(w) {
-    const v = w.v, s = this.settings(v), N = Math.round(this.RUN / s.h), run = [{ B: this.begin(v), all: [] }]; for (let i = 1; i <= N; i++) { const q = run[i - 1]; run.push(this.step(q.B, q.all, s)); }
+  startOnly: true, // see kind-scene.js: quick works out only the start
+  solve(w, quick) {
+    const v = w.v, s = this.settings(v), N = quick ? 1 : Math.round(this.RUN / s.h), run = [{ B: this.begin(v), all: [] }]; for (let i = 1; i <= N; i++) { const q = run[i - 1]; run.push(this.step(q.B, q.all, s)); }
     const n = run[0].B.length - 1, bal = this.balance(v), end = run[N], top0 = v.h * (n - 0.5), tail = run.slice(Math.floor(N * 0.8)), crates = q => q.B.slice(1), deepest = q => q.all.reduce((d, c) => Math.max(d, c.depth), 0);
     const speed = Math.max(...tail.flatMap(q => crates(q).map(b => this.quick(b)))), deep = Math.max(...tail.map(deepest)), sunk = top0 - end.B[n].p[1], fell = crates(end).some((b, k) => Math.abs(b.q) > 0.35 || Math.abs(b.p[0] - run[0].B[k + 1].p[0]) > v.w / 2 || b.p[1] < v.h * (k + 0.5) - v.h / 2), odd = fell === bal.stands, still = !fell && speed < 0.05, sinks = !fell && deep > Math.max(0.02 * v.h, 1.5 * v.slop), mm = x => `${num(x, 2)} m`;
     const state = fell ? 'falls' : !still ? 'moves' : sinks ? 'sinks' : 'still', crate = n === 1 ? 'The crate' : 'The stack', rises = v.e * Math.sqrt(2 * this.G * v.drop) > s.calm;
@@ -3366,8 +3375,9 @@ const Cairn = {
   },
   quick(b) { return Math.hypot(...b.v) + Math.abs(b.o) * Math.max(b.w, b.h) / 2; },
   energy(B, g) { let move = 0, spin = 0, high = 0; for (const b of B) if (b.im && !b.boot) { move += b.m * (b.v[0] ** 2 + b.v[1] ** 2) / 2; spin += b.o * b.o / b.ii / 2; high += b.m * g * b.p[1]; } return { move, spin, high }; },
-  solve(w) {
-    const v = w.v, s = this.settings(v), h = s.h, N = Math.round(this.RUN / h), n = Math.round(v.n), go = Math.round(this.WAIT / h), run = [{ B: this.pile(v), all: [] }], bal = this.balance(run[0].B), spots = this.spots(run[0].B, s.roll), firm = spots.holds, kicks = v.does >= 0.5 && v.kick > 0; let hit = -1, off = -1, path = 0;
+  startOnly: true, // see kind-scene.js: quick works out only the start
+  solve(w, quick) {
+    const v = w.v, s = this.settings(v), h = s.h, N = quick ? 1 : Math.round(this.RUN / h), n = Math.round(v.n), go = Math.round(this.WAIT / h), run = [{ B: this.pile(v), all: [] }], bal = this.balance(run[0].B), spots = this.spots(run[0].B, s.roll), firm = spots.holds, kicks = v.does >= 0.5 && v.kick > 0; let hit = -1, off = -1, path = 0;
     for (let i = 1; i <= N; i++) {
       const z = run[i - 1], q = this.step(z.B, z.all, s); if (kicks && i === go) q.B.push(this.boot(v)); else if (q.B.length > n + 1) { const b = q.B[n + 1]; path += Math.hypot(...b.v) * h; if (hit < 0 && q.all.some(c => c.j === n + 1 && c.i > 0)) hit = i; if (path > this.BACK + this.PAST || i > go + 1 / h || b.v[0] <= 0) { q.B.pop(); off = i; } } run.push(q);
     }
@@ -3845,9 +3855,10 @@ const Rope = {
   /* what the held points hold up, from the pulls of the springs on them */
   grip(net, x, F) { const g = [0, 0]; net.S.forEach((z, j) => { const L = this.len(z, x) || 1e-12, s = (net.mass[z.a] ? 0 : 1) - (net.mass[z.b] ? 0 : 1); g[0] -= s * F[j] * (x[2 * z.b] - x[2 * z.a]) / L; g[1] -= s * F[j] * (x[2 * z.b + 1] - x[2 * z.a + 1]) / L; }); return g; },
   settings(v) { return { h: 1 / Math.round(v.rate), how: Math.round(v.how), passes: Math.round(v.passes), wind: v.wind }; },
-  solve(w) {
+  startOnly: true, // see kind-scene.js: quick works out only the start
+  solve(w, quick) {
     const v = w.v, bad = []; if (w.kind === 'rope' && Math.round(v.ends) === 2 && v.span > 1.5 * v.len) bad.push('The two held ends are too far apart for this rope. Bring them closer, or make the rope longer.'); if (bad.length) return { ok: false, bad, w };
-    const net = this.build(w), s = this.settings(v), work = s.how === 2 ? net.S.length * s.passes / s.h : 0, N = Math.round(Math.min(this.RUN, Math.max(1, 3e7 / (work || 1))) / s.h) /* a big net with many passes gets a shorter run, so that the page stays quick */, x0 = Float64Array.from(net.P.flat()), run = [[x0, new Float64Array(x0.length)]], size = w.kind === 'rope' ? v.len : w.kind === 'cloth' ? Math.max(v.wide, v.tall) : 2 * v.rad, r = { ok: true, bad: [], w, net, s, h: s.h, run, x0, size };
+    const net = this.build(w), s = this.settings(v), work = s.how === 2 ? net.S.length * s.passes / s.h : 0, N = quick ? 1 : Math.round(Math.min(this.RUN, Math.max(1, 3e7 / (work || 1))) / s.h) /* a big net with many passes gets a shorter run, so that the page stays quick */, x0 = Float64Array.from(net.P.flat()), run = [[x0, new Float64Array(x0.length)]], size = w.kind === 'rope' ? v.len : w.kind === 'cloth' ? Math.max(v.wide, v.tall) : 2 * v.rad, r = { ok: true, bad: [], w, net, s, h: s.h, run, x0, size };
     const M = v.m + v.mt, unit = M * this.G * size, start = this.energy(r, ...run[0]).sum; let blow = 0, gain = 0, blown = 0;
     for (let i = 1; i <= N; i++) {
       const [x, u] = run[i - 1], q = this.step(net, x, u, s); run.push(q); for (let j = 0; j < net.mass.length; j++) if (net.mass[j]) blown += net.air * (s.wind - u[2 * j]) * u[2 * j] * s.h;
@@ -4078,8 +4089,8 @@ const Soft = {
   /* Springs that act like a sheet with stiffness E t. In a net of squares the diagonals get half of the sides' k, and in a net of equal triangles every k is the same.
      A side on the outline has material on one side only, so it gets half. Both nets act as if ν = 1/3, and no choice of k can change that while every direction stays alike */
   like: (net, E) => (net.diag.length ? [3 / 8 * E, 3 / 4 * E, 3 / 8 * E] : [Math.sqrt(3) / 4 * E, Math.sqrt(3) / 2 * E, 0]),
-  solve(w) {
-    const v = w.v, hang = w.kind === 'hang', B = this.build(w), h = 1 / Math.round(v.rate), N = Math.round(v.secs / h), gap = B.length > 1 ? 0.75 * Math.max(v.w, v.h) + 0.1 : 0, X0 = B.length > 1 ? [-gap, gap] : [0], W = X0.map(x => ({ ...this.world(v, x), h, ...(hang ? { post: null } : {}) }));
+  solve(w, quick) { // quick: only the start, for while something is being dragged
+    const v = w.v, hang = w.kind === 'hang', B = this.build(w), h = 1 / Math.round(v.rate), N = quick ? 1 : Math.round(v.secs / h), gap = B.length > 1 ? 0.75 * Math.max(v.w, v.h) + 0.1 : 0, X0 = B.length > 1 ? [-gap, gap] : [0], W = X0.map(x => ({ ...this.world(v, x), h, ...(hang ? { post: null } : {}) }));
     const run = [B.map((b, i) => { const [x, u] = this.place(b, hang ? { ...v, tilt: 0, vx: 0, vy: 0, drop: 0 } : v, X0[i]); if (hang) for (let j = 1; j < x.length; j += 2) x[j] += 1.2 * v.h; return { x, u }; })]; let blow = 0; const big = 30 * Math.max(v.w, v.h, v.drop, 1) + 30 * Math.hypot(v.vx, v.vy);
     for (let i = 1; i <= N && !blow; i++) { const q = B.map((b, j) => { const [x, u] = this.step(b, run[i - 1][j].x, run[i - 1][j].u, W[j]); return { x, u }; }); for (const z of q) for (let j = 0; j < z.x.length; j++) if (!(Math.abs(z.x[j]) < big) || !(Math.abs(z.u[j]) < 400)) blow = i; if (!blow) run.push(q); }
     const tops = B.map(b => (b.kind === 'match' ? null : this.shake(b))), lim = Math.min(...tops.map(q => (q && q.w ? (Math.sqrt(q.d ** 2 + 4 * q.w ** 2) - q.d) / q.w ** 2 : Infinity))); // the longest steady step near rest, as in Ropes and Cloth
@@ -4112,7 +4123,7 @@ const Soft = {
   /* the parts of energy, in J: moving, height, and stored */
   energy(r, i, j) { const b = r.B[j], { x, u } = r.run[i][j]; let ke = 0, up = 0; b.mass.forEach((m, k) => { ke += m * (u[2 * k] ** 2 + u[2 * k + 1] ** 2) / 2; up += m * this.G * x[2 * k + 1]; }); return { ke, up, in: this.stored(b, x) }; },
   /* each scene's own solver */
-  for(scene) { return { solve: w => Soft.solve({ ...w, scene }), at: (r, t) => Soft.at(r, t) }; },
+  for(scene) { return { startOnly: true, solve: (w, quick) => Soft.solve({ ...w, scene }, quick), at: (r, t) => Soft.at(r, t) }; },
 };
 const SOFT_SHAPE = [['w', 'Blob: width', 0.1, 1, 'm'], ['h', 'Blob: height', 0.1, 1, 'm'], ['m', 'Blob: mass', 1, 200, 'kg']], SOFT_THROW = [['drop', 'Starts above the ground by', 0, 2, 'm'], ['tilt', 'Starts turned by', -180, 180, '°'], ['vx', 'Thrown to the right at', -5, 5, 'm/s'], ['vy', 'Thrown up at', -5, 5, 'm/s'], ['mu', 'Friction μ', 0, 2, ''], ['post', 'Post: radius', 0, 0.3, 'm'], ['px', 'Post: x', -1, 1, 'm']];
 const SOFT_RUN = [['shape', 'Shape', 0, 1, ''], ['rate', 'Steps each second', 30, 1920, ''], ['slow', 'Slow motion', 1, 10, ''], ['secs', 'Seconds', 1, 5, 's']], SOFT_K = ['k', 'Stiffness of each spring', 0, 1e6, 'N/m'], SOFT_C = ['c', 'Damping of each spring', 0, 200, 'N·s/m'];
@@ -4378,11 +4389,12 @@ const Joint = {
       if (stops && q >= hi) { q = hi; o = Math.min(0, o); } if (stops && q <= lo) { q = lo; o = Math.max(0, o); }
     } out.push(q); } return out;
   },
-  solve(w) {
+  startOnly: true, // see kind-scene.js: quick works out only the start
+  solve(w, quick) {
     const v = w.v, bad = []; if (w.kind === 'bridge' && v.len < 1.001 * v.span) bad.push('The bars are too short to reach across. Make the bridge longer, or bring its ends closer.');
     if (w.kind === 'one' && v.stops >= 0.5) { if (Math.abs(v.hi - v.lo) < 1) bad.push('The two stops are at the same angle. Move them apart.'); else if (v.ang < Math.min(v.lo, v.hi) || v.ang > Math.max(v.lo, v.hi)) bad.push('The bar starts past one of its stops. Change where it starts, or move the stop.'); }
     if (bad.length) return { ok: false, bad, w };
-    const net = this.build(w), s = this.settings(v), N = Math.round(this.RUN[w.kind] / s.h), run = [[net.x, net.u, null]], size = w.kind === 'doll' ? v.tall : v.len, bar = w.kind === 'doll' ? 0.2 * v.tall : Math.min(...net.B.filter(b => b.L).map(b => b.L)); let wide = 0, blow = 0;
+    const net = this.build(w), s = this.settings(v), N = quick ? 1 : Math.round(this.RUN[w.kind] / s.h), run = [[net.x, net.u, null]], size = w.kind === 'doll' ? v.tall : v.len, bar = w.kind === 'doll' ? 0.2 * v.tall : Math.min(...net.B.filter(b => b.L).map(b => b.L)); let wide = 0, blow = 0;
     for (let i = 1; i <= N && !blow; i++) { const q = this.step(net, ...run[i - 1], s); run.push(q); const g = this.worst(net, q[0]).gap; wide = Math.max(wide, g); if (!(g < 20 * size) || !q[1].every(isFinite)) blow = i; }
     const M = run.length - 1, r = { ok: true, bad: [], w, net, s, h: s.h, run, N: M, T: M * s.h, warp: 1, size, bar, wide, blow, E0: this.energy(net, net.x, net.u) }; r.end = this.worst(net, run[M][0]).gap; r.part = wide / bar; r.speed = Math.max(...net.B.map((_, i) => Math.hypot(run[M][1][3 * i], run[M][1][3 * i + 1])));
     r.state = blow ? 'apart' : r.part < 0.05 ? 'holds' : r.part < 0.5 ? 'gaps' : 'apart'; if (w.kind === 'one') { r.true = this.truth(v, s.h, M); r.off = Math.max(...run.map((q, i) => Math.abs(q[0][2] + Math.PI / 2 - r.true[i]))) * 180 / Math.PI; }

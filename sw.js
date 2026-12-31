@@ -30,7 +30,7 @@ const FILES={
  "./continuum-mechanics/icon-192.png": "37ee8007097e",
  "./continuum-mechanics/icon-512.png": "644f6e325d53",
  "./continuum-mechanics/apple-touch-icon.png": "8381e6b9d782",
- "./game-physics/": "2a6444c5bf6a",
+ "./game-physics/": "a710648127f6",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",
  "./game-physics/icon-512.png": "304a4f5f84e5",
