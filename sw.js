@@ -1,5 +1,5 @@
 /* ENG's offline helper: saves the front page, the category pages, Show Me How, and the apps, so one Home Screen icon opens
-   everything without a connection. Made by the site build (Manifest 1.25): never edit it by hand.
+   everything without a connection. Made by the site build (Manifest 1.26): never edit it by hand.
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
@@ -15,27 +15,27 @@ const FILES={
  "./physics-for-games/": "59a30736d260",
  "./mechanics/": "c402847e2b5d",
  "./install/": "2de9f70b276a",
- "./mechanics-lab/": "9744a0cfd4f8",
+ "./mechanics-lab/": "d1933ec8b94b",
  "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
  "./mechanics-lab/icon-192.png": "6470cb960786",
  "./mechanics-lab/icon-512.png": "9b8a546fb171",
  "./mechanics-lab/apple-touch-icon.png": "bbdc01c37841",
- "./mechanics-lab-engines/": "71e4dc37bc4d",
+ "./mechanics-lab-engines/": "e93a9ba7235b",
  "./mechanics-lab-engines/manifest.webmanifest": "635ceef53d54",
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./continuum-mechanics/": "be9e06483480",
+ "./continuum-mechanics/": "66c696314340",
  "./continuum-mechanics/manifest.webmanifest": "578a01da7cee",
  "./continuum-mechanics/icon-192.png": "37ee8007097e",
  "./continuum-mechanics/icon-512.png": "644f6e325d53",
  "./continuum-mechanics/apple-touch-icon.png": "8381e6b9d782",
- "./game-physics/": "d737b994e41e",
+ "./game-physics/": "7e47fcfc0a15",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",
  "./game-physics/icon-512.png": "304a4f5f84e5",
  "./game-physics/apple-touch-icon.png": "6da3fbc44a2b",
- "./formula-tables/": "f805860e6ef3",
+ "./formula-tables/": "89e4edd40a44",
  "./formula-tables/manifest.webmanifest": "35350a745c3c",
  "./formula-tables/icon-192.png": "10110844116f",
  "./formula-tables/icon-512.png": "6e13008dfdc3",
