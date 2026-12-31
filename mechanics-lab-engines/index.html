@@ -659,6 +659,7 @@ details.pk-words[open]>summary::after{content:"\2212"}
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
           <ul class="small">
+            <li><b>1.43</b> (31 Dec 2026): dragging keeps up better with your finger. Each move now works the scene out once, not two or three times. Every drag ends in the same place as before.</li>
             <li><b>1.42</b> (31 Dec 2026): new help in pictures, in How to Use It, under About.</li>
             <li><b>1.41</b> (30 Dec 2026): smoother on phones. Parts of the worksheet that are off the screen wait while a scene plays, and catch up when you scroll to them or stop. Round parts in 3D scenes draw faster, and look the same.</li>
             <li><b>1.40</b> (30 Dec 2026): Check My Device, under About: it times a few of the heaviest scenes on your own phone, tablet, or computer, and shows how well the app runs there. The result is text that you can copy and share. Nothing is sent or saved.</li>
@@ -1764,7 +1765,8 @@ function resetCur() {
   const S = App.cur;
   loadScenario(S.id, { params: { ...S.p }, geom: S.geom, imported: S.imported, keepStage: true, silent: true });
 }
-function solveCur() { const S = App.cur; if (S.def.solve) S.def.solve(S); }
+/* a drag may change several values, one at a time: while it does, App.moving holds the solving back, and afterChange solves once */
+function solveCur() { if (App.moving) return; const S = App.cur; if (S.def.solve) S.def.solve(S); }
 function afterChange(opts = {}) {
   solveCur();
   if (opts.reinit) { App.cur.def.init(App.cur, {}); resetHistory(); solveCur(); }
@@ -1911,7 +1913,7 @@ function setupPointer() {
   canvas.addEventListener('pointermove', e => {
     const S = App.cur; const { px, py } = localPt(e); const wx = View.wx(px), wy = View.wy(py);
     if (App.spin) { const q = App.spin, dx = px - q.px, dy = py - q.py; if (q.moved || hyp(dx, dy) > 5) { q.moved = true; q.px = px; q.py = py; S.def.spin(S, dx, dy); App.dirty = true; canvas.style.cursor = 'grabbing'; } return; }
-    if (App.drag) { App.drag.drag(wx, wy); afterChange({ reinit: !!App.drag.reinit }); return; }
+    if (App.drag) { App.moving = true; try { App.drag.drag(wx, wy); } finally { App.moving = false; } afterChange({ reinit: !!App.drag.reinit }); return; }
     let hov = null;
     if (App.tool === 'move') { const h = hitHandle(S, px, py); if (h) hov = { kind: 'handle', id: h.id, param: h.param }; }
     if (!hov && S.def.hoverPick) { const id = S.def.hoverPick(S, wx, wy, App.tool, px, py); if (id) hov = { kind: 'pick', id }; }
@@ -2170,7 +2172,7 @@ function renderLive() {
   liveTick++;
   if (!Seen.busy()) { Seen.late = false; renderLedger(); renderWork(); renderSpec(); return; }
   if ((!App.playing || liveTick % 2 === 0) && Seen.has($('#card-ledger'))) renderLedger();
-  if ((!App.playing || liveTick % 6 === 0) && Seen.has($('#card-eq'))) renderWork();
+  if ((!App.playing || liveTick % 6 === 0) && !App.cur.waits && Seen.has($('#card-eq'))) renderWork();
   Seen.late = true; // the problem spec, at least
 }
 function toast(msg, ms = 2600) {
@@ -9923,8 +9925,14 @@ function kindScene(o) {
     idle: moves ? S => (o.still && S.ok && o.still(S) ? 'Nothing moves here, so there is nothing to play. Change a value below.' : '') : S => !S.ok ? S.r.bad[0] : 'This scene is a picture to work with, so nothing plays. Drag a point, or change a value below.',
     pad: narrow => o.space ? { l: 10, r: 10, t: Space.mode === 'quad' ? (narrow ? 76 : 96) : narrow ? 66 : 72, b: narrow ? 104 : 80 } : { l: 34, r: 34, t: narrow ? 92 : 100, b: narrow ? 136 : 92 },
     init(S) { if (!St.w) St.w = St.load(); if (o.space) Space.loadOnce(); S.w = St.w; },
+    /* A solver with startOnly works out a whole run, which can take longer than a frame. On a device where it does, a drag works out only the start, which is all
+       that the picture shows, and letting go works out the rest. Until then the numbers in the worksheet wait (S.waits, in renderLive) */
+    _solveRun(S, w) {
+      if (S.waits = !!(o.solver.startOnly && App.drag && S._ms > 8)) { S.r = o.solver.solve(w, true); if (S.r.ok) Object.assign(S.r, { startOnly: true, say: 'Let go to see what happens', warn: false }); return; }
+      const t = performance.now(); S.r = o.solver.solve(w); S._ms = performance.now() - t;
+    },
     solve(S) {
-      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig) { S._sig = sig; S.r = o.solver.solve(w); S.t = 0; } } else S.r = o.solver.solve(w);
+      const w = S.w = St.w; if (moves) { const sig = JSON.stringify(w); if (S._sig !== sig || (S.r.startOnly && !App.drag)) { /* startOnly: a drag may leave out the slow part, until you let go */ S._sig = sig; this._solveRun(S, w); S.t = 0; } } else S.r = o.solver.solve(w);
       const r = S.r; S.ok = r.ok; if (moves) { S.now = r.ok ? o.solver.at(r, S.t || 0) : null; S.over = r.ok && (S.t || 0) >= r.T; S.warp = r.warp || 1; if (r.ok) S.def.histDt = Math.min(Math.max(1 / 30, r.T / 600), r.T / 240); /* a smooth graph, for a run of any length */ }
        const guess = r.ok && App.stage === 0 && o.guess && o.guess[w.kind]; /* a scene that asks for a guess holds its answer until the next step */
       S.banner = guess ? { text: guess, kind: 'ok' } : r.ok ? { text: r.say, kind: r.warn ? 'warn' : 'ok' } : { text: r.bad[0], kind: 'warn' };
