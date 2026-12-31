@@ -1,41 +1,41 @@
 /* ENG's offline helper: saves the front page, the category pages, Show Me How, and the apps, so one Home Screen icon opens
-   everything without a connection. Made by the site build (Manifest 1.27.1): never edit it by hand.
+   everything without a connection. Made by the site build (Manifest 1.28): never edit it by hand.
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
 const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "d0b1a10cafc1",
+ "./": "adbe622d02a1",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
- "./formulas/": "1960ab0c74a2",
- "./physics-for-games/": "59a30736d260",
- "./mechanics/": "f4b074a43754",
+ "./formulas/": "715360547227",
+ "./physics-for-games/": "4cd7d205d140",
+ "./mechanics/": "a96e1d424f7e",
  "./install/": "2de9f70b276a",
- "./mechanics-lab/": "29f9b5ec74b8",
+ "./mechanics-lab/": "d28d88a1dd75",
  "./mechanics-lab/manifest.webmanifest": "a3cb01f966cc",
  "./mechanics-lab/icon-192.png": "6470cb960786",
  "./mechanics-lab/icon-512.png": "9b8a546fb171",
  "./mechanics-lab/apple-touch-icon.png": "bbdc01c37841",
- "./mechanics-lab-engines/": "df29c36d8a2a",
+ "./mechanics-lab-engines/": "d82ed765e862",
  "./mechanics-lab-engines/manifest.webmanifest": "635ceef53d54",
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./continuum-mechanics/": "21f50284872f",
+ "./continuum-mechanics/": "3b05f5076284",
  "./continuum-mechanics/manifest.webmanifest": "fe6fb7578da3",
  "./continuum-mechanics/icon-192.png": "37ee8007097e",
  "./continuum-mechanics/icon-512.png": "644f6e325d53",
  "./continuum-mechanics/apple-touch-icon.png": "8381e6b9d782",
- "./game-physics/": "50573990c7c9",
+ "./game-physics/": "376f7272c171",
  "./game-physics/manifest.webmanifest": "906a0f7b3ddc",
  "./game-physics/icon-192.png": "5ed0e701796e",
  "./game-physics/icon-512.png": "304a4f5f84e5",
  "./game-physics/apple-touch-icon.png": "6da3fbc44a2b",
- "./formula-tables/": "ee047d30f395",
+ "./formula-tables/": "643e16689fb5",
  "./formula-tables/manifest.webmanifest": "35350a745c3c",
  "./formula-tables/icon-192.png": "10110844116f",
  "./formula-tables/icon-512.png": "6e13008dfdc3",
