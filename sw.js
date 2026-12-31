@@ -25,7 +25,7 @@ const FILES={
  "./mechanics-lab-engines/icon-192.png": "7662359fc4a6",
  "./mechanics-lab-engines/icon-512.png": "b5c71a54ba9d",
  "./mechanics-lab-engines/apple-touch-icon.png": "c425dfccb6e6",
- "./continuum-mechanics/": "b356887f051f",
+ "./continuum-mechanics/": "c2d500f72eb8",
  "./continuum-mechanics/manifest.webmanifest": "578a01da7cee",
  "./continuum-mechanics/icon-192.png": "37ee8007097e",
  "./continuum-mechanics/icon-512.png": "644f6e325d53",

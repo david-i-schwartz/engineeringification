@@ -568,6 +568,9 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const hyp = Math.hypot;
+/* Text or markup that is written many times a second, but seldom changes. Writing it again, even the same, makes the browser lay the page out again. */
+const putText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const putHTML = (el, s) => { if (el._html !== s) { el.innerHTML = s; el._html = s; } };
 
 function numPlain(x, sig = 3) {
   if (x === null || x === undefined || Number.isNaN(x)) return '—';
@@ -1163,6 +1166,7 @@ function frame(ts) {
   }
   if (App.hl && performance.now() > App.hlUntil) { App.hl = null; App.dirty = true; }
   if (App.dirty) { draw(); App.dirty = false; }
+  if (Seen.late && !Seen.busy()) App.panelDirty = true;
   if (App.panelDirty) { renderLive(); App.panelDirty = false; }
   requestAnimationFrame(frame);
 }
@@ -1240,12 +1244,12 @@ function draw() {
     }
   }
   drawScaleBar();
-  $('#clock').textContent = `t = ${S.t.toFixed(3)} s${!S.warp || S.warp === 1 ? '' : S.warp < 1 ? `  (slow ×${+(1 / S.warp).toPrecision(2)})` : `  (fast ×${+S.warp.toPrecision(2)})`}`;
   message(); /* the scene may have changed it while drawing */
   const v = canvas.getBoundingClientRect();
   for (const e of [...tl.children, $('#tools'), ...(below || hb.hidden ? [] : [hb])]) { const r = e.getBoundingClientRect(); if (r.width) taken.push([r.left - v.left, r.top - v.top, r.width, r.height]); }
   D.labels(taken);
-  $('#btn-play').textContent = App.playing ? 'Pause' : 'Play';
+  /* last, and only if it changed: a new text makes the browser lay the page out again at the next measurement */
+  putText($('#clock'), `t = ${S.t.toFixed(3)} s${!S.warp || S.warp === 1 ? '' : S.warp < 1 ? `  (slow ×${+(1 / S.warp).toPrecision(2)})` : `  (fast ×${+S.warp.toPrecision(2)})`}`); putText($('#btn-play'), App.playing ? 'Pause' : 'Play');
 }
 
 /* ===== Pointer interaction ===== */
@@ -1416,7 +1420,7 @@ function renderLedger() {
   const S = App.cur, d = S.def;
   const L = d.ledger ? d.ledger(S) : null;
   const lc = $('#ledger');
-  $('#ledger-title').textContent = L ? L.title : 'Ledger';
+  putText($('#ledger-title'), L ? L.title : 'Ledger');
   lc.hidden = !L;
   $('#card-ledger').hidden = !L && !d.inset && !(d.series && App.history.length > 1);
   if (L) drawBars(lc, L);
@@ -1492,7 +1496,7 @@ function drawHistory() {
     c.stroke(); c.setLineDash([]);
     if (H.length) { const r = H[H.length - 1]; c.fillStyle = ser[k].color; c.beginPath(); c.arc(X(r.t), Y(r.v[k]), 2.8, 0, Math.PI * 2); c.fill(); }
   }
-  $('#history-legend').innerHTML = ser.filter(s => s.axis !== 2).map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}${s.unit ? ' (' + esc(Units.name(s.unit)) + ')' : ''}</span>`).join('');
+  putHTML($('#history-legend'), ser.filter(s => s.axis !== 2).map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}${s.unit ? ' (' + esc(Units.name(s.unit)) + ')' : ''}</span>`).join(''));
 }
 function renderSpec() { Units.plain(() => {
   const S = App.cur, d = S.def;
@@ -1515,12 +1519,24 @@ function renderAll() { Nav.label();
   if (typeof renderTutorChips === 'function') renderTutorChips();
   App.dirty = true;
 }
+/* While a scene plays or a point is dragged, the parts of the worksheet that are off the screen wait. On a phone that is most of them,
+   and drawing them cost more than the picture did. A part catches up when it scrolls into view, and everything does when the scene stops. */
+const Seen = {
+  on: new Map(), late: false,
+  start() {
+    const eye = new IntersectionObserver(all => { for (const e of all) { this.on.set(e.target, e.isIntersecting); if (e.isIntersecting && this.late) App.panelDirty = true; } }, { rootMargin: '150px' });
+    for (const el of [$('#card-eq'), $('#card-ledger')]) eye.observe(el);
+  },
+  has(el) { if (el.hidden || this.on.get(el) !== false) return true; this.late = true; return false; }, // a hidden card is never on the screen, but may have to appear
+  busy() { return App.playing || !!App.drag || Device.running; },
+};
 let liveTick = 0;
 function renderLive() {
   liveTick++;
-  renderLedger();
-  if (!App.playing || liveTick % 6 === 0) renderWork();
-  if (!App.playing) renderSpec();
+  if (!Seen.busy()) { Seen.late = false; renderLedger(); renderWork(); renderSpec(); return; }
+  if ((!App.playing || liveTick % 2 === 0) && Seen.has($('#card-ledger'))) renderLedger();
+  if ((!App.playing || liveTick % 6 === 0) && Seen.has($('#card-eq'))) renderWork();
+  Seen.late = true; // the problem spec, at least
 }
 function toast(msg, ms = 2600) {
   const t = $('#toast'); t.textContent = Units.toast(msg); t.hidden = false;
@@ -2449,18 +2465,23 @@ const Plane = {
   side(P, at, order) { const f = P.map(() => [0, 0]), g = Math.sqrt(0.6); for (const [z, w] of [[-g, 5 / 9], [0, 8 / 9], [g, 5 / 9]]) { const N = order === 1 ? [(1 - z) / 2, (1 + z) / 2] : [z * (z - 1) / 2, z * (z + 1) / 2, 1 - z * z], S = order === 1 ? [-0.5, 0.5] : [z - 0.5, z + 0.5, -2 * z], x = N.reduce((s, q, i) => s + q * P[i][0], 0), y = N.reduce((s, q, i) => s + q * P[i][1], 0), a = S.reduce((s, q, i) => s + q * P[i][0], 0), b = S.reduce((s, q, i) => s + q * P[i][1], 0), l = Math.hypot(a, b), T = at(x, y, b / l, -a / l); N.forEach((q, i) => { f[i][0] += w * q * T[0] * l; f[i][1] += w * q * T[1] * l; }); } return f; },
   /* the sum of A[p + k] A[q + k] for k from a to b, four at a time */
   dot(A, p, q, a, b) { let s = 0, t = 0, u = 0, v = 0, k = a; for (; k + 3 < b; k += 4) { s += A[p + k] * A[q + k]; t += A[p + k + 1] * A[q + k + 1]; u += A[p + k + 2] * A[q + k + 2]; v += A[p + k + 3] * A[q + k + 3]; } for (; k < b; k++) s += A[p + k] * A[q + k]; return s + t + u + v; },
+  /* row i of L */
+  row(A, from, w, i) { const i0 = from[i], ri = i * (w + 1) + w - i; for (let j = i0; j <= i; j++) { const rj = j * (w + 1) + w - j; const s = A[ri + j] - this.dot(A, ri, rj, Math.max(i0, from[j]), j); A[ri + j] = i === j ? Math.sqrt(s) : s / A[rj + j]; } },
   /* M: { P: points, T: triangles of six, sides: [{ s: [from, to, middle], at }], hold: [[point, 0 for x or 1 for y]] }. The points come in an order that keeps neighbors close */
-  solve(M, E, nu, order) {
+  solve(M, E, nu, order) { return this.finish(this.work(M, E, nu, order)); },
+  /* long work is written as a function*, which stops at each yield. The small graph does a little at a time, so that a slow phone never waits long. finish does it all at once */
+  finish(g) { let s; do s = g.next(); while (!s.done); return s.value; },
+  *work(M, E, nu, order) {
     const D = this.stiff(E, nu), used = new Int32Array(M.P.length).fill(-1), m = order === 1 ? 3 : 6; for (const t of M.T) for (let i = 0; i < m; i++) used[t[i]] = 0; let c = 0; for (let i = 0; i < used.length; i++) if (used[i] === 0) used[i] = c++;
     const n = 2 * c; let w = 0; for (const t of M.T) { let lo = 1e9, hi = 0; for (let i = 0; i < m; i++) { lo = Math.min(lo, used[t[i]]); hi = Math.max(hi, used[t[i]]); } w = Math.max(w, 2 * (hi - lo) + 1); }
     const A = new Float64Array(n * (w + 1)), f = new Float64Array(n), at = (i, j) => i * (w + 1) + (j - i + w); let small = Infinity; // row i keeps columns i - w to i
     for (const t of M.T) { const e = this.piece(t.slice(0, m).map(i => M.P[i]), D, order); small = Math.min(small, e.small); for (let i = 0; i < 2 * m; i++) for (let j = 0; j < 2 * m; j++) { const a = 2 * used[t[i >> 1]] + (i & 1), b = 2 * used[t[j >> 1]] + (j & 1); if (b <= a) A[at(a, b)] += e.K[i * 2 * m + j]; } }
-    for (const q of M.sides) { const s = order === 1 ? q.s.slice(0, 2) : q.s; this.side(s.map(i => M.P[i]), q.at, order).forEach(([x, y], i) => { f[2 * used[s[i]]] += x; f[2 * used[s[i]] + 1] += y; }); }
+    yield; for (const q of M.sides) { const s = order === 1 ? q.s.slice(0, 2) : q.s; this.side(s.map(i => M.P[i]), q.at, order).forEach(([x, y], i) => { f[2 * used[s[i]]] += x; f[2 * used[s[i]] + 1] += y; }); }
     const load = [0, 0]; for (let i = 0; i < n; i++) load[i & 1] += f[i];
     for (const [i, d] of M.hold) { if (used[i] < 0) continue; const k = 2 * used[i] + d; for (let j = Math.max(0, k - w); j < k; j++) A[at(k, j)] = 0; for (let j = k + 1; j <= Math.min(n - 1, k + w); j++) A[at(j, k)] = 0; A[at(k, k)] = 1; f[k] = 0; }
     /* Cholesky in a band: A = L Lᵀ, then down, then back up. from[i] is where row i starts to be anything but 0, and L starts there too */
     const from = new Int32Array(n); for (let i = 0; i < n; i++) { let j = Math.max(0, i - w); while (j < i && A[at(i, j)] === 0) j++; from[i] = j; }
-    for (let i = 0; i < n; i++) { const i0 = from[i], ri = i * (w + 1) + w - i; for (let j = i0; j <= i; j++) { const rj = j * (w + 1) + w - j; const s = A[ri + j] - this.dot(A, ri, rj, Math.max(i0, from[j]), j); A[ri + j] = i === j ? Math.sqrt(s) : s / A[rj + j]; } }
+    for (let i = 0; i < n; i++) { this.row(A, from, w, i); if (i % 32 === 31) yield; }
     for (let i = 0; i < n; i++) { let s = f[i]; for (let j = from[i]; j < i; j++) s -= A[at(i, j)] * f[j]; f[i] = s / A[at(i, i)]; }
     for (let i = n - 1; i >= 0; i--) { let s = f[i]; for (let j = i + 1; j <= Math.min(n - 1, i + w); j++) s -= A[at(j, i)] * f[j]; f[i] = s / A[at(i, i)]; }
     const U = M.P.map((_, i) => (used[i] < 0 ? null : [f[2 * used[i]], f[2 * used[i] + 1]])); return { U, unknowns: n, small, load, D, order };
@@ -2498,14 +2519,14 @@ const platePaint = (c, M, R, flip, top) => { // each triangle, cut into 4 when i
 const plateTint = z => alpha(z < 0 ? C.react : C.load, 0.03 + 0.85 * clamp(Math.abs(z), 0, 1) ** 1.3);
 const plateKey = top => keyBar(plateTint, `largest pull, 0 to ${sig(top)} MPa`);
 const plateChart = (S, c, w, h, exact) => { const r = S.r, T = r.curve.flat(), n = T.map(q => q[0]), k = T.map(q => q[1]), lo = Math.min(...k, exact || 99), hi = Math.max(...k, exact || 0), m = 0.12 * (hi - lo) || 0.1, a = 0.85 * Math.min(...n), b = 1.15 * Math.max(...n); chart(c, w, h, { title: 'How the answer settles', x: { lo: a, hi: b, log: true, name: 'triangles in the part that is solved', at: r.curve[1].map(q => q[0]), names: String }, y: { lo: lo - m, hi: hi + m, sign: ' ×' }, lines: [{ pts: r.curve[1], color: C.react, name: '6-point triangles', dots: true, at: r.order === 2 ? [r.M.T.length, r.K] : null }, { pts: r.curve[0], color: C.load, name: '3-point triangles', dash: [6, 4], dots: true, at: r.order === 1 ? [r.M.T.length, r.K] : null }, ...(exact ? [{ pts: [[a, exact], [b, exact]], color: C.good, name: 'exact' }] : [])] }); };
-/* The mesh on show is solved at once. The small graph needs eight solves, so they come one at a time afterward, and the page never waits long. While a ring is being dragged, the graph waits too */
+/* The mesh on show is solved at once. The small graph needs eight solves, so they come afterward, a few milliseconds at a time, and the page never waits long. While a ring is being dragged, the graph waits too */
 const plateSolver = own => {
-  const known = new Map(), order = [[2, 4], [2, 1], [2, 2], [2, 3], [1, 1], [1, 2], [1, 3], [1, 4]]; let job = null, soon = 0;
+  const known = new Map(), order = [[2, 4], [2, 1], [2, 2], [2, 3], [1, 1], [1, 2], [1, 3], [1, 4]]; let job = null, soon = 0, last = {};
   const name = w => JSON.stringify([w.kind, { ...w.v, order: 0, fine: 0 }]), next = () => {
-    soon = 0; if (!job || !App.cur || App.cur.def.solver !== solver) { job = null; return; } if (App.drag) { wait(); return; } const [o, f] = order[job.i]; job.curve[o - 1][f - 1] = own.dot(job.w, o, f); if (++job.i < order.length) { wait(); return; }
+    soon = 0; if (!job || !App.cur || App.cur.def.solver !== solver) { job = null; return; } if (App.drag) { wait(40); return; } const [o, f] = order[job.i], until = performance.now() + 8; job.now ||= own.dot(job.w, o, f); let s; do s = job.now.next(); while (!s.done && performance.now() < until); if (!s.done) { wait(4); return; } job.now = null; job.curve[o - 1][f - 1] = s.value; if (++job.i < order.length) { wait(4); return; }
     known.set(job.name, job.curve); if (known.size > 40) known.delete(known.keys().next().value); job = null; const S = App.cur; S.def.solve(S); App.dirty = true; renderAll();
-  }, wait = () => { soon ||= setTimeout(next, 40); };
-  const solver = { solve(w) { const key = name(w), curve = known.get(key), r = own.solve(w, true, curve); if (!r.ok) job = null; else if (!curve) { if (!job || job.name !== key) job = { name: key, w: JSON.parse(JSON.stringify(w)), i: 0, curve: [[], []] }; wait(); } return r; } }; return solver;
+  }, wait = ms => { soon ||= setTimeout(next, ms); };
+  const solver = { solve(w) { const key = name(w), full = JSON.stringify([w.kind, w.v]), curve = known.get(key), r = own.solve(w, true, curve, curve && last.full === full ? last.r : null); last = r.ok ? { full, r } : {}; if (!r.ok) job = null; else if (!curve) { if (!job || job.name !== key) job = { name: key, w: JSON.parse(JSON.stringify(w)), i: 0, curve: [[], []] }; wait(40); } return r; } }; return solver;
 };
 const plateWait = (c, w, h) => { c.font = FONT.ui(12.5, 700); c.fillStyle = C['ink-2']; c.textAlign = 'center'; c.fillText('Solving the finer meshes, to compare…', w / 2, h / 2); c.textAlign = 'left'; };
 const PLATE_PICKS = { order: ['Kind of Triangle', [[1, 'Simple, 3 points'], [2, 'Better, 6 points']]], fine: ['Mesh', [[1, 'Rough'], [2, 'Medium'], [3, 'Fine'], [4, 'Finest']]] };
@@ -2523,16 +2544,17 @@ const Hole = {
     const place = (i, j) => { const A = on(ang(i)), B = out(i), D = Math.hypot(B[0] - A[0], B[1] - A[1]), first = a * Math.PI / 2 / na; let k = 1; if (first * nj < D) { let lo = 1, hi = 4; for (let c = 0; c < 50; c++) { k = (lo + hi) / 2; if (first * (k ** nj - 1) / (k - 1) < D) lo = k; else hi = k; } } const t = k > 1.0001 ? (k ** j - 1) / (k ** nj - 1) : j / nj, p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; if (i === 0) p[0] = 0; if (i === ni) p[1] = 0; return p; };
     const M = Plane.grid(ni, nj, place, i => on((ang(i) + ang(i + 1)) / 2)); M.n1 = n1; M.sides = []; M.hold = []; for (let j = 0; j <= 2 * nj; j++) { M.hold.push([M.id(0, j), 0], [M.id(2 * ni, j), 1]); } M.edge = i => [M.id(2 * i, 2 * nj), M.id(2 * i + 2, 2 * nj), M.id(2 * i + 1, 2 * nj)]; return M;
   },
-  run(v, order, fine, endless) {
+  run(v, order, fine, endless) { return Plane.finish(this.running(v, order, fine, endless)); },
+  *running(v, order, fine, endless) {
     const a = v.d / 2, H = v.w / 2, L = endless ? 1.5 * H : 3 * H, M = this.mesh(a, H, L, fine), S = v.S; for (let i = 0; i < M.ni; i++) if (endless) M.sides.push({ s: M.edge(i), at: (x, y) => { const q = this.endless(S, a, x, y); return i < M.n1 ? [q[2], q[1]] : [q[0], q[2]]; } }); else if (i >= M.n1) M.sides.push({ s: M.edge(i), at: () => [S, 0] });
-    const R = Plane.solve(M, this.E, this.NU, order), C = Plane.corners(M, R), top = C[M.id(0, 0)]; return { M, R, C, top: top.s[0], gap: Math.max(...Array.from({ length: M.ni + 1 }, (_, i) => C[M.id(2 * i, 0)].gap)), a, H, L };
+    const R = yield* Plane.work(M, this.E, this.NU, order), C = Plane.corners(M, R), top = C[M.id(0, 0)]; return { M, R, C, top: top.s[0], gap: Math.max(...Array.from({ length: M.ni + 1 }, (_, i) => C[M.id(2 * i, 0)].gap)), a, H, L };
   },
   /* one dot of the small graph: how many triangles, how far off, and K */
-  dot(w, o, f) { const v = w.v, q = this.run(v, o, f, w.kind === 'endless'), hand = w.kind === 'endless' ? 3 : this.heywood(v.d / v.w) / (1 - v.d / v.w); return [q.M.T.length, Math.abs(q.top / v.S / hand - 1), q.top / v.S]; },
-  /* quick: only the mesh on show, for while something is being dragged. curve: the small graph, when it is known already */
-  solve(w, quick, curve) {
+  *dot(w, o, f) { const v = w.v, q = yield* this.running(v, o, f, w.kind === 'endless'), hand = w.kind === 'endless' ? 3 : this.heywood(v.d / v.w) / (1 - v.d / v.w); return [q.M.T.length, Math.abs(q.top / v.S / hand - 1), q.top / v.S]; },
+  /* quick: only the mesh on show, for while something is being dragged. curve: the small graph, when it is known already. was: the last answer, when only the graph is new */
+  solve(w, quick, curve, was) {
     const v = w.v, order = Math.round(v.order), fine = Math.round(v.fine), endless = w.kind === 'endless'; if (v.d > 0.8 * v.w) return { ok: false, bad: ['The hole takes up nearly the whole plate. Make it 80% of the width or less.'] };
-    const r = { ok: true, v, order, fine, endless, ...this.run(v, order, fine, endless) }, z = v.d / v.w; r.K = r.top / v.S; r.net = endless ? null : v.S / (1 - z); r.Kn = endless ? null : r.top / r.net; r.hand = endless ? 3 : this.heywood(z) / (1 - z); r.err = r.K / r.hand - 1; r.F = v.S * v.w * v.t; r.z = z;
+    const r = { ok: true, v, order, fine, endless, ...(was || this.run(v, order, fine, endless)) }, z = v.d / v.w; r.K = r.top / v.S; r.net = endless ? null : v.S / (1 - z); r.Kn = endless ? null : r.top / r.net; r.hand = endless ? 3 : this.heywood(z) / (1 - z); r.err = r.K / r.hand - 1; r.F = v.S * v.w * v.t; r.z = z;
     r.low = 0; if (curve || !quick) { r.curve = curve || [1, 2].map(o => [1, 2, 3, 4].map(f => { const q = o === order && f === fine ? r : this.run(v, o, f, endless); return [q.M.T.length, Math.abs(q.top / v.S / r.hand - 1), q.top / v.S]; })); r.best = r.curve[1][3][2]; r.low = r.K / r.best - 1; } r.warn = Math.abs(r.low) > 0.05;
     r.say = `The stress at the edge of the hole is ${num(r.top, 4)} MPa, which is ${num(r.K, 3, '1')} times the pull${r.warn ? `. A finer mesh gives ${num(r.best, 3, '1')} times` : ''}`; return r;
   },
@@ -2588,11 +2610,12 @@ const Mesher = {
   /* points along a path from a to b, spaced by size. path(t) gives the place at t from 0 to 1. The last one is left out */
   along(path, size, len) { const m = 200, s = [0]; for (let i = 0; i < m; i++) { const p = path((i + 0.5) / m); s.push(s[i] + len / m / size(...p)); } const k = Math.max(1, Math.round(s[m])), out = []; let j = 0; for (let i = 0; i < k; i++) { const q = s[m] * i / k; while (j < m && s[j + 1] <= q) j++; out.push(path((j + (q - s[j]) / (s[j + 1] - s[j])) / m)); } return out; },
   /* rim: { path, len, curved }[], in order around the shape. inside(x, y): how far inside, about, and below zero outside. box: [x0, y0, x1, y1] */
-  make(rim, inside, size, box, small) {
+  make(...a) { return Plane.finish(this.making(...a)); },
+  *making(rim, inside, size, box, small) {
     const P = [], bend = []; for (const q of rim) for (const p of this.along(q.path, size, q.len)) { P.push(p); bend.push(q.curved || null); } const edge = P.length, near = (x, y, r) => { for (let i = 0; i < P.length; i++) { const a = P[i][0] - x, b = P[i][1] - y; if (a * a + b * b < r * r) return true; } return false; }, G = 1.3, wide = Math.max(box[2] - box[0], box[3] - box[1]);
     for (let h = small; h < wide; h *= G) { const lo = h / Math.sqrt(G), hi = h * Math.sqrt(G), dy = h * Math.sqrt(3) / 2; let any = false; for (let j = 0, y = box[1] + dy / 2; y < box[3]; y += dy, j++) for (let x = box[0] + (j % 2 ? h : h / 2); x < box[2]; x += h) { const s = size(x, y); if (s >= hi) { x += Math.max(0, Math.floor((s - hi) / 0.5 / h) - 1) * h; any = true; continue; } if (s < lo) continue; if (inside(x, y) > 0.55 * s && !near(x, y, 0.72 * s)) P.push([x, y]); } if (!any && h > 4 * small) break; }
     let T; const cut = () => this.join(P).filter(t => { const [a, b, c] = t.map(i => P[i]); return inside((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3) > 0 && Math.abs(Cut.turn(a, b, c)) > 1e-9 * small * small; }).map(([a, b, c]) => (Cut.turn(P[a], P[b], P[c]) > 0 ? [a, b, c] : [a, c, b]));
-    for (let k = 0; k < 5; k++) { T = cut(); if (k === 4) break; const S = P.map(() => [0, 0, 0]); for (const t of T) for (let i = 0; i < 3; i++) for (const o of [t[(i + 1) % 3], t[(i + 2) % 3]]) { S[t[i]][0] += P[o][0]; S[t[i]][1] += P[o][1]; S[t[i]][2]++; } for (let i = edge; i < P.length; i++) if (S[i][2]) { const p = [S[i][0] / S[i][2], S[i][1] / S[i][2]]; if (inside(...p) > 0) P[i] = p; } }
+    for (let k = 0; k < 5; k++) { yield; T = cut(); if (k === 4) break; const S = P.map(() => [0, 0, 0]); for (const t of T) for (let i = 0; i < 3; i++) for (const o of [t[(i + 1) % 3], t[(i + 2) % 3]]) { S[t[i]][0] += P[o][0]; S[t[i]][1] += P[o][1]; S[t[i]][2]++; } for (let i = edge; i < P.length; i++) if (S[i][2]) { const p = [S[i][0] / S[i][2], S[i][1] / S[i][2]]; if (inside(...p) > 0) P[i] = p; } }
     return { P, T, edge, bend };
   },
   /* adds the middle of every side. middle(a, b) gives the true middle of a rim side that is curved, or nothing. Then it renumbers the points, so that neighbors have close numbers */
@@ -2606,24 +2629,27 @@ const Mesher = {
    A flat bar that gets narrower, with a round fillet in each corner, pulled or bent. The top half is enough: the bottom half matches it when pulled, and is its opposite when bent. mm, N, MPa. */
 const Step = {
   FINE: { 1: 4, 2: 8, 3: 14, 4: 24 }, LOADS: { 0: 'Pulled', 1: 'Bent' }, // how many triangles go around the fillet
-  mesh(D, d, r, fine) {
+  mesh(D, d, r, fine) { return Plane.finish(this.meshing(D, d, r, fine)); },
+  *meshing(D, d, r, fine) {
     const Y = D / 2, y = d / 2, wide = 1.5 * D, thin = r + 2 * d, h = r * Math.PI / 2 / this.FINE[fine], up = Y - y - r, O = [r, y + r], big = d / (3 + 1.5 * fine), size = (a, b) => { const A = Math.min(r, a) - O[0], B = Math.min(O[1], b) - O[1], in4 = a <= r && b <= O[1], q = in4 ? Math.abs(Math.hypot(A, B) - r) : Math.min(Math.hypot(a - r, b - y), Math.hypot(a, b - O[1])); return Math.min(big, h + 0.25 * q); };
     const line = (a, b) => ({ path: t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], len: Math.hypot(b[0] - a[0], b[1] - a[1]) }), arc = t => { const q = Math.PI + Math.PI / 2 * t; return [O[0] + r * Math.cos(q), O[1] + r * Math.sin(q)]; };
     const rim = [line([-wide, 0], [-wide, Y]), line([-wide, Y], [0, Y]), ...(up > 1e-6 * d ? [line([0, Y], [0, O[1]])] : []), { path: arc, len: r * Math.PI / 2, curved: true }, line([r, y], [thin, y]), line([thin, y], [thin, 0]), line([thin, 0], [-wide, 0])];
     const inside = (a, b) => { const e = Math.min(a + wide, thin - a, b); if (a <= 0) return Math.min(e, Y - b); if (a >= r) return Math.min(e, y - b); return Math.min(e, Math.max(b <= y ? y - b : -1e9, b < O[1] ? Math.hypot(a - O[0], b - O[1]) - r : -1e9)); };
-    const M0 = Mesher.make(rim, inside, size, [-wide, 0, thin, Y], h), M = Mesher.six(M0, (a, b) => { const on = i => Math.abs(Math.hypot(M0.P[i][0] - O[0], M0.P[i][1] - O[1]) - r) < 1e-7 * r && M0.P[i][0] <= r + 1e-9 && M0.P[i][1] <= O[1] + 1e-9; if (!on(a) || !on(b)) return null; const x = (M0.P[a][0] + M0.P[b][0]) / 2 - O[0], z = (M0.P[a][1] + M0.P[b][1]) / 2 - O[1], l = Math.hypot(x, z); return [O[0] + r * x / l, O[1] + r * z / l]; });
+    const M0 = yield* Mesher.making(rim, inside, size, [-wide, 0, thin, Y], h), M = Mesher.six(M0, (a, b) => { const on = i => Math.abs(Math.hypot(M0.P[i][0] - O[0], M0.P[i][1] - O[1]) - r) < 1e-7 * r && M0.P[i][0] <= r + 1e-9 && M0.P[i][1] <= O[1] + 1e-9; if (!on(a) || !on(b)) return null; const x = (M0.P[a][0] + M0.P[b][0]) / 2 - O[0], z = (M0.P[a][1] + M0.P[b][1]) / 2 - O[1], l = Math.hypot(x, z); return [O[0] + r * x / l, O[1] + r * z / l]; });
     const tiny = 1e-7 * d; M.wide = wide; M.thin = thin; M.ends = M.rim.filter(q => q.s.every(i => M.P[i][0] > thin - tiny)); M.left = M.P.flatMap((p, i) => (p[0] < -wide + tiny ? [i] : [])); M.axis = M.P.flatMap((p, i) => (p[1] < tiny ? [i] : [])); M.edge = M.P.flatMap((p, i) => (p[1] > y - tiny && p[0] > -tiny && p[0] < r + 0.6 * d && Math.abs(inside(...p)) < 1e-6 * d ? [i] : [])); return M;
   },
-  run(v, order, fine, load, M = this.mesh(v.D, v.d, v.r, fine)) {
+  run(v, order, fine, load, M) { return Plane.finish(this.running(v, order, fine, load, M)); },
+  *running(v, order, fine, load, M) {
+    M ||= yield* this.meshing(v.D, v.d, v.r, fine); yield;
     const y = v.d / 2, S = v.S; M = { ...M, sides: M.ends.map(q => ({ s: q.s, at: (a, b) => [load ? S * b / y : S, 0] })), hold: [...M.left.map(i => [i, 0]), ...M.axis.map(i => [i, load ? 0 : 1])] }; if (load) M.hold.push([M.left.find(i => M.P[i][1] < 1e-7 * v.d), 1]);
-    const R = Plane.solve(M, Hole.E, Hole.NU, order), C = Plane.corners(M, R); let top = -Infinity, at = 0, gap = 0; for (const i of M.edge) { const q = C[i]; if (!q) continue; const z = Plane.most(q.s); if (z > top) { top = z; at = i; gap = q.gap; } } return { M, R, C, top, at, gap };
+    const R = yield* Plane.work(M, Hole.E, Hole.NU, order), C = Plane.corners(M, R); let top = -Infinity, at = 0, gap = 0; for (const i of M.edge) { const q = C[i]; if (!q) continue; const z = Plane.most(q.s); if (z > top) { top = z; at = i; gap = q.gap; } } return { M, R, C, top, at, gap };
   },
   /* one dot of the small graph: how many triangles, and K */
-  dot(w, o, f) { const q = this.run(w.v, o, f, w.kind === 'bend' ? 1 : 0); return [q.M.T.length, q.top / w.v.S]; },
-  /* quick: only the mesh on show, for while something is being dragged. curve: the small graph, when it is known already */
-  solve(w, quick, curve) {
+  *dot(w, o, f) { const q = yield* this.running(w.v, o, f, w.kind === 'bend' ? 1 : 0); return [q.M.T.length, q.top / w.v.S]; },
+  /* quick: only the mesh on show, for while something is being dragged. curve: the small graph, when it is known already. was: the last answer, when only the graph is new */
+  solve(w, quick, curve, was) {
     const v = w.v, bad = []; if (v.D < 1.05 * v.d) bad.push('The wide part must be wider than the narrow part. Make it at least 5% wider.'); else if (2 * v.r > v.D - v.d + 1e-9) bad.push(`The fillet is too big for this step. Its radius can be at most ${num((v.D - v.d) / 2, 3)} mm.`); if (v.r < 0.03 * v.d) bad.push(`The fillet is too small for this mesh. Make its radius at least ${num(0.03 * v.d, 3)} mm.`); if (v.D > 4 * v.d) bad.push('The wide part is too wide for this mesh. Make it at most 4 times as wide as the narrow part.'); if (bad.length) return { ok: false, bad };
-    const order = Math.round(v.order), fine = Math.round(v.fine), load = w.kind === 'bend' ? 1 : 0, r = { ok: true, v, order, fine, load, meshes: [1, 2, 3, 4].map(f => ((quick || curve) && f !== fine ? null : this.mesh(v.D, v.d, v.r, f))) }; Object.assign(r, this.run(v, order, fine, load, r.meshes[fine - 1])); r.K = r.top / v.S; r.spot = r.M.P[r.at]; r.angle = Math.atan2(v.r - (r.spot[1] - v.d / 2), v.r - r.spot[0]) * 180 / Math.PI; r.F = v.S * v.d * v.t; r.Mo = v.S * v.t * v.d * v.d / 6;
+    const order = Math.round(v.order), fine = Math.round(v.fine), load = w.kind === 'bend' ? 1 : 0, r = { ok: true, v, order, fine, load, meshes: [1, 2, 3, 4].map(f => (was || ((quick || curve) && f !== fine) ? null : this.mesh(v.D, v.d, v.r, f))) }; Object.assign(r, was || this.run(v, order, fine, load, r.meshes[fine - 1])); r.K = r.top / v.S; r.spot = r.M.P[r.at]; r.angle = Math.atan2(v.r - (r.spot[1] - v.d / 2), v.r - r.spot[0]) * 180 / Math.PI; r.F = v.S * v.d * v.t; r.Mo = v.S * v.t * v.d * v.d / 6;
     r.low = 0; if (curve || !quick) { r.curve = curve || [1, 2].map(o => [1, 2, 3, 4].map(f => { const q = o === order && f === fine ? r : this.run(v, o, f, load, r.meshes[f - 1]); return [q.M.T.length, q.top / v.S]; })); r.best = r.curve[1][3][1]; r.low = r.K / r.best - 1; } r.warn = Math.abs(r.low) > 0.03;
     r.say = `The worst stress is ${num(r.top, 4)} MPa, which is ${num(r.K, 3, '1')} times the stress in the narrow part${r.warn ? `. A finer mesh gives ${num(r.best, 3, '1')} times` : ''}`; return r;
   },
@@ -3735,7 +3761,7 @@ const Device = {
       let work = 0, last = await this.frame(), first = last; if (last === false) return null;
       while (last - first < this.SECONDS * 1000) {
         if (!App.playing && def.step) { if (App.cur.t) resetCur(); App.playing = true; } // a short run starts over
-        if (!App.playing) App.dirty = App.panelDirty = true; // nothing moves here, so draw every frame, as dragging a point does
+        if (!App.playing) { App.dirty = true; if (def.handles && def.handles(App.cur).length) App.panelDirty = true; } // nothing moves here, so draw every frame, as turning the view or dragging a point does
         const ts = await this.frame(); if (ts === false) return null;
         work += Math.max(0, performance.now() - ts); gaps.push(ts - last); last = ts;
       }
@@ -3819,7 +3845,7 @@ function boot() {
   canvas = $('#scene'); ctx = Units.canvas(canvas.getContext('2d')); Units.load();
   readTheme();
   new ResizeObserver(() => { resizeCanvas(); App.panelDirty = true; }).observe($('#viewport'));
-  resizeCanvas();
+  resizeCanvas(); Seen.start();
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); renderAll(); }); } catch (e) { /* old browser */ }
   new MutationObserver(() => { readTheme(); renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   setupPointer(); setupTransport(); initIntake();
