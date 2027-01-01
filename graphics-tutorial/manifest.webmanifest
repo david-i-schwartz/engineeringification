@@ -1,0 +1,28 @@
+{
+  "name": "GRAPH: Graphics Tutorial",
+  "short_name": "GRAPH",
+  "description": "See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in twenty-seven scenes, each with its live shader, C++, Python, algorithm, and math.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#1B5EA6",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

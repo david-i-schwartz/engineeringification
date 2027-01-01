@@ -10,6 +10,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 ### Game Physics
 
 - [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
+- [`graphics-tutorial/`](https://david-i-schwartz.github.io/engineeringification/graphics-tutorial/): GRAPH, Graphics Tutorial
 
 ### Mechanics
 

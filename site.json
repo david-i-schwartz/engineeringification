@@ -103,6 +103,15 @@
       "name": "Open Formula Tables",
       "tagline": "Formulas for shapes, solids, coordinates, vectors, matrices, units, and algebra that you can change and watch. The tables are free for any use (CC0).",
       "category": "Formulas"
+    },
+    {
+      "file": "src/graphics-tutorial.html",
+      "folder": "graphics-tutorial",
+      "code": "GRAPH",
+      "name": "Graphics Tutorial",
+      "tagline": "See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in twenty-seven scenes, each with its live shader, C++, Python, algorithm, and math.",
+      "accent": "#1B5EA6",
+      "category": "Game Physics"
     }
   ]
 }

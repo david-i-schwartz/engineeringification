@@ -3,16 +3,16 @@
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
-const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables"];
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "adbe622d02a1",
+ "./": "228ff490cb94",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "715360547227",
- "./physics-for-games/": "4cd7d205d140",
+ "./physics-for-games/": "94202726fe5e",
  "./mechanics/": "a96e1d424f7e",
  "./install/": "2de9f70b276a",
  "./mechanics-lab/": "d28d88a1dd75",
@@ -39,7 +39,12 @@ const FILES={
  "./formula-tables/manifest.webmanifest": "35350a745c3c",
  "./formula-tables/icon-192.png": "10110844116f",
  "./formula-tables/icon-512.png": "6e13008dfdc3",
- "./formula-tables/apple-touch-icon.png": "9766b3b9e71c"
+ "./formula-tables/apple-touch-icon.png": "9766b3b9e71c",
+ "./graphics-tutorial/": "44d47ea40cc2",
+ "./graphics-tutorial/manifest.webmanifest": "9f72933c449a",
+ "./graphics-tutorial/icon-192.png": "38db0ad82633",
+ "./graphics-tutorial/icon-512.png": "33782e0b7c73",
+ "./graphics-tutorial/apple-touch-icon.png": "2f87a92ce020"
 };
 const abs=f=>new URL(f,self.registration.scope).href,key=f=>abs(f)+'?v='+FILES[f],BY=new Map(Object.keys(FILES).map(f=>[new URL(abs(f)).pathname,f]));
 const page=a=>'./'+a+'/',inApp=f=>APPS.some(a=>f.startsWith(page(a))),CORE=Object.keys(FILES).filter(f=>!inApp(f)||f.endsWith('/icon-192.png'));
