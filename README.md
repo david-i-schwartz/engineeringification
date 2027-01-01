@@ -13,6 +13,9 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`graphics-tutorial/`](https://david-i-schwartz.github.io/engineeringification/graphics-tutorial/): GRAPH, Graphics Tutorial
 - [`from-your-eye-to-a-pixel/`](https://david-i-schwartz.github.io/engineeringification/from-your-eye-to-a-pixel/): EYE, From Your Eye to a Pixel
 - [`light-and-materials/`](https://david-i-schwartz.github.io/engineeringification/light-and-materials/): LMAT, Light and Materials
+- [`classic-ai/`](https://david-i-schwartz.github.io/engineeringification/classic-ai/): CAI, Classic AI
+- [`all-the-ls/`](https://david-i-schwartz.github.io/engineeringification/all-the-ls/): LS, All the Ls
+- [`vibe-coding/`](https://david-i-schwartz.github.io/engineeringification/vibe-coding/): VIBE, Vibe Coding
 
 ### Mechanics
 

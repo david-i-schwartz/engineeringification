@@ -3,16 +3,16 @@
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
-const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials"];
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "d371ed469257",
+ "./": "4360ec0efdce",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "715360547227",
- "./physics-for-games/": "ebc9f78dba58",
+ "./physics-for-games/": "34ef9f5ec38b",
  "./mechanics/": "87b16a421da4",
  "./install/": "2de9f70b276a",
  "./mechanics-lab/": "d28d88a1dd75",
@@ -64,7 +64,22 @@ const FILES={
  "./light-and-materials/manifest.webmanifest": "6122eecbbffc",
  "./light-and-materials/icon-192.png": "a7ade3967819",
  "./light-and-materials/icon-512.png": "3401a86fe059",
- "./light-and-materials/apple-touch-icon.png": "580ab95a0699"
+ "./light-and-materials/apple-touch-icon.png": "580ab95a0699",
+ "./classic-ai/": "016e03dac865",
+ "./classic-ai/manifest.webmanifest": "1a08c4874b07",
+ "./classic-ai/icon-192.png": "901f2a2159cd",
+ "./classic-ai/icon-512.png": "525eeb199220",
+ "./classic-ai/apple-touch-icon.png": "0ed7cf0ae71e",
+ "./all-the-ls/": "bc5221be5857",
+ "./all-the-ls/manifest.webmanifest": "97220f8e1daa",
+ "./all-the-ls/icon-192.png": "e6a0e0ad4753",
+ "./all-the-ls/icon-512.png": "e03aeac31f1f",
+ "./all-the-ls/apple-touch-icon.png": "34f4741f4f2c",
+ "./vibe-coding/": "bf65695a7701",
+ "./vibe-coding/manifest.webmanifest": "ab7d17eb2a22",
+ "./vibe-coding/icon-192.png": "a6de18767296",
+ "./vibe-coding/icon-512.png": "f77dfbe6238e",
+ "./vibe-coding/apple-touch-icon.png": "cf4cac0aebff"
 };
 const abs=f=>new URL(f,self.registration.scope).href,key=f=>abs(f)+'?v='+FILES[f],BY=new Map(Object.keys(FILES).map(f=>[new URL(abs(f)).pathname,f]));
 const page=a=>'./'+a+'/',inApp=f=>APPS.some(a=>f.startsWith(page(a))),CORE=Object.keys(FILES).filter(f=>!inApp(f)||f.endsWith('/icon-192.png'));

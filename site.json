@@ -148,6 +148,33 @@
       "tagline": "See why things look like what they are made of: glass, gold, brushed steel, paint, rust, skin, and cloth in ten scenes, each with its live shader, C++, Python, and math.",
       "accent": "#8A5A00",
       "category": "Game Physics"
+    },
+    {
+      "file": "src/classic-ai.html",
+      "folder": "classic-ai",
+      "code": "CAI",
+      "name": "Classic AI",
+      "tagline": "See how game characters find a way, decide, plan, and outsmart you: twelve scenes you can drag, each with its code in four languages, its algorithm, and its math.",
+      "accent": "#24784A",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/all-the-ls.html",
+      "folder": "all-the-ls",
+      "code": "LS",
+      "name": "All the Ls",
+      "tagline": "See how machine learning leads to large language models, one L at a time: eighteen scenes, from a line through dots to a tiny language model you can look into.",
+      "accent": "#1B5EA6",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/vibe-coding.html",
+      "folder": "vibe-coding",
+      "code": "VIBE",
+      "name": "Vibe Coding",
+      "tagline": "Build programs with an AI, and still know what you built: six scenes on what to ask for, how big a step to take, and how to check what you got.",
+      "accent": "#B0176E",
+      "category": "Game Physics"
     }
   ]
 }

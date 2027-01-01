@@ -1,0 +1,28 @@
+{
+  "name": "VIBE: Vibe Coding",
+  "short_name": "VIBE",
+  "description": "Build programs with an AI, and still know what you built: six scenes on what to ask for, how big a step to take, and how to check what you got.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#B0176E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
