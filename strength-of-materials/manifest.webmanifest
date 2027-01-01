@@ -1,0 +1,28 @@
+{
+  "name": "STREN: Strength of Materials Tutorial",
+  "short_name": "STREN",
+  "description": "Pull it, twist it, bend it, and see what gives: stress, strain, shear, sagging, and buckling in eight scenes, each with its algorithm, formulas, and code.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#B4532A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

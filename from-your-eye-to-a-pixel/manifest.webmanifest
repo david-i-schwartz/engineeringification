@@ -1,0 +1,28 @@
+{
+  "name": "EYE: From Your Eye to a Pixel",
+  "short_name": "EYE",
+  "description": "See why a table of numbers can look like the world: eyes, color, screens, images, jagged edges, and frame rates in seven scenes, each with its live shader, C++, and Python.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#B0176E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

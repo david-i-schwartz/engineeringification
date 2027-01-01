@@ -11,12 +11,16 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 
 - [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
 - [`graphics-tutorial/`](https://david-i-schwartz.github.io/engineeringification/graphics-tutorial/): GRAPH, Graphics Tutorial
+- [`from-your-eye-to-a-pixel/`](https://david-i-schwartz.github.io/engineeringification/from-your-eye-to-a-pixel/): EYE, From Your Eye to a Pixel
+- [`light-and-materials/`](https://david-i-schwartz.github.io/engineeringification/light-and-materials/): LMAT, Light and Materials
 
 ### Mechanics
 
 - [`mechanics-lab/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab/): MOT, Mechanics Overlay Tutorial
 - [`mechanics-lab-engines/`](https://david-i-schwartz.github.io/engineeringification/mechanics-lab-engines/): MOTE, Mechanics Overlay Tutorial, Engines Edition
 - [`continuum-mechanics/`](https://david-i-schwartz.github.io/engineeringification/continuum-mechanics/): CONTM, Continuum Mechanics Tutorial
+- [`strength-of-materials/`](https://david-i-schwartz.github.io/engineeringification/strength-of-materials/): STREN, Strength of Materials Tutorial
+- [`fluids/`](https://david-i-schwartz.github.io/engineeringification/fluids/): FLUID, Fluids Tutorial
 
 ## How it works
 

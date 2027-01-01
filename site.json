@@ -112,6 +112,42 @@
       "tagline": "See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in thirty-one scenes, each with its live shader, C++, Python, algorithm, and math.",
       "accent": "#1B5EA6",
       "category": "Game Physics"
+    },
+    {
+      "file": "src/strength-of-materials.html",
+      "folder": "strength-of-materials",
+      "code": "STREN",
+      "name": "Strength of Materials Tutorial",
+      "tagline": "Pull it, twist it, bend it, and see what gives: stress, strain, shear, sagging, and buckling in eight scenes, each with its algorithm, formulas, and code.",
+      "accent": "#B4532A",
+      "category": "Mechanics"
+    },
+    {
+      "file": "src/fluids.html",
+      "folder": "fluids",
+      "code": "FLUID",
+      "name": "Fluids Tutorial",
+      "tagline": "Water at rest, water on the move, and water in a computer: pressure, floating, pipes, drag, and computational fluid dynamics in twelve scenes.",
+      "accent": "#0F6E9C",
+      "category": "Mechanics"
+    },
+    {
+      "file": "src/from-your-eye-to-a-pixel.html",
+      "folder": "from-your-eye-to-a-pixel",
+      "code": "EYE",
+      "name": "From Your Eye to a Pixel",
+      "tagline": "See why a table of numbers can look like the world: eyes, color, screens, images, jagged edges, and frame rates in seven scenes, each with its live shader, C++, and Python.",
+      "accent": "#B0176E",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/light-and-materials.html",
+      "folder": "light-and-materials",
+      "code": "LMAT",
+      "name": "Light and Materials",
+      "tagline": "See why things look like what they are made of: glass, gold, brushed steel, paint, rust, skin, and cloth in ten scenes, each with its live shader, C++, Python, and math.",
+      "accent": "#8A5A00",
+      "category": "Game Physics"
     }
   ]
 }
