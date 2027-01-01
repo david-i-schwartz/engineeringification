@@ -6,13 +6,13 @@
 const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "228ff490cb94",
+ "./": "882a211e9e0d",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "715360547227",
- "./physics-for-games/": "94202726fe5e",
+ "./physics-for-games/": "1f611002c674",
  "./mechanics/": "a96e1d424f7e",
  "./install/": "2de9f70b276a",
  "./mechanics-lab/": "d28d88a1dd75",
@@ -40,8 +40,8 @@ const FILES={
  "./formula-tables/icon-192.png": "10110844116f",
  "./formula-tables/icon-512.png": "6e13008dfdc3",
  "./formula-tables/apple-touch-icon.png": "9766b3b9e71c",
- "./graphics-tutorial/": "44d47ea40cc2",
- "./graphics-tutorial/manifest.webmanifest": "9f72933c449a",
+ "./graphics-tutorial/": "5d9223486767",
+ "./graphics-tutorial/manifest.webmanifest": "726107b2d778",
  "./graphics-tutorial/icon-192.png": "38db0ad82633",
  "./graphics-tutorial/icon-512.png": "33782e0b7c73",
  "./graphics-tutorial/apple-touch-icon.png": "2f87a92ce020"

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Graphics Tutorial</title>
-<meta name="description" content="Twenty-seven hands-on scenes about computer graphics: see what a shader does to one pixel, and change its code.">
+<meta name="description" content="Thirty-one hands-on scenes about computer graphics: see what a shader does to one pixel, and change its code.">
 <style>
 :root{color-scheme:light;--bg:#dce5d8;--paper:#eaf2e5;--panel:#f6f9f3;--card:#fff;--ink:#17241e;--ink-2:#4b5b53;--rule:#c5d2bf;--chip:#e2eadd;--load:#c13a26;--react:#1b5ea6;--pe:#24784a;--ke:#b85f00;--handle:#c0177a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}}
@@ -136,7 +136,7 @@ details.pk-words[open]>summary::after{content:"\2212"}
 <div class="card"><h2>Try It</h2><ol id="tasks"></ol></div>
 <div class="card"><h2>Read More</h2><ul id="sources"></ul><p class="small">Nothing you do here is sent anywhere. Your settings stay in this browser.</p></div>
 <div class="card"><details id="credits"><summary>Credits</summary><p>Designed by Dave Schwartz, and built with Claude. Every picture, shape, and line of code here was made for this page. The ideas come from the papers and books under Read More in each scene.</p><p>Free to use, share, and change under the GNU General Public License, version 3.0.</p></details>
-<details id="version"><summary>About This Version: 0.5</summary><ul><li><b>0.5</b> (January 1, 2027): the first public version. Twenty-seven scenes in six categories, picture help, rings that you can drag in both pictures, and every scene as a live shader, C++, Python, an algorithm, and math.</li></ul></details></div>
+<details id="version"><summary>About This Version: 0.6</summary><ul><li><b>0.6</b> (January 1, 2027): four scenes about real-time ray tracing: One Tree, Many Copies; Rays Where They Help; Reuse the Last Frames; and Clean Up the Noise.</li><li><b>0.5</b> (January 1, 2027): the first public version. Twenty-seven scenes in six categories, picture help, rings that you can drag in both pictures, and every scene as a live shader, C++, Python, an algorithm, and math.</li></ul></details></div>
 </section></main>
 <dialog id="help" aria-labelledby="help-title"><div class="helptop"><h2 id="help-title">How to Use It</h2><button type="button" id="helpclose">Close</button></div>
 <div id="help-pics"></div><h3>In This Scene</h3><ul id="help-here"></ul>
@@ -262,7 +262,7 @@ const Translate = (() => {
   const TYPES = /^(void|bool|int|uint|float|vec[234]|ivec[234]|bvec[234]|mat[234]|Material|Hit)$/, BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']], SET = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=']);
   const PLAIN = { PI: 'float', FLOOR: 'float', gl_FragCoord: 'vec4', LAMP_GLOW: 'vec3', LAMP_AREA: 'float', WALL: 'int', LAMP: 'int', BALL: 'int', BOX: 'int', uMix: 'bool', uTime: 'float', uEyeZ: 'float' };
   const FIELD = { Material: { base: 'vec3', rough: 'float', metal: 'float', bump: 'vec3' }, Hit: { found: 'bool', t: 'float', p: 'vec3', N: 'vec3', paint: 'vec3', glow: 'vec3', kind: 'int' } };
-  const GIVES = { texture: 'vec4', textureLod: 'vec4', texelFetch: 'vec4', dot: 'float', length: 'float', distance: 'float', corner: 'float', corner3: 'float', noise3: 'float', random: 'float', melt: 'float', drawn: 'float', wall: 'float', room: 'vec3', light: 'vec3', place: 'vec3', scatter: 'vec3', lampSpot: 'vec3', look: 'Hit', clearPath: 'bool', paint: 'vec4', cross: 'vec3', toLinear: 'vec3', toSRGB: 'vec3', sky: 'vec3' };
+  const GIVES = { texture: 'vec4', textureLod: 'vec4', texelFetch: 'vec4', dot: 'float', length: 'float', distance: 'float', corner: 'float', corner3: 'float', noise3: 'float', random: 'float', melt: 'float', drawn: 'float', wall: 'float', room: 'vec3', light: 'vec3', place: 'vec3', scatter: 'vec3', lampSpot: 'vec3', look: 'Hit', clearPath: 'bool', blocked: 'bool', seen: 'vec3', toLamp: 'vec3', anyWay: 'vec3', unturn: 'vec3', paint: 'vec4', cross: 'vec3', toLinear: 'vec3', toSRGB: 'vec3', sky: 'vec3' };
   function tokens(s) {
     const out = [], re = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(\s+)|((?:\d+\.\d*|\.\d+|\d+(?=[eE]))(?:[eE][+-]?\d+)?[fF]?)|(0x[\da-fA-F]+u?|\d+u?)|([A-Za-z_]\w*)|(<<=|>>=|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*\/%&|^]=|[-+*\/%=<>!&|^~?:;,.(){}\[\]])/gy; let m, line = 1;
     while (re.lastIndex < s.length) { const at = re.lastIndex; m = re.exec(s); if (!m) throw Error(`Line ${line}: “${s[at]}” isn’t something this can translate.`); const k = m[1] ? 'note' : m[2] ? 'note' : m[3] ? 'gap' : m[4] ? 'float' : m[5] ? 'int' : m[6] ? 'name' : 'op'; if (k !== 'gap') out.push({ k, v: m[0], at, end: re.lastIndex, line }); line += m[0].split('\n').length - 1; }
@@ -417,7 +417,7 @@ const float PI = 3.14159265;
 vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 toSRGB(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 `;
-const INTS = new Set(['uView', 'uPicture', 'uNormalMap', 'uTableMap', 'uMode', 'uFix', 'uCut', 'uPre', 'uBits', 'uFill', 'uLayers', 'uPaintAs', 'uMost', 'uMany', 'uFirst', 'uBounces', 'uFrame', 'uTilesX', 'uTilesY', 'uWay']);
+const INTS = new Set(['uView', 'uPicture', 'uNormalMap', 'uTableMap', 'uMode', 'uFix', 'uCut', 'uPre', 'uBits', 'uFill', 'uLayers', 'uPaintAs', 'uMost', 'uMany', 'uFirst', 'uBounces', 'uFrame', 'uTilesX', 'uTilesY', 'uWay', 'uEvery']);
 const EYE = 4.6, LENS = 1 / Math.tan(17.5 * RAD);
 const G3 = {
   gl: null, cv: null, meshes: {}, tex: {}, prog: {}, scale: 1, coarse: 0, exact: false, box: null, asked: false, playing: false, last: 0, slow: [],
@@ -2865,6 +2865,114 @@ float enter(vec3 o, vec3 d, vec3 lo, vec3 hi) {
   foot: 'The tree here is made by the page, in JavaScript, when you change a control. The steps use the starting code, The Slab Test. Better builders also weigh how likely a ray is to hit each box.',
   sources: [['Ray Tracing Complex Scenes, Kay and Kajiya (1986)', 'https://doi.org/10.1145/15922.15916'], ['Physically Based Rendering: Bounding Volume Hierarchies', 'https://pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies']],
 };
+/* ===== Scene: One Tree, Many Copies ===== */
+const TOP_START = `// Turn a direction the other way around the up axis.
+vec3 unturn(vec3 v, float a) {
+  float c = cos(a), s = sin(a);
+  return vec3(c * v.x - s * v.z, v.y, s * v.x + c * v.z);
+}
+
+// Move the ray into a copy's own space. The copy's tree never changes.
+void toCopy(inout vec3 o, inout vec3 d, vec3 at, float turn, float size) {
+  o = unturn(o - at, turn) / size;  // a place: move, turn back, and scale
+  d = unturn(d, turn) / size;       // a direction has no place to move
+}`, topSwap = variant(TOP_START), TOP_MOST = 40, TOP_TINT = [[0.75, 0.04, 0.1], [0.3, 0.05, 0.42], [0.85, 0.38, 0.03], [0.06, 0.16, 0.5], [0.2, 0.42, 0.06]];
+const topScene = {
+  id: 'toplevel', group: 'Rays', tab: 'One Tree, Many Copies', title: 'How Can Rays Find Things That Move?', ask: 'A tree of boxes is made for balls that hold still. Here, many berries fly around, and a new tree for every ball in every picture would be slow. What if you move the ray, and not the berry?', alt: 'Berries made of small balls, circling around. Drag or use the arrow keys to turn the picture. Tap a spot to follow its ray.', codeTitle: 'Into the Copy’s Space', codeText: 'This runs every time that a ray goes into a berry. Change it, and every berry changes.',
+  how: 'Drag sideways to turn the picture, and use ▲ and ▼ to tilt it. Tap a spot to follow its ray.', turns: { yaw: [-3.1, 3.1], pitch: [-1.3, 1.3] }, vertex: QUAD, moves: () => true, live: true,
+  before: `uniform sampler2D uNodeMap, uBallMap, uTopMap, uCopyMap; uniform mat3 uBack; uniform vec2 uLens;
+float enter(vec3 o, vec3 d, vec3 lo, vec3 hi) { vec3 a = (lo - o) / d, b = (hi - o) / d, i = min(a, b), e = max(a, b); float t0 = max(i.x, max(i.y, i.z)), t1 = min(e.x, min(e.y, e.z)); return t0 <= t1 && t1 > 0.0 ? max(t0, 0.0) : 1e9; }
+vec4 cell(sampler2D m, int i, int row) { return texelFetch(m, ivec2(i, row), 0); }
+`,
+  after: `int asked = 0, balls = 0, went = 0, hit = -1, who = -1; float best = 1e8;
+void berry(int c, vec3 o, vec3 d) {                                          // the small tree, the same for every copy
+  vec4 q = cell(uCopyMap, c, 0); toCopy(o, d, q.xyz, cell(uCopyMap, c, 1).x, q.w); went++;
+  int todo[16]; float when[16]; int n = 1; todo[0] = 0; when[0] = enter(o, d, cell(uNodeMap, 0, 0).xyz, cell(uNodeMap, 0, 1).xyz); asked++;
+  for (int guard = 0; guard < 500 && n > 0; guard++) {
+    n--; if (when[n] >= best) continue; vec4 a = cell(uNodeMap, todo[n], 0), b = cell(uNodeMap, todo[n], 1);
+    if (b.w > 0.0) { for (int i = int(a.w); i < int(a.w) + int(b.w); i++) { vec4 s = cell(uBallMap, i, 0); vec3 p = o - s.xyz; float k = dot(d, d), m = dot(p, d), w = m * m - k * (dot(p, p) - s.w * s.w); balls++; if (w > 0.0) { float t = (-m - sqrt(w)) / k; if (t > 0.0 && t < best) { best = t; hit = i; who = c; } } } }
+    else { int l = todo[n] + 1, r = int(a.w); float x = enter(o, d, cell(uNodeMap, l, 0).xyz, cell(uNodeMap, l, 1).xyz), y = enter(o, d, cell(uNodeMap, r, 0).xyz, cell(uNodeMap, r, 1).xyz); asked += 2; bool first = x <= y; if (n < 14) { todo[n] = first ? r : l; when[n] = first ? y : x; todo[n + 1] = first ? l : r; when[n + 1] = first ? x : y; n += 2; } }
+  }
+}
+void main() {
+  vec3 o = uBack * vec3(0.0, 0.0, uEyeZ), d = uBack * normalize(vec3((vUV * 2.0 - 1.0) / uLens, -1.0));
+  int todo[16]; float when[16]; int n = 1; todo[0] = 0; when[0] = enter(o, d, cell(uTopMap, 0, 0).xyz, cell(uTopMap, 0, 1).xyz); asked++;
+  for (int guard = 0; guard < 200 && n > 0; guard++) {                       // the top tree, with one copy in each last box
+    n--; if (when[n] >= best) continue; vec4 a = cell(uTopMap, todo[n], 0), b = cell(uTopMap, todo[n], 1); if (b.w > 0.0) { berry(int(a.w), o, d); continue; }
+    int l = todo[n] + 1, r = int(a.w); float x = enter(o, d, cell(uTopMap, l, 0).xyz, cell(uTopMap, l, 1).xyz), y = enter(o, d, cell(uTopMap, r, 0).xyz, cell(uTopMap, r, 1).xyz); asked += 2; bool first = x <= y; if (n < 14) { todo[n] = first ? r : l; when[n] = first ? y : x; todo[n + 1] = first ? l : r; when[n + 1] = first ? x : y; n += 2; }
+  }
+  if (uView == 1) { float k = min(float(asked + balls) / 120.0, 1.0); outColor = vec4(mix(mix(vec3(0.06, 0.1, 0.35), vec3(0.95, 0.45, 0.1), min(2.0 * k, 1.0)), vec3(1.0, 0.95, 0.6), max(2.0 * k - 1.0, 0.0)), 1.0); return; }
+  if (hit < 0) { outColor = vec4(0.0); return; }
+  vec4 q = cell(uCopyMap, who, 0), s = cell(uBallMap, hit, 0); float a = cell(uCopyMap, who, 1).x; vec3 i = o, e = d, zero = vec3(0.0); toCopy(i, e, q.xyz, a, q.w); vec3 m = i + e * best - s.xyz, x = vec3(1.0, 0.0, 0.0), y = x.yxy, z = x.yyx;
+  vec3 z1 = zero, z2 = zero, z3 = zero; toCopy(z1, x, zero, a, q.w); toCopy(z2, y, zero, a, q.w); toCopy(z3, z, zero, a, q.w); vec3 N = normalize(vec3(dot(m, x), dot(m, y), dot(m, z))); // right for stretched copies too
+  vec3 paint = cell(uCopyMap, who, 2).rgb * (0.7 + 0.6 * cell(uBallMap, hit, 1).x); if (cell(uBallMap, hit, 1).y > 0.5) paint = vec3(0.1, 0.36, 0.07);
+  outColor = vec4(toSRGB(paint * (0.25 + 0.15 * N.y + 0.9 * max(dot(N, uLight), 0.0)) + 0.35 * pow(max(dot(N, normalize(uLight - d)), 0.0), 50.0)), 1.0);
+}`,
+  start: TOP_START,
+  defaults: { count: 20, balls: 90, view: 0, boxes: 'top', speed: 0.6, yaw: 0.4, pitch: 0.45, x: -0.03, y: -0.04, example: 'start', code: null }, ...tapMark,
+  controls: [
+    { k: 'count', label: 'Berries', min: 1, max: TOP_MOST, step: 1 }, { k: 'balls', label: 'Balls in a berry', min: 20, max: 200, step: 10 }, { k: 'speed', label: 'Speed', min: 0, max: 2, step: 0.1 },
+    { k: 'boxes', label: 'Draw the boxes', pick: () => [['none', 'None'], ['top', 'Around Each Berry'], ['all', 'The Whole Top Tree']] }, { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [1, 'Questions Asked']] },
+  ],
+  examples: {
+    start: ['Move the Ray', TOP_START, 'To see a berry that moved and turned, move and turn the ray the other way. All of the berries share one list of balls, and one tree.'],
+    flat: ['Flat Berries', topSwap(['o = unturn(o - at, turn) / size;  // a place: move, turn back, and scale', 'o = unturn(o - at, turn) / size; o.y *= 2.5;'], ['d = unturn(d, turn) / size;       // a direction has no place to move', 'd = unturn(d, turn) / size; d.y *= 2.5;']), 'Stretch the ray’s space, and the berry looks squashed. It still uses the same tree.'],
+    still: ['They Forgot to Turn', topSwap(['unturn(o - at, turn)', '(o - at)'], ['unturn(d, turn)', 'd']), 'The berries still move, but they no longer spin. The turn is only in these two lines.'],
+    breathe: ['Berries That Breathe', topSwap(['  o = unturn', '  size *= 0.85 + 0.15 * sin(3.0 * uTime + 5.0 * at.x);\n  o = unturn']), 'The size changes with the time, and the trees stay as they are. Smaller is safe, because the box still holds the whole berry. A larger one would be cut off at its box.'],
+    bug: ['Find the Mistake', topSwap(['d = unturn(d, turn) / size;       // a direction has no place to move', 'd = unturn(d - at, turn) / size;']), 'One line treats a direction as if it were a place. Most berries are gone or stretched. Fix it here.'],
+  },
+  tasks: [
+    ['Look at the steps. How many boxes are made again for each picture, and how many are kept?', 'With 20 berries, the top tree has 39 boxes, and the page makes them again for each picture. The tree inside the berry is made once. Change the speed: the work is the same.'],
+    ['Raise the balls in a berry from 90 to 200. How much more must be stored? How many more questions does a ray ask?', 'Only 110 more balls are stored, although the picture gets 2,200 more. A ray asks only a few more questions, because twice the balls need about one more level in the tree.'],
+    ['Show Questions Asked. Where are the bright spots?', 'Along the edges of berries, and where several boxes overlap. There, a ray goes into a berry, finds nothing, and has to go on to the next one.'],
+    ['Open Flat Berries. Why doesn’t the code divide by the length of d after changing it?', 'If d keeps its new length, then the distance t along the ray means the same inside the copy and outside it. So hits in different berries can be compared directly.'],
+    ['Open Find the Mistake. Why does a direction not care where the berry is?', 'Two rays side by side that point the same way have the same direction, wherever they start. Moving changes only the start. Turning and scaling change both.'],
+  ],
+  words: [['Instance', 'One copy of a thing: a place, a turn, and a size, and a pointer to the one tree that all the copies share.'], ['Bottom level', 'The tree inside one thing. It is made once, if the thing doesn’t change its shape.'], ['Top level', 'The small tree around all the instances. It is made again for each picture.'], ['Refit', 'Keep the tree’s shape, and only make its boxes larger or smaller. It is quick, for things that bend, such as a character. The tree gets worse over time, so it is built again now and then.'], ['Ray tracing hardware', 'Circuits in newer graphics cards that walk these two levels of boxes, and test triangles. Programs reach them through Vulkan, DirectX, or Metal. A web page can’t yet, so this one walks the trees in an ordinary shader.']],
+  /* ----- Both trees, on the page ----- */
+  tree(list, most) { const nodes = [], order = [], make = l => { const lo = [0, 1, 2].map(k => Math.min(...l.map(b => b.lo[k]))), hi = [0, 1, 2].map(k => Math.max(...l.map(b => b.hi[k]))), me = nodes.length, n = { lo, hi, first: order.length, count: l.length, leaf: l.length <= most }; nodes.push(n); if (n.leaf) { order.push(...l); return me; } const w = [0, 1, 2].map(k => hi[k] - lo[k]), k = w.indexOf(Math.max(...w)), s = [...l].sort((a, b) => a.lo[k] + a.hi[k] - b.lo[k] - b.hi[k]), h = Math.ceil(l.length / 2); n.left = make(s.slice(0, h)); n.right = make(s.slice(h)); return me; }; make(list); return { nodes, order }; },
+  berry(S) { // made once: balls on a round berry, and three leaves on top
+    if (this.kept?.n === S.balls) return this.kept; const list = [], n = S.balls - 12, r = 1.55 / Math.sqrt(n); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, q = Math.sqrt(1 - y * y), a = i * 2.399963, k = 0.78 - 0.12 * Math.max(-y, 0); list.push({ at: [k * q * Math.cos(a), 0.85 * y, k * q * Math.sin(a)], r: r * (0.9 + 0.3 * q), shade: corner3(i, 1, 5), leaf: 0 }); }
+    for (let i = 0; i < 12; i++) { const a = 2.0944 * (i % 3), far = 0.1 + 0.15 * (i >> 2); list.push({ at: [far * Math.cos(a), 0.98 + 0.1 * (i >> 2) - 0.06 * (i >> 2) ** 2, far * Math.sin(a)], r: 0.13 - 0.02 * (i >> 2), shade: 0, leaf: 1 }); }
+    list.forEach((b, i) => { b.i = i; b.lo = b.at.map(x => x - b.r); b.hi = b.at.map(x => x + b.r); }); return this.kept = { n: S.balls, made: (this.kept?.made || 0) + 1, ...this.tree(list, 3) };
+  },
+  copies(S, time) { // where the berries are now, and the top tree around them
+    const key = [S.count, S.balls, S.speed, time].join(); if (this.now?.key === key) return this.now; const b = this.berry(S).nodes[0], list = [];
+    for (let i = 0; i < S.count; i++) { const r = [1, 2, 3, 4, 5].map(k => corner3(i, k, 53)), t = time * S.speed * (0.3 + 0.5 * r[3]) * (i % 3 ? 1 : -1), a = i * 2.399963 + t, far = S.count === 1 ? 0 : 0.25 + 0.8 * Math.sqrt((i + 0.5) / S.count), size = (0.16 + 0.08 * r[2]) * (S.count < 8 ? 2 : S.count < 16 ? 1.4 : 1), at = [far * Math.cos(a), 0.75 * (2 * r[1] - 1) + 0.08 * Math.sin(3 * t + i), far * Math.sin(a)], turn = 3 * t + 6.2832 * r[4], c = Math.cos(turn), s = Math.sin(turn), lo = [9, 9, 9], hi = [-9, -9, -9];
+      for (let k = 0; k < 8; k++) { const q = [k & 1 ? b.lo[0] : b.hi[0], k & 2 ? b.lo[1] : b.hi[1], k & 4 ? b.lo[2] : b.hi[2]], p = [c * q[0] + s * q[2], q[1], -s * q[0] + c * q[2]].map((x, j) => x * size + at[j]); p.forEach((x, j) => { lo[j] = Math.min(lo[j], x); hi[j] = Math.max(hi[j], x); }); }
+      list.push({ i, at, turn, size, lo, hi, tint: TOP_TINT[i % 5] }); }
+    return this.now = { key, list, ...this.tree(list, 1) };
+  },
+  enter(o, d, n) { return treeScene.enter(o, d, n); },
+  into(o, d, q) { const c = Math.cos(q.turn), s = Math.sin(q.turn), f = v => [c * v[0] - s * v[2], v[1], s * v[0] + c * v[2]].map(x => x / q.size); return [f(V3.sub(o, q.at)), f(d)]; },
+  walk(S, o, d) {
+    const top = this.now, low = this.berry(S), r = { asked: 0, balls: 0, went: [], best: 1e8, hit: null, who: null, seen: new Map() }, search = (nodes, o, d, leaf, mark) => { const ask = i => { r.asked++; if (mark) r.seen.set(i, 'no'); return [i, this.enter(o, d, nodes[i])]; }, todo = [ask(0)]; while (todo.length) { const [i, t] = todo.pop(), n = nodes[i]; if (t >= r.best) continue; if (mark) r.seen.set(i, 'yes'); if (n.leaf) leaf(n); else { const a = ask(n.left), b = ask(n.right); if (a[1] <= b[1]) todo.push(b, a); else todo.push(a, b); } } };
+    search(top.nodes, o, d, n => { const q = top.order[n.first], [p, v] = this.into(o, d, q); r.went.push(q); search(low.nodes, p, v, m => { for (let k = m.first; k < m.first + m.count; k++) { const b = low.order[k], e = V3.sub(p, b.at), a = V3.dot(v, v), g = V3.dot(e, v), w = g * g - a * (V3.dot(e, e) - b.r * b.r); r.balls++; if (w > 0) { const t = (-g - Math.sqrt(w)) / a; if (t > 0 && t < r.best) { r.best = t; r.hit = b; r.who = q; } } } }); }, true); return r;
+  },
+  draw(S, prog, time) {
+    const g = G3, low = this.berry(S), top = this.copies(S, time), a = new Float32Array(8 * 512), b = new Float32Array(8 * 256), c = new Float32Array(8 * 128), e = new Float32Array(12 * 64); for (const [to, w, t] of [[a, 512, low.nodes], [c, 128, top.nodes]]) t.forEach((n, i) => { to.set([...n.lo, n.leaf ? (t === top.nodes ? top.order[n.first].i : n.first) : n.right], 4 * i); to.set([...n.hi, n.leaf ? n.count : 0], 4 * (w + i)); });
+    low.order.forEach((q, i) => { b.set([...q.at, q.r], 4 * i); b.set([q.shade, q.leaf, 0, 0], 4 * (256 + i)); }); top.list.forEach((q, i) => { e.set([...q.at, q.size], 4 * i); e.set([q.turn, 0, 0, 0], 4 * (64 + i)); e.set([...q.tint, 1], 4 * (128 + i)); });
+    const maps = [g.data('berry nodes', 512, 2, a), g.data('berry balls', 256, 2, b), g.data('top nodes', 128, 2, c), g.data('berry copies', 64, 3, e)]; g.begin(prog, { uBack: spin(turn(S.yaw, S.pitch)), uNodeMap: 0, uBallMap: 1, uTopMap: 2, uCopyMap: 3, uView: +S.view, uTime: time, uLight: lightDir(35, 50) }); maps.forEach((t, i) => g.bind(i, t)); g.fill();
+  },
+  probe(S) {
+    if (!this.now) this.copies(S, App.time || 0); const at = markAt(S), M = turn(S.yaw, S.pitch), o = unapply(M, [0, 0, EYE]), d = unapply(M, G3.ray(...at)), r = this.walk(S, o, d), k = Math.min((r.asked + r.balls) / 120, 1), heat = mix(mix([0.06, 0.1, 0.35], [0.95, 0.45, 0.1], Math.min(2 * k, 1)), [1, 0.95, 0.6], Math.max(2 * k - 1, 0)); let out = [0, 0, 0], P = null;
+    if (r.hit) { const [p, v] = this.into(o, d, r.who), m = V3.norm(V3.sub(V3.add(p, V3.mul(v, r.best)), r.hit.at)), c = Math.cos(r.who.turn), s = Math.sin(r.who.turn), N = [c * m[0] + s * m[2], m[1], -s * m[0] + c * m[2]], L = lightDir(35, 50), paint = r.hit.leaf ? [0.1, 0.36, 0.07] : r.who.tint.map(x => x * (0.7 + 0.6 * r.hit.shade)), h = 0.35 * Math.max(V3.dot(N, V3.norm(V3.sub(L, d))), 0) ** 50; P = V3.add(o, V3.mul(d, r.best)); out = paint.map(x => toSRGB(x * (0.25 + 0.15 * N[1] + 0.9 * Math.max(V3.dot(N, L), 0)) + h)); }
+    return { ...r, at, o, d, P, M, out: +S.view ? heat : out };
+  },
+  overlay(S, c) {
+    const r = this.probe(S), box = (n, col, w) => { const q = Array.from({ length: 8 }, (_, k) => G3.toScreen(apply(r.M, [k & 1 ? n.hi[0] : n.lo[0], k & 2 ? n.hi[1] : n.lo[1], k & 4 ? n.hi[2] : n.lo[2]]))); c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let k = 0; k < 8; k++) for (const e of [1, 2, 4]) if (!(k & e)) { c.moveTo(...q[k]); c.lineTo(...q[k | e]); } c.stroke(); };
+    if (S.boxes !== 'none') this.now.nodes.forEach((n, i) => { if (S.boxes === 'top' && !n.leaf) return; const s = r.seen.get(i); box(n, css(s === 'yes' ? '--handle' : '--ink-2'), s === 'yes' ? 2 : 0.8); }); ring(c, r.at);
+  },
+  side: { title: 'The Top Tree, and the Ray, From Above', text: 'Each box holds one berry. The ray went into the pink ones, and it skipped all the others. The ring is what it hit: drag it here or above.',
+    spot(S, w) { const r = topScene.probe(S); return r.P && [w / 2 + r.P[0] * w / 3, w / 2 + r.P[2] * w / 3]; },
+    draw(S, c, w) {
+      const r = topScene.probe(S), k = w / 3, X = x => w / 2 + x * k; c.fillStyle = css('--chip'); c.fillRect(0, 0, w, w); for (const q of topScene.now.list) { c.fillStyle = `rgb(${q.tint.map(x => Math.round(255 * toSRGB(x))).join()})`; c.beginPath(); c.arc(X(q.at[0]), X(q.at[2]), 0.8 * q.size * k, 0, 7); c.fill(); }
+      topScene.now.nodes.forEach((n, i) => { if (!n.leaf) return; const s = r.seen.get(i); c.strokeStyle = css(s === 'yes' ? '--handle' : '--ink-2'); c.lineWidth = s === 'yes' ? 3 : 1; c.strokeRect(X(n.lo[0]), X(n.lo[2]), (n.hi[0] - n.lo[0]) * k, (n.hi[2] - n.lo[2]) * k); }); const e = r.P || V3.add(r.o, V3.mul(r.d, 9)); c.strokeStyle = css('--ke'); c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(r.o[0]), X(r.o[2])); c.lineTo(X(e[0]), X(e[2])); c.stroke(); if (r.P) ring(c, [X(r.P[0]), X(r.P[2])]);
+    } },
+  steps(S) { const r = this.probe(S), low = this.berry(S); return [['Balls in the picture', `${(S.count * S.balls).toLocaleString('en-US')}`], ['Balls stored', `${S.balls}, for one berry`], ['Boxes made again for each picture', `${this.now.nodes.length}, in the top tree`], ['Boxes kept', `${low.nodes.length}, inside the berry`], ['This ray went into', `${r.went.length} of ${S.count} berries`], ['Boxes and balls that it asked', `${r.asked} and ${r.balls}`], ['Without any boxes', `${(S.count * S.balls).toLocaleString('en-US')} questions`], ['It hit', r.hit ? `${swatch(r.out)}${r.hit.leaf ? 'a leaf on ' : ''}berry ${r.who.i + 1}, ${num(r.best)} from the eye` : 'nothing'], ...(r.hit ? [['In the berry’s own space, that is', tup(V3.add(...(([p, v]) => [p, V3.mul(v, r.best)])(this.into(r.o, r.d, r.who))))]] : [])]; },
+  foot: 'The steps use the starting code, Move the Ray. The berries turn only around the up axis here. Real programs use a matrix for each copy, which can also tilt and stretch it.',
+  sources: [['Vulkan: Acceleration Structures', 'https://docs.vulkan.org/spec/latest/chapters/accelstructures.html'], ['Ray Tracing in Vulkan, Khronos Group (2020)', 'https://www.khronos.org/blog/ray-tracing-in-vulkan-2020-03-17'], ['WebGPU: the open request for ray tracing', 'https://github.com/gpuweb/gpuweb/issues/535']],
+};
 /* ===== Scene: A Small Path Tracer ===== */
 const PATH_START = `// Follow one path of light backward, from the eye into the room.
 vec3 follow(vec3 o, vec3 d) {
@@ -2946,10 +3054,10 @@ bool clearPath(vec3 a, vec3 b) { vec3 d = b - a; float far = length(d); return l
   words: [['Path tracing', 'Follow random paths of light, and average them. James Kajiya described it in 1986.'], ['Global illumination', 'Light that arrives from other surfaces, and not only from lamps.'], ['Monte Carlo', 'Finding an average by trying random samples.'], ['Next event estimation', 'The name for asking the lamp directly at every stop.'], ['Denoiser', 'A filter that guesses the clean picture from a noisy one. Games trace only a few paths per pixel, and then denoise.']],
   /* ----- The same path on the page ----- */
   dice(x, y, f) { let s = (Math.imul(x, 1973) + Math.imul(y, 9277) + Math.imul(f, 26699) + 1) >>> 0; const r = () => { s = (Math.imul(s, 747796405) + 2891336453) >>> 0; let w = Math.imul((s >>> ((s >>> 28) + 4)) ^ s, 277803737) >>> 0; w = ((w >>> 22) ^ w) >>> 0; return (w >>> 8) / 16777216; }; r(); return r; },
-  look(o, d) {
+  look(o, d, ball = PATH_BALL.at) {
     let h = null, far = 1e9; const put = (t, N, paint, kind, glow = [0, 0, 0]) => { far = t; h = { t, N, paint, kind, glow }; };
     { const hi = [0, 1, 2].map(k => Math.max((-1 - o[k]) / d[k], (1 - o[k]) / d[k])), lo = [0, 1, 2].map(k => Math.min((-1 - o[k]) / d[k], (1 - o[k]) / d[k])), t1 = Math.min(...hi); if (Math.max(...lo) <= t1 && t1 > 1e-4) { const k = hi.indexOf(t1), p = V3.add(o, V3.mul(d, t1)), N = [0, 0, 0]; N[k] = -Math.sign(d[k]); if (k === 0) put(t1, N, d[0] < 0 ? PATH_PAINT.left : PATH_PAINT.right, d[0] < 0 ? 'the red wall' : 'the blue wall'); else if (k === 1) { if (d[1] > 0 && Math.max(Math.abs(p[0]), Math.abs(p[2])) < PATH_LAMP.w) put(t1, N, [0, 0, 0], 'the lamp', PATH_LAMP.glow); else put(t1, N, PATH_PAINT.wall, d[1] > 0 ? 'the ceiling' : 'the floor'); } else if (d[2] < 0) put(t1, [0, 0, 1], PATH_PAINT.wall, 'the back wall'); } }
-    { const q = V3.sub(o, PATH_BALL.at), m = V3.dot(q, d), w = m * m - V3.dot(q, q) + PATH_BALL.r ** 2; if (w > 0) { let t = -m - Math.sqrt(w); if (t < 1e-4) t = -m + Math.sqrt(w); if (t > 1e-4 && t < far) put(t, V3.mul(V3.add(q, V3.mul(d, t)), 1 / PATH_BALL.r), PATH_PAINT.ball, 'the ball'); } }
+    { const q = V3.sub(o, ball), m = V3.dot(q, d), w = m * m - V3.dot(q, q) + PATH_BALL.r ** 2; if (w > 0) { let t = -m - Math.sqrt(w); if (t < 1e-4) t = -m + Math.sqrt(w); if (t > 1e-4 && t < far) put(t, V3.mul(V3.add(q, V3.mul(d, t)), 1 / PATH_BALL.r), PATH_PAINT.ball, 'the ball'); } }
     { const C = Math.cos(PATH_BOX.a), s = Math.sin(PATH_BOX.a), in1 = v => [C * v[0] - s * v[2], v[1], s * v[0] + C * v[2]], r = in1(V3.sub(o, PATH_BOX.at)), v = in1(d), e = PATH_BOX.h, lo = [0, 1, 2].map(k => Math.min((-e[k] - r[k]) / v[k], (e[k] - r[k]) / v[k])), hi = [0, 1, 2].map(k => Math.max((-e[k] - r[k]) / v[k], (e[k] - r[k]) / v[k])), t0 = Math.max(...lo); if (t0 <= Math.min(...hi) && t0 > 1e-4 && t0 < far) { const k = lo.indexOf(t0), n = [0, 0, 0]; n[k] = -Math.sign(v[k]); put(t0, [C * n[0] + s * n[2], n[1], -s * n[0] + C * n[2]], PATH_PAINT.box, 'the box'); } }
     if (h) h.p = V3.add(o, V3.mul(d, h.t)); return h;
   },
@@ -2980,6 +3088,263 @@ bool clearPath(vec3 a, vec3 b) { vec3 d = b - a; float far = length(d); return l
   steps(S) { const r = this.probe(S), p = r.one; if (!p.stops.length) return [['Here', 'Nothing. Tap a spot in the room.'], ['Paths so far', `<span id="path-n">${this.n}</span>`]]; return [...p.stops.map((s, i) => [`Stop ${i + 1}: ${s.kind}`, s.kind === 'the lamp' ? `brings back left × glow` : `left is now ${tup(s.left)}`]), ...(p.stops.length <= S.bounces && p.stops.at(-1).kind !== 'the lamp' ? [['Then', 'it left the room']] : []), ['This path’s light', tup(p.light)], ['Of its first 200 paths', `${r.found} found the lamp`], ['The average of those 200', tup(r.mean)], ['Paths so far, for every pixel', `<span id="path-n">${this.n}</span>`]]; },
   foot: 'The steps use the starting code, Follow, and Hope. The lamp’s glow is above 1, because light has no largest value, and the page tones the result down to fit the screen. On some older phones the page stops at 16 paths, because they can’t store light finely enough.',
   sources: [['The Rendering Equation, James T. Kajiya (1986)', 'https://doi.org/10.1145/15922.15902'], ['Ray Tracing in One Weekend, Shirley, Black, and Hollasch', 'https://raytracing.github.io/books/RayTracingInOneWeekend.html'], ['Physically Based Rendering: Path Tracing', 'https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/Path_Tracing']],
+};
+/* ===== Scene: Rays Where They Help ===== */
+const MIXED_START = `// The triangles are drawn. Now each pixel may send a few rays of its own.
+vec3 finish(vec3 P, vec3 N, vec3 V, vec3 paint) {
+  vec3 from = P + 0.006 * N;                 // start a little off the surface
+  vec3 L = toLamp();                         // toward a random spot on a round lamp
+  float lit = max(dot(N, L), 0.0);
+  if (lit > 0.0 && blocked(from, L, 9.0))    // one ray: is it in shadow?
+    lit = 0.0;
+  vec3 c = paint * (0.25 + 0.75 * lit);
+  if (uShine > 0.0)                          // one more ray: what does it mirror?
+    c = mix(c, seen(from, reflect(-V, N)), uShine);
+  return c;
+}`, mixedSwap = variant(MIXED_START), colsOf = R => `mat3(${[0, 1, 2].flatMap(j => [0, 1, 2].map(i => R[i][j].toFixed(8))).join(', ')})`;
+const MIXED_RAYS = `uniform mat3 uBack; uniform float uShine, uWide;
+uint seed; float random() { seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28) + 4u)) ^ seed) * 277803737u; w = (w >> 22) ^ w; return float(w >> 8) / 16777216.0; }
+int rays = 0; const mat3 BOX_TURN = ${colsOf(STAGE[2].R)}, RING_TURN = ${colsOf(STAGE[3].R)};
+const vec3 PAINTS[4] = vec3[4](${STAGE.map(o => `vec3(${hexRGB(o.c).map(x => toLinear(x).toFixed(5)).join(', ')})`).join(', ')});
+int nearest(vec3 o, vec3 d, float far, out float best, out vec3 N) {              // the same four shapes, by formula
+  best = far; N = vec3(0.0, 1.0, 0.0); int k = -1; rays++;
+  if (d.y < 0.0) { float t = (${STAGE[0].at[1].toFixed(4)} - o.y) / d.y; vec2 p = abs(o.xz + d.xz * t); if (t > 1e-4 && t < best && max(p.x, p.y) <= ${(0.9 * STAGE[0].s).toFixed(4)}) { best = t; k = 0; } }
+  { vec3 q = o - ${vec(STAGE[1].at)}; float m = dot(q, d), w = m * m - dot(q, q) + ${(STAGE[1].s ** 2).toFixed(6)}; if (w > 0.0) { float t = -m - sqrt(w); if (t < 1e-4) t = -m + sqrt(w); if (t > 1e-4 && t < best) { best = t; k = 1; N = (q + d * t) / ${STAGE[1].s.toFixed(4)}; } } }
+  { vec3 q = (o - ${vec(STAGE[2].at)}) * BOX_TURN, v = d * BOX_TURN, a = (-${(0.72 * STAGE[2].s).toFixed(6)} - q) / v, b = (${(0.72 * STAGE[2].s).toFixed(6)} - q) / v, lo = min(a, b), hi = max(a, b); float t0 = max(lo.x, max(lo.y, lo.z)), t1 = min(hi.x, min(hi.y, hi.z)); if (t0 < t1 && t0 > 1e-4 && t0 < best) { best = t0; k = 2; N = BOX_TURN * (t0 == lo.x ? vec3(-sign(v.x), 0.0, 0.0) : t0 == lo.y ? vec3(0.0, -sign(v.y), 0.0) : vec3(0.0, 0.0, -sign(v.z))); } }
+  { vec3 q = (o - ${vec(STAGE[3].at)}) * RING_TURN / ${STAGE[3].s.toFixed(4)}, v = d * RING_TURN; float m = dot(q, v), w = m * m - dot(q, q) + 1.1449; if (w > 0.0) { float t = max(-m - sqrt(w), 0.0), end = min(-m + sqrt(w), best / ${STAGE[3].s.toFixed(4)}); for (int i = 0; i < 60 && t < end; i++) { vec3 p = q + v * t; float a = max(length(p.xz), 1e-6), D = length(vec2(a - 0.72, p.y)) - 0.34; if (D < 4e-4) { if (t > 1e-3) { float e = (a - 0.72) / a; best = t * ${STAGE[3].s.toFixed(4)}; k = 3; N = RING_TURN * normalize(vec3(p.x * e, p.y, p.z * e)); } break; } t += D; } } }
+  return k;
+}
+bool blocked(vec3 o, vec3 d, float reach) { float t; vec3 N; return nearest(o, d, reach, t, N) >= 0; }
+vec3 sky(vec3 d) { return mix(vec3(0.7, 0.78, 0.82), vec3(0.2, 0.4, 0.75), max(d.y, 0.0)); }
+vec3 seen(vec3 o, vec3 d) { float t; vec3 N; int k = nearest(o, d, 99.0, t, N); if (k < 0) return sky(d); float lit = max(dot(N, uLight), 0.0); if (lit > 0.0 && blocked(o + d * t + 0.006 * N, uLight, 9.0)) lit = 0.0; return PAINTS[k] * (0.25 + 0.75 * lit); }
+vec3 toLamp() { float r = uWide * sqrt(random()), a = 6.2831853 * random(); vec3 T = normalize(cross(uLight, vec3(0.0, 0.0, 1.0))), B = cross(uLight, T); return normalize(uLight + r * cos(a) * T + r * sin(a) * B); }
+vec3 anyWay(vec3 N) { float z = 1.0 - 2.0 * random(), a = 6.2831853 * random(), r = sqrt(max(1.0 - z * z, 0.0)); return normalize(N + vec3(r * cos(a), r * sin(a), z) * 0.9999); }
+`;
+const mixedScene = {
+  id: 'mixed', group: 'Rays', tab: 'Rays Where They Help', title: 'Can Triangles and Rays Share the Work?', ask: 'Following light for the whole picture takes hundreds of rays for each pixel. Games draw triangles as always, and send only the few rays that triangles are bad at. Which ones are worth it?', alt: 'The table with a mirror ball, a box, and a ring, with shadows and reflections made by rays. Drag or use the arrow keys to turn it. Tap a spot to see its rays.', codeText: 'This runs for every pixel, after the triangles are drawn. The page supplies blocked, seen, and toLamp. Each of them sends rays.',
+  how: 'Drag sideways to turn the table, and use ▲ and ▼ to tilt it. Tap a spot to see its rays.', turns: STAGE_TURNS, vertex: STAGE_VERT,
+  before: `in vec3 vWorld; uniform vec3 uPaint;\n${MIXED_RAYS}`,
+  after: `void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy); seed = uint(at.x) * 1973u + uint(at.y) * 9277u + 26700u; random(); vec3 c = finish(vWorld, normalize(vN), normalize(uBack * vec3(0.0, 0.0, uEyeZ) - vWorld), uPaint);
+  if (uView == 1) { c = rays == 0 ? vec3(0.06, 0.1, 0.35) : rays == 1 ? vec3(0.1, 0.45, 0.6) : rays == 2 ? vec3(0.95, 0.5, 0.1) : vec3(1.0, 0.93, 0.55); outColor = vec4(c, 1.0); return; }
+  outColor = vec4(toSRGB(c), 1.0);
+}`,
+  start: MIXED_START,
+  defaults: { wide: 0, ball: 0.75, floor: 0.15, around: -35, up: 50, view: 0, yaw: 0.35, pitch: 0.35, x: -0.14, y: 0.24, example: 'start', code: null }, ...tapMark,
+  controls: [
+    { k: 'wide', label: 'Size of the lamp', min: 0, max: 0.5, step: 0.02 }, { k: 'ball', label: 'The ball mirrors', min: 0, max: 1, step: 0.05 }, { k: 'floor', label: 'The table mirrors', min: 0, max: 1, step: 0.05 },
+    { k: 'around', label: 'Light around', min: -180, max: 180, step: 1, unit: '°' }, { k: 'up', label: 'Light height', min: 15, max: 85, step: 1, unit: '°' }, { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [1, 'Rays per Pixel']] },
+  ],
+  examples: {
+    start: ['Shadows and Mirrors', MIXED_START, 'A shadow map can only guess, and a picture of the room can’t show things nearby. One ray for each is exact.'],
+    none: ['Triangles Only', `// What the triangles know by themselves
+vec3 finish(vec3 P, vec3 N, vec3 V, vec3 paint) {
+  float lit = max(dot(N, uLight), 0.0);
+  return paint * (0.25 + 0.75 * lit);
+}`, 'No rays at all. Nothing knows about anything else, so things seem to float.'],
+    corner: ['Dark Corners by Ray', mixedSwap(['  vec3 c = paint * (0.25 + 0.75 * lit);', '  float open = blocked(from, anyWay(N), 0.5) ? 0.0 : 1.0; // one random try\n  vec3 c = paint * (0.25 * open + 0.75 * lit);']), 'One more ray, in a random direction, asks if something is close. The answer is yes or no, so it looks like sand. The next two scenes show how to smooth it.'],
+    edge: ['Mirror Only at the Edge', mixedSwap(['uShine);', 'uShine * pow(1.0 - max(dot(N, V), 0.0), 3.0));']), 'Most things mirror little when you look straight at them, and a lot at a slant. A careful game would also skip the ray where the answer is almost 0.'],
+    bug: ['Find the Mistake', mixedSwap(['P + 0.006 * N;                 // start a little off the surface', 'P;']), 'The ball no longer mirrors anything, and it is full of small dots. Its rays hit the ball itself. Fix it here.'],
+  },
+  tasks: [
+    ['Raise the size of the lamp. Why does the shadow get grainy, and not only soft?', 'Each pixel asks about one random spot on the lamp, and it gets a yes or a no. Pixels next to each other ask about different spots. An average over many frames, or over neighbors, turns the grain into a soft edge.'],
+    ['Look at the shadow where the ring’s shadow falls, with a large lamp. Is it softer than the one below the box?', 'Yes. The ring is high above the table, so more spots there see only a part of the lamp. Where the box touches the table, the shadow is still sharp.'],
+    ['Show Rays per Pixel. Where are no rays needed, and where are there three?', 'Sides that face away from the lamp need no shadow ray. Three are at mirrors: one for the pixel’s own shadow, one for the mirror, and one for the shadow on what the mirror shows.'],
+    ['Look for the ring and the box in the ball. Could the trick from A Room in a Mirror show them?', 'No. That trick looks up a picture of things far away. Here the ball shows what is really next to it, even the parts that are behind it or outside the picture.'],
+    ['Open Find the Mistake. Why would a surface block its own ray?', 'The start of the ray is rounded a little, and the drawn triangles are not exactly the round shape that the rays test. So some rays start just below the surface and hit it from the inside. A small step along N gets them out.'],
+  ],
+  words: [['Hybrid rendering', 'Triangles find what each pixel shows. Rays add what triangles can’t know.'], ['Shadow ray', 'A ray toward the light. It only needs to know if anything is in the way, so it can stop at the first hit.'], ['Ray budget', 'How many rays a game can afford for each pixel. It is often only one or two.'], ['Self-shadowing', 'When a surface blocks its own ray. Also called shadow acne.'], ['Ray tracing hardware', 'RTX is NVIDIA’s name for it. Cards from AMD and Intel, and newer phones, have such circuits too. Web pages can’t use them yet, so every ray here is an ordinary shader.']],
+  pixel(S) { const at = markAt(S), cw = G3.cv.clientWidth, ch = G3.cv.clientHeight, W = G3.cv.width, H = G3.cv.height, x = clamp(Math.floor(at[0] / cw * W), 0, W - 1), y = clamp(H - 1 - Math.floor(at[1] / ch * H), 0, H - 1); return { at, x, y, mid: [(x + 0.5) / W * cw, (1 - (y + 0.5) / H) * ch] }; },
+  draw(S, prog) {
+    const g = G3, M = turn(S.yaw, S.pitch); g.scale = 0.75; g.begin(prog, { uTurn: M, uBack: spin(M), uLight: lightDir(S.around, S.up), uWide: S.wide, uView: +S.view }); STAGE.forEach((o, i) => { g.set({ uPut: o.R, uMove: o.at, uSize: o.s, uPaint: hexRGB(o.c).map(toLinear), uShine: i === 1 ? S.ball : i === 0 ? S.floor : 0 }); g.draw(o.mesh); });
+  },
+  sky: d => mix([0.7, 0.78, 0.82], [0.2, 0.4, 0.75], Math.max(d[1], 0)),
+  probe(S) {
+    const px = this.pixel(S), r = stageSee(S, ...px.mid); if (!r) return { at: px.at }; const random = pathScene.dice(px.x, px.y, 1), L0 = lightDir(S.around, S.up), from = V3.add(r.P, V3.mul(r.N, 0.006)), q = S.wide * Math.sqrt(random()), a = 6.2831853 * random(), T = V3.norm(V3.cross(L0, [0, 0, 1])), B = V3.cross(L0, T), L = V3.norm(V3.add(L0, V3.add(V3.mul(T, q * Math.cos(a)), V3.mul(B, q * Math.sin(a))))), NoL = Math.max(V3.dot(r.N, L), 0), stop = NoL > 0 ? stageRay(from, L, 9) : null, lit = stop ? 0 : NoL; let rays = NoL > 0 ? 1 : 0, c = r.c.map(x => x * (0.25 + 0.75 * lit)), mirror = null; const shine = r.k === 1 ? S.ball : r.k === 0 ? S.floor : 0;
+    if (shine > 0) { const R = V3.sub(V3.mul(r.N, 2 * V3.dot(r.N, r.V)), r.V), h = stageRay(from, R, 99); rays++; let see = this.sky(R); if (h) { let on = Math.max(V3.dot(h.N, L0), 0); if (on > 0) { rays++; if (stageRay(V3.add(h.P, V3.mul(h.N, 0.006)), L0, 9)) on = 0; } see = hexRGB(STAGE[h.k].c).map(x => toLinear(x) * (0.25 + 0.75 * on)); } mirror = { R, h, see }; c = mix(c, see, shine); }
+    return { ...r, at: px.at, L, NoL, stop, lit, mirror, shine, rays, out: +S.view ? [[0.06, 0.1, 0.35], [0.1, 0.45, 0.6], [0.95, 0.5, 0.1], [1, 0.93, 0.55]][Math.min(rays, 3)] : c.map(toSRGB) };
+  },
+  overlay(S, c) { const r = this.probe(S); if (r.P) { const line = (d, h, col, name) => { const to = h ? h.P : V3.add(r.P, V3.mul(d, 0.6)); arrow(c, G3.toScreen(r.eye), G3.toScreen(apply(r.M, to)), col, name); }; if (r.NoL > 0) line(r.L, r.stop, r.stop ? '--ink-2' : '--ke', r.stop ? 'blocked' : 'to the lamp'); if (r.mirror) line(r.mirror.R, r.mirror.h, '--pe', 'mirror'); } ring(c, r.at); },
+  side: { title: 'The Rays of the Marked Pixel, From Above', text: 'The dashed line is what triangles do: the eye sees this spot. The other lines are rays. The ring is the marked spot: drag it here or above.',
+    spot(S, w) { const r = stageSee(S, ...mixedScene.pixel(S).mid); return r && [w / 2 + r.P[0] * w / 3.6, w / 2 + r.P[2] * w / 3.6]; },
+    draw(S, c, w) {
+      const r = mixedScene.probe(S), k = w / 3.6, X = x => w / 2 + x * k, h = 0.9 * STAGE[0].s; c.fillStyle = css('--chip'); c.fillRect(X(-h), X(-h), 2 * h * k, 2 * h * k); const o = STAGE, b = o[2]; c.fillStyle = b.c; c.beginPath(); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = V3.add(apply(b.R, [i * 0.72 * b.s, 0, j * 0.72 * b.s]), b.at); c.lineTo(X(p[0]), X(p[2])); } c.fill(); c.fillStyle = o[1].c; c.beginPath(); c.arc(X(o[1].at[0]), X(o[1].at[2]), o[1].s * k, 0, 7); c.fill();
+      { const q = o[3]; c.strokeStyle = q.c; c.lineWidth = 0.68 * q.s * k; c.lineCap = 'round'; const e = apply(q.R, [0.72 * q.s, 0, 0]); c.beginPath(); c.moveTo(X(q.at[0] - e[0]), X(q.at[2] - e[2])); c.lineTo(X(q.at[0] + e[0]), X(q.at[2] + e[2])); c.stroke(); c.lineCap = 'butt'; } if (!r.P) return;
+      const go = (to, col, dash) => { c.setLineDash(dash || []); for (const [W, q] of [[5, css('--card')], [2.5, css(col)]]) { c.strokeStyle = q; c.lineWidth = W; c.beginPath(); c.moveTo(X(r.P[0]), X(r.P[2])); c.lineTo(X(to[0]), X(to[2])); c.stroke(); } c.setLineDash([]); }; go(unapply(r.M, [0, 0, EYE]), '--ink-2', [5, 5]); if (r.NoL > 0) go(r.stop ? r.stop.P : V3.add(r.P, V3.mul(r.L, 5)), r.stop ? '--load' : '--ke'); if (r.mirror) go(r.mirror.h ? r.mirror.h.P : V3.add(r.P, V3.mul(r.mirror.R, 5)), '--pe'); ring(c, [X(r.P[0]), X(r.P[2])]);
+    } },
+  steps(S) { const r = this.probe(S); if (!r.P) return nothing; const all = G3.cv.width * G3.cv.height; return [['You tapped', 'the ' + r.name], ['N · L', num(r.NoL)], ['The shadow ray', r.NoL > 0 ? r.stop ? `is blocked by the ${STAGE[r.stop.k].name}, ${num(r.stop.t)} away` : 'gets to the lamp' : 'isn’t needed: this side faces away'], ['The mirror ray', r.mirror ? `sees ${r.mirror.h ? 'the ' + STAGE[r.mirror.h.k].name : 'the sky'} ${swatch(r.mirror.see.map(toSRGB))}` : 'isn’t needed: nothing mirrors here'], ['Rays for this pixel', r.rays], ...(+S.view ? [] : [['The color', swatch(r.out) + tup(r.out)]]), ['One ray for each pixel, 60 times a second', `${Math.round(all * 60 / 1e6)} million rays a second`]]; },
+  foot: 'The steps use the starting code, Shadows and Mirrors. The light that the mirror shows comes from the middle of the lamp, so its shadows are always sharp.',
+  sources: [['Ray Tracing in Vulkan, Khronos Group (2020): what hybrid rendering is', 'https://www.khronos.org/blog/ray-tracing-in-vulkan-2020-03-17'], ['Physically Based Rendering, 4th edition: free to read online', 'https://pbr-book.org/4ed/'], ['WebGPU: the open request for ray tracing', 'https://github.com/gpuweb/gpuweb/issues/535']],
+};
+/* ===== Shared by the next two scenes: a room with a moving ball, one path for each pixel, and the frame before =====
+   Places (geo): the normal as 0 to 1, and the distance from the eye divided by 10. Light: without the paint of the spot itself. */
+const LIVE_HEAD = pathScene.before.replace(vec(PATH_BALL.at), 'uBall').replace('uniform int uBounces', 'uniform vec3 uBall; uniform int uBounces') + `
+vec3 tiles(vec3 p) { return mod(floor(p.x * 4.0) + floor(p.z * 4.0), 2.0) < 0.5 ? vec3(0.95) : vec3(0.35); }
+Hit lookAt(vec3 o, vec3 d) { Hit h = look(o, d); if (h.found && h.kind == WALL && h.N.y > 0.5) h.paint *= tiles(h.p); return h; }
+vec3 eyeAt() { return uBack * vec3(0.0, 0.0, uEyeZ); }
+vec3 through(vec2 at) { return uBack * normalize(vec3((at / uAll * 2.0 - 1.0) / uLens, -1.0)); }
+float brightness(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+`;
+const LIVE_GEO = { vertex: QUAD, before: LIVE_HEAD, after: 'void main() { Hit h = look(eyeAt(), through(gl_FragCoord.xy)); outColor = h.found ? vec4(h.N * 0.5 + 0.5, h.t / 10.0) : vec4(0.0); }' };
+const LIVE_LIGHT = { vertex: QUAD, before: LIVE_HEAD + 'uniform int uMany; uniform bool uPainted;\n', after: `void main() {
+  vec3 eye = eyeAt(), d0 = through(gl_FragCoord.xy); Hit first = lookAt(eye, d0); if (!first.found) { outColor = vec4(0.0); return; } if (first.kind == LAMP) { outColor = vec4(LAMP_GLOW / uPack, 1.0); return; }
+  ivec2 at = ivec2(gl_FragCoord.xy); seed = uint(at.x) * 1973u + uint(at.y) * 9277u + uint(uFrame) * 26699u + 1u; random(); vec3 sum = vec3(0.0);
+  for (int k = 0; k < uMany; k++) { Hit h = first; vec3 left = vec3(1.0);
+    for (int i = 0; i < uBounces; i++) {
+      vec3 to = lampSpot() - h.p; float far = length(to); to /= far; float NoL = dot(h.N, to);               // ask the lamp
+      if (NoL > 0.0 && to.y > 0.0 && clearPath(h.p + 0.001 * h.N, h.p + to * far)) sum += left * LAMP_GLOW * NoL * to.y * LAMP_AREA / (PI * far * far);
+      if (i + 1 >= uBounces) break; vec3 d = scatter(h.N), o = h.p + 0.001 * h.N; h = lookAt(o, d); if (!h.found || h.kind == LAMP) break; left *= h.paint;
+    } }
+  sum /= float(uMany); if (uPainted) sum *= first.paint; outColor = vec4(min(sum, 100.0) / uPack, 1.0);
+}` };
+const LIVE_MIX = `  float n = 1.0;                          // a new spot starts over
+  if (same) n = min(old.a + 1.0, uKeep);  // a known one has one frame more
+  return vec4(mix(old.rgb, now, 1.0 / n), n);
+}`, LIVE_KEEP = `// Mix this frame's light with what this spot had before.
+// old.a says how many frames are in old already.
+vec4 reuse(vec3 now, vec4 old, bool same, vec3 low, vec3 high) {
+${LIVE_MIX}`;
+const LIVE_REUSE = { vertex: QUAD, before: LIVE_HEAD + 'uniform sampler2D uNowMap, uOldMap, uOldGeoMap; uniform mat3 uBackOld; uniform vec3 uBallOld; uniform float uKeep; uniform bool uKnown;\n', after: `void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy); Hit h = look(eyeAt(), through(gl_FragCoord.xy)); if (!h.found) { outColor = vec4(0.0); return; }
+  vec3 now = texelFetch(uNowMap, at, 0).rgb * uPack, low = now, high = now; ivec2 most = ivec2(uAll) - 1; for (int i = 0; i < 9; i++) { vec4 c = texelFetch(uNowMap, clamp(at + ivec2(i % 3 - 1, i / 3 - 1), ivec2(0), most), 0); if (c.a > 0.0) { low = min(low, c.rgb * uPack); high = max(high, c.rgb * uPack); } }
+  vec3 p = h.p; if (h.kind == BALL) p += uBallOld - uBall; vec3 e = p * uBackOld; float z = uEyeZ - e.z; vec2 was = e.xy * uLens / z * 0.5 + 0.5;         // where was this spot, one frame ago?
+  bool same = false; vec4 old = vec4(0.0); if (uKnown && was.x > 0.0 && was.y > 0.0 && was.x < 1.0 && was.y < 1.0) { vec4 g = texelFetch(uOldGeoMap, ivec2(was * uAll), 0); same = abs(g.a * 10.0 - length(e - vec3(0.0, 0.0, uEyeZ))) < 0.05 && dot(g.xyz * 2.0 - 1.0, h.N) > 0.9; old = texture(uOldMap, was) * vec4(vec3(uPack), 64.0); }
+  vec4 c = reuse(now, old, same, low, high); if (any(isnan(c)) || any(isinf(c))) c = vec4(now, 1.0); outColor = vec4(min(c.rgb, 100.0) / uPack, clamp(c.a, 0.0, 64.0) / 64.0);
+}` };
+const LIVE_SHOW = { vertex: QUAD, before: LIVE_HEAD + 'uniform sampler2D uLightMap; uniform float uKeep; uniform bool uPainted;\n', after: `void main() {
+  vec2 at = vUV * uAll; Hit h = lookAt(eyeAt(), through(at)); if (!h.found) { outColor = vec4(0.0); return; } vec4 s = texture(uLightMap, vUV);
+  if (uView == 2) { float k = clamp(s.a * 64.0 / uKeep, 0.0, 1.0); outColor = vec4(mix(mix(vec3(0.95, 0.35, 0.1), vec3(0.95, 0.85, 0.4), min(2.0 * k, 1.0)), vec3(0.1, 0.5, 0.6), max(2.0 * k - 1.0, 0.0)), 1.0); return; }
+  vec3 c = s.rgb * uPack; if (!uPainted && uView != 3 && h.kind != LAMP) c *= h.paint; c /= 1.0 + brightness(c); outColor = vec4(toSRGB(c), 1.0);
+}` };
+const LIVE_STOPS = 64;
+const Live = {
+  f: 0, log: [], still: 0, size: [1, 1],
+  ball: (S, time) => { const t = time * S.speed; return [0.5 * Math.sin(1.1 * t), -0.62 + 0.28 * Math.abs(Math.sin(2.6 * t)), 0.52 + 0.06 * Math.cos(1.1 * t)]; },
+  /* One more frame: places, light, and the mix with the frame before. Gives the picture of the light. */
+  step(S, time, keep, prog, most) {
+    const g = G3; g.size(); const k = Math.min(1, Math.sqrt(most / (g.cv.width * g.cv.height))), W = Math.max(1, Math.round(g.cv.width * k)), H = Math.max(1, Math.round(g.cv.height * k)), T = n => g.target('live ' + n, W, H, 'light'), M = spin(turn(S.yaw, S.pitch)), ball = this.ball(S, time), side = this.f & 1, now = T('now'), geo = T('geo' + side), geoOld = T('geo' + (1 - side)), sum = T('sum' + side), sumOld = T('sum' + (1 - side)), key = [App.now, W, H, S.painted === false].join();
+    if (this.key !== key || this.to !== now) { this.key = key; this.to = now; this.log = []; } const last = this.log.at(-1), known = !!last, put = { uBack: M, uAll: [W, H], uBall: ball, uBounces: +S.bounces, uFrame: this.f, uPack: now.pack, uMany: +S.many, uPainted: S.painted === false };
+    g.bind(0, null); g.bind(1, null); g.bind(2, null); g.into(geo, g.tool('live places', LIVE_GEO), put); g.fill(); g.into(now, g.tool('live light', LIVE_LIGHT), put); g.fill();
+    if (prog) { g.into(sum, prog, { ...put, uNowMap: 0, uOldMap: 1, uOldGeoMap: 2, uBackOld: last ? last.M : M, uBallOld: last ? last.ball : ball, uKeep: keep, uKnown: known }); g.bind(0, now.t); g.bind(1, sumOld.t); g.bind(2, geoOld.t); g.fill(); }
+    this.size = [W, H]; const me = { f: this.f, M, ball, many: +S.many, bounces: +S.bounces, painted: S.painted === false }, same = last && last.M.flat().join() === M.flat().join() && last.ball.join() === ball.join() && last.many === me.many && last.bounces === me.bounces; this.still = same ? this.still + 1 : 0; this.log.push(me); if (this.log.length > LIVE_STOPS + 1) this.log.shift(); this.f++; this.put = put;
+    const t = performance.now(); if (this.t && t - this.t < 500) this.ms = this.ms ? this.ms * 0.95 + 0.05 * (t - this.t) : t - this.t; this.t = t; const say = $('live-n'); if (say) say.textContent = this.rate(); if (!g.playing && this.still < keep + 2) g.ask(); return { now, geo, sum: prog ? sum : now };
+  },
+  rate() { return G3.playing ? this.ms ? `${Math.round(1000 / this.ms)} frames a second` : 'measuring' : 'paused'; },
+  show(light, view, keep) { const g = G3, p = g.tool('live show', LIVE_SHOW); g.bind(0, null); g.bind(1, null); g.bind(2, null); g.begin(p, { ...this.put, uLightMap: 0, uView: view, uKeep: keep }); g.bind(0, light.t); g.fill(); g.bind(0, null); },
+  /* ----- The same on the page ----- */
+  look(o, d, ball) { const h = pathScene.look(o, d, ball); if (h && h.kind === 'the floor') h.paint = h.paint.map(x => x * ((Math.floor(h.p[0] * 4) + Math.floor(h.p[2] * 4)) % 2 ? 0.35 : 0.95)); return h; },
+  see(e, x, y) { const [W, H] = this.size, o = apply(e.M, [0, 0, EYE]), d = apply(e.M, V3.norm([((x + 0.5) / W * 2 - 1) / G3.lens[0], ((y + 0.5) / H * 2 - 1) / G3.lens[1], -1])); return this.look(o, d, e.ball); },
+  clear(a, b, ball) { const d = V3.sub(b, a), far = Math.hypot(...d), h = pathScene.look(a, V3.mul(d, 1 / far), ball); return (h ? h.t : 1e9) > far - 0.002; },
+  light(e, first, random, many = e.many) { // the light that gets to a spot, from a few random paths
+    if (first.kind === 'the lamp') return PATH_LAMP.glow; let sum = [0, 0, 0]; for (let k = 0; k < many; k++) { let h = first, left = [1, 1, 1];
+      for (let i = 0; i < e.bounces; i++) { const x = random(), z = random(), to = V3.sub([PATH_LAMP.w * (2 * x - 1), PATH_LAMP.y, PATH_LAMP.w * (2 * z - 1)], h.p), far = Math.hypot(...to), d = V3.mul(to, 1 / far), NoL = V3.dot(h.N, d); if (NoL > 0 && d[1] > 0 && this.clear(V3.add(h.p, V3.mul(h.N, 0.001)), V3.add(h.p, to), e.ball)) { const q = NoL * d[1] * 4 * PATH_LAMP.w ** 2 / (Math.PI * far * far); sum = sum.map((s, j) => s + left[j] * PATH_LAMP.glow[j] * q); }
+        if (i + 1 >= e.bounces) break; const u = 1 - 2 * random(), a = 6.2831853 * random(), r = Math.sqrt(Math.max(1 - u * u, 0)), v = V3.norm(V3.add(h.N, V3.mul([r * Math.cos(a), r * Math.sin(a), u], 0.9999))), n = this.look(V3.add(h.p, V3.mul(h.N, 0.001)), v, e.ball); if (!n || n.kind === 'the lamp') break; left = left.map((l, j) => l * n.paint[j]); h = n; } }
+    return sum.map((s, j) => s / many * (e.painted ? first.paint[j] : 1));
+  },
+  at(e, x, y) { const h = this.see(e, x, y); return h && { h, light: this.light(e, h, pathScene.dice(x, y, e.f)) }; },
+  pixel(S) { const at = markAt(S), [W, H] = this.size; return { at, x: clamp(Math.floor(at[0] / G3.cv.clientWidth * W), 0, W - 1), y: clamp(Math.floor((1 - at[1] / G3.cv.clientHeight) * H), 0, H - 1) }; },
+  /* Follow the marked spot back through the frames, for as long as it is the same spot */
+  back(S, keep) {
+    const px = this.pixel(S), list = []; let { x, y } = px, e = this.log.at(-1); if (!e) return { ...px, list }; const top = this.at(e, x, y); if (!top) return { ...px, list }; let why = 'yes', h = top.h; list.push({ ...top, x, y });
+    for (let i = this.log.length - 2; i >= 0 && list.length < LIVE_STOPS; i--) { const o = this.log[i], p = h.kind === 'the ball' ? V3.add(h.p, V3.sub(o.ball, e.ball)) : h.p, q = unapply(o.M, p), z = EYE - q[2], u = q[0] * G3.lens[0] / z * 0.5 + 0.5, v = q[1] * G3.lens[1] / z * 0.5 + 0.5; if (u <= 0 || v <= 0 || u >= 1 || v >= 1) { if (list.length === 1) why = 'no, it was outside the picture'; break; } const X = Math.floor(u * this.size[0]), Y = Math.floor(v * this.size[1]), n = this.at(o, X, Y), far = Math.hypot(q[0], q[1], z); if (!n || Math.abs(n.h.t - far) >= 0.05 || V3.dot(n.h.N, h.N) <= 0.9) { if (list.length === 1) why = `no, ${n ? n.h.kind : 'nothing'} was there`; break; } if (list.length === 1) list.was = [X - x, Y - y]; list.push({ ...n, x: X, y: Y }); e = o; h = n.h; x = X; y = Y; }
+    if (this.log.length === 1) why = 'there is no frame before'; let sum = null, n = 0; const run = []; for (const q of [...list].reverse()) { n = Math.min(n + 1, keep); sum = sum ? sum.map((s, j) => s + (q.light[j] - s) / n) : q.light; run.push(sum); } return { ...px, list, why, run, n, sum, top };
+  },
+};
+/* ===== Scene: Reuse the Last Frames ===== */
+const reuseSwap = variant(LIVE_KEEP);
+const reuseScene = {
+  id: 'reuse', group: 'Rays', tab: 'Reuse the Last Frames', title: 'Can One Path per Pixel Be Enough?', ask: 'A moving picture leaves time for about one path in each pixel, and that is mostly noise. But the last picture showed nearly the same spots. Why throw its light away?', alt: 'A small room with a tiled floor, a box, and a ball that hops around. Drag or use the arrow keys to turn it. Tap a spot to follow it back through the frames.', codeText: 'This runs for every pixel in every frame. The page finds where the spot was in the last frame, and if it was really the same spot.',
+  how: 'Drag sideways to turn the room, and use ▲ and ▼ to tilt it. Tap a spot to follow it. Pause stops the ball.', turns: { yaw: [-0.7, 0.7], pitch: [-0.3, 0.6] }, vertex: QUAD, moves: () => true, live: true,
+  before: LIVE_REUSE.before, after: LIVE_REUSE.after, start: LIVE_KEEP,
+  defaults: { many: 1, keep: 24, bounces: 3, speed: 0.6, view: 0, yaw: 0.25, pitch: 0.12, x: 0.24, y: 0.34, example: 'start', code: null }, ...tapMark,
+  controls: [{ k: 'many', label: 'Paths per pixel', min: 1, max: 4, step: 1 }, { k: 'keep', label: 'Frames to keep', min: 1, max: 64, step: 1 }, { k: 'speed', label: 'Speed of the ball', min: 0, max: 2, step: 0.1 }, { k: 'bounces', label: 'Most bounces', min: 1, max: 4, step: 1 }, { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [1, 'This Frame Alone'], [2, 'How Many Frames Are In']] }],
+  examples: {
+    start: ['A Running Average', LIVE_KEEP, 'Each known spot averages its newest frames. A spot that just came into view starts over, and it is noisy for a moment.'],
+    trust: ['Never Ask If It Is the Same', reuseSwap(['if (same) n =', 'if (old.a > 0.0) n =']), 'The ball leaves a smear on the wall and on the box. This is called ghosting.'],
+    near: ['Stay Close to the Neighbors', reuseSwap(['  float n = 1.0;  ', '  old.rgb = clamp(old.rgb, low, high);    // the range around it now\n  float n = 1.0;  ']), 'If the old light is outside the range of the pixels around it now, pull it back in. Moving shadows follow faster, and some noise comes back.'],
+    share: ['Always One Tenth', reuseSwap(['return vec4(mix(old.rgb, now, 1.0 / n), n);', 'return vec4(mix(old.rgb, now, same ? 0.1 : 1.0), n);']), 'A new spot takes longer to become calm, because its noisy first frame keeps a large share.'],
+    bug: ['Find the Mistake', reuseSwap(['mix(old.rgb, now, 1.0 / n)', 'mix(now, old.rgb, 1.0 / n)']), 'The picture stays noisy, no matter how many frames are kept. Fix it here.'],
+  },
+  tasks: [
+    ['Press Pause, and then set Frames to keep to 1, 4, 16, and 64. What happens to the noise?', 'It is cut in half each time, because four times as many paths are in the average. But the work in each frame is the same: still one path for each pixel.'],
+    ['Press Play, and keep 64 frames. Look at the shadow under the ball. What is wrong with it?', 'It drags behind the ball. The floor there is the same spot as before, so its old light is kept. But its light has changed, and nobody checked for that.'],
+    ['Show How Many Frames Are In. Where are the orange places, and why there?', 'Next to the moving ball, on the side that it just left. Those spots were hidden in the last frame, so they have no past. Turn the room, and more appear at the edges of things.'],
+    ['Open Never Ask If It Is the Same. What does the wall show after the ball went by?', 'Light from the ball. The pixel had the ball’s light in its average, and now it mixes that into the wall. The test compares the distance and the normal to catch this.'],
+    ['Open Find the Mistake. What share does the new frame get, after 24 frames?', 'It gets 23 parts of 24, and the whole past gets only one. It should be the other way around. mix(a, b, t) starts at a, and goes to b.'],
+  ],
+  words: [['Temporal accumulation', 'The name for an average over frames.'], ['Reprojection', 'Working out where this spot was on the screen one frame ago.'], ['Disocclusion', 'A spot comes into view that was hidden before, so it has no past.'], ['Ghosting', 'Old light in the wrong place, as a smear behind things that move.'], ['History', 'The picture of averages that is kept for the next frame.']],
+  draw(S, prog, time) { const r = Live.step(S, time, +S.keep, prog, 2.6e5); Live.show(+S.view === 1 ? r.now : r.sum, +S.view, +S.keep); },
+  probe(S) { const make = () => Live.back(S, +S.keep); if (!App.once) return make(); if (!App.once.has('back')) App.once.set('back', make()); return App.once.get('back'); },
+  truth(S, r) { const e = Live.log.at(-1); if (!this.goal || Live.f - this.goal.f > 6 || this.goal.key !== [r.x, r.y].join()) this.goal = { f: Live.f, key: [r.x, r.y].join(), c: Live.light(e, r.top.h, pathScene.dice(r.x, r.y, 99991), 160) }; return this.goal.c; },
+  overlay(S, c) { ring(c, markAt(S)); },
+  side: { title: 'The Marked Spot, Frame by Frame', ratio: 1.5, text: 'Gray dots are the light that each frame found, and the newest is on the right. The line is their average. The dashed line is the answer that it looks for.',
+    draw(S, c, w, h) {
+      const r = reuseScene.probe(S), L = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], X = i => w - 16 - i * (w - 54) / (LIVE_STOPS - 1); c.fillStyle = css('--paper'); c.fillRect(0, 0, w, h); if (!r.list.length) { label(c, w / 2, h / 2, 'Nothing here. Tap a spot in the room.', 'center'); return; } const real = L(reuseScene.truth(S, r)), top = Math.max(2.4 * real, 0.05), Y = v => h - 28 - clamp(v / top, 0, 1) * (h - 44);
+      c.strokeStyle = css('--rule'); c.lineWidth = 1; c.beginPath(); c.moveTo(38, Y(0)); c.lineTo(w, Y(0)); c.stroke(); c.fillStyle = css('--ink-2'); r.list.forEach((q, i) => { c.globalAlpha = 0.7; c.beginPath(); c.arc(X(i), Y(L(q.light)), 3, 0, 7); c.fill(); }); c.globalAlpha = 1; c.setLineDash([6, 5]); c.strokeStyle = css('--ke'); c.lineWidth = 2; c.beginPath(); c.moveTo(38, Y(real)); c.lineTo(w, Y(real)); c.stroke(); c.setLineDash([]);
+      for (const [W, k] of [[6, css('--paper')], [3, css('--handle')]]) { c.strokeStyle = k; c.lineWidth = W; c.beginPath(); r.run.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](X(r.run.length - 1 - i), Y(L(v)))); c.stroke(); } dot(c, [X(0), Y(L(r.sum))]); label(c, w - 8, h - 12, 'now', 'right', '--ink-2'); label(c, 40, h - 12, `${LIVE_STOPS} frames ago`, 'left', '--ink-2');
+    } },
+  stepsTitle: 'At the Marked Spot, in the Newest Frame',
+  steps(S) { const r = this.probe(S), end = ['Speed here', `<span id="live-n">${Live.rate()}</span>`]; if (!r.top) return [['Here', 'Nothing. Tap a spot in the room.'], end]; const m = r.list.was; return [['You tapped', r.top.h.kind], ['This frame’s light', tup(r.top.light)], ['One frame ago, it was', m ? m[0] || m[1] ? `${Math.abs(m[0])} pixel${Math.abs(m[0]) === 1 ? '' : 's'} ${m[0] < 0 ? 'left' : 'right'} and ${Math.abs(m[1])} ${m[1] < 0 ? 'down' : 'up'}` : 'at the same pixel' : '—'], ['Is it the same spot?', r.why], ['Frames in the average', r.n], ['The new frame’s share', `1 / ${r.n}`], ['The average', tup(r.sum)], ['From 160 new paths', tup(this.truth(S, r))], end]; },
+  foot: 'The steps use the starting code, A Running Average, and whole pixels. The picture blends the four nearest old pixels. Light is stored without the paint of the spot, so the tiles stay sharp. Every path here runs in an ordinary shader, because web pages can’t reach ray tracing hardware.',
+  sources: [['A Survey of Temporal Antialiasing Techniques, Yang, Liu, and Salvi (2020)', 'https://research.nvidia.com/labs/rtr/publication/yang2020survey'], ['Spatiotemporal Variance-Guided Filtering, Schied and others (2017)', 'https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-path-traced']],
+};
+/* ===== Scene: Clean Up the Noise ===== */
+const CLEAN_START = `// How far should this pixel trust one of its neighbors? 0 is not at all.
+// N and P: which way each spot faces, and where it is.
+float trust(vec3 N, vec3 P, float light, vec3 N2, vec3 P2, float light2) {
+  float faces = pow(max(dot(N, N2), 0.0), 32.0);      // the same way?
+  float level = exp(-abs(dot(N, P2 - P)) / 0.04);     // on the same surface?
+  float alike = exp(-abs(light - light2) / uLike);    // about as bright?
+  return faces * level * alike;
+}`, cleanSwap = variant(CLEAN_START), CLEAN_LAST = 'return faces * level * alike;', CLEAN_HILL = [0.375, 0.25, 0.0625];
+const cleanScene = {
+  id: 'clean', group: 'Rays', tab: 'Clean Up the Noise', title: 'How Do You Blur Noise, and Not the Picture?', ask: 'Neighbors often show the same wall in almost the same light, so their noise can be averaged away. But a plain blur also smears edges and shadows. How does a pixel know which neighbors to trust?', alt: 'A small room with a tiled floor, a box, and a ball that hops around, cleaned by a filter. Drag or use the arrow keys to turn it. Tap a spot to see which neighbors it trusts.', codeTitle: 'Which Neighbors Count', codeText: 'This runs for 24 neighbors of every pixel, in every pass. In each pass, the neighbors are twice as far apart.',
+  how: 'Drag sideways to turn the room, and use ▲ and ▼ to tilt it. Tap a spot to see its neighbors. Pause stops the ball.', turns: { yaw: [-0.7, 0.7], pitch: [-0.3, 0.6] }, vertex: QUAD, moves: () => true, live: true,
+  before: LIVE_HEAD + 'uniform sampler2D uInMap, uGeoMap; uniform int uEvery; uniform float uLike;\n',
+  after: `void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy), most = ivec2(uAll); vec4 g = texelFetch(uGeoMap, at, 0), c = texelFetch(uInMap, at, 0); if (g.a == 0.0) { outColor = vec4(0.0); return; }
+  vec3 eye = eyeAt(), N = g.xyz * 2.0 - 1.0, P = eye + through(gl_FragCoord.xy) * g.a * 10.0, sum = c.rgb * 0.140625; float l = brightness(c.rgb) * uPack, all = 0.140625; float hill[3] = float[3](0.375, 0.25, 0.0625);
+  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { if (i == 0 && j == 0) continue; ivec2 q = at + ivec2(i, j) * uEvery; if (q.x < 0 || q.y < 0 || q.x >= most.x || q.y >= most.y) continue; vec4 h = texelFetch(uGeoMap, q, 0); if (h.a == 0.0) continue;
+    vec3 k = texelFetch(uInMap, q, 0).rgb; float w = hill[abs(i)] * hill[abs(j)] * clamp(trust(N, P, l, h.xyz * 2.0 - 1.0, eye + through(vec2(q) + 0.5) * h.a * 10.0, brightness(k) * uPack), 0.0, 1000.0); sum += k * w; all += w; }
+  outColor = vec4(sum / all, c.a);
+}`,
+  start: CLEAN_START,
+  defaults: { passes: 4, like: 0.6, reuse: true, painted: true, many: 1, speed: 0.6, view: 0, bounces: 3, yaw: 0.25, pitch: 0.12, x: 0.004, y: 0.322, example: 'start', code: null }, ...tapMark,
+  controls: [{ k: 'passes', label: 'Passes', min: 0, max: 5, step: 1 }, { k: 'like', label: 'Brightness may differ by', min: 0.05, max: 3, step: 0.05 }, { k: 'many', label: 'Paths per pixel', min: 1, max: 4, step: 1 }, { k: 'speed', label: 'Speed of the ball', min: 0, max: 2, step: 0.1 }, { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [3, 'Light Alone'], [1, 'Before Cleaning']] }, { k: 'reuse', label: 'Reuse the last frames first', check: true }, { k: 'painted', label: 'Add the paint last', check: true }],
+  examples: {
+    start: ['Three Questions', CLEAN_START, 'A neighbor counts only if it faces the same way, lies on the same surface, and is about as bright. This is called an edge-stopping filter.'],
+    blur: ['Trust Everyone', cleanSwap([CLEAN_LAST, 'return 1.0;']), 'A plain blur. The noise is gone, and so are the box’s edges and the shadows.'],
+    shape: ['Never Mind the Brightness', cleanSwap([CLEAN_LAST, 'return faces * level;']), 'The shapes stay sharp, but the lamp runs over the ceiling, and the dark shadow below the ball fades. Nothing in the shape of a surface tells where its light changes.'],
+    bright: ['Only the Brightness', cleanSwap([CLEAN_LAST, 'return alike;']), 'Edges stay only where the light jumps. Where two surfaces are about as bright, their light runs together.'],
+    bug: ['Find the Mistake', cleanSwap(['exp(-abs(light - light2) / uLike)', 'exp(-(light - light2) / uLike)']), 'Small bright dots grow into blotches, and the lamp leaks over the ceiling. Fix it here.'],
+  },
+  tasks: [
+    ['Turn off Reuse the last frames first, and go from 0 passes to 5. How far can a pixel see after the last pass?', 'Each pass reaches two steps out, and the steps are 1, 2, 4, 8, and 16 pixels. Together that is 62 pixels each way, with only 24 questions in each pass. One filter that wide would ask 15,624.'],
+    ['Without reuse, look at the picture with the ball moving. What kind of noise is left?', 'Soft blotches that flicker. The filter spreads each bright dot over its neighbors, but it can’t know the true light. With reuse, the filter starts from a calmer picture.'],
+    ['Turn off Add the paint last. What happens to the tiles on the floor?', 'They blur. The filter can’t tell a dark tile from a dark shadow. So games clean the light alone, and multiply by the paint at the end. Show Light Alone to see that picture.'],
+    ['Move the brightness control from 0.05 to 3. What is the trade?', 'If it is small, every noisy dot counts as an edge, and the noise stays. If it is large, shadows blur. Good filters measure how noisy each pixel is, and choose the limit from that.'],
+    ['Open Find the Mistake. Which neighbors get far too much trust?', 'The ones that are brighter than this pixel. Without abs, their difference is negative, so the minus sign turns it into a number above 1. Bright dots win everywhere.'],
+  ],
+  words: [['Denoiser', 'A filter that guesses the clean picture from a noisy one.'], ['Edge-stopping', 'Giving a neighbor no weight if it lies across an edge.'], ['À-trous', 'French for “with holes”: each pass leaves larger gaps between the pixels that it reads.'], ['SVGF', 'A well-known denoiser from 2017. It reuses frames, measures the noise in each pixel, and then filters like this.'], ['Neural denoiser', 'A trained network that does this job. Ray Reconstruction, in NVIDIA’s DLSS, is one. It sees the same inputs: light, normals, distances, and paint.']],
+  draw(S, prog, time) {
+    const g = G3, r = Live.step(S, time, S.reuse ? 24 : 1, S.reuse ? g.tool('live reuse', LIVE_REUSE, LIVE_KEEP) : null, 2e5), [W, H] = Live.size; let from = r.sum; this.from = from;
+    for (let i = 0; i < +S.passes && +S.view !== 1; i++) { const to = g.target('clean ' + (i & 1), W, H, 'light'); g.bind(0, null); g.bind(1, null); g.into(to, prog, { ...Live.put, uInMap: 0, uGeoMap: 1, uEvery: 1 << i, uLike: S.like / (1 << i) }); g.bind(0, from.t); g.bind(1, r.geo.t); g.fill(); from = to; }
+    this.out = from; Live.show(from, +S.view, 24);
+  },
+  /* The first pass, for the marked pixel. With reuse, each pixel starts from its own average. */
+  probe(S) { const make = () => this.near(S); if (!App.once) return make(); if (!App.once.has('near')) App.once.set('near', make()); return App.once.get('near'); },
+  near(S) {
+    const px = Live.pixel(S), e = Live.log.at(-1), L = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], [W, H] = Live.size; if (!e) return px; const keep = S.reuse ? Math.min(Live.still + 1, 24) : 1, get = (x, y) => { const h = Live.see(e, x, y); if (!h) return null; let c = [0, 0, 0]; for (let k = 0; k < keep; k++) c = V3.add(c, V3.mul(Live.light(e, h, pathScene.dice(x, y, e.f - k)), 1 / keep)); return { h, c, l: L(c) }; }, me = get(px.x, px.y); if (!me) return px; const list = []; let sum = [0, 0, 0], all = 0;
+    for (let j = 2; j >= -2; j--) for (let i = -2; i <= 2; i++) { const x = px.x + i, y = px.y + j, q = x < 0 || y < 0 || x >= W || y >= H ? null : i || j ? get(x, y) : me; if (!q) { list.push(null); continue; } const faces = Math.max(V3.dot(me.h.N, q.h.N), 0) ** 32, level = Math.exp(-Math.abs(V3.dot(me.h.N, V3.sub(q.h.p, me.h.p))) / 0.04), alike = Math.exp(-Math.abs(me.l - q.l) / S.like), t = i || j ? faces * level * alike : 1, w = CLEAN_HILL[Math.abs(i)] * CLEAN_HILL[Math.abs(j)] * t; list.push({ ...q, i, j, faces, level, alike, t, w }); sum = V3.add(sum, V3.mul(q.c, w)); all += w; }
+    return { ...px, me, list, sum: V3.mul(sum, 1 / all), low: list.filter(q => q && (q.i || q.j)).reduce((a, b) => b.t < a.t ? b : a), keep };
+  },
+  overlay(S, c) { ring(c, markAt(S)); },
+  side: { title: 'The 24 Neighbors, in the First Pass', text: 'Each square is one pixel around the marked one, in the color of its light. The more it is trusted, the larger it is. The dot is the marked pixel.',
+    draw(S, c, w) { const r = cleanScene.probe(S), k = w / 5; c.fillStyle = css('--chip'); c.fillRect(0, 0, w, w); c.strokeStyle = css('--rule'); c.lineWidth = 1; for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(i * k, 0); c.lineTo(i * k, w); c.moveTo(0, i * k); c.lineTo(w, i * k); c.stroke(); } if (!r.me) { label(c, w / 2, w / 2, 'Nothing here. Tap a spot in the room.', 'center'); return; } r.list.forEach((q, n) => { if (!q) return; const x = (n % 5 + 0.5) * k, y = (Math.floor(n / 5) + 0.5) * k, s = k * 0.94 * Math.sqrt(clamp(q.t, 0, 1)); c.fillStyle = `rgb(${toneMap(q.c).map(v => Math.round(255 * toSRGB(v))).join()})`; c.fillRect(x - s / 2, y - s / 2, s, s); c.strokeStyle = css('--ink-2'); c.lineWidth = 1; c.strokeRect(x - s / 2, y - s / 2, s, s); if (q.t < 0.995) label(c, x, y, num(q.t), 'center'); }); dot(c, [w / 2, w / 2]); } },
+  stepsTitle: 'The Marked Pixel, in the First Pass',
+  steps(S) { const r = this.probe(S), end = ['Speed here', `<span id="live-n">${Live.rate()}</span>`]; if (!r.me) return [['Here', 'Nothing. Tap a spot in the room.'], end]; const q = r.low; return [['You tapped', r.me.h.kind], ['Its light, before', tup(r.me.c)], ['The neighbor that it trusts least', `${q.h.kind}, ${Math.abs(q.i)} ${q.i < 0 ? 'left' : 'right'} and ${Math.abs(q.j)} ${q.j < 0 ? 'down' : 'up'}`], ['Does it face the same way?', num(q.faces)], ['Is it on the same surface?', num(q.level)], ['Is it about as bright?', num(q.alike)], ['So its trust is', num(q.t)], ['Its light, after one pass', tup(r.sum)], ['Questions for each pixel, in all', +S.passes ? `${24 * S.passes}` : 'none'], end]; },
+  foot: 'The steps use the starting code, Three Questions. While the ball moves, the steps and the small squares show the newest frame alone. The limit for the brightness is cut in half in each pass, because the picture gets cleaner.',
+  sources: [['Edge-Avoiding À-Trous Wavelet Transform, Dammertz and others (2010)', 'https://diglib.eg.org/handle/10.2312/EGGH.HPG10.067-075?show=full'], ['Spatiotemporal Variance-Guided Filtering, Schied and others (2017)', 'https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-path-traced'], ['WebGPU: the open request for ray tracing', 'https://github.com/gpuweb/gpuweb/issues/535']],
 };
 /* ===== Scene: What Comes Next ===== */
 const NEXT_START = `// How much does one splat cover here? q is 0 at its middle,
@@ -3161,9 +3526,21 @@ const NOTES = {
   tree: {
     steps: ['Before drawing, build the tree. Put a box around all the balls, split them in half along the longest side, and do the same with each half until a few are left.', 'For a ray, start with the top box. While there are boxes to ask, do this:', ['Work out where the ray enters and leaves the box in each of the three directions.', 'The last way in must come before the first way out. If not, the ray misses, and everything inside can be skipped.', 'If the box is farther than the nearest hit so far, skip it too.', 'If it is a last box, test its balls.', 'If not, ask its two halves.']],
     math: [['t_{\\text{in}} = \\max_{k} \\min(\\frac{l_k - o_k}{d_k}, \\frac{h_k - o_k}{d_k})', 'The last way in, over the three directions $k$. The box runs from $\\vec{l}$ to $\\vec{h}$, and the ray is $\\vec{o} + t \\vec{d}$.'], ['t_{\\text{out}} = \\min_{k} \\max(\\frac{l_k - o_k}{d_k}, \\frac{h_k - o_k}{d_k})', 'The first way out. The ray hits if $t_{\\text{in}} \\le t_{\\text{out}}$ and $t_{\\text{out}} > 0$.'], ['n \\to \\text{about } \\log_2 n', 'Why it pays: 1,000 balls are only about 10 halvings deep.']] },
+  toplevel: {
+    steps: ['Once: build a tree of boxes for the balls of one berry.', 'For each picture: work out where each berry is, put a box around each, and build a small tree of those boxes.', 'For each ray, walk the small tree. At each berry’s box that it enters, do this:', ['Move the start of the ray: take away the berry’s place, turn it back, and divide by its size.', 'Turn and divide the direction the same way, but don’t take away the place.', 'Walk the berry’s own tree with the changed ray.', 'If a hit is nearer than the best so far, keep it, and which berry it was.']],
+    math: [['\\vec{p}_{\\text{world}} = s R \\, \\vec{p} + \\vec{c}', 'Where a point of the berry is now: scaled by $s$, turned by $R$, and moved to $\\vec{c}$.'], ['\\vec{o}\' = \\frac{1}{s} R^T (\\vec{o} - \\vec{c}), \\; \\vec{d}\' = \\frac{1}{s} R^T \\vec{d}', 'The same steps backward, for the ray. $R^T$ turns the other way.'], ['\\vec{o} + t \\vec{d} \\to \\vec{o}\' + t \\vec{d}\'', 'The number $t$ means the same in both spaces, so hits in different berries can be compared.'], ['2 n - 1', 'The boxes in a tree with $n$ berries, one in each last box. Only these are made again for each picture.']] },
   path: {
     steps: ['Send a ray from the eye through a random spot in the pixel. Set the light found to 0, and the share to 1.', 'Repeat, up to the limit on bounces:', ['Find the nearest thing along the ray. If there is nothing, stop.', 'If it glows, add its light times the share.', 'Multiply the share by its paint.', 'Leave in a random direction above the surface, more often straight out than sideways.'], 'Average many such paths for each pixel.'],
     math: [['L_o = L_e + \\int_{\\Omega} f L_i (\\vec{N} \\cdot \\vec{ω}) \\, d\\omega', 'The rendering equation: the light that leaves a spot is its own glow, plus all of the light that arrives and bounces off. The light that arrives, $L_i$, left some other spot, so the rule contains itself.'], ['L \\approx \\frac{1}{n} \\sum_{i=1}^{n} L(\\text{path}_i)', 'Nobody can add up every direction. So try $n$ random paths, and average.'], ['\\text{noise} = \\frac{\\text{noise of one path}}{\\sqrt{n}}', 'Four times the paths, and half the noise.']] },
+  mixed: {
+    steps: ['Draw the triangles as always. Each pixel now knows its place, its normal, and its paint.', 'Start each ray a little off the surface.', 'If the surface faces the lamp, send a ray to a random spot on the lamp. If something blocks it, that light is 0.', 'Work out the color from the paint and the light.', 'If the surface mirrors, send a ray in the mirror’s direction, and find what it hits.', ['Work out the color there, with one shadow ray of its own.', 'Mix it in, by how much the surface mirrors.']],
+    math: [['\\vec{o} = \\vec{P} + 0.006 \\, \\vec{N}', 'The start of each ray, a small step off the surface.'], ['c = p (0.25 + 0.75 \\, v \\max(\\vec{N} \\cdot \\vec{L}, 0))', 'The color, from the paint $p$. $v$ is 1 if the lamp can be seen, and 0 if not.'], ['\\vec{R} = 2 (\\vec{N} \\cdot \\vec{V}) \\vec{N} - \\vec{V}', 'The mirror’s direction. $\\vec{V}$ points to the eye.'], ['W H f n', 'Rays in a second, for $W$ by $H$ pixels, $f$ frames a second, and $n$ rays for each pixel. At 1920 by 1080, 60, and 1, that is 124 million.']] },
+  reuse: {
+    steps: ['Trace one path for each pixel, and keep only the light, without the paint of the spot.', 'Find the spot that the pixel shows now. If it is on the ball, move it back with the ball.', 'Work out where that spot was in the last frame’s picture.', 'Was it the same spot? Compare the distance and the normal that were stored there.', ['If so, count one frame more, up to the limit.', 'If not, start again at 1.'], 'Move the old average toward the new light, by 1 divided by the count.', 'Store the average and the count for the next frame. Multiply by the paint, and show it.'],
+    math: [['A_n = A_{n-1} + \\frac{1}{n} (x_n - A_{n-1})', 'A running average. It gives the same answer as adding up all $n$ frames and dividing, without storing them.'], ['n = \\min(n_{\\text{old}} + 1, K)', 'The count stops at $K$. From then on, old frames fade away slowly, so the picture can follow changes.'], ['\\text{noise} \\approx \\frac{\\text{noise of one frame}}{\\sqrt{n}}', 'While the count still grows. With the limit, it ends near $1 / \\sqrt{2 K - 1}$.']] },
+  clean: {
+    steps: ['Start from the light of each pixel, without paint. It may already be an average of the last frames.', 'For each pass, with steps of 1, 2, 4, 8, and 16 pixels, do this for each pixel:', ['Look at 24 neighbors, in a 5 by 5 square with that step.', 'For each one, multiply three answers: does it face the same way, is it on the same surface, and is it about as bright?', 'Multiply by a weight that is smaller farther from the middle.', 'Add up the light times the weight, and divide by the sum of the weights.'], 'Multiply by the paint, and show it.'],
+    math: [['c\' = \\frac{\\sum_{q} h_q w_q c_q}{\\sum_{q} h_q w_q}', 'The new light: an average in which each neighbor $q$ has its own weight. $h_q$ is a soft hill around the middle.'], ['w_q = \\max(\\vec{N} \\cdot \\vec{N}_q, 0)^{32} \\, \\exp(-\\frac{|\\vec{N} \\cdot (\\vec{P}_q - \\vec{P})|}{0.04}) \\, \\exp(-\\frac{|l - l_q|}{\\sigma})', 'The trust. The middle part is how far the neighbor lies above or below this spot’s surface. $\\sigma$ is the brightness control.'], ['2 (1 + 2 + 4 + 8 + 16) = 62', 'How many pixels away the light can come from, after five passes.']] },
   next: {
     steps: ['Start with a long list of soft spots. Each has a place, a size, a direction, a color, and how solid it is.', 'Sort them by their distance from the eye, farthest first.', 'For each spot, work out its stretched circle on the screen.', 'For each pixel in it, get the distance from its middle, counted in standard deviations.', 'The cover is how solid the spot is, times the soft hill at that distance.', 'Mix it over what is already there.'],
     math: [['\\alpha = s \\, \\exp(-\\frac{1}{2} \\vec{q} \\cdot \\vec{q})', 'How much one spot covers, at $\\vec{q}$ standard deviations from its middle. $s$ is how solid it is.'], ['C = \\sum_{i=1}^{n} c_i \\alpha_i T_i, \\; T_i = (1 - \\alpha_1)(1 - \\alpha_2) \\dots (1 - \\alpha_{i-1})', 'The color of a pixel, counted from the nearest spot. $T_i$ is the share of the light that the spots in front let through.']] },
@@ -3176,7 +3553,7 @@ const GROUPS = {
   'Shader Gallery': ['Looks made from a few lines of code.', 'There are no photos or models here. A short formula makes dots, hills, melting shapes, waves, cartoons, and fire. They are grouped because the same three tools make all of them: repeat, mix, and measure a distance. They are also the best ones to edit.'],
   'Light and Shadow': ['How spots find out about the rest of the scene.', 'A pixel is colored alone, and it can’t see what is around it. Shadows, reflections, dark corners, and glow all need that. Most scenes here make an extra picture first, and then read it.'],
   'Many Things, Fast': ['The same work, thousands of times.', 'One box or one lamp is easy. Ten thousand are a different problem, and the answer is about what you send, who does the work, and what you can skip. The pictures look simple here. The speed is the lesson.'],
-  'Rays': ['Following light, in place of drawing triangles.', 'The other categories start from the shape and ask which pixels it covers. These start from the pixel and ask what is out there. It is slower, but shadows, reflections, and soft light all come from the same idea, without a special trick for each.'],
+  'Rays': ['Following light, in place of drawing triangles.', 'The other categories start from the shape and ask which pixels it covers. These start from the pixel and ask what is out there. It is slower, but shadows, reflections, and soft light all come from the same idea, without a special trick for each. Games do it live, with help from special hardware. Web pages can’t reach that yet, so these scenes do it all in ordinary shaders.'],
 };
 
 /* The scene with JavaScript: the same examples, written by hand in C++ and in Python */
@@ -3530,7 +3907,7 @@ function helpHere() { // what this scene lets you do, from the scene itself
   out.push(`The steps under “${sc.stepsTitle || 'At the Marked Spot'}” show the work for that one spot, number by number.`); return out;
 }
 /* ===== The page ===== */
-const $ = id => document.getElementById(id), SCENES = Object.fromEntries([perspScene, triScene, depthScene, linesScene, colorScene, lightScene, uvScene, mipScene, pbrScene, glassScene, patternScene, noiseScene, sdfScene, waveScene, toonScene, meltScene, roomScene, shadowScene, cornersScene, bloomScene, packsScene, copiesScene, partsScene, lampsScene, treeScene, pathScene, nextScene].map(s => [s.id, s])), KEY = 'graph:v1';
+const $ = id => document.getElementById(id), SCENES = Object.fromEntries([perspScene, triScene, depthScene, linesScene, colorScene, lightScene, uvScene, mipScene, pbrScene, glassScene, patternScene, noiseScene, sdfScene, waveScene, toonScene, meltScene, roomScene, shadowScene, cornersScene, bloomScene, packsScene, copiesScene, partsScene, lampsScene, treeScene, topScene, pathScene, mixedScene, reuseScene, cleanScene, nextScene].map(s => [s.id, s])), KEY = 'graph:v1';
 let cssKeep = {}; const css = n => cssKeep[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const swatch = c => `<i class="sw" style="background:rgb(${c.map(x => Math.round(clamp(x, 0, 1) * 255)).join()})"></i>`;
 const FONT = '600 13px system-ui, sans-serif';
