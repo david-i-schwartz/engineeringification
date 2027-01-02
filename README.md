@@ -15,6 +15,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`digital-twins/`](https://david-i-schwartz.github.io/engineeringification/digital-twins/): DTWIN, Digital Engineering and Digital Twins
 - [`xr-tutorial/`](https://david-i-schwartz.github.io/engineeringification/xr-tutorial/): XRT, XR Tutorial
 - [`data-visualization/`](https://david-i-schwartz.github.io/engineeringification/data-visualization/): DVIZ, Data Visualization Tutorial
+- [`intro-to-robotics/`](https://david-i-schwartz.github.io/engineeringification/intro-to-robotics/): ROBO, Intro to Robotics
 
 ### Formulas
 

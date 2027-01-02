@@ -3,16 +3,16 @@
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
-const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding","siggraph-guide","digital-twins","xr-tutorial","data-visualization"];
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding","siggraph-guide","digital-twins","xr-tutorial","data-visualization","intro-to-robotics"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "833793928ce6",
+ "./": "8763efc46014",
  "./manifest.webmanifest": "0e2ea100cfa2",
  "./icon-192.png": "01adcb6451fc",
  "./icon-512.png": "a0aae7c56747",
  "./apple-touch-icon.png": "62af5f5ba64c",
  "./ai/": "f5e12524df62",
- "./engineering/": "addd8ac7f12b",
+ "./engineering/": "25b103960b81",
  "./formulas/": "9949479e3156",
  "./physics-for-games/": "7c0f4087b6e3",
  "./graphics/": "1246f47af9bd",
@@ -102,7 +102,12 @@ const FILES={
  "./data-visualization/manifest.webmanifest": "752ddc3e615f",
  "./data-visualization/icon-192.png": "893343429592",
  "./data-visualization/icon-512.png": "316191729e49",
- "./data-visualization/apple-touch-icon.png": "d7db920e317c"
+ "./data-visualization/apple-touch-icon.png": "d7db920e317c",
+ "./intro-to-robotics/": "eb973ac02e70",
+ "./intro-to-robotics/manifest.webmanifest": "a84b6d7c6d46",
+ "./intro-to-robotics/icon-192.png": "0acaa7a034d3",
+ "./intro-to-robotics/icon-512.png": "13bbddfe3b1a",
+ "./intro-to-robotics/apple-touch-icon.png": "85694733fc26"
 };
 const abs=f=>new URL(f,self.registration.scope).href,key=f=>abs(f)+'?v='+FILES[f],BY=new Map(Object.keys(FILES).map(f=>[new URL(abs(f)).pathname,f]));
 const page=a=>'./'+a+'/',inApp=f=>APPS.some(a=>f.startsWith(page(a))),CORE=Object.keys(FILES).filter(f=>!inApp(f)||f.endsWith('/icon-192.png'));
