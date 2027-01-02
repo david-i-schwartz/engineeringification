@@ -1,0 +1,28 @@
+{
+  "name": "SIGG: Finding Your Way in SIGGRAPH",
+  "short_name": "SIGG",
+  "description": "Learn where to start in a huge field: eight scenes on its areas, trends, and papers, from judging a title to tracing an idea back, and a plan that works for any subject.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#6D28D9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

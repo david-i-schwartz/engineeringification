@@ -1,0 +1,28 @@
+{
+  "name": "DTWIN: Digital Engineering and Digital Twins",
+  "short_name": "DTWIN",
+  "description": "See how a model and a real machine stay in step: eight scenes with a pretend pump, from one shared set of numbers to a twin that learns, warns, and tests ideas first.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

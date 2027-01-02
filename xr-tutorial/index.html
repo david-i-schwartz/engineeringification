@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XR Tutorial</title>
+<meta name="description" content="Seven hands-on scenes on augmented, mixed, and virtual reality: two pictures for two eyes, late pictures, finding out where you are, keeping things in place, pointing, and walking farther than your room. You need no headset.">
+<style>
+:root{color-scheme:light;--bg:#dce5d8;--paper:#eaf2e5;--panel:#f6f9f3;--card:#fff;--ink:#17241e;--ink-2:#4b5b53;--rule:#c5d2bf;--chip:#e2eadd;--load:#c13a26;--react:#1b5ea6;--pe:#24784a;--ke:#b85f00;--handle:#c0177a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Overpass",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--handle);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--rule)}
+header svg{flex:none}header div{flex:1 1 130px}h1{margin:0;font-size:18px;line-height:1.2}header p{margin:0;font-size:13px;color:var(--ink-2)}
+nav{display:flex;gap:8px;align-items:center;margin-left:auto}nav label{font-size:14px;font-weight:600}nav button{flex:none;width:44px;padding:0}nav select{flex:1 1 auto}
+button,select{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font-weight:600;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.stage{position:sticky;top:0;padding:0 0 14px;background:var(--panel);min-height:100vh;border-right:1px solid var(--rule)}
+.picture{position:relative;height:min(56vh,560px);background:var(--paper)}
+.picture canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#view{touch-action:pan-y}
+.tilt{position:absolute;right:10px;top:10px;display:grid;gap:6px}.tilt button{width:44px;padding:0}#pause{position:absolute;left:10px;top:10px}#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;margin:0}
+.how{margin:8px 16px;font-size:14px;color:var(--ink-2)}
+#controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:4px 16px;padding:0 16px 10px}#reset{margin-left:16px}
+.ctl{display:block;font-size:14px;font-weight:600}.ctl>span{display:flex;justify-content:space-between}.ctl output{font-weight:400;color:var(--ink-2)}
+.ctl select{width:100%;font-weight:400;padding:0 8px}.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--handle)}.ctl input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{flex:none;width:22px;height:22px;accent-color:var(--handle)}
+.panel{display:grid;gap:12px;padding:12px}.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+h2{margin:0 0 6px;font-size:18px;line-height:1.25}.card p{margin:0 0 10px}.lead{font-size:17px}.small,#foot{font-size:14px;color:var(--ink-2)}
+#side{display:block;width:100%;max-width:380px;margin:0 auto 10px;border-radius:6px}
+#steps{margin:0 0 10px}#steps div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;padding:6px 0;border-top:1px solid var(--rule);font-size:14px}#steps dd{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--ink-2);margin-right:6px;vertical-align:-2px}
+.warn{padding:8px 10px;border-radius:6px;background:var(--chip);font-size:14px}
+#code{display:block;width:100%;height:calc(var(--lines,16)*1.5em + 40px);max-height:420px;margin:0 0 10px;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+#error{margin:0 0 10px;padding:10px;border-radius:8px;border:2px solid var(--load);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#tasks{padding-left:22px;margin:0}summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--react);cursor:pointer}
+.pk{--accent:var(--react);--line:var(--rule);--muted:var(--ink-2)}h3{margin:14px 0 6px;font-size:16px}#helpbtn{flex:none;padding:0 11px;font-size:15px}#code-text{margin-top:10px}#about-example{margin-top:8px}
+#other{margin:0 0 10px;padding:10px;max-height:440px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+#inputs p{margin:0 0 6px;font-size:14px}#inputs dl{margin:0 0 10px}#inputs div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--rule);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}#inputs dt{overflow-wrap:anywhere}#inputs dd{margin:0;text-align:right}
+#algo{margin:0 0 8px;padding-left:24px}#algo ol{padding-left:22px;list-style:lower-alpha}#algo li{margin:5px 0}
+.formula{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--paper)}.formula>div{overflow-x:auto;overflow-y:hidden;padding:2px 0 6px;font-size:18px}.formula p{margin:0;font-size:15px}.formula p math{font-size:1.15em}.formula math[display=block]{width:max-content;min-width:100%}
+#group{margin:0 0 8px}#group summary,#help summary{font-size:14px;line-height:1.3;padding:6px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.chips button{font-size:14px;font-weight:500;padding:0 12px}.chips [aria-current]{border:2px solid var(--handle);font-weight:700}
+#help{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0 16px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#help::backdrop{background:#000a}
+.helptop{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;background:var(--panel)}.helptop h2{margin:0}#help li{margin:6px 0}#help-here{padding-left:20px;margin:0}
+@media(min-width:620px){#help .pk.pk-screen{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.words dt{font-weight:700}.words dd{margin:0 0 8px}a{color:var(--react)}#sources{padding-left:20px;margin:0 0 10px}#sources a{display:inline-block;padding:10px 0}
+@media(max-width:820px){main{display:block}.stage{display:contents}.picture{position:sticky;top:0;z-index:2;height:40vh;min-height:240px;border-bottom:1px solid var(--rule)}.how,#controls{background:none}#code{font-size:16px;max-height:340px}}
+@media(max-width:620px){nav{width:100%;margin:0}nav label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+@media(max-width:400px){#controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}}
+
+/* ---------- picture instructions (picture part 1.0): core/pics.js draws them ---------- */
+.pk{--pa:var(--btn,var(--accent));--pai:var(--btnInk,var(--accent-ink,#fff));--pe:var(--edge,var(--line));display:grid;gap:10px;margin:2px 0 10px;color:var(--ink);text-align:left}
+.pk.pk-screen{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pk.pk-rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+.pk .pk-pic{margin:0;min-width:0}
+.pk .pk-pic canvas{position:static;display:block;width:100%;height:auto;touch-action:auto;border-radius:14px;border:2px solid var(--ink)}
+.pk .pk-pic figcaption{font-weight:800;font-size:16px;line-height:1.25;text-align:center;color:var(--ink);margin:4px 0 0}
+.pk .pk-row1{display:grid;gap:6px;align-content:start;padding:7px 10px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.pk .pk-row1 figcaption{text-align:left;font-size:15px;margin:0}
+.pk .pk-vi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;min-height:36px;font-size:14px;font-weight:400;line-height:1.25}
+.pk .pk-vi span,.pk .pk-vi i,.pk .pk-vi b{font-style:normal;box-sizing:border-box}
+.pk .pk-i{display:block;flex:none}
+.pk .pk-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.pk .pk-to{display:flex;flex:none;color:var(--accent)}
+.pk .pk-t{overflow-wrap:anywhere}
+.pk .pk-gone{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.pk .pk-f{border:1.5px solid var(--pe);border-radius:7px;background:var(--bg);padding:5px 7px;min-height:30px}
+.pk .pk-cur{display:inline-block;width:2px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--pa)}
+.pk .pk-b1,.pk .pk-b2{display:inline-flex;align-items:center;gap:4px;min-height:30px;border-radius:99px;padding:4px 11px;font-weight:700;border:1.5px solid var(--pa);background:var(--pa);color:var(--pai)}
+.pk .pk-b2{background:transparent;color:var(--ink);border-color:var(--pe)}
+.pk .pk-b1 .pk-i,.pk .pk-b2 .pk-i{width:19px;height:19px}
+.pk .pk-ch{display:inline-flex;align-items:center;gap:4px;min-height:28px;border:1px solid var(--pe);background:var(--chip,transparent);border-radius:99px;padding:3px 9px}
+.pk .pk-ch .pk-i{color:var(--accent)}
+.pk .pk-tap{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 7px;border:2.5px solid var(--pa);border-radius:10px;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--pa);margin:3px}
+.pk .pk-li{display:grid;gap:5px;min-width:0}
+.pk .pk-row2{display:flex;align-items:center;gap:6px;min-width:0}
+.pk .pk-ck{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;border-radius:4px;border:1.5px solid var(--pe)}
+.pk .pk-ck.on{background:var(--pa);border-color:var(--pa);color:var(--pai)}
+.pk .pk-key{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:3px 8px;border-radius:6px;border:1.5px solid var(--ink);border-bottom-width:4px;font-weight:800}
+.pk .pk-say{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;border-radius:12px 12px 12px 2px;background:var(--ink);color:var(--panel);font-weight:700}
+.pk .pk-cols{display:inline-flex;gap:3px}
+.pk .pk-cols i{width:20px;height:20px;border-radius:50%;border:1px solid var(--pe)}
+.pk .pk-sl{position:relative;display:inline-block;width:84px;height:24px;margin:0 10px}
+.pk .pk-sl::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:4px;background:var(--pe)}
+.pk .pk-sl i{position:absolute;top:2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--pa)}
+.pk .pk-tg{position:relative;display:inline-block;width:42px;height:24px;border-radius:99px;border:2px solid var(--pe)}
+.pk .pk-tg i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--pe)}
+.pk .pk-tg.on{background:var(--pa);border-color:var(--pa)}
+.pk .pk-tg.on i{left:auto;right:3px;background:var(--pai)}
+.pk .pk-pg{display:inline-grid;gap:4px;align-content:start;width:52px;min-height:58px;padding:6px 5px;border:1.5px solid var(--ink);border-radius:3px;background:var(--bg)}
+.pk .pk-pg b{font-size:10px;line-height:1.1;overflow:hidden}
+.pk .pk-pg i{height:2.5px;border-radius:2px;background:var(--muted)}
+.pk .pk-pg i:last-child{width:60%}
+.pk .pk-gr{display:inline-grid;gap:2px}
+.pk .pk-grr{display:flex;gap:2px}
+.pk .pk-grr i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.pk .pk-grr i.pk-no{box-shadow:inset 0 0 0 1px var(--line)}
+.pk .pk-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none;overscroll-behavior-x:contain}
+.pk .pk-strip::-webkit-scrollbar{display:none}
+.pk .pk-strip>.pk-pic{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pk .pk-strip figcaption{font-size:21px;margin:8px 0 0}
+.pk .pk-flip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk .pk-arr{flex:none;width:60px;height:52px;border-radius:16px;border:3px solid var(--ink);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pk .pk-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pk .pk-dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.pk .pk-dots i.on{background:var(--ink)}
+details.pk-words{margin:2px 0 0;border:0}
+details.pk-words>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);cursor:pointer;list-style:none}
+details.pk-words>summary::-webkit-details-marker{display:none}
+details.pk-words>summary::after{content:"+";width:24px;text-align:center;font-size:22px;font-weight:700;color:var(--muted)}
+details.pk-words[open]>summary::after{content:"\2212"}
+@media (forced-colors:active){.pk canvas,.pk .pk-i{forced-color-adjust:auto}}
+.pk,.pk-words{--muted:var(--ink-2);--accent:var(--react);--accent-ink:var(--panel);--edge:var(--ink-3);--line:var(--rule)}
+#pkHow{font-size:14px}
+
+.bar{display:flex;justify-content:space-between;gap:8px;padding:10px 16px 0}#runs{display:flex;gap:8px}#reset{margin:0}#pause{position:static;min-width:84px;background:var(--react);color:var(--panel);border-color:var(--react)}
+.hide{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.ctl.wide{grid-column:1/-1}.ctl input[type=text]{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font-weight:400}#controls button{align-self:end}
+#prints{margin:0 0 4px;padding:10px;border-radius:8px;background:var(--chip);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto}#as-code .small{margin:0 0 4px}.card p code,dd code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+#side{max-width:520px}#steps{max-height:none}
+@media(max-width:820px){.bar{background:var(--panel);padding-bottom:8px}}
+</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="XRT">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<script>window.HOME_HUB={"name":"Engineeringification","short":"ENG","url":"../","back":"../physics-for-games/","how":"../install/","flag":"eng:in"};</script>
+</head><body>
+<style id="ribbon-css">#ribbon{--rb:#fff;--rbi:#1D2230;--rbl:#D5DAE3;--rbc:#E3E8EF;--rba:#3D4FB5;--rbm:#5B6375;position:sticky;top:0;left:0;right:0;z-index:50;flex:none;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--rb);color:var(--rbi);border:0;border-bottom:1px solid var(--rbl);border-radius:0;box-shadow:none;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;letter-spacing:normal;box-sizing:border-box;max-width:none;user-select:none;-webkit-user-select:none}
+#ribbon *{box-sizing:border-box}#ribbon [hidden]{display:none!important}
+#ribbon.in-app{position:relative}#ribbon.in-game{position:fixed}
+#ribbon .rb-row{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto;padding:4px 8px}
+#ribbon.in-app .rb-row{max-width:1180px}
+#ribbon .rb-row>a,#ribbon .rb-row>button,#ribbon-share .rb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--rbi);font:650 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+#ribbon .rb-mid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--rbm);font-size:15px}#ribbon .rb-mid b{color:var(--rbi)}
+#ribbon svg{width:20px;height:20px;flex:none;display:block}
+#ribbon .rb-row>button[aria-expanded="true"]{background:var(--rbi);color:var(--rb)}
+#ribbon .rb-row>a:hover,#ribbon .rb-row>button[aria-expanded="false"]:hover,#ribbon-share .rb-b:hover{background:var(--rbc)}
+#ribbon a:focus-visible,#ribbon button:focus-visible,#ribbon input:focus-visible{outline:3px solid var(--rba);outline-offset:-2px}
+#ribbon-share{position:absolute;right:8px;top:calc(100% + 6px);width:min(360px,calc(100vw - 16px));padding:14px;background:var(--rb);color:var(--rbi);border:1px solid var(--rbl);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:15px}
+#ribbon-share p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--rbi)}#ribbon-share .rb-h{font-weight:700;font-size:17px;margin-bottom:4px}#ribbon-share .rb-s{color:var(--rbm);font-size:14px;margin:10px 0 0;min-height:1.4em}
+#ribbon-share input{display:block;width:100%;height:44px;margin:0 0 10px;padding:0 10px;border:1px solid var(--rbl);border-radius:10px;background:var(--rbc);color:var(--rbi);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ribbon-share .rb-hs{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--rbl)}#ribbon-share .rb-hs a{display:flex;width:max-content;align-items:center;min-height:44px;color:var(--rba);font-weight:700}
+#ribbon-share .rb-acts{display:flex;flex-wrap:wrap;gap:8px}#ribbon-share .rb-b{border:1px solid var(--rbl)}
+#ribbon .rb-sp{flex:1}
+#ribbon .rb-logo{width:auto;height:20px;overflow:visible}#ribbon .rb-home{display:inline-flex;align-items:center;flex:none;height:44px;padding:0 10px 0 4px}#ribbon .rb-home .rb-logo{height:30px}#ribbon .rb-logo path{fill:var(--c);stroke:var(--c);stroke-width:.8}
+@media (max-width:480px){#ribbon .rb-home{padding:0 4px 0 6px}#ribbon .rb-home .rb-logo{height:24px}#ribbon .rb-row{gap:0;padding:4px}#ribbon .rb-row>a,#ribbon .rb-row>button{padding:0 9px;font-size:15px;gap:5px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root:not([data-theme="light"]) #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}}
+:root[data-theme="dark"] #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root[data-theme="dark"] #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}
+@media print{#ribbon{display:none}}</style>
+<noscript><style>#ribbon.in-game,#ribbon .rb-share{display:none!important}</style></noscript>
+<nav id="ribbon" class="sitebar in-app" aria-label="XRT">
+  <div class="rb-row"><a class="rb-back" href="../physics-for-games/" aria-label="Back to ENG, Engineeringification">‹ <svg class="rb-logo" viewBox="-.5 -.5 171 71" fill-rule="evenodd" aria-hidden="true"><path style="--c:#B4532A;--d:#cc8a6e" d="M0 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M40 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#0F766E;--d:#5ba29c" d="M20 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M40 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M70 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M80 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M90 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#6D28D9;--d:#b28eeb" d="M100 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/></svg></a><span class="rb-mid"><b>XRT</b><span class="rb-n"> XR Tutorial</span></span><button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share XRT" data-url="https://david-i-schwartz.github.io/engineeringification/xr-tutorial/" data-title="XRT: XR Tutorial" data-text="See how AR, MR, and VR work on an ordinary screen: seven scenes, on what your two eyes need, how a headset knows where it is, and how you point and walk in a made-up place."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg><span class="rb-w">Share</span></button></div>
+  <div id="ribbon-share" role="group" aria-label="Share XRT" hidden>
+    <p class="rb-h">Share XRT</p>
+    <p>This sends a link that opens XRT. Nothing you’ve made or saved goes with it.</p>
+    <input type="text" readonly value="https://david-i-schwartz.github.io/engineeringification/xr-tutorial/" aria-label="Link to XRT">
+    <div class="rb-acts"><button type="button" class="rb-b" data-by="send" hidden>Send This Link</button><button type="button" class="rb-b" data-by="copy">Copy Link</button><a class="rb-b" data-by="email" href="#">Email</a><a class="rb-b" data-by="text" href="#">Text Message</a><button type="button" class="rb-b" data-by="close">Close</button></div>
+    <p class="rb-s" role="status"></p>
+    <p class="rb-hs" hidden>Want ENG on your Home Screen? This button can’t do that. <a href="../install/">Show Me How</a></p>
+  </div>
+</nav>
+<script>(function(){/* ---------- the ribbon: one bar at the top of every page of a site (1.18) ----------
+   The site build (web.js, ribbon()) writes the bar into the front page, the category pages and every app and game, whoever made
+   them; this script runs its Share button and fits the bar to a page it didn't make. It isn't part of an app's own file.
+   Share sends the page's public address, name and one-line description, all fixed when the site is built. It never reads the address
+   bar: a page's address can carry private things after ? or # (a family key, an invite). A page with no public address has no Share.
+   On a phone or tablet Share opens the device's own share sheet (Messages, Gmail and so on). On a computer, or where there is no
+   share sheet, a small panel offers Copy Link, Email and, on a phone, Text Message.
+   1.28.2: in a browser on an iPhone or iPad, Share opens the panel first, with Send This Link (the share sheet) and a line that leads to
+   the Home Screen steps, because the sheet a page opens has no Add to Home Screen. Opened from the Home Screen, it goes straight to the sheet. */
+function siteRibbon(){
+  const d=document,bar=d.getElementById('ribbon');if(!bar)return;
+  /* an app's own page can have padding or a width limit: stretch the bar across the screen anyway */
+  if(bar.classList.contains('in-app')&&!bar.classList.contains('in-game')){
+    const fit=()=>{bar.style.margin=bar.style.width='';const w=d.documentElement.clientWidth,r=bar.getBoundingClientRect(),cs=getComputedStyle(d.body),top=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.marginTop)||0);
+      if(Math.abs(r.left)>0.5||Math.abs(r.width-w)>0.5){bar.style.width=w+'px';bar.style.marginLeft=-r.left+'px'}
+      if(top>0){bar.style.marginTop=-top+'px';bar.style.marginBottom=top+'px'}};
+    fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);   /* the page below isn't drawn yet the first time */
+  }
+  const btn=bar.querySelector('[data-share]'),box=d.getElementById('ribbon-share');if(!btn||!box)return;
+  const url=btn.dataset.url,title=btn.dataset.title,text=btn.dataset.text,msg=box.querySelector('[role=status]'),q=encodeURIComponent;
+  const phone=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(x){return false}})();
+  const ua=navigator.userAgent||'',hs=box.querySelector('.rb-hs'),send=box.querySelector('[data-by=send]');
+  let home=navigator.standalone===true;try{home=home||matchMedia('(display-mode: standalone)').matches}catch(x){}
+  const steps=!!hs&&!home&&(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1));
+  const open=on=>{box.hidden=!on;btn.setAttribute('aria-expanded',on);if(on){msg.textContent='';box.querySelector('button:not([hidden]),a:not([hidden])').focus()}};
+  const body=(text?text+'\n\n':'')+url;
+  box.querySelector('[data-by=email]').href='mailto:?subject='+q(title)+'&body='+q(body);
+  const sms=box.querySelector('[data-by=text]');sms.href='sms:?&body='+q(title+'\n'+url);sms.hidden=!phone;
+  const sheet=async()=>{try{await navigator.share({title,text:text||title,url});return true}catch(e){return!!e&&e.name==='AbortError'}};
+  if(steps){hs.hidden=false;
+    if(navigator.share){send.hidden=false;box.querySelector('[data-by=email]').hidden=sms.hidden=true;   /* the sheet has both */
+      send.addEventListener('click',async()=>{if(await sheet())open(false);else msg.textContent='That didn’t open. Use Copy Link instead.'})}}
+  btn.addEventListener('click',async()=>{
+    if(!box.hidden){open(false);return}
+    if(!steps&&phone&&navigator.share&&await sheet())return;
+    open(true);
+  });
+  box.querySelector('[data-by=copy]').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(url);msg.textContent='Link copied. Paste it into an email or a text.'}
+    catch(x){const f=box.querySelector('input');f.focus();f.select();msg.textContent='Copy the link in the box above.'}
+  });
+  box.querySelector('[data-by=close]').addEventListener('click',()=>{open(false);btn.focus()});
+  /* keys typed here are for the panel, not for a game underneath */
+  bar.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){open(false);btn.focus()}e.stopPropagation()});
+  d.addEventListener('pointerdown',e=>{if(!box.hidden&&!bar.contains(e.target))open(false)});
+}
+
+siteRibbon();})();</script>
+
+<header><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><path d="M5 10h24a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-3-4a2.5 2.5 0 0 0-4 0l-3 4H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z" fill="currentColor"/><circle cx="10.5" cy="16.5" r="3.2" fill="var(--handle)"/><circle cx="23.5" cy="16.5" r="3.2" fill="var(--react)"/></svg>
+<div><h1>XR Tutorial</h1><p>AR, MR, and VR, from your eyes to your feet, on an ordinary screen</p></div><button type="button" id="helpbtn" aria-haspopup="dialog">How to Use It</button><nav aria-label="Scenes"><button type="button" id="prev" aria-label="Previous scene">◀</button><label for="scene">Find a Scene</label><select id="scene"></select><button type="button" id="next" aria-label="Next scene">▶</button></nav></header>
+<main>
+<section class="stage" aria-label="Scene">
+<div class="picture"><canvas id="view" tabindex="0" role="img"></canvas></div>
+<div class="bar"><div id="runs"><button type="button" id="pause">Play</button><button type="button" id="step">One Step</button></div><button type="button" id="reset">Reset</button></div>
+<p class="how" id="how"></p>
+<div id="controls"></div><p id="say" role="status" class="hide"></p>
+</section>
+<section class="panel" aria-label="Worksheet">
+<div class="card"><details id="group"><summary id="group-name"></summary><p id="group-why"></p><div id="group-list" class="chips"></div></details><h2 id="title"></h2><p class="lead" id="ask"></p></div>
+<div class="card" id="side-card"><h2 id="side-title"></h2><p id="side-text"></p><canvas id="side" tabindex="0" role="img" aria-labelledby="side-title"></canvas></div>
+<div class="card"><h2 id="steps-title"></h2><dl id="steps"></dl><p class="small" id="foot"></p></div>
+<div class="card"><h2 id="code-title">How It Works</h2>
+<label class="ctl" for="as"><span>Show It As</span><select id="as"><option value="js">JavaScript</option><option value="py">Python</option><option value="cpp">C++</option><option value="cs">C#</option><option value="steps">Algorithm (Plain Words)</option><option value="math">Math and Words</option></select></label>
+<p id="code-text"></p>
+<div id="as-code"><pre id="other" tabindex="0" role="region" aria-label="The code"></pre><p class="small">It prints:</p><pre id="prints"></pre></div>
+<div id="as-words"><ol id="algo"></ol><div id="formulas"></div><h3 id="words-title">Words</h3><dl class="words" id="words"></dl></div></div>
+<div class="card"><h2>Try It</h2><ol id="tasks"></ol></div>
+<div class="card"><h2>Read More</h2><ul id="sources"></ul><p class="small">Nothing you do here is sent anywhere. Your settings stay in this browser.</p></div>
+<div class="card"><details id="credits"><summary>Credits</summary><p>Designed by Dave Schwartz, and built with Claude. Every picture and line of code here was made for this page. It doesn’t start a headset or a camera. Everything is a drawing on an ordinary screen. If VR makes you feel ill, take the headset off and rest. This page is no medical advice.</p><p>Free to use, share, and change under the GNU General Public License, version 3.0.</p></details>
+<details id="version"><summary>About This Version: 0.1</summary><ul><li><b>0.1</b> (January 2, 2027): the first public version, with seven scenes in three categories.</li></ul></details></div>
+</section></main>
+<dialog id="help" aria-labelledby="help-title"><div class="helptop"><h2 id="help-title">How to Use It</h2><button type="button" id="helpclose">Close</button></div>
+<div id="help-pics"></div><h3>In This Scene</h3><ul id="help-here"></ul>
+<h3>The Categories</h3><div id="help-groups"></div>
+<h3>With a Keyboard</h3><p>Select a picture with Tab. The arrow keys move a ring, and Enter goes to the next ring.</p></dialog>
+<script>
+'use strict';
+/* ===== Small helpers for numbers and drawing. Nothing here knows about a scene. ===== */
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, TAU = 2 * Math.PI;
+const num = (x, d = 2) => { if (!isFinite(x)) return x > 0 ? '∞' : x < 0 ? '−∞' : '?'; const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t).replace('-', '−'); };
+const pct = x => num(100 * x, 0) + '%';
+/* Chance that is the same every time: the next number from the last one */
+const dice = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const bell = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(TAU * r());
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let cssKeep = {}; const css = n => n[0] === '-' ? cssKeep[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim() : n;
+const SET = ['--react', '--load', '--pe', '--ke', '--handle']; // the colors of things, in order
+function canvas2d(cv, w, h) { const k = Math.min(devicePixelRatio || 1, 2), W = Math.round(w * k), H = Math.round(h * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h); return c; }
+/* A pen for one canvas. Rings that it draws can be dragged. */
+function pen(c, w, h, rings) {
+  const P = { c, w, h, rings, small: w < 430,
+    alpha(a, f) { c.save(); c.globalAlpha *= a; f(); c.restore(); },
+    line(pts, col = '--ink', lw = 2, dash) { if (pts.length < 2) return; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = css(col); c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); },
+    poly(pts, fill, col, lw = 2) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } },
+    circ(x, y, r, fill, col, lw = 2) { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.stroke(); } },
+    box(x, y, bw, bh, fill, col, r = 6, lw = 2) { c.beginPath(); c.roundRect(x, y, bw, bh, Math.max(0, Math.min(r, bw / 2, bh / 2))); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.stroke(); } },
+    font(size = 13, bold = 600) { c.font = `${bold} ${size}px system-ui, sans-serif`; },
+    wide(s, size = 13, bold) { P.font(size, bold); return c.measureText(s).width; },
+    /* words with a halo in the paper's color, kept inside the picture */
+    text(s, x, y, o = {}) { const { size = 13, col = '--ink', align = 'center', halo = '--paper', bold = 600, max } = o; let z = size; P.font(z, bold); if (max) while (z > 8 && c.measureText(s).width > max) P.font(--z, bold); const tw = c.measureText(s).width; let l = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x; if (!o.free) l = clamp(l, 3, Math.max(3, w - tw - 3)); c.textAlign = 'left'; c.textBaseline = 'middle'; if (halo) { c.strokeStyle = css(halo); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText(s, l, y); } c.fillStyle = css(col); c.fillText(s, l, y); return tw; },
+    arrow(a, b, col = '--ink', lw = 2.5, head = 9) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 1) return; const x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d, q = Math.min(head, d * 0.7); P.line([a, [b[0] - x * q * 0.8, b[1] - y * q * 0.8]], col, lw); P.poly([b, [b[0] - x * q - y * q * 0.55, b[1] - y * q + x * q * 0.55], [b[0] - x * q + y * q * 0.55, b[1] - y * q - x * q * 0.55]], col); },
+    /* A box with words: wraps nothing, shrinks to fit */
+    tag(s, x, y, o = {}) { const size = o.size || 13, bw = o.w || P.wide(s, size) + 16, bh = o.h || size + 13; P.box(x - bw / 2, y - bh / 2, bw, bh, o.fill || '--card', o.edge || '--rule', o.r ?? 7, o.lw || 1.5); P.text(s, x, y + 0.5, { size, col: o.col || '--ink', halo: null, max: bw - 6, free: true, bold: o.bold }); return [bw, bh]; },
+    ring(id, x, y, name) { rings.push({ id, x, y }); P.circ(x, y, 9, null, '#fff', 6); P.circ(x, y, 9, null, '--handle', 3.2); if (name) P.text(name, x, y - 20, { size: 13 }); },
+    /* A track along the bottom of the picture, with a ring at t from 0 to 1 */
+    track(id, name, t, y = h - 15) { P.line([[16, y], [w - 16, y]], '--rule', 6); P.text(name, 10, y - 21, { size: 12, align: 'left', col: '--ink-2' }); P.ring(id, 16 + (w - 32) * clamp(t, 0, 1), y); },
+    along: x => clamp((x - 16) / (w - 32), 0, 1),
+    dot(x, y, col = '--handle', r = 5) { P.circ(x, y, r + 2, '#fff'); P.circ(x, y, r, col); },
+    /* A graph: gives the functions between numbers and places on the screen */
+    plot(o) { const { x0 = 0, x1 = 1, y0 = 0, y1 = 1, l = 38, r = 10, t = 12, b = 28 } = o, W = w - l - r, H = h - t - b, X = v => l + W * (v - x0) / (x1 - x0), Y = v => t + H * (1 - (v - y0) / (y1 - y0)); const G = { X, Y, x: p => x0 + (x1 - x0) * clamp((p - l) / W, 0, 1), y: p => y0 + (y1 - y0) * clamp(1 - (p - t) / H, 0, 1), l, t, W, H };
+      P.box(l, t, W, H, o.back || '--card', '--rule', 2, 1); for (const v of o.xs || []) { P.line([[X(v), t + H], [X(v), t + H + 4]], '--ink-2', 1); P.text((o.xt || String)(v), X(v), t + H + 13, { size: 11, col: '--ink-2', halo: null, bold: 500 }); } for (const v of o.ys || []) { P.line([[l, Y(v)], [l + W, Y(v)]], '--rule', 1); P.text((o.yt || String)(v), l - 5, Y(v), { size: 11, col: '--ink-2', align: 'right', halo: null, bold: 500 }); }
+      if (o.xn) P.text(o.xn, l + W - 5, t + H - 9, { size: 11, col: '--ink-2', align: 'right', bold: 600, halo: '--card' }); if (o.yn) P.text(o.yn, l + 6, t + 10, { size: 11, col: '--ink-2', align: 'left', bold: 600, halo: '--card' }); return G; },
+    /* Square cells, as large as fit */
+    cells(cols, rows, o = {}) { const pad = o.pad ?? 8, top = o.top || 0, z = Math.min((w - 2 * pad) / cols, (h - 2 * pad - top) / rows), ox = (w - z * cols) / 2, oy = top + (h - top - z * rows) / 2; return { z, ox, oy, x: i => ox + i * z, y: j => oy + j * z, mid: (i, j) => [ox + (i + 0.5) * z, oy + (j + 0.5) * z], at: (x, y) => [clamp(Math.floor((x - ox) / z), 0, cols - 1), clamp(Math.floor((y - oy) / z), 0, rows - 1)], in: (x, y) => x >= ox && y >= oy && x < ox + z * cols && y < oy + z * rows }; },
+  }; return P;
+}
+/* One color between two colors of the page, for heat maps: t from 0 to 1 */
+const rgbOf = n => { const s = css(n), m = s.match(/^#(.)(.)(.)$/); const h = m ? '#' + m.slice(1).map(x => x + x).join('') : s; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const blend = (a, b, t) => { const p = rgbOf(a), q = rgbOf(b); t = clamp(t, 0, 1); return `rgb(${p.map((x, i) => Math.round(lerp(x, q[i], t))).join()})`; };
+const heat = (v, lo = '--card', hi = '--react') => blend(lo, hi, v), signed = v => v >= 0 ? blend('--card', '--react', v) : blend('--card', '--load', -v);
+const inkOn = t => t > 0.55 ? '--panel' : '--ink';
+/* ===== Notes: for each scene, the steps of its starting code in plain words, and its formulas ===== */
+/* A small piece of TeX into MathML, which every current browser can draw */
+const mathML = (() => {
+  const SIGN = { cdot: '·', times: '×', le: '≤', ge: '≥', ne: '≠', approx: '≈', pm: '±', to: '→', in: '∈', infty: '∞', dots: '…', ldots: '…', propto: '∝', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', lVert: '‖', rVert: '‖', mid: '|', cup: '∪' };
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', mu: 'μ', epsilon: 'ε', theta: 'θ', lambda: 'λ', pi: 'π', rho: 'ρ', sigma: 'σ', phi: 'φ', omega: 'ω', Delta: 'Δ', Omega: 'Ω', Phi: 'Φ' }, WORD = new Set(['max', 'min', 'sin', 'cos', 'tan', 'log', 'exp', 'clamp', 'mix']);
+  const safe = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  return (tex, block) => {
+    let i = 0; const skip = () => { while (tex[i] === ' ') i++; }, row = a => a.length === 1 ? a[0] : `<mrow>${a.join('')}</mrow>`, op = s => `<mo>${safe(s)}</mo>`, group = () => { skip(); if (tex[i] === '{') { i++; const r = list('}'); i++; return row(r); } return atom(); };
+    const raw = () => { skip(); const a = tex.indexOf('}', i), s = tex.slice(i + 1, a); i = a + 1; return s; };
+    function atom() {
+      skip(); const c = tex[i];
+      if (c === '\\') {
+        const n = tex.slice(i + 1).match(/^([a-zA-Z]+|.)/)[0]; i += n.length + 1; if (n === ',') return '<mspace width="0.3em"/>'; if (n === ';') return '<mspace width="1em"/>'; if (n === '{' || n === '}') return op(n);
+        if (n === 'frac') { const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; } if (n === 'sqrt') return `<msqrt>${group()}</msqrt>`; if (n === 'vec') return `<mi mathvariant="normal" style="font-weight:700">${safe(raw())}</mi>`; if (n === 'hat') return `<mover accent="true">${group()}<mo>^</mo></mover>`; if (n === 'text') return `<mtext>${safe(raw()).replace(/ /g, '\u00a0')}</mtext>`;
+        if (n === 'sum') return '<mo data-big>∑</mo>'; if (n === 'int') return '<mo>∫</mo>'; if (WORD.has(n)) return `<mi>${n}</mi>`; if (SIGN[n]) return op(SIGN[n]); if (GREEK[n]) return `<mi>${GREEK[n]}</mi>`; throw Error('no such sign: ' + n);
+      }
+      const d = tex.slice(i).match(/^[\d.]+/); if (d && c !== '.') { i += d[0].length; return `<mn>${d[0]}</mn>`; } i++; if (c === '{') { const r = list('}'); i++; return row(r); }
+      return /[a-zA-Z]/.test(c) ? `<mi>${c}</mi>` : op(c === '-' ? '−' : c);
+    }
+    function list(end) {
+      const out = []; for (;;) { skip(); if (i >= tex.length || tex[i] === end) return out; const a = atom(); skip(); let lo = '', hi = ''; while (tex[i] === '_' || tex[i] === '^') { const k = tex[i++]; if (k === '_') lo = group(); else hi = group(); skip(); }
+        const big = a.includes('data-big') && block, t = a.replace(' data-big', ''); out.push(lo && hi ? `<${big ? 'munderover' : 'msubsup'}>${t}${lo}${hi}</${big ? 'munderover' : 'msubsup'}>` : lo ? `<${big ? 'munder' : 'msub'}>${t}${lo}</${big ? 'munder' : 'msub'}>` : hi ? `<msup>${t}${hi}</msup>` : t); }
+    }
+    const r = list(''); return `<math${block ? ' display="block"' : ''}>${r.join('')}</math>`;
+  };
+})();
+const withMath = s => s.replace(/\$([^$]+)\$/g, (_, t) => mathML(t, false));
+
+/* steps: an algorithm, where an inner list is done inside the step before it. math: [formula, what it says]. */
+const GROUPS = {
+  'What Your Eyes Get': ['Two pictures, at the right place, and at the right time.', 'XR stands for everything between the real and the made-up world. All of it lives from fooling your eyes, and your eyes have had a lifetime of practice. These scenes show what the pictures have to get right, and what today’s headsets still get wrong.'],
+  'Where Am I?': ['The device has to know where it is, many times a second.', 'A cup that sits on your table must stay there when you walk around. So the headset or phone has to find its own place, and the place of the table. This is the hardest part of XR, and it is mostly geometry.'],
+  'Do Something There': ['Point and walk, with real hands and in a real room.', 'Your hand shakes, and your room has walls. These two scenes start from what bodies can do, and then work out how to design for it.'],
+};
+/* A pen for the part of the picture below a height. Its rings land in the right place. */
+const below = (P, top, h = P.h - top) => pen(P.c, P.w, h, []);
+function inset(P, top, f, h = P.h - top) { P.c.save(); P.c.translate(0, top); const Q = below(P, top, h); f(Q); P.c.restore(); for (const r of Q.rings) P.rings.push({ ...r, y: r.y + top }); }
+function inset(P, top, f, h = P.h - top) { P.c.save(); P.c.translate(0, top); const Q = below(P, top, h); f(Q); P.c.restore(); for (const r of Q.rings) P.rings.push({ ...r, y: r.y + top }); }
+function wrapText(P, s, x, y, w, size, o = {}) { size = Math.max(10, size); const out = []; let line = ''; for (const q of s.split(' ')) { if (line && P.wide(line + ' ' + q, size, o.bold || 500) > w) { out.push(line); line = q; } else line = line ? line + ' ' + q : q; } out.push(line); out.forEach((l, i) => P.text(l, x, y + (i - (out.length - 1) / 2) * size * (size < 10.6 ? 1.06 : 1.22), { size, align: 'left', halo: null, bold: 500, free: true, max: w, ...o })); return out.length; }
+const MILGRAM = 'https://web.cs.wpi.edu/%7egogo/courses/imgd5100/papers/Milgram_IEICE_1994.pdf';
+const XRASK = { vr: 'asking', ar: 'asking' };
+(function () { const n = typeof navigator === 'undefined' ? null : navigator; for (const k of ['vr', 'ar']) { if (!n || !n.xr || !n.xr.isSessionSupported) XRASK[k] = 'none'; else { try { n.xr.isSessionSupported('immersive-' + k).then(y => { XRASK[k] = y ? 'yes' : 'no'; }, () => { XRASK[k] = 'blocked'; }); } catch (e) { XRASK[k] = 'blocked'; } } } })();
+const ROOM = [['the note that floats by the cup', 0.12], ['the cat', 0.26], ['the poster', 0.38], ['the window', 0.5], ['the walls', 0.6], ['the floor', 0.72], ['the table', 0.84], ['the cup', 0.97]];
+const KINDOF = m => m < 0.12 ? 0 : m < 0.5 ? 1 : m < 0.97 ? 2 : 3, KINDS = [['The Real World', 'Nothing is added.'], ['Augmented Reality (AR)', 'Mostly real, with a few made-up things.'], ['Augmented Virtuality (AV)', 'Mostly made up, with a few real things.'], ['Virtual Reality (VR)', 'Everything that you see is made up.']];
+const lineScene = {
+  id: 'line', tab: 'From Real to Made Up', group: 'What Your Eyes Get', title: 'AR, MR, VR, XR: Which Is Which?',
+  ask: 'AR, MR, AV, VR, XR. They sound like five products. In 1994, Paul Milgram and Fumio Kishino drew them as one line, with the real world at one end. Where on the line is your idea?', how: 'Drag the ring from the real world to the made-up one. Made-up things have a blue dashed edge.', alt: 'A room with a table, a cup, and a cat. Along the line, more and more of it is made up.',
+  defaults: { m: 0.3, row: 0 }, controls: [{ k: 'm', label: 'How Much Is Made Up', min: 0, max: 1, step: 0.01, show: pct }, { k: 'row', label: 'Ask This Browser About', pick: [[0, 'an ordinary screen'], [1, 'VR in a headset'], [2, 'AR on this device']] }],
+  solve(S) { return { k: KINDOF(S.m), fake: ROOM.filter(q => S.m >= q[1]).map(q => q[0]), real: ROOM.slice(3).filter(q => S.m < q[1]).map(q => q[0]) }; },
+  draw(P, S, r) { const H = P.h - 46, W = P.w, on = i => S.m >= ROOM[i][1], c = P.c, fl = H * 0.68, v = '--react', box = (x, y, w, h, f, i, rr = 2) => { c.setLineDash(on(i) ? [6, 4] : []); P.box(x, y, w, h, f, on(i) ? v : '--ink-2', rr, on(i) ? 3 : 1.5); c.setLineDash([]); };
+    P.box(0, 0, W, fl, on(4) ? blend('--card', '--react', 0.3) : blend('--card', '--ke', 0.18), null, 0); if (on(4)) for (let i = 0; i < 26; i++) P.circ((i * 97) % W, (i * 53) % (fl - 8) + 4, 1.6, '--card'); P.box(0, fl, W, H - fl, on(5) ? blend('--card', '--pe', 0.45) : blend('--card', '--ke', 0.5), null, 0); if (on(5)) for (let x = -W; x < 2 * W; x += W / 7) P.line([[W / 2 + (x - W / 2) * 0.55, fl], [x, H]], '--react', 1.5, [5, 5]); else for (let i = 1; i < 4; i++) P.line([[0, fl + (H - fl) * i / 4], [W, fl + (H - fl) * i / 4]], '--rule', 1.5);
+    box(W * 0.07, H * 0.1, W * 0.22, H * 0.34, on(3) ? blend('--card', '--load', 0.5) : blend('--card', '--react', 0.35), 3); P.line([[W * 0.18, H * 0.1], [W * 0.18, H * 0.44]], '--card', 3); if (on(3)) P.circ(W * 0.125, H * 0.2, H * 0.045, '--ke'); else P.poly([[W * 0.08, H * 0.43], [W * 0.13, H * 0.28], [W * 0.17, H * 0.43]], '--pe');
+    if (on(2)) { box(W * 0.68, H * 0.1, W * 0.2, H * 0.27, '--card', 2); P.text('Mars', W * 0.78, H * 0.3, { size: 13, halo: null }); P.circ(W * 0.78, H * 0.2, H * 0.055, '--load'); }
+    const ty = H * 0.62, tf = on(6) ? blend('--card', '--handle', 0.4) : blend('--card', '--ke', 0.75); box(W * 0.24, ty, W * 0.52, H * 0.05, tf, 6); box(W * 0.28, ty + H * 0.05, W * 0.025, H * 0.28, tf, 6); box(W * 0.695, ty + H * 0.05, W * 0.025, H * 0.28, tf, 6);
+    box(W * 0.58, ty - H * 0.12, H * 0.1, H * 0.12, on(7) ? blend('--card', '--ke', 0.6) : '--card', 7, 3); if (on(0)) { P.line([[W * 0.58 + H * 0.05, ty - H * 0.13], [W * 0.62, ty - H * 0.2]], '--react', 2); P.tag('hot, 62 °C', W * 0.64, ty - H * 0.25, { size: 12, fill: '--react', col: '--panel', edge: '--react' }); }
+    if (on(1)) { const x = W * 0.4, y = ty, z = H * 0.1, f = blend('--card', '--react', 0.55); c.setLineDash([5, 3]); P.poly([[x - z, y], [x - z * 0.9, y - z * 1.1], [x + z * 0.5, y - z * 1.1], [x + z * 0.8, y]], f, '--react', 2.5); P.circ(x + z * 0.75, y - z * 1.45, z * 0.55, f, '--react', 2.5); c.setLineDash([]); for (const s of [-1, 1]) { P.poly([[x + z * 0.75 + s * z * 0.45, y - z * 1.75], [x + z * 0.75 + s * z * 0.42, y - z * 2.3], [x + z * 0.75 + s * z * 0.1, y - z * 1.95]], f, '--react', 2); P.circ(x + z * 0.75 + s * z * 0.2, y - z * 1.5, 2, '--ink'); } P.line([[x - z * 0.9, y - z * 0.5], [x - z * 1.5, y - z * 1.2], [x - z * 1.3, y - z * 1.7]], '--react', 4); }
+    const X = m => 20 + (W - 40) * m, y = H + 15; P.line([[X(0), y], [X(1), y]], '--rule', 7); P.line([[X(0.12), y], [X(0.97), y]], '--react', 7); P.text('real', X(0) - 12, P.h - 9, { size: 11.5, align: 'left' }); P.text('mixed reality', X(0.52), P.h - 9, { size: 11.5 }); P.text('made up', X(1) + 12, P.h - 9, { size: 11.5, align: 'right' }); P.tag(KINDS[r.k][0], W / 2, 15, { size: 13 }); P.ring('m', X(S.m), y); },
+  drag(S, id, x, y, P) { S.m = Math.round(100 * clamp((x - 20) / (P.w - 40), 0, 1)) / 100; }, grid: P => P.w / 8,
+  side: { title: 'Ask This Browser', ratio: 1.7, text: 'What can the device in front of you do? The browser answers, and nothing is sent anywhere. Tap a row.', help: 'shows what your own browser says it can do. Tap a row to read more.', draw(P, S) { const say = { yes: ['yes', '--pe'], no: ['no', '--load'], none: ['not built in', '--load'], blocked: ['not allowed here', '--ke'], asking: ['asking', '--ink-2'] }; [['This page, on a screen', 'yes'], ['VR in a headset', XRASK.vr], ['AR on this device', XRASK.ar]].forEach(([t, a], i) => { const h = P.h / 3; P.box(3, i * h + 4, P.w - 6, h - 8, i === S.row ? blend('--card', '--handle', 0.14) : '--chip', i === S.row ? '--handle' : null, 9, 2); P.text(t, 16, (i + 0.5) * h, { size: 15, align: 'left', halo: null }); P.text(say[a][0], P.w - 16, (i + 0.5) * h, { size: 15, align: 'right', halo: null, col: say[a][1], bold: 800 }); }); }, tap(S, x, y, P) { S.row = clamp(Math.floor(3 * y / P.h), 0, 2); } },
+  stepsTitle: 'Where You Are on the Line', steps(S, r) { const a = [XRASK.vr, XRASK.ar][S.row - 1], why = { yes: 'The browser says that it can start one. This page still won’t.', no: 'The browser knows WebXR, but it found no device or software for it.', none: 'This browser doesn’t have WebXR, or this page wasn’t opened over a secure address.', blocked: 'The page that holds this one doesn’t allow the question. Open it at its own address.', asking: 'No answer yet. Tap the row again.' }; return [[KINDS[r.k][0], KINDS[r.k][1]], ['Made up', r.fake.join(', ') || 'nothing'], ['Real', r.real.join(', ') || 'nothing that you can see'], [['An ordinary screen', 'VR in a headset', 'AR on this device'][S.row], S.row ? why[a] : 'Every scene here works on it.']]; },
+  foot: 'Companies use these words in their own ways, above all “mixed reality”. Milgram and Kishino used it for everything between the two ends. In December 2026, Safari on iPhones had no WebXR, Chrome on Android had AR and VR, and Firefox had it switched off.',
+  algo: ['List what the person will see, hear, and touch.', 'For each thing, ask: must it be real? Must it be made up?', 'Count. Mostly real is AR, and mostly made up is VR or AV.', 'Ask the browser what the device can do, before you offer a button that starts it.', 'Keep a way in for people with no headset. An ordinary screen is always there.'],
+  math: [['0 < m < 1', 'The line has no steps in it. Names are only signposts: AR nearer to 0, and AV nearer to 1.']],
+  words: [['XR', 'Extended reality, a word for all of AR, MR, and VR together.'], ['AR', 'Augmented reality: the real world, with things added.'], ['MR', 'Mixed reality. In the 1994 paper, it is everything between the ends. In ads, it is often AR in which made-up things know about the real room.'], ['Passthrough', 'A headset that shows you the room through its cameras.'], ['WebXR', 'The way for a web page to use a headset, or the AR of a phone.']],
+  tasks: [['You want to show students where the pipes run inside a real wall. Where are you on the line?', 'Near the real end. The wall must stay, and only the pipes are added. That is AR. In VR, you would lose the wall that you want to drill into.'], ['In VR, somebody knocks over a real cup of coffee. Which change would help, and what do you call the result?', 'Show the real cup in the made-up world. Most things are still made up, so it is augmented virtuality. Hardly anyone uses the name, but headsets do it with keyboards and hands.'], ['Is a movie VR?', 'It is made up, but the whole idea of VR is that the picture answers when you move. The line only sorts what you see. It doesn’t say whether you can act.']],
+  sources: [['Milgram and Kishino (1994): A Taxonomy of Mixed Reality Visual Displays', MILGRAM], ['Which browsers have WebXR?', 'https://caniuse.com/webxr'], ['MDN: how a page asks the browser', 'https://developer.mozilla.org/docs/Web/API/XR/isSessionSupported']],
+};
+
+function eyeAngle(apart, away) {                     // degrees between the two lines of sight
+  return 2 * Math.atan(apart / 2 / away) * 180 / Math.PI;
+}
+function focusGap(away, screen) {                    // diopters between where the eyes aim and where they focus
+  return Math.abs(1 / away - 1 / screen);
+}
+function pictureShift(apart, away, screen) {         // how far apart the two pictures of one point must be
+  return apart * (1 - screen / away);
+}
+const eyesScene = {
+  id: 'eyes', tab: 'Two Eyes, One Screen', group: 'What Your Eyes Get', title: 'Why Does a Close Thing Strain Your Eyes in VR?',
+  ask: 'Hold a finger in front of your nose. Your eyes turn inward, and their lenses focus close. In a headset, they still turn inward. But where do they focus?', how: 'Drag the ring to move the ball nearer or farther.', alt: 'Two eyes from above, looking at a ball. A dashed line shows how far away the screen seems to be.',
+  defaults: { d: 0.5, f: 1.5, ipd: 63, real: false }, free: { d: [0.25, 4] }, controls: [{ k: 'd', label: 'The Ball Is Away', min: 0.25, max: 4, step: 0.05, show: v => `${num(v, 2)} m` }, { k: 'f', label: 'The Screen Seems Away', min: 0.5, max: 3, step: 0.1, show: v => `${num(v, 1)} m` }, { k: 'ipd', label: 'Your Eyes Are Apart', min: 50, max: 75, step: 1, unit: ' mm' }, { k: 'real', label: 'A Real Ball, No Headset', check: true }],
+  solve(S) { const e = S.ipd / 1000, f = S.real ? S.d : S.f; return { f, ang: eyeAngle(e, S.d), gap: focusGap(S.d, f), shift: pictureShift(e, S.d, S.f) }; },
+  geo: P => { const y0 = P.h - 34; return { y0, x: P.w / 2, Y: d => y0 - (P.h - 74) * Math.sqrt(d / 4), D: y => 4 * Math.max(0, (y0 - y) / (P.h - 74)) ** 2, e: 46 }; },
+  draw(P, S, r) { const g = this.geo(P), by = g.Y(S.d), fy = g.Y(r.f), e = g.e * S.ipd / 63; for (const m of [0.25, 0.5, 1, 2, 4]) { P.line([[36, g.Y(m)], [P.w - 8, g.Y(m)]], '--rule', 1); P.text(`${m} m`, 6, g.Y(m), { size: 11, align: 'left', col: '--ink-2' }); }
+    for (const s of [-1, 1]) { const ex = g.x + s * e, dx = g.x - ex, L = Math.hypot(dx, by - g.y0), u = [dx / L, (by - g.y0) / L], t = (fy - g.y0) / (by - g.y0), px = ex + dx * t; P.line([[ex, g.y0], [g.x, by]], '--react', 2.5); if (fy < by) P.line([[g.x, by], [px, fy]], '--react', 1.5, [4, 5]); if (!S.real) { P.circ(px, fy, 6, s < 0 ? '--load' : '--pe', '--card', 1.5); } P.circ(ex, g.y0, 19, '--card', '--ink', 2.5); P.circ(ex + u[0] * 10, g.y0 + u[1] * 10, 7.5, '--ink'); }
+    P.line([[g.x - 118, fy], [g.x + 118, fy]], '--ke', 4, S.real ? undefined : [10, 6]); P.text('eyes focus here', P.w - 10, fy + (fy < by ? -12 : 13), { size: 13, align: 'right', col: '--ke' }); P.circ(g.x, by, 10, '--react', '--card', 2); P.text('eyes aim here', g.x - 18, by + (fy < by ? 14 : -13), { size: 13, align: 'right', col: '--react' }); P.ring('d', g.x, by); },
+  drag(S, id, x, y, P) { S.d = clamp(Math.round(20 * this.geo(P).D(y)) / 20, 0.25, 4); }, grid: P => P.h / 12,
+  side: { title: 'What the Two Screens Show', ratio: 1.9, text: 'The left eye’s picture, and the right eye’s. Only the place of the ball differs. Drag a ball sideways, and it comes closer or goes away.', plot: P => ({ w: P.w / 2 - 6, k: P.w * 0.0019 }), draw(P, S, r) { const g = this.plot(P), sh = r.shift * 1000 * g.k, c = P.c; [0, 1].forEach(i => { const x = i * (g.w + 12); c.save(); c.beginPath(); c.rect(x, 0, g.w, P.h); c.clip(); P.box(x, 0, g.w, P.h * 0.62, blend('--card', '--react', 0.14), null, 0); P.box(x, P.h * 0.62, g.w, P.h * 0.38, blend('--card', '--pe', 0.25), null, 0); P.poly([[x + g.w * 0.1, P.h * 0.62], [x + g.w * 0.3, P.h * 0.35], [x + g.w * 0.5, P.h * 0.62]], '--rule'); P.poly([[x + g.w * 0.42, P.h * 0.62], [x + g.w * 0.7, P.h * 0.28], [x + g.w * 0.95, P.h * 0.62]], '--chip', '--rule', 2); const z = clamp(P.h * 0.085 / S.d ** 0.7, 4, P.h * 0.24), bx = x + g.w / 2 + (i ? 1 : -1) * (sh - 63 * g.k) / 2; P.circ(bx, P.h * 0.6, z, '--react', '--card', 2); c.restore(); P.text(i ? 'right eye' : 'left eye', x + g.w / 2, P.h - 12, { size: 13 }); if (i) P.ring('b', clamp(bx, x + 12, x + g.w - 12), P.h * 0.6); }); }, drag(S, id, x, y, P) { const g = this.plot(P), half = (x - (g.w + 12) - g.w / 2), shift = (2 * half / g.k + 63) / 1000, e = S.ipd / 1000, q = 1 - shift / e; S.d = clamp(q <= 0.01 ? 4 : Math.round(20 * S.f / q) / 20, 0.25, 4); } },
+  stepsTitle: 'Aim and Focus', steps(S, r) { const e = S.ipd / 1000; return [['Aim: angle between the eyes', `2 × atan(${num(e / 2, 4)} ÷ ${num(S.d, 2)}) = ${num(r.ang, 1)}°`], ['Aim, in diopters', `1 ÷ ${num(S.d, 2)} = ${num(1 / S.d, 2)}`], ['Focus, in diopters', `1 ÷ ${num(r.f, 2)} = ${num(1 / r.f, 2)}`], ['The conflict', `${num(r.gap, 2)} diopters`], ['Left and right pictures', S.real ? 'not needed' : `${num(r.shift * 1000, 0)} mm apart on the screen${r.shift < 0 ? ', and crossed' : ''}`]]; },
+  foot: 'The eyes are drawn much farther apart than they are, and far distances are squeezed. The distance of the screen depends on the headset. 1.5 m is only an example.',
+  algo: ['Find the angle between the two lines of sight. That is where the eyes aim.', 'Find how far away the screen seems to be, through the lenses of the headset. That is where the eyes focus.', 'Turn both distances into diopters: 1 divided by the meters.', 'The difference is the conflict. The farther from zero, the harder it is on the eyes.', 'To draw the ball, move its picture for each eye by half of the shift.'],
+  math: [['\\theta = 2 \\, \\text{atan}(\\frac{e}{2 d})', 'The angle between the eyes, for eyes that are $e$ apart and a ball at the distance $d$.'], ['c = | \\frac{1}{d} - \\frac{1}{f} |', 'The conflict in diopters, with the screen at $f$.'], ['s = e (1 - \\frac{f}{d})', 'How far apart the two pictures are on the screen. At $d = f$, they are at the same place.']],
+  words: [['Vergence', 'The turning of the eyes toward each other, to aim at a near thing.'], ['Accommodation', 'The focusing of the lens in the eye.'], ['Vergence-accommodation conflict', 'When the eyes aim at one distance, and focus at another.'], ['Diopter', '1 divided by a distance in meters. Glasses are sold by it.'], ['IPD', 'The distance between the pupils, about 63 mm for many adults.'], ['Stereo', 'To show each eye its own picture.']],
+  tasks: [['Where can the ball be without any conflict?', 'At 1.5 m, exactly where the screen seems to be. That is why menus in VR often float at about that distance.'], ['Compare a ball at 0.25 m with one at 4 m. Which has the bigger conflict?', 'The near one: 3.33 diopters, against 0.42. Far things are all nearly the same for your eyes. Near things are the problem, and your hands are always near.'], ['Turn on “A Real Ball, No Headset”. What changes?', 'The focus moves along with the ball, and the conflict is always 0. Your eyes have learned to do both together since you were a baby.']],
+  sources: [['Batmaz and others: how the conflict slows down pointing in depth', 'https://vvise.iat.sfu.ca/user/data/papers/vacpointing.pdf'], ['Light and Materials and other tutorials on this site', 'https://david-i-schwartz.github.io/engineeringification/']],
+};
+
+function headAngle(t, size, turns) {                 // degrees, for a head that swings left and right
+  return size * Math.sin(2 * Math.PI * turns * t);
+}
+function headSpeed(t, size, turns) {                 // degrees per second
+  return size * 2 * Math.PI * turns * Math.cos(2 * Math.PI * turns * t);
+}
+function drawnFor(t, late, guess, size, turns) {     // the angle that the picture was made for
+  const seen = t - late;                             // the sensor was read this long ago
+  return headAngle(seen, size, turns) + (guess ? late * headSpeed(seen, size, turns) : 0);
+}
+const lagScene = {
+  id: 'lag', tab: 'Twenty Milliseconds', group: 'What Your Eyes Get', title: 'The Picture Is Always Late',
+  ask: 'You turn your head. The headset reads its sensors, draws, and lights up the screen. Meanwhile, your head has gone on. How late may the picture be before the cat slides off the table?', how: 'Press Play to swing the head, or drag the ring through time. Change how late the picture is.', alt: 'A view through AR glasses. The table is real. The cat is drawn too late, so it slides to the side.',
+  defaults: { t: 1, late: 60, size: 20, turns: 0.5, guess: false }, controls: [{ k: 't', label: 'Time', min: 0, max: 4, step: 0.02, clock: 50, show: v => `${num(v, 2)} s` }, { k: 'late', label: 'The Picture Is Late by', min: 0, max: 120, step: 2, unit: ' ms' }, { k: 'size', label: 'The Head Turns by', min: 5, max: 40, step: 1, unit: '°' }, { k: 'turns', label: 'Swings per Second', min: 0.1, max: 1, step: 0.05 }, { k: 'guess', label: 'Guess Ahead', check: true }],
+  worst(late, guess, S) { let m = 0; for (let i = 0; i < 60; i++) { const t = i / 60 / S.turns; m = Math.max(m, Math.abs(headAngle(t, S.size, S.turns) - drawnFor(t, late / 1000, guess, S.size, S.turns))); } return m; },
+  solve(S) { const h = headAngle(S.t, S.size, S.turns), u = drawnFor(S.t, S.late / 1000, S.guess, S.size, S.turns), line = g => Array.from({ length: 31 }, (_, i) => [4 * i, this.worst(4 * i, g, S)]); return { h, u, off: h - u, v: headSpeed(S.t, S.size, S.turns), worst: this.worst(S.late, S.guess, S), plain: line(false), smart: line(true) }; },
+  draw(P, S, r) { const W = P.w, H = P.h - 30, k = W / 60, c = P.c, X = a => W / 2 + (a - r.h) * k, fl = H * 0.66; c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); P.box(0, 0, W, fl, blend('--card', '--ke', 0.14), null, 0); P.box(0, fl, W, H - fl, blend('--card', '--ke', 0.42), null, 0); for (let a = -80; a <= 80; a += 10) P.line([[X(a), fl], [W / 2 + (X(a) - W / 2) * 1.5, H]], '--rule', 1.5); for (const a of [-45, -25, 25, 45]) { P.box(X(a) - 5 * k, H * 0.14, 10 * k, H * 0.3, blend('--card', '--react', 0.3), '--ink-2', 2, 2); P.line([[X(a), H * 0.14], [X(a), H * 0.44]], '--ink-2', 2); }
+    const ty = H * 0.56, tw = 9 * k; P.box(X(0) - tw, ty, 2 * tw, H * 0.05, blend('--card', '--ke', 0.8), '--ink', 2, 2); for (const s of [-1, 1]) P.box(X(0) + s * tw * 0.85 - 4, ty + H * 0.05, 8, H * 0.3, blend('--card', '--ke', 0.8), '--ink', 1, 2); P.line([[X(0), ty], [X(0), ty - 7]], '--ink', 3); const x = W / 2 - r.u * k, z = H * 0.1, f = blend('--card', '--react', 0.6); P.poly([[x - z * 0.8, ty], [x - z * 0.7, ty - z * 1.2], [x + z * 0.7, ty - z * 1.2], [x + z * 0.8, ty]], f, '--react', 2.5); P.circ(x, ty - z * 1.6, z * 0.6, f, '--react', 2.5); for (const s of [-1, 1]) { P.poly([[x + s * z * 0.5, ty - z * 1.95], [x + s * z * 0.48, ty - z * 2.5], [x + s * z * 0.1, ty - z * 2.15]], f, '--react', 2); P.circ(x + s * z * 0.22, ty - z * 1.65, 2.2, '--ink'); } if (Math.abs(r.off) > 0.3) P.arrow([X(0), ty + H * 0.1], [x, ty + H * 0.1], '--load', 3, 9); c.restore(); P.tag(`off by ${num(Math.abs(r.off), 1)}°`, W / 2, 16, { size: 14, col: Math.abs(r.off) > 1 ? '--load' : '--pe' }); P.line([[16, P.h - 14], [W - 16, P.h - 14]], '--rule', 6); P.ring('t', 16 + (W - 32) * S.t / 4, P.h - 14); },
+  drag(S, id, x, y, P) { S.t = Math.round(50 * 4 * clamp((x - 16) / (P.w - 32), 0, 1)) / 50; }, grid: P => P.w / 14,
+  side: { title: 'The Worst Slip for Every Delay', ratio: 1.7, text: 'Blue is without guessing, and green is with it. Drag the ring to change the delay.', plot: (P, r) => { const m = Math.max(1, r.plain[30][1]) * 1.1; return P.plot({ x0: 0, x1: 120, y0: 0, y1: m, xs: [0, 20, 40, 60, 80, 100, 120], ys: [0, m / 3, 2 * m / 3], yt: v => num(v, 1), l: 34, xn: 'Delay (ms)', yn: 'Slip (degrees)' }); }, draw(P, S, r) { const G = this.plot(P, r); P.alpha(0.13, () => P.box(G.X(0), G.t, G.X(20) - G.X(0), G.H, '--pe', null, 0)); P.line(r.plain.map(q => [G.X(q[0]), G.Y(q[1])]), '--react', 3); P.line(r.smart.map(q => [G.X(q[0]), G.Y(q[1])]), '--pe', 3); P.ring('l', G.X(S.late), G.Y(r.worst)); }, drag(S, id, x, y, P, r) { S.late = clamp(2 * Math.round(this.plot(P, r).x(x) / 2), 0, 120); }, grid: P => (P.w - 44) / 60 * 1.01 },
+  stepsTitle: 'This Moment', steps(S, r) { const then = S.t - S.late / 1000; return [['Your head is at', `${num(r.h, 2)}°`], ['It turns at', `${num(Math.abs(r.v), 0)}° per second`], ['The sensor was read at', `${num(then, 3)} s: ${num(headAngle(then, S.size, S.turns), 2)}°`], ...(S.guess ? [['Guess ahead', `+ ${num(S.late / 1000, 3)} s × ${num(headSpeed(then, S.size, S.turns), 0)}°/s = ${num(r.u, 2)}°`]] : []), ['The cat is off by', `${num(Math.abs(r.off), 2)}°`], ['A quick estimate', `${num(Math.abs(r.v), 0)}°/s × ${num(S.late / 1000, 3)} s = ${num(Math.abs(r.v) * S.late / 1000, 2)}°`], ['Worst slip in a swing', `${num(r.worst, 2)}°`]]; },
+  foot: 'Green marks up to 20 ms. John Carmack recommended that in 2013 for VR, and studies since then put the delay that people can notice at different places, with large differences between people. Noticing a delay isn’t the same as getting sick from it.',
+  algo: ['Note when the sensor was read, and where the head was.', 'Estimate when the picture will light up.', 'Move the angle ahead: speed of the head, times the delay.', 'Draw the picture for that angle.', 'Just before it lights up, read the sensor once more, and shift the finished picture a little. This is called reprojection, and it isn’t shown here.'],
+  math: [['e \\approx \\omega \\, \\Delta t', 'The slip: how fast the head turns, times the delay. At 60° per second and 50 ms, it is 3°.'], ['\\theta_p = \\theta(t - \\Delta t) + \\omega \\, \\Delta t', 'The guess: where the head was, plus how far it will get in that time.'], ['e_p \\approx \\frac{1}{2} \\alpha \\, \\Delta t^2', 'What is left after the guess. It depends only on how the speed changes, $\\alpha$, and shrinks with the square of the delay.']],
+  words: [['Motion-to-photon latency', 'The time from a movement to the light on the screen that shows it.'], ['Prediction', 'To draw for where the head will be.'], ['Reprojection', 'To shift a finished picture to the newest head angle.'], ['Cybersickness', 'Feeling ill from VR. Delay is one of several causes.'], ['Optical see-through', 'Glasses that you look through. The real world is never late, so the slip is easy to see.']],
+  tasks: [['The picture is 60 ms late. When does the cat slip the most, and when not at all?', 'The most when the head is fastest, in the middle of the swing: 3.8° here. Least of all near the turning points, where the head nearly stands still.'], ['Turn on “Guess Ahead”. How much does it help at 60 ms, and at 120 ms?', 'At 60 ms, the worst slip falls from 3.8° to 0.4°. At 120 ms, it falls from 7.5° to 1.4°. The guess helps at every delay, but a shorter delay is still better.'], ['Why may a closed VR headset be later than AR glasses?', 'In VR, everything on the screen is late together, so nothing slides against anything. In AR glasses, the real table is there as a ruler.']],
+  sources: [['Stauffert and others (2020): Latency and Cybersickness, a review', 'https://www.frontiersin.org/articles/10.3389/frvir.2020.582204/full'], ['Google: Effect of Latency on Simulator Sickness in Smartphone VR', 'https://research.google/pubs/effect-of-latency-on-simulator-sickness-in-smartphone-virtual-reality/']],
+};
+function locate(marks, angles) {                     // where am I, if I see each mark in this direction (radians)?
+  let a = 0, b = 0, c = 0, p = 0, q = 0;
+  marks.forEach(([x, y], i) => {
+    const nx = -Math.sin(angles[i]), ny = Math.cos(angles[i]);   // I am on a line through the mark
+    const far = nx * x + ny * y;
+    a += nx * nx; b += nx * ny; c += ny * ny;        // add up the equations of all lines
+    p += nx * far; q += ny * far;
+  });
+  const det = a * c - b * b;
+  if (Math.abs(det) < 1e-9) return null;             // the lines don't cross at one point
+  return [(c * p - b * q) / det, (a * q - b * p) / det];
+}
+const MARKS = [['Lamp', 0.4, 0.5], ['Door', 5.6, 0.4], ['Plant', 5.4, 3.6], ['Shelf', 0.6, 3.5]];
+function shakeAt(x, y, on, deg) { let a = 0, b = 0, c = 0, A = 0, B = 0, C = 0; for (const [, mx, my] of on) { const d = Math.max(0.15, Math.hypot(mx - x, my - y)), nx = -(my - y) / d, ny = (mx - x) / d, w = d * d; a += nx * nx; b += nx * ny; c += ny * ny; A += w * nx * nx; B += w * nx * ny; C += w * ny * ny; } const D = a * c - b * b; if (D < 1e-5) return 99; const i = [c / D, -b / D, a / D], t = (i[0] ** 2 + i[1] ** 2) * A + 2 * (i[0] * i[1] + i[1] * i[2]) * B + (i[1] ** 2 + i[2] ** 2) * C; return deg * Math.PI / 180 * Math.sqrt(t); }
+const whereScene = {
+  id: 'where', tab: 'Where Is the Phone?', group: 'Where Am I?', title: 'Find Yourself From What You See',
+  ask: 'GPS is of no use inside a room. But the camera sees the lamp to the left, and the door straight ahead. Is that enough to know where you are?', how: 'Drag the ring to move the phone. Tap the lamp, door, plant, or shelf to cover it.', alt: 'A room from above. Lines go from the phone to things in the room. A cloud of dots shows where the phone thinks it is.',
+  defaults: { x: 2.1, y: 2.4, on: [1, 1, 0, 0], deg: 2 }, free: { x: [0.2, 5.8], y: [0.2, 3.8], on: [0, 1] }, fix(S) { S.on = S.on.map(Math.round); }, controls: [{ k: 'deg', label: 'Each Direction Is Off by', min: 0, max: 8, step: 0.5, unit: '°' }, { act: 'all', label: 'See All Four' }], acts: { all(S) { S.on = [1, 1, 1, 1]; } },
+  solve(S) { const on = MARKS.filter((_, i) => S.on[i]), r = dice(606), dir = on.map(([, x, y]) => Math.atan2(y - S.y, x - S.x)), cloud = []; if (on.length > 1) for (let i = 0; i < 150; i++) { const g = locate(on.map(m => m.slice(1)), dir.map(a => a + S.deg * bell(r) * Math.PI / 180)); if (g) cloud.push(g); } const d = cloud.map(g => Math.hypot(g[0] - S.x, g[1] - S.y)); return { on, dir, cloud, near: d.filter(v => v < 0.1).length / Math.max(1, d.length), typ: on.length > 1 ? shakeAt(S.x, S.y, on, S.deg) : 99 }; },
+  geo: P => { const u = Math.min((P.w - 16) / 6, (P.h - 30) / 4); return { u, x: (P.w - 6 * u) / 2, y: (P.h - 4 * u) / 2 }; },
+  draw(P, S, r) { const g = this.geo(P), X = x => g.x + g.u * x, Y = y => g.y + g.u * y, c = P.c; P.box(X(0), Y(0), 6 * g.u, 4 * g.u, '--card', '--ink-2', 4, 3); for (let i = 1; i < 6; i++) P.line([[X(i), Y(0)], [X(i), Y(4)]], '--rule', 1); for (let i = 1; i < 4; i++) P.line([[X(0), Y(i)], [X(6), Y(i)]], '--rule', 1); c.save(); c.beginPath(); c.rect(X(0), Y(0), 6 * g.u, 4 * g.u); c.clip(); r.on.forEach(([, mx, my], i) => { const a = r.dir[i], w = Math.max(0.3, S.deg) * Math.PI / 180, L = 9, back = s => [X(mx - L * Math.cos(a + s * w)), Y(my - L * Math.sin(a + s * w))]; P.alpha(0.2, () => P.poly([[X(mx), Y(my)], back(-1), back(1)], '--react')); P.line([[X(mx), Y(my)], [X(S.x), Y(S.y)]], '--react', 2); }); c.fillStyle = css('--load'); for (const q of r.cloud) { c.globalAlpha = 0.65; c.fillRect(X(q[0]) - 1.8, Y(q[1]) - 1.8, 3.6, 3.6); } c.globalAlpha = 1; c.restore(); MARKS.forEach(([n, x, y], i) => { P.circ(X(x), Y(y), 12, S.on[i] ? '--ke' : '--chip', '--card', 2); if (!S.on[i]) P.text('✗', X(x), Y(y), { size: 13, halo: null, col: '--ink-2' }); P.text(n, X(x), Y(y) + (y < 2 ? 22 : -21), { size: 13, col: S.on[i] ? '--ink' : '--ink-2' }); }); if (r.on.length < 2) P.tag('One direction gives only a line.', P.w / 2, Y(2) - 30, { size: 13, col: '--load' }); P.ring('me', X(S.x), Y(S.y)); },
+  drag(S, id, x, y, P) { const g = this.geo(P); S.x = clamp(Math.round(20 * (x - g.x) / g.u) / 20, 0.2, 5.8); S.y = clamp(Math.round(20 * (y - g.y) / g.u) / 20, 0.2, 3.8); }, tap(S, x, y, P) { const g = this.geo(P); MARKS.forEach(([, mx, my], i) => { if (Math.hypot(g.x + g.u * mx - x, g.y + g.u * my - y) < 26) S.on = S.on.map((v, j) => j === i ? 1 - v : v); }); },
+  side: { title: 'Good Places and Bad Places', ratio: 1.5, text: 'The typical error if you stood there. Strong red is bad, and the weaker the red, the better. Cover things to see how it changes. Drag the ring.', draw(P, S, r) { const w = P.w / 24, h = P.h / 16, c = P.c; for (let j = 0; j < 16; j++) for (let i = 0; i < 24; i++) { const e = r.on.length > 1 ? shakeAt((i + 0.5) / 4, (j + 0.5) / 4, r.on, S.deg) : 99; c.fillStyle = blend('--card', '--load', clamp(e / 0.6, 0, 1)); c.fillRect(i * w, j * h, w + 0.6, h + 0.6); } MARKS.forEach(([n, x, y], i) => P.circ(x / 6 * P.w, y / 4 * P.h, 7, S.on[i] ? '--ke' : '--chip', '--ink', 1.5)); P.ring('me', S.x / 6 * P.w, S.y / 4 * P.h); }, drag(S, id, x, y, P) { S.x = clamp(Math.round(120 * x / P.w) / 20, 0.2, 5.8); S.y = clamp(Math.round(80 * y / P.h) / 20, 0.2, 3.8); }, tap(S, x, y, P) { MARKS.forEach(([, mx, my], i) => { if (Math.hypot(mx / 6 * P.w - x, my / 4 * P.h - y) < 22) S.on = S.on.map((v, j) => j === i ? 1 - v : v); }); } },
+  stepsTitle: 'What the Phone Knows', steps(S, r) { return [...r.on.map(([n, x, y], i) => [`${n} at (${x}, ${y})`, `seen at ${num(r.dir[i] * 180 / Math.PI, 1)}°`]), ['You are really at', `(${num(S.x, 2)}, ${num(S.y, 2)}) m`], ['150 tries', r.cloud.length ? `${pct(r.near)} are within 10 cm` : 'no answer'], ['Typical error', r.typ > 20 ? 'the lines don’t cross at one point' : `${num(r.typ * 100, 0)} cm`]]; },
+  foot: 'Here, the phone knows which way it faces, and where the lamp is. A real one has to find out both, and build its map while it walks. That is called SLAM. It also feels its own movement, and follows hundreds of small spots rather than four big things.',
+  algo: ['Find things in the picture that you know, and measure the direction to each.', 'Each direction says: you are somewhere on this line.', 'Two lines cross at one point. That is you.', 'With more than two lines, they don’t quite cross, because each one is a bit off. Take the point that is closest to all of them.', 'If the lines are almost the same line, don’t trust the answer.'],
+  math: [['n_i \\cdot p = n_i \\cdot m_i', 'You, $p$, are on a line through the mark $m_i$. $n_i$ is a unit vector straight across the line of sight.'], ['(\\sum n_i n_i^T) \\, p = \\sum n_i (n_i \\cdot m_i)', 'The best point for all lines together: least squares. With two unknowns, it is a small system of two equations.']],
+  words: [['Tracking', 'To find the position and direction of the device, again and again.'], ['6DoF', 'Six degrees of freedom: three for the place, and three for the direction.'], ['Landmark', 'A thing at a known place that you can find again in a picture.'], ['SLAM', 'Simultaneous localization and mapping: to build the map and find yourself in it at the same time.'], ['Inside-out tracking', 'The cameras are on the headset, and look at the room.'], ['Triangulation', 'To find a place from directions.']],
+  tasks: [['Only the lamp and the door are in view. Walk to the line between them. What happens?', 'The cloud becomes long and thin, or explodes. Both directions lie on the same line, so nothing tells you where on that line you are.'], ['Now look at the plant, too. Is the bad line gone?', 'Yes. The third direction crosses the other two. One well-placed thing can help more than better measuring.'], ['Why do AR apps fail in front of a white wall?', 'There is nothing to take a direction to. Cover all but one thing, and you get the same message that the phone gets.']],
+  sources: [['Google: which phones have ARCore, and depth', 'https://developers.google.com/ar/devices'], ['The WebXR standard', 'https://www.w3.org/TR/webxr/']],
+};
+
+function hitFloor(eye, toward, floor) {              // where does a ray from the eye meet a flat floor?
+  if (toward[1] >= 0) return null;                   // it looks up, or along the floor
+  const t = (floor - eye[1]) / toward[1];
+  return [eye[0] + t * toward[0], floor, eye[2] + t * toward[2]];
+}
+function slide(walked, eyeHigh, floorOff) {          // how far the thing seems to slide, if the floor is guessed wrong
+  return -walked * floorOff / (eyeHigh - floorOff);
+}
+const CAMH = 1.5, PITCH = 0.48;
+function camOf(S, still) { const y = still ? 0 : S.yaw * Math.PI / 180; return { eye: [still ? 0 : S.walk, CAMH, 0], s: Math.sin(y), c: Math.cos(y) }; }
+function seeAt(cam, P, [x, y, z]) { const dx = x - cam.eye[0], dy = y - cam.eye[1], dz = z - cam.eye[2], X = cam.c * dx - cam.s * dz, Z = cam.s * dx + cam.c * dz, cp = Math.cos(PITCH), sp = Math.sin(PITCH), d = Z * cp - dy * sp, v = dy * cp + Z * sp, f = Math.min(P.w, P.h * 1.25) * 0.85; return d < 0.05 ? null : [P.w / 2 + f * X / d, P.h / 2 - f * v / d, d]; }
+function rayOf(cam, P, x, y) { const f = Math.min(P.w, P.h * 1.25) * 0.85, a = (x - P.w / 2) / f, b = -(y - P.h / 2) / f, cp = Math.cos(PITCH), sp = Math.sin(PITCH), Z = cp + b * sp, Y = b * cp - sp; return [cam.c * a + cam.s * Z, Y, -cam.s * a + cam.c * Z]; }
+const anchorScene = {
+  id: 'anchor', tab: 'Stay Put!', group: 'Where Am I?', title: 'Put a Chair on the Floor, and Walk Away',
+  ask: 'You tap the floor on your phone, and a made-up chair appears there. Then you take a step to the side. Why does it stay, and why does it sometimes slide like on ice?', how: 'Drag the ring to put the chair somewhere else. Then walk, and turn. Look at the chair’s feet, and at the tiles.', alt: 'A tiled floor through a phone. A made-up chair stands on it.',
+  defaults: { walk: 0, yaw: 0, ax: 0.1, az: 2.4, off: 0, glue: 'world' }, free: { ax: [-2.5, 2.5], az: [1, 5] },
+  controls: [{ k: 'walk', label: 'Walk Sideways', min: -1, max: 1, step: 0.05, show: v => `${num(v, 2)} m` }, { k: 'yaw', label: 'Turn', min: -25, max: 25, step: 1, unit: '°' }, { k: 'off', label: 'The Floor Is Guessed Too High by', min: -30, max: 30, step: 1, unit: ' cm' }, { k: 'glue', label: 'Glue the Chair to', pick: [['world', 'a place in the room'], ['screen', 'a place on the screen']] }],
+  solve(S) { const e = S.off / 100, a = [S.ax, e, S.az], k = CAMH / (CAMH - e), seen = [S.walk + (S.ax - S.walk) * k, 0, S.az * k], first = [S.ax * k, 0, S.az * k]; return { a, e, seen, first, s: slide(S.walk, CAMH, e), dist: Math.hypot(S.ax - S.walk, S.az) }; },
+  chair(P, cam, [ax, ay, az]) { const b = (x0, y0, z0, x1, y1, z1, col) => { const q = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => seeAt(cam, P, [ax + p[0], ay + p[1], az + p[2]])); if (q.some(v => !v)) return; const f = [[4, 5, 6, 7, 0], [0, 4, 7, 3, 0.25], [1, 5, 6, 2, 0.25], [0, 1, 5, 4, 0.4], [3, 2, 6, 7, -0.35], [0, 1, 2, 3, 0.05]].map(F => [F, F.slice(0, 4).reduce((s, i) => s + q[i][2], 0)]).sort((m, n) => n[1] - m[1]); for (const [F] of f) P.poly(F.slice(0, 4).map(i => q[i]), F[4] < 0 ? blend(col, '--card', -F[4]) : blend(col, '--ink', F[4]), '--card', 1); }; for (const [x, z] of [[-0.22, 0.18], [0.17, 0.18], [-0.22, -0.22], [0.17, -0.22]]) b(x, 0, z, x + 0.05, 0.42, z + 0.05, '--react'); b(-0.24, 0.48, 0.2, 0.24, 0.95, 0.25, '--react'); b(-0.24, 0.42, -0.24, 0.24, 0.48, 0.25, '--react'); },
+  draw(P, S, r) { const cam = camOf(S), c = P.c; P.box(0, 0, P.w, P.h, blend('--card', '--ke', 0.12), null, 0); const clipZ = (a, b) => { const A = seeAt(cam, P, a), B = seeAt(cam, P, b); return A && B ? [A, B] : null; }; for (let i = -10; i < 10; i++) for (let j = 1; j < 14; j++) { if ((i + j) % 2) continue; const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([x, z]) => seeAt(cam, P, [x / 2, 0, z / 2])); if (q.every(Boolean) && q.some(v => v[0] > -40 && v[0] < P.w + 40)) P.poly(q, blend('--card', '--ke', 0.45)); } const wall = clipZ([-8, 0, 7], [8, 0, 7]); if (wall) { const [A, B] = wall; P.poly([[A[0], A[1]], [B[0], B[1]], [B[0], -50], [A[0], -50]], blend('--card', '--react', 0.16)); P.line([A, B], '--ink-2', 2); }
+    const o = seeAt(cam, P, r.first); if (o && S.glue === 'world') { P.line([[o[0] - 11, o[1]], [o[0] + 11, o[1]]], '--pe', 4); P.line([[o[0], o[1] - 7], [o[0], o[1] + 7]], '--pe', 4); } const cm = S.glue === 'screen' ? camOf(S, true) : cam; this.chair(P, cm, r.a); const p = seeAt(cm, P, r.a); P.tag(S.glue === 'screen' ? 'It follows you around' : Math.abs(r.s) < 0.01 ? 'It stays' : `It slid by ${num(Math.abs(r.s) * 100, 0)} cm`, P.w / 2, 16, { size: 14, col: S.glue === 'screen' || Math.abs(r.s) >= 0.01 ? '--load' : '--pe' }); if (p) P.ring('a', clamp(p[0], 8, P.w - 8), clamp(p[1], 8, P.h - 8)); },
+  drag(S, id, x, y, P) { const cam = S.glue === 'screen' ? camOf(S, true) : camOf(S), h = hitFloor(cam.eye, rayOf(cam, P, x, y), S.off / 100); if (h) { S.ax = clamp(h[0], -2.5, 2.5); S.az = clamp(h[2], 1, 5); } }, grid: P => P.w / 9,
+  side: { title: 'The Same Moment From the Side', ratio: 1.75, text: 'The pink ray goes from the phone through the chair’s feet. It meets the blue floor, which the phone believes in, before or after the real one. Drag the ring to guess the floor higher or lower.', plot: P => ({ X: z => 24 + (P.w - 40) * z / 6.2, Y: y => P.h - 34 - (P.h - 60) * y / 1.7, u: (P.h - 60) / 1.7 }), draw(P, S, r) { const g = this.plot(P); P.box(g.X(0) - 20, g.Y(0), P.w, 30, blend('--card', '--ke', 0.45), null, 0); P.line([[4, g.Y(0)], [P.w - 4, g.Y(0)]], '--ink', 2.5); P.line([[4, g.Y(r.e)], [P.w - 4, g.Y(r.e)]], '--react', 2, [7, 5]); P.line([[g.X(0), g.Y(CAMH)], [g.X(Math.min(6.2, r.seen[2])), g.Y(r.seen[2] > 6.2 ? CAMH * (1 - 6.2 / r.seen[2]) : 0)]], '--handle', 2.5); P.box(g.X(0) - 6, g.Y(CAMH) - 11, 12, 22, '--ink', '--card', 3, 1.5); P.circ(g.X(S.az), g.Y(r.e), 6, '--react', '--card', 2); P.text('chair', g.X(S.az), g.Y(r.e) - 16, { size: 13, col: '--react' }); P.text('real floor', P.w - 8, g.Y(0) + 15, { size: 12.5, align: 'right', halo: null }); P.text('phone, 1.5 m up', g.X(0) + 14, g.Y(CAMH) - 2, { size: 12.5, align: 'left' }); P.ring('e', g.X(5.8), g.Y(r.e)); }, drag(S, id, x, y, P) { const g = this.plot(P); S.off = clamp(Math.round(100 * (g.Y(0) - y) / g.u), -30, 30); }, grid: P => 4 },
+  stepsTitle: 'The Ray', steps(S, r) { return [['Phone', `(${num(S.walk, 2)}, ${CAMH}, 0) m`], ['The floor that it believes in', `${num(S.off, 0)} cm ${S.off < 0 ? 'too low' : S.off > 0 ? 'too high' : 'off: exactly right'}`], ['The ray meets it at', `(${num(S.ax, 2)}, ${num(r.e, 2)}, ${num(S.az, 2)}) m`], ['On the real floor, it looks like', `(${num(r.seen[0], 2)}, 0, ${num(r.seen[2], 2)}) m`], ['Slide after the walk', `−(${num(S.walk, 2)}) × ${num(r.e, 2)} ÷ (1.5 − ${num(r.e, 2)}) = ${num(r.s * 100, 1)} cm`]]; },
+  foot: 'The green cross marks where the chair seemed to stand before you walked. A real phone finds the floor from many points, and keeps correcting it, so a chair can also jump when the phone learns better.',
+  algo: ['Turn the tap on the screen into a ray in the room.', 'Find where the ray meets a surface that the phone knows, such as the floor.', 'Store that place, in meters, in the room. Don’t store the place on the screen.', 'For every new picture, find out where the phone is, and draw the chair at its stored place.', 'When the phone corrects its idea of the room, correct the stored place, too. That is what an anchor does.'],
+  math: [['t = \\frac{f - o_y}{d_y}, \\; h = o + t d', 'The ray starts at the phone $o$, and goes in the direction $d$. It meets a floor at the height $f$ in the point $h$.'], ['s = - \\frac{w f}{H - f}', 'The slide on the real floor after you walk $w$ sideways, with the phone at the height $H$, and the floor guessed too high by $f$.']],
+  words: [['Hit test', 'To send a ray from the screen into the room, and ask what it meets.'], ['Anchor', 'A stored place in the room that the device keeps correcting.'], ['Plane detection', 'To find floors, tables, and walls in what the camera sees.'], ['World-locked', 'Stays at a place in the room.'], ['Head-locked', 'Stays at a place on the screen.'], ['Drift', 'A small error in the position that grows with time.']],
+  tasks: [['Guess the floor 20 cm too high, and walk 1 m to the right. Which way does the chair slide?', 'To the left, by 15 cm, against your walk. The chair really floats above the floor, so it moves against the tiles like anything nearer than they are.'], ['Glue the chair to the screen, and turn. When is this useful?', 'For a menu or a battery sign that you always want to see. For a chair, it is awful. Text that is glued to your eyes gets annoying, too.'], ['Is the slide bigger if the chair is far away?', 'No. In centimeters on the floor, it is the same everywhere. It depends on your walk and on the heights. Near you, those centimeters look bigger.']],
+  sources: [['The WebXR standard for hit tests', 'https://www.w3.org/TR/webxr-hit-test/'], ['From Your Eye to a Pixel, on this site: how a point gets onto the screen', 'https://david-i-schwartz.github.io/engineeringification/from-your-eye-to-a-pixel/']],
+};
+function halfAngle(size, away) {                     // how big a round button looks, in degrees from its middle
+  return Math.atan(size / 2 / away) * 180 / Math.PI;
+}
+function hitChance(angle, shake) {                   // a hand that shakes evenly in all directions
+  return 1 - Math.exp(-angle * angle / (2 * shake * shake));
+}
+function sizeFor(chance, shake, away) {              // how big must a button be?
+  const angle = shake * Math.sqrt(-2 * Math.log(1 - chance));
+  return 2 * away * Math.tan(angle * Math.PI / 180);
+}
+const pointScene = {
+  id: 'point', tab: 'Point at It', group: 'Do Something There', title: 'How Big Must a Button Be?',
+  ask: 'In VR, you point at a button with a ray from your hand. Your hand shakes a little. Near by, you hit it every time. Across the room, you miss. How big must it be?', how: 'Drag the ring to change the size of the button. In the second picture, drag the button away.', alt: 'A round button, and 200 dots where a shaking hand points.',
+  defaults: { size: 20, away: 5, shake: 1, grow: 1 }, controls: [{ k: 'size', label: 'Button', min: 2, max: 80, step: 1, unit: ' cm' }, { k: 'away', label: 'Away', min: 0.5, max: 10, step: 0.25, show: v => `${num(v, 2)} m` }, { k: 'shake', label: 'The Hand Shakes by', min: 0.2, max: 3, step: 0.1, unit: '°' }, { k: 'grow', label: 'The Button Also Catches', pick: [[1, 'nothing outside it'], [1.5, '1.5 times its size'], [2, 'twice its size']] }],
+  solve(S) { const r = dice(88), a = halfAngle(S.size / 100 * S.grow, S.away), pts = Array.from({ length: 200 }, () => { const x = S.shake * bell(r), y = S.shake * bell(r); return [x, y, Math.hypot(x, y) <= a]; }); return { a, look: halfAngle(S.size / 100, S.away), p: hitChance(a, S.shake), pts, hits: pts.filter(q => q[2]).length, need: sizeFor(0.95, S.shake, S.away) / S.grow }; },
+  geo: P => ({ x: P.w / 2, y: P.h / 2 - 6, k: Math.min(P.w, P.h) / 2 / 6.2 }),
+  draw(P, S, r) { const g = this.geo(P), c = P.c; for (let i = 1; i <= 6; i++) { P.circ(g.x, g.y, i * g.k, null, '--rule', 1); if (i % 2 === 0) P.text(`${i}°`, g.x + i * g.k * 0.71, g.y - i * g.k * 0.71, { size: 11, col: '--ink-2' }); } const R = Math.min(r.look, 90) * g.k, C = r.a * g.k; c.save(); c.beginPath(); c.rect(0, 0, P.w, P.h); c.clip(); if (S.grow > 1) { c.setLineDash([6, 5]); P.circ(g.x, g.y, C, blend('--card', '--pe', 0.15), '--pe', 2); c.setLineDash([]); } P.circ(g.x, g.y, R, blend('--card', '--react', 0.45), '--react', 2.5); for (const [x, y, ok] of r.pts) P.circ(g.x + x * g.k, g.y + y * g.k, 2.6, ok ? '--pe' : '--load'); c.restore(); P.tag(`${pct(r.p)} hit`, P.w / 2, P.h - 16, { size: 15, col: r.p > 0.94 ? '--pe' : '--load' }); P.ring('r', clamp(g.x + R, 0, P.w - 10), g.y); },
+  drag(S, id, x, y, P) { const g = this.geo(P), a = Math.max(0, x - g.x) / g.k; S.size = clamp(Math.round(200 * S.away * Math.tan(a * Math.PI / 180)), 2, 80); }, grid: P => P.w / 8,
+  side: { title: 'The Same Button, Farther Away', ratio: 1.8, text: 'The chance to hit it at every distance. The dashed line marks 95%. Drag the ring to move the button.', plot: P => P.plot({ x0: 0, x1: 10, y0: 0, y1: 1.06, xs: [0, 2, 4, 6, 8, 10], ys: [0, 0.5, 1], yt: pct, l: 42, xn: 'Away (m)' }), draw(P, S, r) { const G = this.plot(P), f = d => hitChance(halfAngle(S.size / 100 * S.grow, d), S.shake); P.line([[G.X(0), G.Y(0.95)], [G.X(10), G.Y(0.95)]], '--pe', 1.5, [6, 5]); P.line(Array.from({ length: 60 }, (_, i) => { const d = 0.5 + 9.5 * i / 59; return [G.X(d), G.Y(f(d))]; }), '--react', 3); P.ring('d', G.X(S.away), G.Y(r.p)); }, drag(S, id, x, y, P) { S.away = clamp(Math.round(4 * this.plot(P).x(x)) / 4, 0.5, 10); }, grid: P => (P.w - 52) / 40 * 1.01 },
+  stepsTitle: 'The Chance', steps(S, r) { return [['The button looks', `atan(${num(S.size / 200, 2)} ÷ ${num(S.away, 2)}) = ${num(r.look, 2)}° from its middle to its edge`], ...(S.grow > 1 ? [['It catches', `${num(r.a, 2)}°`]] : []), ['Chance', `1 − e^(−${num(r.a, 2)}² ÷ (2 × ${num(S.shake, 1)}²)) = ${pct(r.p)}`], ['Counted in the picture', `${r.hits} of 200 = ${pct(r.hits / 200)}`], ['For 95%, it must be', `${num(r.need * 100, 0)} cm wide`]]; },
+  foot: 'The shake is a simple model: the same in all directions, and no slow drift. Measure your own hand before you trust a number. 1° is an example, not a fact about hands.',
+  algo: ['Turn the size and the distance into an angle. Only the angle counts.', 'Compare the angle with how much the hand shakes.', 'The chance to hit follows from both.', 'Turn it around: choose the chance that you want, and work out the size.', 'If the button can’t get that big, let it catch rays that pass close by.'],
+  math: [['r = \\text{atan}(\\frac{w}{2 d})', 'How big a button of width $w$ looks at the distance $d$, from the middle to the edge.'], ['p = 1 - e^{-r^2 / (2 \\sigma^2)}', 'The chance to hit it with a hand that shakes by $\\sigma$.'], ['r_{95} = \\sigma \\sqrt{-2 \\log 0.05} \\approx 2.45 \\, \\sigma', 'The angle that you need for 95%. Here, log is the natural logarithm.']],
+  words: [['Ray casting', 'To choose things with a ray, like with a laser pointer.'], ['Angular size', 'How big something looks, in degrees. A thing twice as far looks about half as big.'], ['Fitts’s law', 'Small and far targets take longer to hit, by a rule that can be measured.'], ['Target assist', 'To make a button catch more than it shows.'], ['Dwell', 'To choose something by pointing at it for a while.']],
+  tasks: [['A 20 cm button, 5 m away, with a hand that shakes by 1°. How often do you hit it?', 'Not even half the time: it looks only 1.15° from the middle to the edge, and the chance is 48%. For 95%, it must be 43 cm wide.'], ['Let the button catch twice its size. What does that do?', 'The chance rises from 48% to 93%, and the picture stays the same. But two buttons side by side would now fight over the ray.'], ['Halve the shake. What else would help just as much?', 'Going half as far away, or making the button twice as big. All three only change one thing: the angle, compared with the shake.']],
+  sources: [['Batmaz and others: pointing in VR, and how depth slows it down', 'https://vvise.iat.sfu.ca/user/data/papers/vacpointing.pdf']],
+};
+
+function walkRoom(room, radius, distance) {          // walk straight in VR, while the real path bends
+  const half = room / 2, step = 0.05;
+  let x = Math.min(radius, half - 0.3), y = 0, turn = Math.PI / 2, stops = 0;
+  const path = [[x, y]];
+  for (let i = 1; i <= Math.floor(distance / step + 0.5); i++) {
+    turn += step / radius;                           // the headset turns the world, and you turn with it
+    x += step * Math.cos(turn);
+    y += step * Math.sin(turn);
+    if (Math.abs(x) > half || Math.abs(y) > half) {  // a wall: stop, and turn back to the middle
+      x = Math.min(half, Math.max(-half, x));
+      y = Math.min(half, Math.max(-half, y));
+      turn = Math.atan2(-y, -x);
+      stops++;
+    }
+    path.push([x, y]);
+  }
+  return { path, stops };
+}
+const STUDIES = [['Steinicke 2010', 22], ['Grechkin 2016, one way', 11.6], ['Grechkin 2016, another', 6.4]];
+const walkScene = {
+  id: 'walk', tab: 'Long Walk, Small Room', group: 'Do Something There', title: 'Walk a Hundred Meters Without Leaving the Room',
+  ask: 'In VR, you walk straight down a long hall. In the real room, you would hit the wall after a few steps. But what if the headset turned the world so slowly that you didn’t notice?', how: 'Press Play to walk, or drag the ring along the hall. In the second picture, change how tight the curve is.', alt: 'Above, a straight hall in VR. Below, the real room from above, with the curve that you really walk.',
+  defaults: { gone: 40, radius: 22, room: 10 }, controls: [{ k: 'gone', label: 'Walked', min: 0, max: 100, step: 0.5, clock: 12, unit: ' m' }, { k: 'radius', label: 'Your Curve Has a Radius of', min: 2, max: 40, step: 0.5, unit: ' m' }, { k: 'room', label: 'The Room Is', min: 3, max: 50, step: 1, show: v => `${v} × ${v} m` }],
+  solve(S) { const a = walkRoom(S.room, S.radius, 100), b = walkRoom(S.room, S.radius, S.gone); return { ...b, all: a.stops, plain: walkRoom(S.room, 1e6, 100).stops, fit: Math.max(0, (S.room - 0.6) / 2), bend: 180 / Math.PI / S.radius, felt: STUDIES.filter(q => S.radius < q[1]).length }; },
+  top: P => Math.round(P.h * 0.24), geo(P, S) { const t = this.top(P), s = P.h - t - 20; return { t, s, k: s / S.room, x: P.w / 2, y: t + 8 + s / 2 }; },
+  draw(P, S, r) { const g = this.geo(P, S), X = v => g.x + g.k * v, Y = v => g.y - g.k * v, hy = g.t * 0.56, H = m => 20 + (P.w - 40) * m / 100; P.box(8, hy - 13, P.w - 16, 26, blend('--card', '--react', 0.28), '--react', 4, 2); for (let m = 0; m <= 100; m += 10) P.line([[H(m), hy - 12], [H(m), hy + 12]], '--card', 2); P.line([[H(0), hy], [H(S.gone), hy]], '--react', 4); P.text('in VR: a straight hall, 100 m long', 10, 11, { size: 13, align: 'left' }); P.box(X(-S.room / 2), Y(S.room / 2), g.s, g.s, '--card', '--ink', 3, 3.5); P.line(r.path.map(([x, y]) => [X(x), Y(y)]), '--ke', 2.5); const n = r.path.length, [x, y] = r.path[n - 1], [u, v] = r.path[Math.max(0, n - 4)], a = Math.atan2(y - v, x - u) || Math.PI / 2; P.circ(X(x), Y(y), 9, '--ink', '--card', 2); P.line([[X(x), Y(y)], [X(x) + 17 * Math.cos(a), Y(y) - 17 * Math.sin(a)]], '--ink', 4); const side = P.w / 2 - g.s / 2 > 66; if (side) { const q = (t, i, c) => P.text(t, 8, g.t + 34 + 20 * i, { size: 13, align: 'left', col: c || '--ink' }); q('for real:', 0); q(`${S.room} × ${S.room} m`, 1); q(`${r.stops} stop${r.stops === 1 ? '' : 's'}`, 3, r.stops ? '--load' : '--pe'); } P.ring('g', H(S.gone), hy); },
+  drag(S, id, x, y, P) { S.gone = clamp(Math.round(2 * 100 * (x - 20) / (P.w - 40)) / 2, 0, 100); }, grid: P => (P.w - 40) / 100 * 1.01,
+  side: { title: 'Do You Notice?', ratio: 1.6, text: 'The radius below which people noticed the trick, in three results from two studies. Your curve is the pink line. To be free of walls, it must fit in the room, left of the green mark. Drag the ring.', plot: P => P.plot({ x0: 0, x1: 40, y0: 0, y1: 4, xs: [0, 10, 20, 30, 40], ys: [], l: 12, xn: 'Radius (m)' }), draw(P, S, r) { const G = this.plot(P); STUDIES.forEach(([n, v], i) => { const y = G.Y(3.65 - i), h = G.H / 4 * 0.6; P.box(G.X(0), y - h / 2, G.X(v) - G.X(0), h, blend('--card', '--load', S.radius < v ? 0.6 : 0.25), null, 4); P.text(`${n}: ${v} m`, G.X(0.6), y, { size: 13, align: 'left', halo: null, free: true }); }); P.line([[G.X(Math.min(40, r.fit)), G.t], [G.X(Math.min(40, r.fit)), G.t + G.H]], '--pe', 3, [7, 5]); P.line([[G.X(S.radius), G.t], [G.X(S.radius), G.t + G.H]], '--handle', 2.5); P.ring('r', G.X(S.radius), G.Y(0.45)); }, drag(S, id, x, y, P) { S.radius = clamp(Math.round(2 * this.plot(P).x(x)) / 2, 2, 40); }, grid: P => (P.w - 22) / 80 * 1.01 },
+  stepsTitle: 'The Bargain', steps(S, r) { return [['The world turns by', `57.3° ÷ ${num(S.radius, 1)} m = ${num(r.bend, 1)}° for each meter`], ['Largest circle in the room', `(${S.room} − 0.6) ÷ 2 = ${num(r.fit, 1)} m radius`], [`Stops in the first ${num(S.gone, 1)} m`, r.stops], ['Stops in 100 m', `${r.all}, instead of ${r.plain} without the trick`], ['Noticed, by these results', r.felt ? `${r.felt} of 3 say yes` : 'none of the 3']]; },
+  foot: 'The steering here is the simplest kind: always the same bend. At a wall, you stop, and turn toward the middle. If the circle doesn’t fit, this bend is no help, and can even cost you more stops than walking straight. Better methods steer toward the middle of the room all the time, and hide the trick behind blinks, turns, and things that catch your eye.',
+  algo: ['For each small step forward, turn the made-up world a little.', 'The walker corrects without knowing it, and so walks a curve in the real room.', 'If the curve is a circle that fits in the room, the walk never ends.', 'If a wall is near, stop the walker, and have them turn around.', 'Count the stops. Each one breaks the spell.'],
+  math: [['\\Delta \\theta = \\frac{\\Delta s}{R}', 'The turn for a step $\\Delta s$, on a circle with the radius $R$. In degrees, multiply by 57.3.'], ['2 R + 0.6 \\le L', 'When the circle fits into a room with the side $L$, with 30 cm to spare on each side.']],
+  words: [['Redirected walking', 'To steer people through a small room by turning their made-up world.'], ['Curvature gain', 'How much a straight walk is bent.'], ['Detection threshold', 'The point at which people notice a change better than by guessing.'], ['Reset', 'To stop a walker at a wall, and turn them around.'], ['Guardian or boundary', 'The fence that a headset shows when you get close to a wall.']],
+  tasks: [['How big must a room be for a curve with a radius of 22 m?', 'At least 44.6 m on a side. That is a sports hall. The first study meant that nobody notices, and not that it fits into a living room.'], ['Take the smallest radius from the studies, 6.4 m. What room do you need? Why should you be careful?', '13.4 m. The two numbers from 2016 come from different ways to estimate the threshold, so the true one isn’t settled. People also differ, and they notice more when they walk fast, or know the trick.'], ['You have a 4 × 4 m room. What can you do?', 'The circle would have a radius of 1.7 m, which everyone notices. So teleport, walk in place, or design a story that needs no long walk. The room is part of the design.']],
+  sources: [['Steinicke and others (2010): Estimation of Detection Thresholds for Redirected Walking', 'https://sreal.ucf.edu/wp-content/uploads/2017/02/SBJFL10-optimized.pdf'], ['Grechkin and others (2016): Revisiting Detection Thresholds', 'https://illusioneering.github.io/publication/grechkin-revisiting-2016/grechkin-revisiting-2016.pdf']],
+};
+const CODE = {"eyes": {"js": "for (const away of [0.25, 0.5, 1.5, 4]) {            // eyes 63 mm apart, and a screen that seems 1.5 m away\n  const mm = 1000 * pictureShift(0.063, away, 1.5);\n  console.log(`${away} m: aim ${eyeAngle(0.063, away).toFixed(1)} degrees, conflict ${focusGap(away, 1.5).toFixed(2)}, shift ${Math.floor(mm + 0.5)} mm`);\n}\n", "py": "from math import atan, degrees, floor\n\n\ndef eye_angle(apart, away):                  # degrees between the two lines of sight\n    return degrees(2 * atan(apart / 2 / away))\n\n\ndef focus_gap(away, screen):                 # diopters between where the eyes aim and where they focus\n    return abs(1 / away - 1 / screen)\n\n\ndef picture_shift(apart, away, screen):      # how far apart the two pictures of one point must be\n    return apart * (1 - screen / away)\n\n\nfor away in (0.25, 0.5, 1.5, 4):             # eyes 63 mm apart, and a screen that seems 1.5 m away\n    mm = 1000 * picture_shift(0.063, away, 1.5)\n    print(f\"{away} m: aim {eye_angle(0.063, away):.1f} degrees, \"\n          f\"conflict {focus_gap(away, 1.5):.2f}, shift {floor(mm + 0.5)} mm\")\n", "cpp": "#include <cmath>\n#include <cstdio>\n#include <initializer_list>\n\nconst double DEGREES = 180 / std::acos(-1.0);\n\ndouble eyeAngle(double apart, double away) {                // degrees between the two lines of sight\n    return 2 * std::atan(apart / 2 / away) * DEGREES;\n}\n\ndouble focusGap(double away, double screen) {               // diopters between where the eyes aim and where they focus\n    return std::abs(1 / away - 1 / screen);\n}\n\ndouble pictureShift(double apart, double away, double screen) {   // how far apart the two pictures of one point must be\n    return apart * (1 - screen / away);\n}\n\nint main() {\n    for (double away : {0.25, 0.5, 1.5, 4.0})               // eyes 63 mm apart, and a screen that seems 1.5 m away\n        std::printf(\"%g m: aim %.1f degrees, conflict %.2f, shift %d mm\\n\", away, eyeAngle(0.063, away),\n                    focusGap(away, 1.5), (int)std::floor(1000 * pictureShift(0.063, away, 1.5) + 0.5));\n}\n", "cs": "using System;\n\nstatic class Program\n{\n    static double EyeAngle(double apart, double away) =>             // degrees between the two lines of sight\n        2 * Math.Atan(apart / 2 / away) * 180 / Math.PI;\n\n    static double FocusGap(double away, double screen) =>            // diopters between where the eyes aim and where they focus\n        Math.Abs(1 / away - 1 / screen);\n\n    static double PictureShift(double apart, double away, double screen) =>   // how far apart the two pictures must be\n        apart * (1 - screen / away);\n\n    static void Main()\n    {\n        foreach (double away in new[] { 0.25, 0.5, 1.5, 4 })         // eyes 63 mm apart, and a screen that seems 1.5 m away\n        {\n            double mm = 1000 * PictureShift(0.063, away, 1.5);\n            Console.WriteLine($\"{away} m: aim {EyeAngle(0.063, away):F1} degrees, conflict {FocusGap(away, 1.5):F2}, shift {Math.Floor(mm + 0.5)} mm\");\n        }\n    }\n}\n"}, "lag": {"js": "for (const t of [0.5, 0.8, 1]) {                     // a 20 degree swing, half a swing per second, 60 ms late\n  const head = headAngle(t, 20, 0.5);\n  const plain = Math.abs(head - drawnFor(t, 0.06, false, 20, 0.5));\n  const ahead = Math.abs(head - drawnFor(t, 0.06, true, 20, 0.5));\n  console.log(`at ${t.toFixed(1)} s: off by ${plain.toFixed(2)} degrees, with a guess ${ahead.toFixed(2)}`);\n}\n", "py": "from math import cos, pi, sin\n\n\ndef head_angle(t, size, turns):              # degrees, for a head that swings left and right\n    return size * sin(2 * pi * turns * t)\n\n\ndef head_speed(t, size, turns):              # degrees per second\n    return size * 2 * pi * turns * cos(2 * pi * turns * t)\n\n\ndef drawn_for(t, late, guess, size, turns):  # the angle that the picture was made for\n    seen = t - late                          # the sensor was read this long ago\n    ahead = late * head_speed(seen, size, turns) if guess else 0\n    return head_angle(seen, size, turns) + ahead\n\n\nfor t in (0.5, 0.8, 1):                      # a 20 degree swing, half a swing per second, 60 ms late\n    head = head_angle(t, 20, 0.5)\n    plain, ahead = (abs(head - drawn_for(t, 0.06, guess, 20, 0.5)) for guess in (False, True))\n    print(f\"at {t:.1f} s: off by {plain:.2f} degrees, with a guess {ahead:.2f}\")\n", "cpp": "#include <cmath>\n#include <cstdio>\n#include <initializer_list>\n\nconst double TAU = 2 * std::acos(-1.0);\n\nstruct Head {                                               // a head that swings left and right\n    double size, turns;                                     // degrees, and swings per second\n    double angle(double t) const { return size * std::sin(TAU * turns * t); }\n    double speed(double t) const { return size * TAU * turns * std::cos(TAU * turns * t); }   // degrees per second\n\n    double drawnFor(double t, double late, bool guess) const {   // the angle that the picture was made for\n        double seen = t - late;                                  // the sensor was read this long ago\n        return angle(seen) + (guess ? late * speed(seen) : 0);\n    }\n};\n\nint main() {\n    Head head{20, 0.5};\n    for (double t : {0.5, 0.8, 1.0})                        // the picture is 60 ms late\n        std::printf(\"at %.1f s: off by %.2f degrees, with a guess %.2f\\n\", t,\n                    std::abs(head.angle(t) - head.drawnFor(t, 0.06, false)),\n                    std::abs(head.angle(t) - head.drawnFor(t, 0.06, true)));\n}\n", "cs": "using System;\n\nrecord Head(double Size, double Turns)       // a head that swings left and right: degrees, and swings per second\n{\n    public double Angle(double t) => Size * Math.Sin(2 * Math.PI * Turns * t);\n    public double Speed(double t) => Size * 2 * Math.PI * Turns * Math.Cos(2 * Math.PI * Turns * t);   // degrees per second\n\n    public double DrawnFor(double t, double late, bool guess)        // the angle that the picture was made for\n    {\n        double seen = t - late;                                      // the sensor was read this long ago\n        return Angle(seen) + (guess ? late * Speed(seen) : 0);\n    }\n}\n\nstatic class Program\n{\n    static void Main()\n    {\n        var head = new Head(20, 0.5);\n        foreach (double t in new[] { 0.5, 0.8, 1 })                  // the picture is 60 ms late\n        {\n            double plain = Math.Abs(head.Angle(t) - head.DrawnFor(t, 0.06, false));\n            double ahead = Math.Abs(head.Angle(t) - head.DrawnFor(t, 0.06, true));\n            Console.WriteLine($\"at {t:F1} s: off by {plain:F2} degrees, with a guess {ahead:F2}\");\n        }\n    }\n}\n"}, "where": {"js": "const marks = [[0.4, 0.5], [5.6, 0.4], [5.4, 3.6]];   // a lamp, a door, and a plant, in meters\nconst me = [2, 2.5];\nconst angles = marks.map(([x, y]) => Math.atan2(y - me[1], x - me[0]));\nconst show = p => `(${p[0].toFixed(2)}, ${p[1].toFixed(2)})`;\nconsole.log('exact directions:', show(locate(marks, angles)));\nangles[0] += 0.05;                                   // the lamp is off by about 3 degrees\nconsole.log('one is off:', show(locate(marks, angles)));\n", "py": "from math import atan2, cos, sin\n\n\ndef locate(marks, angles):                   # where am I, if I see each mark in this direction (radians)?\n    a = b = c = p = q = 0\n    for (x, y), angle in zip(marks, angles):\n        nx, ny = -sin(angle), cos(angle)     # I am on a line through the mark\n        far = nx * x + ny * y\n        a += nx * nx                         # add up the equations of all lines\n        b += nx * ny\n        c += ny * ny\n        p += nx * far\n        q += ny * far\n    det = a * c - b * b\n    if abs(det) < 1e-9:\n        return None                          # the lines don't cross at one point\n    return (c * p - b * q) / det, (a * q - b * p) / det\n\n\nmarks = [(0.4, 0.5), (5.6, 0.4), (5.4, 3.6)]     # a lamp, a door, and a plant, in meters\nme = (2, 2.5)\nangles = [atan2(y - me[1], x - me[0]) for x, y in marks]\nprint(\"exact directions: (%.2f, %.2f)\" % locate(marks, angles))\nangles[0] += 0.05                            # the lamp is off by about 3 degrees\nprint(\"one is off: (%.2f, %.2f)\" % locate(marks, angles))\n", "cpp": "#include <cmath>\n#include <cstdio>\n#include <optional>\n#include <vector>\n\nstruct Point { double x, y; };\n\n// Where am I, if I see each mark in this direction (radians)?\nstd::optional<Point> locate(const std::vector<Point>& marks, const std::vector<double>& angles) {\n    double a = 0, b = 0, c = 0, p = 0, q = 0;\n    for (size_t i = 0; i < marks.size(); i++) {\n        double nx = -std::sin(angles[i]), ny = std::cos(angles[i]);   // I am on a line through the mark\n        double far = nx * marks[i].x + ny * marks[i].y;\n        a += nx * nx; b += nx * ny; c += ny * ny;                     // add up the equations of all lines\n        p += nx * far; q += ny * far;\n    }\n    double det = a * c - b * b;\n    if (std::abs(det) < 1e-9) return std::nullopt;                    // the lines don't cross at one point\n    return Point{(c * p - b * q) / det, (a * q - b * p) / det};\n}\n\nint main() {\n    std::vector<Point> marks = {{0.4, 0.5}, {5.6, 0.4}, {5.4, 3.6}};  // a lamp, a door, and a plant, in meters\n    Point me{2, 2.5};\n    std::vector<double> angles;\n    for (Point m : marks) angles.push_back(std::atan2(m.y - me.y, m.x - me.x));\n    if (auto at = locate(marks, angles)) std::printf(\"exact directions: (%.2f, %.2f)\\n\", at->x, at->y);\n    angles[0] += 0.05;                                                // the lamp is off by about 3 degrees\n    if (auto at = locate(marks, angles)) std::printf(\"one is off: (%.2f, %.2f)\\n\", at->x, at->y);\n}\n", "cs": "using System;\nusing System.Linq;\n\nstatic class Program\n{\n    // Where am I, if I see each mark in this direction (radians)?\n    static (double X, double Y)? Locate((double X, double Y)[] marks, double[] angles)\n    {\n        double a = 0, b = 0, c = 0, p = 0, q = 0;\n        for (int i = 0; i < marks.Length; i++)\n        {\n            double nx = -Math.Sin(angles[i]), ny = Math.Cos(angles[i]);   // I am on a line through the mark\n            double far = nx * marks[i].X + ny * marks[i].Y;\n            a += nx * nx; b += nx * ny; c += ny * ny;                     // add up the equations of all lines\n            p += nx * far; q += ny * far;\n        }\n        double det = a * c - b * b;\n        if (Math.Abs(det) < 1e-9) return null;                            // the lines don't cross at one point\n        return ((c * p - b * q) / det, (a * q - b * p) / det);\n    }\n\n    static void Main()\n    {\n        (double X, double Y)[] marks = { (0.4, 0.5), (5.6, 0.4), (5.4, 3.6) };   // a lamp, a door, and a plant, in meters\n        (double X, double Y) me = (2, 2.5);\n        double[] angles = marks.Select(m => Math.Atan2(m.Y - me.Y, m.X - me.X)).ToArray();\n        if (Locate(marks, angles) is var (x, y)) Console.WriteLine($\"exact directions: ({x:F2}, {y:F2})\");\n        angles[0] += 0.05;                                                // the lamp is off by about 3 degrees\n        if (Locate(marks, angles) is var (u, v)) Console.WriteLine($\"one is off: ({u:F2}, {v:F2})\");\n    }\n}\n"}, "anchor": {"js": "const phone = [0, 1.5, 0], toward = [0.1, -0.5, 0.8];   // x to the right, y up, z ahead, in meters\nfor (const floor of [0, 0.2]) {\n  const hit = hitFloor(phone, toward, floor);\n  console.log(`floor at ${floor.toFixed(1)}: chair at ${hit.map(v => v.toFixed(2)).join(', ')}`);\n  console.log(`  after 1 m to the right, it slides ${(100 * slide(1, 1.5, floor) + 0).toFixed(1)} cm`);\n}\nconsole.log(`looking up: ${hitFloor(phone, [0, 0.2, 1], 0) ? 'a hit' : 'no floor'}`);\n", "py": "def hit_floor(eye, toward, floor):           # where does a ray from the eye meet a flat floor?\n    if toward[1] >= 0:\n        return None                          # it looks up, or along the floor\n    t = (floor - eye[1]) / toward[1]\n    return eye[0] + t * toward[0], floor, eye[2] + t * toward[2]\n\n\ndef slide(walked, eye_high, floor_off):      # how far the thing seems to slide, if the floor is guessed wrong\n    return -walked * floor_off / (eye_high - floor_off) + 0.0\n\n\nphone, toward = (0, 1.5, 0), (0.1, -0.5, 0.8)    # x to the right, y up, z ahead, in meters\nfor floor in (0, 0.2):\n    hit = hit_floor(phone, toward, floor)\n    print(f\"floor at {floor:.1f}: chair at\", \", \".join(f\"{v:.2f}\" for v in hit))\n    print(f\"  after 1 m to the right, it slides {100 * slide(1, 1.5, floor):.1f} cm\")\nprint(\"looking up:\", \"a hit\" if hit_floor(phone, (0, 0.2, 1), 0) else \"no floor\")\n", "cpp": "#include <cstdio>\n#include <initializer_list>\n#include <optional>\n\nstruct Vec3 { double x, y, z; };\n\nstd::optional<Vec3> hitFloor(Vec3 eye, Vec3 toward, double floor) {   // where does a ray from the eye meet a flat floor?\n    if (toward.y >= 0) return std::nullopt;                           // it looks up, or along the floor\n    double t = (floor - eye.y) / toward.y;\n    return Vec3{eye.x + t * toward.x, floor, eye.z + t * toward.z};\n}\n\n// How far the thing seems to slide, if the floor is guessed wrong\ndouble slide(double walked, double eyeHigh, double floorOff) {\n    return -walked * floorOff / (eyeHigh - floorOff) + 0.0;\n}\n\nint main() {\n    Vec3 phone{0, 1.5, 0}, toward{0.1, -0.5, 0.8};                    // x to the right, y up, z ahead, in meters\n    for (double floor : {0.0, 0.2}) {\n        Vec3 hit = *hitFloor(phone, toward, floor);\n        std::printf(\"floor at %.1f: chair at %.2f, %.2f, %.2f\\n\", floor, hit.x, hit.y, hit.z);\n        std::printf(\"  after 1 m to the right, it slides %.1f cm\\n\", 100 * slide(1, 1.5, floor));\n    }\n    std::printf(\"looking up: %s\\n\", hitFloor(phone, {0, 0.2, 1}, 0) ? \"a hit\" : \"no floor\");\n}\n", "cs": "using System;\nusing System.Numerics;\n\nstatic class Program\n{\n    static Vector3? HitFloor(Vector3 eye, Vector3 toward, float floor)    // where does a ray from the eye meet a flat floor?\n    {\n        if (toward.Y >= 0) return null;                                   // it looks up, or along the floor\n        float t = (floor - eye.Y) / toward.Y;\n        return new Vector3(eye.X + t * toward.X, floor, eye.Z + t * toward.Z);\n    }\n\n    // How far the thing seems to slide, if the floor is guessed wrong\n    static double Slide(double walked, double eyeHigh, double floorOff) => -walked * floorOff / (eyeHigh - floorOff) + 0.0;\n\n    static void Main()\n    {\n        Vector3 phone = new(0, 1.5f, 0), toward = new(0.1f, -0.5f, 0.8f);   // x to the right, y up, z ahead, in meters\n        foreach (float floor in new[] { 0f, 0.2f })\n        {\n            Vector3 hit = HitFloor(phone, toward, floor)!.Value;\n            Console.WriteLine($\"floor at {floor:F1}: chair at {hit.X:F2}, {hit.Y:F2}, {hit.Z:F2}\");\n            Console.WriteLine($\"  after 1 m to the right, it slides {100 * Slide(1, 1.5, floor):F1} cm\");\n        }\n        Console.WriteLine(\"looking up: \" + (HitFloor(phone, new(0, 0.2f, 1), 0) is null ? \"no floor\" : \"a hit\"));\n    }\n}\n"}, "point": {"js": "for (const away of [1, 2.5, 5]) {                    // a 20 cm button, and a hand that shakes by 1 degree\n  const p = hitChance(halfAngle(0.2, away), 1);\n  console.log(`${away.toFixed(1)} m: hit ${(100 * p).toFixed(0)}%, for 95% make it ${(100 * sizeFor(0.95, 1, away)).toFixed(0)} cm`);\n}\n", "py": "from math import atan, degrees, exp, log, radians, sqrt, tan\n\n\ndef half_angle(size, away):                  # how big a round button looks, in degrees from its middle\n    return degrees(atan(size / 2 / away))\n\n\ndef hit_chance(angle, shake):                # a hand that shakes evenly in all directions\n    return 1 - exp(-angle ** 2 / (2 * shake ** 2))\n\n\ndef size_for(chance, shake, away):           # how big must a button be?\n    angle = shake * sqrt(-2 * log(1 - chance))\n    return 2 * away * tan(radians(angle))\n\n\nfor away in (1, 2.5, 5):                     # a 20 cm button, and a hand that shakes by 1 degree\n    p = hit_chance(half_angle(0.2, away), 1)\n    print(f\"{away:.1f} m: hit {100 * p:.0f}%, for 95% make it {100 * size_for(0.95, 1, away):.0f} cm\")\n", "cpp": "#include <cmath>\n#include <cstdio>\n#include <initializer_list>\n\nconst double DEGREES = 180 / std::acos(-1.0);\n\ndouble halfAngle(double size, double away) {                // how big a round button looks, in degrees from its middle\n    return std::atan(size / 2 / away) * DEGREES;\n}\n\ndouble hitChance(double angle, double shake) {              // a hand that shakes evenly in all directions\n    return 1 - std::exp(-angle * angle / (2 * shake * shake));\n}\n\ndouble sizeFor(double chance, double shake, double away) {  // how big must a button be?\n    double angle = shake * std::sqrt(-2 * std::log(1 - chance));\n    return 2 * away * std::tan(angle / DEGREES);\n}\n\nint main() {\n    for (double away : {1.0, 2.5, 5.0})                     // a 20 cm button, and a hand that shakes by 1 degree\n        std::printf(\"%.1f m: hit %.0f%%, for 95%% make it %.0f cm\\n\", away,\n                    100 * hitChance(halfAngle(0.2, away), 1), 100 * sizeFor(0.95, 1, away));\n}\n", "cs": "using System;\n\nstatic class Program\n{\n    const double Degrees = 180 / Math.PI;\n\n    static double HalfAngle(double size, double away) =>             // how big a round button looks, in degrees from its middle\n        Math.Atan(size / 2 / away) * Degrees;\n\n    static double HitChance(double angle, double shake) =>           // a hand that shakes evenly in all directions\n        1 - Math.Exp(-angle * angle / (2 * shake * shake));\n\n    static double SizeFor(double chance, double shake, double away)  // how big must a button be?\n    {\n        double angle = shake * Math.Sqrt(-2 * Math.Log(1 - chance));\n        return 2 * away * Math.Tan(angle / Degrees);\n    }\n\n    static void Main()\n    {\n        foreach (double away in new[] { 1, 2.5, 5 })                 // a 20 cm button, and a hand that shakes by 1 degree\n        {\n            double p = HitChance(HalfAngle(0.2, away), 1);\n            Console.WriteLine($\"{away:F1} m: hit {100 * p:F0}%, for 95% make it {100 * SizeFor(0.95, 1, away):F0} cm\");\n        }\n    }\n}\n"}, "walk": {"js": "for (const radius of [1000000, 22, 11.6, 6.4])       // 100 m in a room of 14 by 14 m; the first is as good as straight\n  console.log(`radius ${radius}: ${walkRoom(14, radius, 100).stops} stops`);\n", "py": "from math import atan2, cos, floor, pi, sin\n\n\ndef walk_room(room, radius, distance):       # walk straight in VR, while the real path bends\n    half, step = room / 2, 0.05\n    x, y, turn, stops = min(radius, half - 0.3), 0.0, pi / 2, 0\n    path = [(x, y)]\n    for _ in range(floor(distance / step + 0.5)):\n        turn += step / radius                # the headset turns the world, and you turn with it\n        x += step * cos(turn)\n        y += step * sin(turn)\n        if abs(x) > half or abs(y) > half:   # a wall: stop, and turn back to the middle\n            x = min(half, max(-half, x))\n            y = min(half, max(-half, y))\n            turn = atan2(-y, -x)\n            stops += 1\n        path.append((x, y))\n    return path, stops\n\n\nfor radius in (1000000, 22, 11.6, 6.4):      # 100 m in a room of 14 by 14 m; the first is as good as straight\n    print(f\"radius {radius}: {walk_room(14, radius, 100)[1]} stops\")\n", "cpp": "#include <algorithm>\n#include <cmath>\n#include <iostream>\n\nint stopsIn(double room, double radius, double distance) {  // walk straight in VR, while the real path bends\n    const double half = room / 2, step = 0.05;\n    double x = std::min(radius, half - 0.3), y = 0, turn = std::acos(-1.0) / 2;\n    int stops = 0;\n    for (int i = 1; i <= (int)std::floor(distance / step + 0.5); i++) {\n        turn += step / radius;                              // the headset turns the world, and you turn with it\n        x += step * std::cos(turn);\n        y += step * std::sin(turn);\n        if (std::abs(x) > half || std::abs(y) > half) {     // a wall: stop, and turn back to the middle\n            x = std::clamp(x, -half, half);\n            y = std::clamp(y, -half, half);\n            turn = std::atan2(-y, -x);\n            stops++;\n        }\n    }\n    return stops;\n}\n\nint main() {\n    std::cout.precision(8);\n    for (double radius : {1000000.0, 22.0, 11.6, 6.4})      // 100 m in a room of 14 by 14 m; the first is as good as straight\n        std::cout << \"radius \" << radius << \": \" << stopsIn(14, radius, 100) << \" stops\\n\";\n}\n", "cs": "using System;\n\nstatic class Program\n{\n    static int StopsIn(double room, double radius, double distance)  // walk straight in VR, while the real path bends\n    {\n        double half = room / 2, step = 0.05;\n        double x = Math.Min(radius, half - 0.3), y = 0, turn = Math.PI / 2;\n        int stops = 0;\n        for (int i = 1; i <= (int)Math.Floor(distance / step + 0.5); i++)\n        {\n            turn += step / radius;                                   // the headset turns the world, and you turn with it\n            x += step * Math.Cos(turn);\n            y += step * Math.Sin(turn);\n            if (Math.Abs(x) > half || Math.Abs(y) > half)            // a wall: stop, and turn back to the middle\n            {\n                x = Math.Clamp(x, -half, half);\n                y = Math.Clamp(y, -half, half);\n                turn = Math.Atan2(-y, -x);\n                stops++;\n            }\n        }\n        return stops;\n    }\n\n    static void Main()\n    {\n        foreach (double radius in new[] { 1000000, 22, 11.6, 6.4 })  // 100 m in a room of 14 by 14 m; the first is as good as straight\n            Console.WriteLine($\"radius {radius}: {StopsIn(14, radius, 100)} stops\");\n    }\n}\n"}};
+const PRINTS = {"eyes": "0.25 m: aim 14.4 degrees, conflict 3.33, shift -315 mm\n0.5 m: aim 7.2 degrees, conflict 1.33, shift -126 mm\n1.5 m: aim 2.4 degrees, conflict 0.00, shift 0 mm\n4 m: aim 0.9 degrees, conflict 0.42, shift 39 mm", "lag": "at 0.5 s: off by 0.35 degrees, with a guess 0.35\nat 0.8 s: off by 2.82 degrees, with a guess 0.24\nat 1.0 s: off by 3.75 degrees, with a guess 0.04", "where": "exact directions: (2.00, 2.50)\none is off: (1.90, 2.52)", "anchor": "floor at 0.0: chair at 0.30, 0.00, 2.40\n  after 1 m to the right, it slides 0.0 cm\nfloor at 0.2: chair at 0.26, 0.20, 2.08\n  after 1 m to the right, it slides -15.4 cm\nlooking up: no floor", "point": "1.0 m: hit 100%, for 95% make it 9 cm\n2.5 m: hit 93%, for 95% make it 21 cm\n5.0 m: hit 48%, for 95% make it 43 cm", "walk": "radius 1000000: 5 stops\nradius 22: 7 stops\nradius 11.6: 7 stops\nradius 6.4: 0 stops"};
+const NOCODE = {"line": "This scene is about names, and about what your browser can do. There is nothing to work out, so it has no code. The question to the browser is a single call: navigator.xr.isSessionSupported('immersive-ar')."};
+for (const [k, v] of Object.entries({ eyes: [eyeAngle, focusGap, pictureShift], lag: [headAngle, headSpeed, drawnFor], where: [locate], anchor: [hitFloor, slide], point: [halfAngle, hitChance, sizeFor], walk: [walkRoom] })) CODE[k].uses = v;
+/* ---------- pics: picture instructions (picture part 1.0, Kit request 33) ----------
+   How to Play and ? help shown as pictures instead of text. An app or game gives a list of pictures; this part lays them out,
+   labels them for screen readers, and keeps the full text one tap away under In Words. It uses nothing else on the page, so an app
+   that Manifest didn't make can carry this file and pics.css too.
+   One picture: {cap, alt, show} or {cap, alt, draw}
+     cap    two to five words shown with it: 'Hop over.'
+     alt    the whole instruction as a sentence, for screen readers: 'Press Jump to hop over logs.' (needed: without it the console shows an error)
+     show   the app's own pieces, drawn as markup: a list of steps with an arrow between them; a step that is a list sits side by side.
+            show: [[PICS.field('milk, eggs'), PICS.btn('Add')], PICS.list('milk', 'eggs')]
+     draw   (c, w, h, k) => paint it on a canvas w by h (160 x 112, or 320 x 200 on cards); k has ready-made pieces (below).
+            In a game, c is the game's own context, so the game's own drawing functions work as they are.
+   A game sets GAME.pics = () => [pictures] and keeps its text in GAME.how; the core shows the pictures in How to Play and on the pause
+   screen. GAME.picsAs = 'cards' or 'screen' picks the layout (up to six share one screen, more become cards). GAME.keyNames =
+   {J: 'Space'} says which key does what a touch button does.
+   An app calls PICS.help('t-list', [pictures]) once for each ? help box: the box's own text folds up under In Words.
+   Anywhere else: PICS.show(pictures, 'rows' | 'screen' | 'cards') and PICS.words(html) return markup. */
+const PICS=(()=>{
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n=0,sets=[],due=0;
+  const TILE=[160,112],CARD=[320,200],SHARP=3;
+  /* the device and the canvas a picture is drawn for; a game fills these in at the end of this file */
+  const host={mode:()=>matchMedia('(pointer: coarse)').matches?'pad':'keys',button:()=>null,onArt:null,
+    say:t=>{const l=document.getElementById('live')||document.getElementById('sr');if(l){l.textContent='';l.textContent=t}}};
+
+  /* ----- icons: 24 x 24 line drawings made for this part ----- */
+  const I={
+    go:'M3 12h17M13 5l7 7-7 7',back:'M21 12H4M11 5l-7 7 7 7',up:'M12 21V4M5 11l7-7 7 7',down:'M12 3v17M5 13l7 7 7-7',
+    check:'M4 13l5 5L20 6',x:'M5 5l14 14M19 5L5 19',plus:'M12 4v16M4 12h16',minus:'M4 12h16',
+    search:'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L21 21',pencil:'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4',
+    trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',save:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4',open:'M3 19V5h6l2 3h10v11z',
+    share:'M12 15V3M7 7l5-4 5 4M5 12v8h14v-8',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',copy:'M8 8h12v13H8zM16 8V3H4v13h4',paste:'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6',
+    undo:'M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4',redo:'M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4',refresh:'M20 5v5h-5M20 10a8 8 0 1 0 0 5',
+    gear:'M12 8.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.700 2.700M16.300 16.300L19 19M19 5l-2.700 2.700M7.700 16.300L5 19',
+    photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 8.500h.01',camera:'M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7',
+    phone:'M7 2h10v20H7zM11 19h2',computer:'M3 4h18v12H3zM9 20h6M12 16v4',mic:'M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4',
+    sound:'M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12',quiet:'M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',stop:'M6 6h12v12H6z',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3',
+    person:'M12 3a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9M3.500 21a8.500 7 0 0 1 17 0',people:'M8 4a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7M1.500 20a6.500 6 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.500a6.500 6 0 0 1 5 5.500',
+    clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l4 2',calendar:'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5',mail:'M3 5h18v14H3zM3 6l9 7 9-7',link:'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1',
+    page:'M5 2h9l5 5v15H5zM14 2v5h5M8 12h8M8 16h8',list:'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+    star:'M12 3l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.500l-5.700 3.100 1.200-6.400L2.800 9.700l6.400-.8z',heart:'M12 20.500C5 15.500 2.500 12 2.500 8.500a4.700 4.700 0 0 1 9.500-1.500 4.700 4.700 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z',pin:'M12 22c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12M12 7.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5',
+    eye:'M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',bulb:'M8.500 16a7 7 0 1 1 7 0v2h-7zM10 21.500h4',flag:'M5 22V3h14l-3 5 3 5H5',money:'M2 6h20v12H2zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M5.500 12h.01M18.500 12h.01',chart:'M3 3v18h18M8 17v-6M13 17V7M18 17v-9',
+    move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',swap:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',dice:'M4 4h16v16H4zM8.500 8.500h.01M15.500 15.500h.01M12 12h.01M15.500 8.500h.01M8.500 15.500h.01',
+    talk:'M3 4h18v12H11l-5 5v-5H3z',warn:'M12 3l10 18H2zM12 9.500v5M12 17.800h.01',crop:'M6 2v16h16M2 6h16v16',drop:'M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-11.500',brush:'M20 3L10 13M8 13c-3 0-4 2-4 4 0 1.500-1 2.500-2 3 5 1.500 9-1 9-4z',
+    finger:'M9 22c-1.500-3-4.500-5.500-4.500-7.500 0-1.500 2-2 3.500 0V4.500a1.800 1.800 0 0 1 3.600 0V11c0-1.500 3-1.500 3 .3 0-1.500 2.700-1.300 2.700.5 0-1.200 2.200-1 2.200.8V17c0 2-1 3.500-1.500 5z'};
+  const icon=(name,size)=>'<svg class="pk-i" width="'+(size||24)+'" height="'+(size||24)+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(I[name]||I.star)+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ----- pieces for show: plain text is escaped, so words from the app are safe; every piece returns markup ----- */
+  const sp=(cls,inner)=>'<span class="'+cls+'">'+inner+'</span>';
+  const inner=x=>Array.isArray(x)?x.map(inner).join(''):String(x);
+  const text=t=>sp('pk-t',esc(t));
+  const field=t=>sp('pk-f',esc(t)+'<i class="pk-cur"></i>');                         /* a text box with words in it */
+  const btn=t=>sp('pk-b1',/^<svg/.test(t)?t:esc(t));                                /* the app's main button */
+  const soft=t=>sp('pk-b2',/^<svg/.test(t)?t:esc(t));                               /* its other buttons */
+  const chip=(t,ic)=>sp('pk-ch',(ic?icon(ic,16):'')+esc(t));
+  const tap=x=>sp('pk-tap',inner(x));                                               /* a ring round the thing to tap */
+  const gone=t=>sp('pk-t pk-gone',esc(t));                                            /* crossed out */
+  const row=(t,on,cross)=>sp('pk-row2','<i class="pk-ck'+(on?' on':'')+'">'+(on?icon('check',13):'')+'</i>'+(cross?gone(t):text(t)));
+  const list=(...a)=>sp('pk-li',a.map(t=>t&&typeof t==='object'?row(t.done||t.on,true,!!t.done):row(t)).join(''));     /* list('milk', {done: 'eggs'}, {on: 'tea'}): done is ticked and crossed out, on is only ticked */
+  const stack=(...a)=>sp('pk-li',a.map(x=>sp('pk-row2',inner(x))).join(''));          /* any pieces, one under the other */
+  const key=t=>sp('pk-key',esc(t));
+  const bubble=t=>sp('pk-say',/^<svg/.test(t)?t:esc(t));                               /* a speech bubble */
+  const color=(...a)=>sp('pk-cols',a.map(h=>'<i style="background:'+esc(h)+'"></i>').join(''));
+  const slide=p=>sp('pk-sl','<i style="left:'+Math.max(0,Math.min(100,+p||0))+'%"></i>');
+  const toggle=on=>sp('pk-tg'+(on?' on':''),'<i></i>');
+  const page=t=>sp('pk-pg',(t?'<b>'+esc(t)+'</b>':'')+'<i></i><i></i><i></i>');     /* a finished page or file */
+  const cells=(...rows)=>sp('pk-gr',rows.map(r=>sp('pk-grr',r.map(h=>h?'<i style="background:'+esc(h)+'"></i>':'<i class="pk-no"></i>').join(''))).join(''));    /* a small grid of colours; '' is an empty cell */
+  const steps=a=>a.map(s=>sp('pk-st',inner(s))).join(sp('pk-to',icon('go',20)));
+
+  /* ----- one picture, and the three layouts ----- */
+  function pic(p,set,i,size){
+    if(!p.alt){console.error('PICS: the picture "'+p.cap+'" needs an alt sentence for screen readers.')}
+    const say=esc(p.alt||p.cap),cap='<figcaption aria-hidden="true">'+esc(p.cap)+'</figcaption>';
+    if(p.draw)return'<figure class="pk-pic"><canvas data-pic="'+set+'-'+i+'" width="'+size[0]*SHARP+'" height="'+size[1]*SHARP+'" role="img" aria-label="'+say+'"></canvas>'+cap+'</figure>';
+    return'<figure class="pk-pic pk-row1">'+cap+'<div class="pk-v" role="img" aria-label="'+say+'"><div class="pk-vi" aria-hidden="true">'+steps(p.show||[])+'</div></div></figure>';
+  }
+  function show(list,as){
+    if(typeof list==='function')list=list();
+    as=as||(list.every(p=>!p.draw)?'rows':list.length>6?'cards':'screen');
+    const id='p'+(++n),size=as==='cards'?CARD:TILE;
+    sets.push({id,list,size});soon();
+    const all=list.map((p,i)=>pic(p,id,i,size)).join('');
+    if(as!=='cards')return'<div class="pk pk-'+as+'">'+all+'</div>';
+    return'<div class="pk pk-deck"><div class="pk-strip" tabindex="0" role="group" aria-label="Picture instructions, '+list.length+' cards">'+all+'</div><div class="pk-flip"><button class="pk-arr" type="button" data-pflip="-1" aria-label="Last picture">'+icon('back',26)
+      +'</button><span class="pk-dots" aria-hidden="true">'+list.map((p,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</span><button class="pk-arr" type="button" data-pflip="1" aria-label="Next picture">'+icon('go',26)+'</button></div></div>';
+  }
+  const words=h=>h?'<details class="pk-words"><summary>In Words</summary><div>'+h+'</div></details>':'';
+  /* a ? help box: the pictures go first, and the text it already has folds up under In Words */
+  function help(id,list,as){
+    const el=typeof id==='string'?document.getElementById(id):id;if(!el||el.querySelector('.pk'))return;
+    const had=[...el.childNodes],some=el.textContent.trim();
+    el.insertAdjacentHTML('beforeend',show(list,as)+(some?words(' '):''));
+    if(some){const d=el.querySelector('.pk-words>div');had.forEach(x=>d.appendChild(x))}
+  }
+
+  /* ----- drawing the canvas pictures: after they are on the page, and again when the controls or the colours change ----- */
+  function soon(){if(!due)due=setTimeout(()=>{due=0;paint()},0)}
+  function paint(){
+    const all=[...document.querySelectorAll('canvas[data-pic]')];
+    all.forEach(cv=>{const[a,i]=cv.dataset.pic.split('-'),s=sets.find(s=>s.id===a);if(!s)return;
+      const[w,h]=s.size,x=cv.getContext('2d'),f=s.list[+i].draw;
+      const draw=c=>f(c,w,h,kit(c));
+      if(host.onArt)host.onArt(x,cv,w,h,draw);else{x.setTransform(SHARP,0,0,SHARP,0,0);x.clearRect(0,0,w,h);x.save();draw(x);x.restore()}});
+    if(sets.length>40){const live=new Set(all.map(c=>c.dataset.pic.split('-')[0]));sets=sets.filter((s,i)=>live.has(s.id)||i>sets.length-9)}
+  }
+  new MutationObserver(()=>{if(sets.length)soon()}).observe(document.body,{attributes:true,attributeFilter:['class','data-ctl']});
+  new MutationObserver(()=>{if(sets.length)soon()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(sets.length)soon()});
+  const at=st=>Math.round(st.scrollLeft/Math.max(1,st.clientWidth));
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-pflip]');if(!b)return;
+    const st=b.closest('.pk-deck').querySelector('.pk-strip'),len=st.children.length,k=(at(st)+(+b.dataset.pflip)+len)%len;
+    st.scrollTo({left:k*st.clientWidth,behavior:calm?'auto':'smooth'});
+    host.say(st.children[k].querySelector('[role=img]').getAttribute('aria-label'))});
+  document.addEventListener('scroll',e=>{const st=e.target;if(!st.classList||!st.classList.contains('pk-strip'))return;const k=at(st);
+    st.parentNode.querySelectorAll('.pk-dots i').forEach((d,i)=>d.className=i===k?'on':'')},true);
+
+  /* ----- k: ready-made pieces for draw, on the same canvas; x, y is each piece's middle ----- */
+  const INK='#2b1d12';
+  function kit(c){
+    const rr=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+    const paintIt=(fill,line,lw)=>{c.lineJoin='round';if(fill){c.fillStyle=fill;c.fill()}if(line){c.lineWidth=lw||2;c.strokeStyle=line;c.stroke()}};
+    const box=(x,y,w,h,r,fill,line,lw)=>{rr(x-w/2,y-h/2,w,h,r||0);paintIt(fill,line,lw)};
+    const circ=(x,y,r,fill,line,lw)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);paintIt(fill,line,lw)};
+    const line=(pts,col,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineCap=c.lineJoin='round';c.strokeStyle=col||INK;c.lineWidth=lw||2;c.stroke()};
+    const poly=(pts,fill,ln,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();paintIt(fill,ln,lw)};
+    /* words that always fit: size shrinks until they are no wider than max */
+    const word=(t,x,y,size,col,edge,max)=>{t=String(t);c.textAlign='center';c.textBaseline='middle';const set=()=>{c.font='900 '+size+'px ui-rounded,system-ui,sans-serif'};set();
+      while(max&&size>7&&c.measureText(t).width>max){size-=0.5;set()}
+      if(edge){c.lineJoin='round';c.lineWidth=Math.max(2,size/4);c.strokeStyle=edge;c.strokeText(t,x,y)}c.fillStyle=col||INK;c.fillText(t,x,y)};
+    const ico=(name,x,y,size,col,lw)=>{c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.lineCap=c.lineJoin='round';c.strokeStyle=col||INK;c.lineWidth=lw||2.4;c.stroke(new Path2D(I[name]||I.star));c.restore()};
+    /* a pointing finger whose tip is at x, y */
+    const finger=(x,y,s)=>{c.save();c.translate(x,y);c.rotate(-0.25);c.scale(s||1,s||1);c.translate(0,7);c.beginPath();c.moveTo(-9,30);c.lineTo(-9,2);c.arc(0,2,9,Math.PI,0);c.lineTo(9,24);c.quadraticCurveTo(28,24,28,42);c.quadraticCurveTo(28,64,6,64);c.quadraticCurveTo(-18,64,-24,44);c.quadraticCurveTo(-24,34,-9,36);c.closePath();paintIt('#ffd8a8',INK,4);c.restore()};
+    const cap=(t,x,y,w)=>{w=w||(String(t).length>2?14+String(t).length*8:28);box(x,y+2,w,27,6,'#8b8f98','#2b2f36',1.6);box(x,y-1,w,25,6,'#fff','#2b2f36',1.6);word(t,x,y-0.500,13,'#1f2328',null,w-6)};
+    /* a dashed path from a, bending towards b, to c, with an arrowhead */
+    const path=(ax,ay,bx,by,cx,cy,col)=>{const a=Math.atan2(cy-by,cx-bx);for(const[ink,w]of[['rgba(20,20,20,.75)',7],[col||'#fff',3.6]]){c.strokeStyle=c.fillStyle=ink;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.setLineDash([7,8]);c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(bx,by,cx,cy);c.stroke();c.setLineDash([]);
+      c.beginPath();c.moveTo(cx+Math.cos(a)*9,cy+Math.sin(a)*9);c.lineTo(cx+Math.cos(a+2.3)*9,cy+Math.sin(a+2.3)*9);c.lineTo(cx+Math.cos(a-2.3)*9,cy+Math.sin(a-2.3)*9);c.closePath();if(w>5){c.lineWidth=4;c.stroke()}c.fill()}};
+    /* a fat arrow: this, then that */
+    const then=(x,y,s,col)=>{c.save();c.translate(x,y);c.scale(s||1,s||1);poly([[-14,-6],[0,-6],[0,-15],[17,0],[0,15],[0,6],[-14,6]],col||'#ffd43b',INK,2.6);c.restore()};
+    /* the control to press, as it looks on this device: a key, a round button, or a button from the bar */
+    const press=(id,x,y,s)=>{const b=host.button(id)||{label:id,key:id},m=host.mode();c.save();c.translate(x,y);c.scale(s||1,s||1);
+      if(m==='keys')cap(b.key,0,0);
+      else if(m==='stick'){circ(0,0,21,b.bg||'#fff',INK,1.6);circ(0,0,19,null,'#fff',2);word(b.label,0,1,12,b.ink||INK,null,33)}
+      else{box(0,0,82,29,8,b.bg||'#fffaf0',b.edge||INK,2);word(b.label,0,1,14,b.ink||INK,null,74)}
+      c.restore()};
+    /* moving: which is any of l, r, u, d, in the way this device moves. ids names the bar's own buttons for them: {l: 'L', r: 'R'} */
+    const move=(which,x,y,s,ids)=>{const m=host.mode(),D={l:['←',-1,0],r:['→',1,0],u:['↑',0,-1],d:['↓',0,1]},on=[...which].filter(d=>D[d]);c.save();c.translate(x,y);c.scale(s||1,s||1);
+      const tip=(px,py,dx,dy,r,col)=>poly([[px+dx*r,py+dy*r],[px-dx*r*0.7-dy*r*0.9,py-dy*r*0.7-dx*r*0.9],[px-dx*r*0.7+dy*r*0.9,py-dy*r*0.7+dx*r*0.9]],col);
+      if(m==='stick'){circ(0,0,20,'rgba(255,255,255,.4)',INK,1.6);circ(0,0,18.500,null,'#fff',2);const one=on.length===1?D[on[0]]:[0,0,0];circ(one[1]*8,one[2]*8,9,'#fff',INK,1.6);
+        for(const d of on)for(const[r,col]of[[8,INK],[5.500,'#fff']])tip(D[d][1]*29,D[d][2]*29,D[d][1],D[d][2],r,col)}
+      else{const flat=on.filter(d=>D[d][1]),tall=on.filter(d=>D[d][2]),put=(d,px,py)=>{const b=m==='pad'?host.button(ids&&ids[d])||{}:null;
+          if(b){box(px,py,40,28,8,b.bg||'#fffaf0',b.edge||INK,2);tip(px,py,D[d][1],D[d][2],7,b.ink||INK)}
+          else{box(px,py+2,28,27,6,'#8b8f98','#2b2f36',1.6);box(px,py-1,28,25,6,'#fff','#2b2f36',1.6);tip(px,py-1,D[d][1],D[d][2],6,'#1f2328')}},step=m==='pad'?46:32;
+        const mid=flat.length&&tall.length?step:0;
+        flat.forEach((d,i)=>put(d,mid?D[d][1]*step:(i-(flat.length-1)/2)*step,mid&&tall.length>1?15:mid?15:0));
+        tall.forEach((d,i)=>put(d,mid?0:(i-(tall.length-1)/2)*step,mid?(d==='u'?-15:15):0))}
+      c.restore()};
+    return{c,ink:INK,rr,box,circ,line,poly,word,icon:ico,finger,key:cap,path,then,press,move,mode:host.mode()};
+  }
+
+  /* ----- in a game: this device's controls, and the game's own canvas to draw on ----- */
+  if(typeof GAME!=='undefined'&&typeof touchUI!=='undefined'){
+    const C=SPEC.controls||{},look={};
+    for(const b of[...(C.pad?C.pad.rows.flat():[]),...(C.buttons||[])])look[b.id]=look[b.id]||{label:b.label};
+    host.mode=()=>!touchUI?'keys':ctl==='stick'?'stick':'pad';
+    host.button=id=>{if(!id)return null;const m=host.mode(),el=document.getElementById((m==='pad'?'p':'b')+id)||document.getElementById('b'+id)||document.getElementById('p'+id);
+      const s=el?getComputedStyle(el):null,L=[...(m==='pad'&&C.pad?C.pad.rows.flat():[]),...(C.buttons||[])].find(b=>b.id===id)||look[id]||{label:id};
+      return{label:L.label,key:(GAME.keyNames||{})[id]||id,bg:s&&s.backgroundColor,ink:s&&s.color,edge:s&&m==='pad'?s.borderTopColor:null}};
+    /* draw on the game's own canvas, copy the result, and let the game draw its next frame over it. Its context is the one the
+       game's drawing functions already use. */
+    const art=cv.getContext('2d');
+    if(art)host.onArt=(x,out,w,h,draw)=>{
+      const s=Math.min(SHARP,cv.width/w,cv.height/h),W1=Math.round(w*s),H1=Math.round(h*s);if(!(W1>0&&H1>0))return;
+      /* what the game had there goes back afterwards, and chance is fenced off, so a picture never changes the game or a seeded test */
+      const keep=document.createElement('canvas');keep.width=W1;keep.height=H1;keep.getContext('2d').drawImage(cv,0,0,W1,H1,0,0,W1,H1);
+      const r0=clockRand,m0=Math.random;clockRand=clockGen(7);Math.random=clockGen(7);
+      art.save();try{art.setTransform(s,0,0,s,0,0);art.globalAlpha=1;art.globalCompositeOperation='source-over';art.shadowBlur=0;art.shadowColor='transparent';art.filter='none';art.setLineDash([]);
+        art.beginPath();art.rect(0,0,w,h);art.clip();art.clearRect(0,0,w,h);draw(art);
+        x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,out.width,out.height);x.drawImage(cv,0,0,W1,H1,0,0,out.width,out.height)}
+      finally{art.restore();clockRand=r0;Math.random=m0;
+        art.save();art.setTransform(1,0,0,1,0,0);art.globalAlpha=1;art.filter='none';art.shadowColor='transparent';art.globalCompositeOperation='copy';art.beginPath();art.rect(0,0,W1,H1);art.clip();art.drawImage(keep,0,0);art.restore()}};
+  }
+  return{show,words,help,paint,kit,icon,icons:Object.keys(I),host,text,field,btn,soft,chip,tap,gone,list,stack,key,say:bubble,color,slide,toggle,page,cells};
+})();
+/* ===== Help: how to use the page, in pictures, and this scene's own rings and controls in words ===== */
+const HELP = (() => {
+  const PINK = '#d81b86', bg = (c, w, h, k) => k.box(w / 2, h / 2, w, h, 0, '#eaf2e5'), ring = (k, x, y, r = 10) => { k.circ(x, y, r, null, '#fff', 7); k.circ(x, y, r, null, PINK, 4); };
+  return [
+    { cap: 'Drag a ring.', alt: 'Anything with a pink ring can be dragged. The picture and all the numbers follow your finger.', draw(c, w, h, k) { bg(c, w, h, k); k.line([[20, 84], [140, 24]], '#1b5ea6', 4); ring(k, 56, 66); k.path(70, 58, 90, 44, 112, 38, PINK); k.finger(58, 70, 0.55); } },
+    { cap: 'Here, too!', alt: 'Most scenes have a second picture, below the controls. If it has a ring, that ring can be dragged as well, and the top picture follows.', draw(c, w, h, k) { bg(c, w, h, k); k.box(80, 50, 136, 78, 8, '#fff', k.ink, 2); const P = []; for (let i = 0; i <= 24; i++) P.push([26 + i * 4.5, 50 - 16 * Math.sin(i / 4)]); k.line(P, '#1b5ea6', 4); ring(k, 62, 41); k.path(78, 44, 96, 62, 112, 62, PINK); k.finger(64, 46, 0.5); } },
+    { cap: 'Play it, or step.', alt: 'Play runs the method. One Step moves it ahead by one. The slider with the step number goes back and forth.', draw(c, w, h, k) { bg(c, w, h, k); k.box(44, 40, 62, 34, 9, PINK, k.ink, 2); k.word('Play', 44, 41, 17, '#fff'); k.box(116, 40, 72, 34, 9, '#fff', k.ink, 2); k.word('One Step', 116, 41, 14); k.line([[20, 86], [140, 86]], '#9fb09a', 6); k.circ(70, 86, 10, PINK, '#fff', 3); k.finger(50, 50, 0.42); } },
+    { cap: 'Change something.', alt: 'Move the sliders and lists under the picture, and watch what changes. Reset puts everything back.', draw(c, w, h, k) { bg(c, w, h, k); k.line([[22, 34], [138, 34]], '#9fb09a', 7); k.line([[22, 34], [84, 34]], PINK, 7); k.circ(84, 34, 11, PINK, '#fff', 3); k.box(80, 82, 116, 30, 7, '#fff', k.ink, 2); k.word('Cost = 14', 80, 83, 15); k.finger(86, 40, 0.42); } },
+    { cap: 'Read the work.', alt: 'Below the pictures, the work is written out for the place that you chose, number by number.', draw(c, w, h, k) { bg(c, w, h, k); k.box(80, 54, 128, 88, 7, '#fff', k.ink, 2); ['3 + 4 = 7', '7 × 0.5 = 3.5', '3.5 wins'].forEach((t, i) => k.word(t, 80, 28 + i * 27, 15, i === 2 ? PINK : k.ink)); } },
+    { cap: 'Pick how to see it.', alt: 'In How It Works, choose JavaScript, Python, C++, C#, the algorithm in plain words, or the math with its words. A scene with nothing to program has only the last two.', draw(c, w, h, k) { bg(c, w, h, k); ['JavaScript', 'Python', 'C++', 'C#', 'Algorithm', 'Math'].forEach((t, i) => { k.box(80, 13 + i * 17.3, 112, 16, 4, i === 1 ? PINK : '#fff', k.ink, 1.5); k.word(t, 80, 13.5 + i * 17.3, 11.5, i === 1 ? '#fff' : k.ink); }); } },
+  ];
+})();
+function helpHere() { // what this scene lets you do, from the scene itself
+  const sc = App.scene, out = [sc.how], n = App.rings.view.length; if (n > 1) out.push(`The top picture has ${n} rings that you can drag now.`); if (App.clock) out.push(`Play moves “${App.clock.label}” ahead. You can also drag that slider, or press One Step.`); else if (sc.tick) out.push('Play and Pause start and stop the picture.');
+  if (sc.side) out.push(`The picture called “${sc.side.title}”, below the controls, ${sc.side.help || (sc.side.drag ? 'has a ring that you can drag. The top picture follows.' : 'is only for looking.')}`);
+  out.push(`The list called “${sc.stepsTitle}” shows the work, number by number.`); return out;
+}
+/* ===== The page ===== */
+const SCENES = Object.fromEntries([lineScene, eyesScene, lagScene, whereScene, anchorScene, pointScene, walkScene].map(s => [s.id, s])), KEY = 'xr:v1', LANGS = ['js', 'py', 'cpp', 'cs'];
+const chips = list => list.map(s => `<button type="button" data-go="${s.id}"${s.id === App.now ? ' aria-current="true"' : ''}>${s.tab}</button>`).join('');
+const fill = (x, ...a) => typeof x === 'function' ? x(...a) : x;
+const App = {
+  now: 'line', S: {}, rings: { view: [], side: [] }, size: { view: [300, 300], side: [300, 200] }, live: null, t: 0, due: 0, playing: false, as: 'js', away: { side: false, steps: false }, late: {},
+  get scene() { return SCENES[this.now]; }, get s() { return this.S[this.now]; }, get clock() { return this.scene.controls.find(q => q.clock); },
+  controls(sc = this.scene) { return sc.controls; },
+  load() {
+    let old = {}; try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* no storage here: start fresh */ }
+    for (const [id, sc] of Object.entries(SCENES)) { const s = this.S[id] = structuredClone(sc.defaults), was = old.S && old.S[id]; if (was && typeof was === 'object') this.tidy(sc, s, was); }
+    if ([...LANGS, 'steps', 'math'].includes(old.as)) this.as = old.as;
+    const want = location.hash.slice(1); this.now = Object.hasOwn(SCENES, want) ? want : Object.hasOwn(SCENES, String(old.now)) ? old.now : 'line';
+  },
+  /* Keep only saved values that this version still understands */
+  tidy(sc, s, was) {
+    for (const k of Object.keys(s)) { const v = was[k], d = s[k], q = sc.controls.find(q => q.k === k), b = (sc.free || {})[k]; if (v === undefined) continue;
+      if (q && q.pick) { const o = fill(q.pick, s).find(o => String(o[0]) === String(v)); if (o) s[k] = o[0]; }
+      else if (typeof d === 'number') { if (typeof v === 'number' && isFinite(v)) s[k] = q && q.min !== undefined ? clamp(v, q.min, fill(q.max, s)) : b ? clamp(v, b[0], b[1]) : v; }
+      else if (typeof d === 'boolean') { if (typeof v === 'boolean') s[k] = v; }
+      else if (typeof d === 'string') { if (typeof v === 'string' && v.length <= (q && q.text ? q.most || 60 : 400)) s[k] = v; }
+      else if (Array.isArray(d)) { const like = (a, e) => typeof a === typeof e && (typeof e === 'number' ? isFinite(a) && (!b || a >= b[0] && a <= b[1]) : Array.isArray(e) ? Array.isArray(a) && a.length === e.length && a.every((x, i) => like(x, e[i])) : true); if (Array.isArray(v) && (sc.grows && sc.grows[k] ? v.length <= sc.grows[k] && v.every(x => like(x, d[0])) : v.length === d.length && v.every((x, i) => like(x, d[i])))) s[k] = v; } }
+    if (sc.fix) sc.fix(s);
+  },
+  save() { clearTimeout(this.saver); this.saver = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ now: this.now, as: this.as, S: this.S })); } catch (e) { /* the page still works */ } }, 300); },
+  /* What the scene works out from its settings, kept until a setting other than the clock changes */
+  result() { const sc = this.scene, S = this.s, q = this.clock, key = sc.id + JSON.stringify(S, (k, v) => q && k === q.k ? undefined : v); if (key !== this.rKey) { this.rKey = key; this.r = sc.solve ? sc.solve(S) : {}; if (q) S[q.k] = clamp(S[q.k], q.min, fill(q.max, S, this.r)); } return this.r; },
+  go(id) {
+    this.now = id; const sc = this.scene; this.rKey = null; this.live = sc.start ? sc.start(this.s) : null; this.t = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.playing = !calm && !!sc.auto; $('scene').value = id; $('how').textContent = sc.how; $('view').setAttribute('aria-label', sc.alt);
+    $('title').textContent = sc.title; $('ask').innerHTML = sc.ask; $('side-card').hidden = !sc.side; if (sc.side) { $('side-title').textContent = sc.side.title; $('side-text').innerHTML = sc.side.text; $('side').style.aspectRatio = sc.side.ratio || 1.4; $('side').style.touchAction = sc.side.drag || sc.side.tap ? 'pan-y' : 'auto'; $('side').style.cursor = sc.side.drag ? 'grab' : ''; }
+    $('steps-title').textContent = sc.stepsTitle; $('foot').innerHTML = sc.foot || ''; $('foot').hidden = !sc.foot;
+    $('tasks').innerHTML = sc.tasks.map(([q, a]) => `<li><p>${q}</p><details><summary>Show the Answer</summary><p>${a}</p></details></li>`).join('');
+    $('sources').innerHTML = sc.sources.map(([t, u]) => `<li><a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a></li>`).join('');
+    const [what, why] = GROUPS[sc.group], list = Object.values(SCENES).filter(s => s.group === sc.group), steps = a => a.map((x, i) => Array.isArray(x) ? '' : `<li>${x}${Array.isArray(a[i + 1]) ? `<ol>${steps(a[i + 1])}</ol>` : ''}</li>`).join('');
+    $('group-name').textContent = `${sc.group}, ${list.indexOf(sc) + 1} of ${list.length}: ${what}`; $('group-why').textContent = why; $('group-list').innerHTML = chips(list);
+    $('algo').innerHTML = steps(sc.algo); $('formulas').innerHTML = sc.math.map(([f, t]) => `<div class="formula"><div tabindex="0" role="group" aria-label="Formula">${mathML(f, true)}</div><p>${withMath(t)}</p></div>`).join(''); $('words').innerHTML = sc.words.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('');
+    this.build(); this.other(); this.changed();
+  },
+  other() {
+    const own = !!CODE[this.now], as = own || !LANGS.includes(this.as) ? this.as : 'steps', code = LANGS.includes(as); for (const o of $('as').options) o.hidden = o.disabled = !own && LANGS.includes(o.value); $('as').value = as; $('as-code').hidden = !code; $('as-words').hidden = code; $('algo').hidden = as !== 'steps'; $('formulas').hidden = $('words-title').hidden = $('words').hidden = as !== 'math';
+    $('code-text').textContent = as === 'js' ? 'This is the same code that this page runs for the picture, with a small example at the end.' : as === 'steps' ? 'The method in plain words, one step at a time.' + (own ? '' : ' ' + NOCODE[this.now]) : as === 'math' ? 'The formulas behind the picture, and the words of this scene.' : `The same method as a whole program in ${{ py: 'Python, with nothing to install', cpp: 'C++17', cs: 'C#' }[as]}. It prints the same lines as the JavaScript.`;
+    if (code) { $('other').textContent = codeText(this.now, as); $('prints').textContent = PRINTS[this.now] || ''; }
+  },
+  build() {
+    const S = this.s, sc = this.scene, runs = !!(this.clock || sc.tick); $('runs').hidden = !runs; $('step').hidden = !this.clock;
+    $('controls').innerHTML = sc.controls.map(q => { const id = 'c-' + (q.k || q.act), L = `<span>${q.label}`;
+      if (q.act) return `<button type="button" id="${id}" data-act="${q.act}">${q.label}</button>`;
+      if (q.pick) return `<label class="ctl" for="${id}">${L}</span><select id="${id}" data-k="${q.k}">${fill(q.pick, S).map(([v, n]) => `<option value="${esc(v)}">${n}</option>`).join('')}</select></label>`;
+      if (q.check) return `<label class="ctl chk"><input type="checkbox" id="${id}" data-k="${q.k}">${L}</span></label>`;
+      if (q.text) return `<label class="ctl wide" for="${id}">${L}</span><input type="text" id="${id}" data-k="${q.k}" maxlength="${q.most || 60}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+      return `<label class="ctl" for="${id}">${L} <output id="o-${q.k}"></output></span><input type="range" id="${id}" data-k="${q.k}" min="${q.min}" max="${fill(q.max, S, {})}" step="${q.step}"></label>`; }).join(''); this.sync();
+  },
+  sync() { const S = this.s, r = this.clock ? this.result() : null; for (const q of this.scene.controls) { if (!q.k) continue; const e = $('c-' + q.k), v = S[q.k]; if (q.check) e.checked = v; else { if (q.clock) e.max = fill(q.max, S, r); if (e.value !== String(v)) e.value = v; } if (q.step) { const t = q.show ? q.show(v, S) : num(v, q.step >= 1 ? 0 : q.step >= 0.1 ? 1 : 2) + (q.unit || ''); $('o-' + q.k).textContent = t; e.setAttribute('aria-valuetext', t); } } $('pause').textContent = this.playing ? 'Pause' : 'Play'; },
+  set(k, raw) { const S = this.s, q = this.scene.controls.find(q => q.k === k); S[k] = q.check || q.text ? raw : q.pick ? fill(q.pick, S).find(o => String(o[0]) === raw)[0] : +raw; if (q.after) { q.after(S); } if (q.clock) this.playing = false; if (q.redo) this.live = this.scene.start(S); this.sync(); this.changed(); },
+  act(name) { const sc = this.scene; sc.acts[name](this.s, this.live, this.result()); this.sync(); this.changed(); },
+  play(on) { const q = this.clock; if (on && q && this.s[q.k] >= fill(q.max, this.s, this.result())) this.s[q.k] = q.min; this.playing = on; this.last = null; this.sync(); this.changed(); },
+  step(d) { const q = this.clock; this.playing = false; this.s[q.k] = clamp(this.s[q.k] + d * q.step, q.min, fill(q.max, this.s, this.result())); this.sync(); this.changed(); },
+  changed() { this.dirty = true; this.save(); this.ask(); },
+  ask() { if (!this.wait) this.wait = requestAnimationFrame(t => { this.wait = 0; this.frame(t); }); },
+  frame(t) {
+    const sc = this.scene, S = this.s, q = this.clock;
+    if (this.playing && !document.hidden) { const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 0; this.last = t;
+      if (q) { this.due += dt * fill(q.clock, S, this.result()); const n = Math.floor(this.due); if (n) { this.due -= n; const max = fill(q.max, S, this.result()); S[q.k] = Math.min(max, S[q.k] + n * q.step); if (S[q.k] >= max) this.playing = false; this.sync(); this.dirty = true; } }
+      if (sc.tick) { sc.tick(S, this.live, dt); this.dirty = true; } if (this.playing) this.ask(); } else this.last = null;
+    const v = $('view'), size = v.clientWidth + 'x' + v.clientHeight + 'x' + $('side').clientWidth; if (!this.dirty && size === this.was) return; this.dirty = false; this.was = size;
+    const r = this.result(), P = this.pen('view', v.clientWidth, v.clientHeight); sc.draw(P, S, r, this.live); this.late = { side: !!sc.side, steps: true }; this.below(t);
+  },
+  pen(id, w, h) { this.size[id] = [w, h]; this.rings[id] = []; return pen(canvas2d($(id), w, h), w, h, this.rings[id]); },
+  /* The lower picture and the steps, each only while it is on the screen, or close to it */
+  below(t = 0) {
+    const sc = this.scene, S = this.s, r = this.result();
+    if (this.late.side && !this.away.side) { const w = $('side').clientWidth, h = Math.round(w / (sc.side.ratio || 1.4)); if (w) { this.late.side = false; sc.side.draw(this.pen('side', w, h), S, r, this.live); } }
+    if (this.late.steps && !this.away.steps && (!this.playing || t - (this.wrote || 0) > 150 || t < (this.wrote || 0))) { this.late.steps = false; this.wrote = t; const html = sc.steps(S, r, this.live).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); if (html !== this.html) $('steps').innerHTML = this.html = html; }
+  },
+  /* A finger or a key on one of the two pictures */
+  move(id, ring, x, y) { const sc = id === 'side' ? this.scene.side : this.scene, [w, h] = this.size[id]; sc.drag(this.s, ring, clamp(x, 0, w), clamp(y, 0, h), this.pens(id), this.result(), this.live); this.sync(); this.changed(); },
+  pens(id) { const [w, h] = this.size[id]; return pen($(id).getContext('2d'), w, h, []); },
+};
+/* The JavaScript on show is the page's own functions, word for word, and a small example after them */
+const codeText = (id, as) => { const k = CODE[id]; return as === 'js' ? k.uses.map(f => typeof f === 'string' ? f : String(f)).join('\n') + '\n\n' + k.js.trim() : k[as].trim(); };
+
+function boot() {
+  const ids = Object.keys(SCENES), groups = Object.keys(GROUPS);
+  $('scene').innerHTML = groups.map(g => `<optgroup label="${g}">${Object.values(SCENES).filter(s => s.group === g).map(s => `<option value="${s.id}">${s.tab}</option>`).join('')}</optgroup>`).join('');
+  App.load(); const open = id => { history.replaceState(null, '', '#' + id); App.go(id); };
+  $('scene').onchange = e => open(e.target.value);
+  for (const [b, k] of [['prev', -1], ['next', 1]]) $(b).onclick = () => open(ids[(ids.indexOf(App.now) + k + ids.length) % ids.length]);
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (Object.hasOwn(SCENES, id) && id !== App.now) { App.go(id); scrollTo(0, 0); } });
+  $('controls').oninput = e => { const k = e.target.dataset.k; if (k) App.set(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value); };
+  $('controls').onclick = e => { const a = e.target.dataset.act; if (a) App.act(a); };
+  $('as').onchange = e => { App.as = e.target.value; App.other(); App.save(); };
+  $('pause').onclick = () => App.play(!App.playing); $('step').onclick = () => App.step(1);
+  $('reset').onclick = () => { const sc = App.scene; Object.assign(App.s, structuredClone(sc.defaults)); App.live = sc.start ? sc.start(App.s) : null; App.rKey = null; App.build(); App.changed(); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-go]'); if (!b) return; if ($('help').open) $('help').close(); open(b.dataset.go); scrollTo({ top: 0 }); });
+  $('helpbtn').onclick = () => {
+    if (!$('help-pics').innerHTML) $('help-pics').innerHTML = PICS.show(HELP, 'screen'); $('help-here').innerHTML = helpHere().map(x => `<li>${x}</li>`).join('');
+    $('help-groups').innerHTML = Object.entries(GROUPS).map(([g, [what, why]]) => `<details${g === App.scene.group ? ' open' : ''}><summary>${g}: ${what}</summary><p>${why}</p><div class="chips">${chips(Object.values(SCENES).filter(s => s.group === g))}</div></details>`).join('');
+    $('help').showModal(); $('help').scrollTop = 0; PICS.paint();
+  };
+  $('helpclose').onclick = () => $('help').close(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
+  /* Drag a ring, or tap. Up and down scrolls the page on a touch screen, unless the finger starts on a ring, or on a picture that is for painting. */
+  for (const id of ['view', 'side']) {
+    const v = $(id), part = () => id === 'side' ? App.scene.side : App.scene, at = e => { const r = v.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, find = (e, far = 30) => { const [x, y] = at(e); let best = null, near = far; for (const p of App.rings[id]) { const d = Math.hypot(p.x - x, p.y - y); if (d < near) { near = d; best = p; } } return best; };
+    let d = null; const paints = e => { const p = part(); return p && p.paint && p.paint(App.s, ...at(e), App.pens(id)); };
+    v.addEventListener('touchstart', e => { if (e.touches.length === 1 && (find(e.touches[0]) || paints(e.touches[0]))) e.preventDefault(); }, { passive: false });
+    v.onpointerdown = e => { const g = find(e), [x, y] = at(e); d = { x, y, far: 0, ring: g && g.id, off: g ? [g.x - x, g.y - y] : [0, 0] }; if (!g && paints(e)) { d.brush = part().brush(App.s, x, y, App.pens(id), undefined); App.sync(); App.changed(); } if (g || d.brush !== undefined) { App.hold = true; v.setPointerCapture(e.pointerId); v.focus({ preventScroll: true }); if (g) App.held = g.id; } };
+    v.onpointermove = e => { if (!d) { if (e.pointerType === 'mouse') v.style.cursor = find(e) ? 'grab' : ''; return; } const [x, y] = at(e); d.far = Math.max(d.far, Math.hypot(x - d.x, y - d.y)); if (d.ring !== null && d.ring !== undefined) App.move(id, d.ring, x + d.off[0], y + d.off[1]); else if (d.brush !== undefined) { part().brush(App.s, x, y, App.pens(id), d.brush); App.sync(); App.changed(); } };
+    v.onpointerup = e => { const was = d; d = null; App.hold = false; if (was && (was.ring === null || was.ring === undefined) && was.brush === undefined && was.far < 8 && part() && part().tap) { part().tap(App.s, ...at(e), App.pens(id), App.result(), App.live); App.sync(); App.changed(); } App.ask(); };
+    v.onpointercancel = () => { d = null; App.hold = false; };
+    v.onkeydown = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], R = App.rings[id]; if (!R.length) return; let g = R.find(p => p.id === App.held) || R[0];
+      if (k) { e.preventDefault(); const z = e.shiftKey ? 3 : 1, q = part().grid ? part().grid(App.pens(id), App.s) : 6; App.held = g.id; App.move(id, g.id, g.x + k[0] * q * z, g.y + k[1] * q * z); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g = R[(R.indexOf(g) + 1) % R.length]; App.held = g.id; $('say').textContent = `Ring ${R.indexOf(g) + 1} of ${R.length}`; } };
+  }
+  if (window.IntersectionObserver) { const o = new IntersectionObserver(l => { for (const e of l) App.away[e.target.id] = !e.isIntersecting; App.below(); }, { rootMargin: '150px' }); o.observe($('side')); o.observe($('steps')); }
+  addEventListener('resize', () => App.ask()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { cssKeep = {}; App.changed(); });
+  document.addEventListener('visibilitychange', () => App.ask());
+  App.go(App.now);
+}
+boot();
+</script><script id="hh-helper">/* Home Screen helper from Manifest 1.28.2 */
+(function(){
+/* ---------- home screen: helps people put the app on a phone's Home Screen ----------
+   Works out where the page is running (iPhone or iPad, Android, a computer, inside another app's browser, already on the
+   Home Screen, opened as a file, or inside another page) and shows the taps that apply, with pictures of the buttons.
+   On a phone it shows once as a card at the bottom until it's dismissed; the steps also go in `mount` if given.
+   Self-contained, so it can also be added to apps the generator didn't make (FIG, BIG): homeHint({code, name, url, key, mount, version, guard}).
+   A site with a launcher (DIS) sets window.HOME_HUB = {name, short, url, how, flag} in each app's web folder. Then, on an iPhone or
+   iPad, the card offers the launcher instead of this one app, and an app opened from inside the launcher gets a Back button and a
+   button that fetches the newest version (a Home Screen app has no address bar to reload from).
+   Core 1.7, the DIS slot: an app can say where those buttons go, in its own screens, with elements marked data-hub:
+     icons      ‹ DIS and ↻, small (a game's menu)          words  "‹ Back to DIS" and "↻ Get the Newest Version", full width (pause)
+     back       "‹ Back to DIS" (end screens, Turn Your Phone)   back-icon  "‹ DIS" (a picture app's header)
+     fresh      "↻ Get the Newest Version" (This Version)
+   data-hub-class="b" gives the buttons the app's own class. With slots (cfg.slots, or any data-hub on the page) there is no
+   floating bar. Opened anywhere but inside the launcher, every slot stays empty and hidden. homeHint.fill(root) fills the
+   slots in root, for a screen drawn after start-up; each is filled once (data-hub-done). Apps without slots keep the bar. */
+function homeHint(cfg){
+  const d=document,ua=navigator.userAgent||'',code=String(cfg.code||'this app'),name=String(cfg.name||code);
+  const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua),android=/Android/.test(ua);
+  let standalone=navigator.standalone===true;try{standalone=standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(x){}
+  let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
+  const web=/^https?:$/.test(location.protocol);
+  const inApp=/GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Twitter|Snapchat|Pinterest|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+  const iosOther=/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  /* From iOS 26 Safari stops raising the iOS number in its name, so go by its own Version/ number to guess the layout */
+  const sv=/Version\/(\d+)/.exec(ua),safari=sv?+sv[1]:0;
+  const where=standalone?'installed':!web?'file':framed?'framed':ios?(inApp?'ios-app':'ios'):android?(inApp?'android-app':'android'):'computer';
+  const url=cfg.url||(web&&!framed?location.href.split('#')[0]:'');
+  const pre=cfg.key||code.toLowerCase()+':',key=pre+'homeHint',freshKey=pre+'fresh';
+  /* the launcher, if the site has one (checked, since it comes from the page) */
+  let hub=cfg.hub||(typeof window!=='undefined'?window.HOME_HUB:null);
+  hub=hub&&typeof hub==='object'&&typeof hub.url==='string'&&hub.short?{name:String(hub.name||hub.short),short:String(hub.short),url:hub.url,back:typeof hub.back==='string'&&hub.back?hub.back:hub.url,how:String(hub.how||hub.url),flag:String(hub.flag||'')}:null;   /* core 1.7.3: back, where ‹ goes (an app's category page); url stays the launcher itself */
+  let inHub=false;if(hub&&standalone&&hub.flag)try{inHub=sessionStorage.getItem(hub.flag)==='1'}catch(x){}
+  /* pictures of the buttons to tap (drawn here, not taken from any system) */
+  const svg=p=>`<span class="hh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  const I={share:svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/>'),dots:svg('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
+    plus:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),kebab:svg('<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>'),
+    more:svg('<circle cx="12" cy="12" r="9"/><path d="M8 10.5l4 4 4-4"/>'),
+    compass:svg('<circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/>')};
+  let prompt=null;
+  /* where Share is, from Apple's iPhone and iPad User Guides (iOS 18, 26 and 27): in the bar, behind the three dots, or in the Page Menu */
+  function shareStep(){
+    if(iosOther)return`Tap ${I.share} <b>Share</b> (in the address bar or the ${I.dots} menu).`;
+    if(ipad)return`Tap ${I.share} <b>Share</b> (top right).`;
+    const bar=` A Share button ${I.share} in the bar at the bottom? Tap that instead.`;
+    if(safari>=27)return`Tap the three lines at the <b>left end of the address bar</b>, then <b>Share</b>.`+bar;
+    if(safari===26)return`Tap ${I.dots} to the right of the address bar, then <b>Share</b>.`+bar;
+    if(safari)return`Tap ${I.share} <b>Share</b>.`;
+    return`Tap ${I.share} <b>Share</b>. No Share button? Tap ${I.dots} or the button at the left end of the address bar, then <b>Share</b>.`;
+  }
+  function steps(){
+    if(where==='ios')return{lead:'It opens like an app, with its own icon.',list:[shareStep()+(d.querySelector('#ribbon [data-share]')?' Use the browser’s own Share, not the one at the top of this page.':''),
+      /* 1.10.1: from iOS 26, Safari's Compact layout folds the list away behind View More */
+      (!iosOther&&(safari>=26||!safari)?`Tap ${I.more} <b>View More</b>, if you see it, then`:'Scroll down and tap')+` ${I.plus} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions</b> at the bottom of the list and add it.`,
+      'If you see <b>Open as Web App</b>, leave it on.','Tap <b>Add</b>.'],note:'Best done before you start: the Home Screen app keeps its own copy of your work.'};
+    if(where==='ios-app')return{lead:'This page is open inside another app, which can’t add it to your Home Screen.',list:[
+      `Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b>. (Or copy the link and paste it into Safari.)`,
+      `In Safari, find ${I.share} <b>Share</b>, then tap ${I.plus} <b>Add to Home Screen</b>.`],copy:true};
+    if(where==='android')return{lead:'It opens like an app, with its own icon.',list:prompt?[`Tap <b>Install ${e(code)}</b> below.`]:[
+      `Tap ${I.kebab} (top right).`,'Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b> or <b>Add</b>.']};
+    if(where==='android-app')return{lead:'This page is open inside another app, which can’t add it to your Home screen.',list:[
+      `Tap ${I.kebab} and choose <b>Open in Chrome</b> (or your browser).`,`Then tap ${I.kebab} again and <b>Add to Home screen</b>.`],copy:true};
+    if(where==='installed')return{lead:inHub?`You opened ${e(code)} from ${e(hub.short)}. Use <b>‹ ${e(hub.short)}</b> at the top to go back.`:`${e(code)} is on your Home Screen. Open it from there any time.`,list:[]};
+    if(where==='file')return{lead:`You opened ${e(code)} as a file. It works here, but a phone can’t run a file like this.`+
+      (url?` On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a> instead and follow the steps it shows.`:' To use it on a phone, it needs a web address.'),list:[],copy:!!url};
+    return{lead:url?`On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a>, and it shows the taps that put ${e(code)} on the Home Screen. On a computer, bookmark it.`:
+      `To put ${e(code)} on a phone, open its web address there.`,list:[],copy:!!url};
+  }
+  /* on an iPhone or iPad with a launcher, the card offers the launcher: one install for every app */
+  const hubCard=!!hub&&(where==='ios'||where==='ios-app');
+  function cardHtml(){
+    return`<div class="hh-t"><span>Get All of ${e(hub.name)}</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`+
+      `<p class="hh-lead">Put ${e(hub.short)} on your Home Screen: every app and game behind one icon.</p>`+
+      (where==='ios-app'?`<p class="hh-note"><b>This page is open inside another app.</b> Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b> first.</p>`:'<p class="hh-note">Safari can hide its Share button. Show Me How has pictures of where it is.</p>')+
+      `<div class="hh-btns"><a class="hh-b hh-go" href="${e(hub.how)}">Show Me How</a><button type="button" class="hh-b" data-hh="done">Already Did It</button><button type="button" class="hh-b" data-hh="later">Not Now</button><span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  function html(withTitle){
+    if(withTitle&&hubCard)return cardHtml();
+    const s=steps();
+    return(withTitle?`<div class="hh-t"><span>Put ${e(code)} on your Home Screen</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`:'')+
+      `<p class="hh-lead">${s.lead}</p>`+(s.list.length?`<ol class="hh-steps">${s.list.map(l=>`<li>${l}</li>`).join('')}</ol>`:'')+(s.note?`<p class="hh-note">${s.note}</p>`:'')+
+      (!withTitle&&hub&&!inHub?`<p class="hh-note">Want every app behind one icon? Put <a href="${e(hub.url)}">${e(hub.name)}</a> on your Home Screen instead. <a href="${e(hub.how)}">Show me how</a>.</p>`:'')+
+      `<div class="hh-btns">${prompt?`<button type="button" class="hh-b hh-go" data-hh="install">Install ${e(code)}</button>`:''}${s.copy&&url?'<button type="button" class="hh-b" data-hh="copy">Copy link</button>':''}${withTitle?'<button type="button" class="hh-b" data-hh="later">Not now</button>':''}`+
+      (!withTitle&&web&&!framed?'<button type="button" class="hh-b" data-hh="fresh">Get the Newest Version</button>':'')+`<span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  if(!d.getElementById('hh-style')){const st=d.createElement('style');st.id='hh-style';st.textContent=
+`#hh{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:var(--panel,#fff);color:var(--ink,#1b1f24);border:1px solid var(--edge,#c3c9d2);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.28);padding:12px 14px 10px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh .hh-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.hh-lead{margin:4px 0}.hh-steps{margin:6px 0;padding-left:1.4em}.hh-steps li{margin:5px 0}
+.hh-i{display:inline-flex;vertical-align:-5px;width:24px;height:24px;align-items:center;justify-content:center;border-radius:7px;background:var(--chip,#e9edf2);color:var(--accent,#0E7C7B);margin:0 1px}.hh-i svg{width:18px;height:18px}
+.hh-note,.hh-msg{color:var(--muted,#5b6470);font-size:13px;margin:4px 0}.hh-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.hh-b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--chip,#e9edf2);color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.hh-go{background:var(--accent,#0E7C7B);color:var(--accent-ink,#fff);border-color:transparent}
+#hh .hh-x{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+#hh-bar{position:absolute;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:9998;display:flex;gap:6px;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh-bar a,#hh-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--panel,#fff);color:var(--ink,#1b1f24);font:inherit;text-decoration:none;opacity:.92;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+#hh-bar button{padding:0;font-size:20px}
+[data-hub][hidden]{display:none!important}
+.hh-s{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,var(--line,#c3c9d2));background:var(--panel,#fff);color:var(--ink,#1b1f24);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+button.hh-s:not(.hh-w){padding:0;font-size:20px}
+.hh-w{display:flex;width:100%;box-sizing:border-box;justify-content:center;text-align:center;text-decoration:none}
+.hh-s:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+#hh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));z-index:9999;background:var(--ink,#1b1f24);color:var(--panel,#fff);padding:10px 16px;border-radius:12px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:90vw}
+#hh-bar a:focus-visible,#hh-bar button:focus-visible,.hh-b:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+@media (prefers-color-scheme:dark){#hh,#hh-bar a,#hh-bar button,.hh-s{background:var(--panel,#1d2229);color:var(--ink,#e8ebef);border-color:var(--edge,#3a424d)}.hh-i,.hh-b{background:var(--chip,#2a313a)}.hh-go{background:var(--accent,#3FB8B6);color:var(--accent-ink,#0B1F1F)}}`;
+    d.head.appendChild(st)}
+  const phone=where==='ios'||where==='ios-app'||where==='android'||where==='android-app';
+  let later=0,seen='';try{seen=localStorage.getItem(key)||'';later=+seen||0}catch(x){}
+  let card=null;
+  /* fetch the newest copy: ask the offline helper to check, then reload; after the reload, say which version this is */
+  async function fresh(m){
+    if(navigator.onLine===false){if(m)m.textContent='You’re offline. Connect to the internet, then try again.';return}
+    if(m)m.textContent='Getting the newest version…';
+    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}
+    try{sessionStorage.setItem(freshKey,'1')}catch(x){}
+    location.reload();
+  }
+  function wire(box){box.addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-hh],.hh-x');if(!b)return;const m=box.querySelector('.hh-msg'),act=b.dataset.hh||'later';
+    if(act==='install'&&prompt){prompt.prompt();try{const r=await prompt.userChoice;if(r&&r.outcome==='accepted')hide()}catch(x){}prompt=null;draw()}
+    else if(act==='copy'){try{await navigator.clipboard.writeText(url);if(m)m.textContent='Link copied.'}catch(x){if(m)m.textContent=url}}
+    else if(act==='fresh')fresh(m);
+    else if(act==='done'){try{localStorage.setItem(key,'done')}catch(x){}hide()}
+    else if(act==='later'){try{localStorage.setItem(key,String(Date.now()))}catch(x){}hide()}
+  })}
+  function hide(){if(card){card.remove();card=null}}
+  function draw(){
+    if(cfg.mount){cfg.mount.innerHTML=html(false);if(!cfg.mount.dataset.hh){cfg.mount.dataset.hh='1';wire(cfg.mount)}}
+    if(card)card.innerHTML=html(true);
+  }
+  if(phone&&seen!=='done'&&Date.now()-later>30*864e5){card=d.createElement('div');card.id='hh';card.setAttribute('role','dialog');card.setAttribute('aria-label',hubCard?'Get all of '+hub.name:'Put '+code+' on your Home Screen');d.body.appendChild(card);wire(card)}
+  /* opened from inside the launcher: a way back, and a way to fetch the newest version */
+  /* cfg.guard(kind, go), if given, is asked first ('back' or 'fresh'): a game in the middle of a run returns false, pauses,
+     asks the player, and calls go() if they say yes. Anything else goes ahead at once. */
+  const guard=typeof cfg.guard==='function'?cfg.guard:null,ask=(k,go)=>{try{return!guard||guard(k,go)!==false}catch(x){return true}};
+  const backTo=a=>a.addEventListener('click',ev=>{if(!ask('back',()=>{location.href=hub.back}))ev.preventDefault()});
+  const freshBy=(b,m)=>b.addEventListener('click',()=>{if(ask('fresh',()=>fresh(m)))fresh(m)});
+  const rib=d.getElementById('ribbon');
+  function fillHub(root){
+    root=root||d;
+    root.querySelectorAll('[data-hub]:not([data-hub-done])').forEach(el=>{
+      el.setAttribute('data-hub-done','');
+      if(!inHub){el.hidden=true;el.innerHTML='';return}
+      if(rib&&/^(icons|back-icon)$/.test(el.getAttribute('data-hub'))){el.hidden=true;el.innerHTML='';return}   /* 1.18: the ribbon has them */
+      const kind=el.getAttribute('data-hub'),c=e(el.getAttribute('data-hub-class')||'hh-s'),wide=kind==='words'||kind==='back'||kind==='fresh';
+      const back=w=>`<a href="${e(hub.back)}" class="${c}${wide?' hh-w':''}"${w?'':` aria-label="Back to ${e(hub.name)}"`}>‹ ${w?'Back to ':''}${e(hub.short)}</a>`;
+      const fr=w=>`<button type="button" class="${c}${wide?' hh-w':''}" ${w?'':`aria-label="Get the newest version of ${e(code)}"`}>↻${w?' Get the Newest Version':''}</button>`;
+      el.innerHTML=kind==='icons'?back(false)+fr(false):kind==='words'?back(true)+fr(true):kind==='back'?back(true):kind==='back-icon'?back(false)
+        :kind==='fresh'?fr(true)+'<span class="hh-msg" aria-live="polite"></span>':'';
+      el.hidden=!el.innerHTML;
+      el.querySelectorAll('a').forEach(backTo);el.querySelectorAll('button').forEach(b=>freshBy(b,el.querySelector('.hh-msg')));
+    });
+  }
+  homeHint.fill=fillHub;homeHint.inHub=inHub;
+  const slots=!!cfg.slots||!!d.querySelector('[data-hub]');
+  /* 1.18: with the site's ribbon, ‹ is always there (asking first in a game), and ↻ joins it inside the launcher; nothing floats */
+  if(rib){const a=rib.querySelector('.rb-back');if(a)a.addEventListener('click',ev=>{if(!ask('back',()=>{location.href=a.href}))ev.preventDefault()});
+    if(inHub){const b=d.createElement('button');b.type='button';b.textContent='↻';b.setAttribute('aria-label','Get the newest version of '+code);freshBy(b,null);if(a)a.after(b);else rib.querySelector('.rb-row').prepend(b)}}
+  if(inHub&&!rib&&!slots&&!d.getElementById('hh-bar')){
+    const bar=d.createElement('nav');bar.id='hh-bar';bar.setAttribute('aria-label',hub.short);
+    bar.innerHTML=`<a href="${e(hub.back)}" aria-label="Back to ${e(hub.name)}">‹ ${e(hub.short)}</a><button type="button" aria-label="Get the newest version of ${e(code)}">↻</button>`;
+    backTo(bar.querySelector('a'));freshBy(bar.querySelector('button'),null);d.body.appendChild(bar);
+    /* a page that scrolls makes room for the buttons above its heading; a full-screen game keeps its layout and they sit over its corner */
+    const room=()=>{if(d.documentElement.scrollHeight>innerHeight+8&&!d.body.style.paddingTop)d.body.style.paddingTop='calc(56px + env(safe-area-inset-top))'};
+    room();setTimeout(room,600);
+  }
+  fillHub(d);
+  let was=null;try{was=sessionStorage.getItem(freshKey);if(was)sessionStorage.removeItem(freshKey)}catch(x){}
+  if(was){const t=d.createElement('div');t.id='hh-toast';t.setAttribute('role','status');d.body.appendChild(t);
+    setTimeout(()=>{t.textContent=cfg.version?`${code} is up to date: version ${cfg.version}.`:`${code} is up to date.`},50);setTimeout(()=>t.remove(),5000)}
+  window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();prompt=ev;draw()});
+  window.addEventListener('appinstalled',()=>{hide()});
+  draw();
+  return where;
+}
+
+homeHint({code:"XRT",name:"XR Tutorial",url:"https://david-i-schwartz.github.io/engineeringification/xr-tutorial/",key:"xrt:"});})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>

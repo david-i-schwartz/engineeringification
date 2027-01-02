@@ -175,6 +175,42 @@
       "tagline": "Build programs with an AI, and still know what you built: seven scenes on what to ask for, how big a step to take, how to check what you got, and how your own experience can guide what you ask.",
       "accent": "#B0176E",
       "category": "Game Physics"
+    },
+    {
+      "file": "src/siggraph-guide.html",
+      "folder": "siggraph-guide",
+      "code": "SIGG",
+      "name": "Finding Your Way in SIGGRAPH",
+      "tagline": "Learn where to start in a huge field: eight scenes on its areas, trends, and papers, from judging a title to tracing an idea back, and a plan that works for any subject.",
+      "accent": "#6D28D9",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/digital-twins.html",
+      "folder": "digital-twins",
+      "code": "DTWIN",
+      "name": "Digital Engineering and Digital Twins",
+      "tagline": "See how a model and a real machine stay in step: eight scenes with a pretend pump, from one shared set of numbers to a twin that learns, warns, and tests ideas first.",
+      "accent": "#0F766E",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/xr-tutorial.html",
+      "folder": "xr-tutorial",
+      "code": "XRT",
+      "name": "XR Tutorial",
+      "tagline": "See how AR, MR, and VR work on an ordinary screen: seven scenes, on what your two eyes need, how a headset knows where it is, and how you point and walk in a made-up place.",
+      "accent": "#0F6E9C",
+      "category": "Game Physics"
+    },
+    {
+      "file": "src/data-visualization.html",
+      "folder": "data-visualization",
+      "code": "DVIZ",
+      "name": "Data Visualization Tutorial",
+      "tagline": "See your data, choose the right picture for it, and be honest about it: seven scenes you can drag, each with its code in four languages, its algorithm, and its math.",
+      "accent": "#B4532A",
+      "category": "Game Physics"
     }
   ]
 }

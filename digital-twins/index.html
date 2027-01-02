@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Engineering and Digital Twins</title>
+<meta name="description" content="Eight hands-on scenes on digital engineering: one source of truth, what a change touches, trying a thousand designs, and a pretend pump with a digital twin that reads its sensor and sends advice back.">
+<style>
+:root{color-scheme:light;--bg:#dce5d8;--paper:#eaf2e5;--panel:#f6f9f3;--card:#fff;--ink:#17241e;--ink-2:#4b5b53;--rule:#c5d2bf;--chip:#e2eadd;--load:#c13a26;--react:#1b5ea6;--pe:#24784a;--ke:#b85f00;--handle:#c0177a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Overpass",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--handle);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--rule)}
+header svg{flex:none}header div{flex:1 1 130px}h1{margin:0;font-size:18px;line-height:1.2}header p{margin:0;font-size:13px;color:var(--ink-2)}
+nav{display:flex;gap:8px;align-items:center;margin-left:auto}nav label{font-size:14px;font-weight:600}nav button{flex:none;width:44px;padding:0}nav select{flex:1 1 auto}
+button,select{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font-weight:600;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.stage{position:sticky;top:0;padding:0 0 14px;background:var(--panel);min-height:100vh;border-right:1px solid var(--rule)}
+.picture{position:relative;height:min(56vh,560px);background:var(--paper)}
+.picture canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#view{touch-action:pan-y}
+.tilt{position:absolute;right:10px;top:10px;display:grid;gap:6px}.tilt button{width:44px;padding:0}#pause{position:absolute;left:10px;top:10px}#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;margin:0}
+.how{margin:8px 16px;font-size:14px;color:var(--ink-2)}
+#controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:4px 16px;padding:0 16px 10px}#reset{margin-left:16px}
+.ctl{display:block;font-size:14px;font-weight:600}.ctl>span{display:flex;justify-content:space-between}.ctl output{font-weight:400;color:var(--ink-2)}
+.ctl select{width:100%;font-weight:400;padding:0 8px}.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--handle)}.ctl input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{flex:none;width:22px;height:22px;accent-color:var(--handle)}
+.panel{display:grid;gap:12px;padding:12px}.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+h2{margin:0 0 6px;font-size:18px;line-height:1.25}.card p{margin:0 0 10px}.lead{font-size:17px}.small,#foot{font-size:14px;color:var(--ink-2)}
+#side{display:block;width:100%;max-width:380px;margin:0 auto 10px;border-radius:6px}
+#steps{margin:0 0 10px}#steps div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;padding:6px 0;border-top:1px solid var(--rule);font-size:14px}#steps dd{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--ink-2);margin-right:6px;vertical-align:-2px}
+.warn{padding:8px 10px;border-radius:6px;background:var(--chip);font-size:14px}
+#code{display:block;width:100%;height:calc(var(--lines,16)*1.5em + 40px);max-height:420px;margin:0 0 10px;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+#error{margin:0 0 10px;padding:10px;border-radius:8px;border:2px solid var(--load);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#tasks{padding-left:22px;margin:0}summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--react);cursor:pointer}
+.pk{--accent:var(--react);--line:var(--rule);--muted:var(--ink-2)}h3{margin:14px 0 6px;font-size:16px}#helpbtn{flex:none;padding:0 11px;font-size:15px}#code-text{margin-top:10px}#about-example{margin-top:8px}
+#other{margin:0 0 10px;padding:10px;max-height:440px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+#inputs p{margin:0 0 6px;font-size:14px}#inputs dl{margin:0 0 10px}#inputs div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--rule);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}#inputs dt{overflow-wrap:anywhere}#inputs dd{margin:0;text-align:right}
+#algo{margin:0 0 8px;padding-left:24px}#algo ol{padding-left:22px;list-style:lower-alpha}#algo li{margin:5px 0}
+.formula{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--paper)}.formula>div{overflow-x:auto;overflow-y:hidden;padding:2px 0 6px;font-size:18px}.formula p{margin:0;font-size:15px}.formula p math{font-size:1.15em}.formula math[display=block]{width:max-content;min-width:100%}
+#group{margin:0 0 8px}#group summary,#help summary{font-size:14px;line-height:1.3;padding:6px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.chips button{font-size:14px;font-weight:500;padding:0 12px}.chips [aria-current]{border:2px solid var(--handle);font-weight:700}
+#help{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0 16px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#help::backdrop{background:#000a}
+.helptop{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;background:var(--panel)}.helptop h2{margin:0}#help li{margin:6px 0}#help-here{padding-left:20px;margin:0}
+@media(min-width:620px){#help .pk.pk-screen{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.words dt{font-weight:700}.words dd{margin:0 0 8px}a{color:var(--react)}#sources{padding-left:20px;margin:0 0 10px}#sources a{display:inline-block;padding:10px 0}
+@media(max-width:820px){main{display:block}.stage{display:contents}.picture{position:sticky;top:0;z-index:2;height:40vh;min-height:240px;border-bottom:1px solid var(--rule)}.how,#controls{background:none}#code{font-size:16px;max-height:340px}}
+@media(max-width:620px){nav{width:100%;margin:0}nav label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+@media(max-width:400px){#controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}}
+
+/* ---------- picture instructions (picture part 1.0): core/pics.js draws them ---------- */
+.pk{--pa:var(--btn,var(--accent));--pai:var(--btnInk,var(--accent-ink,#fff));--pe:var(--edge,var(--line));display:grid;gap:10px;margin:2px 0 10px;color:var(--ink);text-align:left}
+.pk.pk-screen{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pk.pk-rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+.pk .pk-pic{margin:0;min-width:0}
+.pk .pk-pic canvas{position:static;display:block;width:100%;height:auto;touch-action:auto;border-radius:14px;border:2px solid var(--ink)}
+.pk .pk-pic figcaption{font-weight:800;font-size:16px;line-height:1.25;text-align:center;color:var(--ink);margin:4px 0 0}
+.pk .pk-row1{display:grid;gap:6px;align-content:start;padding:7px 10px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.pk .pk-row1 figcaption{text-align:left;font-size:15px;margin:0}
+.pk .pk-vi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;min-height:36px;font-size:14px;font-weight:400;line-height:1.25}
+.pk .pk-vi span,.pk .pk-vi i,.pk .pk-vi b{font-style:normal;box-sizing:border-box}
+.pk .pk-i{display:block;flex:none}
+.pk .pk-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.pk .pk-to{display:flex;flex:none;color:var(--accent)}
+.pk .pk-t{overflow-wrap:anywhere}
+.pk .pk-gone{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.pk .pk-f{border:1.5px solid var(--pe);border-radius:7px;background:var(--bg);padding:5px 7px;min-height:30px}
+.pk .pk-cur{display:inline-block;width:2px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--pa)}
+.pk .pk-b1,.pk .pk-b2{display:inline-flex;align-items:center;gap:4px;min-height:30px;border-radius:99px;padding:4px 11px;font-weight:700;border:1.5px solid var(--pa);background:var(--pa);color:var(--pai)}
+.pk .pk-b2{background:transparent;color:var(--ink);border-color:var(--pe)}
+.pk .pk-b1 .pk-i,.pk .pk-b2 .pk-i{width:19px;height:19px}
+.pk .pk-ch{display:inline-flex;align-items:center;gap:4px;min-height:28px;border:1px solid var(--pe);background:var(--chip,transparent);border-radius:99px;padding:3px 9px}
+.pk .pk-ch .pk-i{color:var(--accent)}
+.pk .pk-tap{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 7px;border:2.5px solid var(--pa);border-radius:10px;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--pa);margin:3px}
+.pk .pk-li{display:grid;gap:5px;min-width:0}
+.pk .pk-row2{display:flex;align-items:center;gap:6px;min-width:0}
+.pk .pk-ck{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;border-radius:4px;border:1.5px solid var(--pe)}
+.pk .pk-ck.on{background:var(--pa);border-color:var(--pa);color:var(--pai)}
+.pk .pk-key{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:3px 8px;border-radius:6px;border:1.5px solid var(--ink);border-bottom-width:4px;font-weight:800}
+.pk .pk-say{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;border-radius:12px 12px 12px 2px;background:var(--ink);color:var(--panel);font-weight:700}
+.pk .pk-cols{display:inline-flex;gap:3px}
+.pk .pk-cols i{width:20px;height:20px;border-radius:50%;border:1px solid var(--pe)}
+.pk .pk-sl{position:relative;display:inline-block;width:84px;height:24px;margin:0 10px}
+.pk .pk-sl::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:4px;background:var(--pe)}
+.pk .pk-sl i{position:absolute;top:2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--pa)}
+.pk .pk-tg{position:relative;display:inline-block;width:42px;height:24px;border-radius:99px;border:2px solid var(--pe)}
+.pk .pk-tg i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--pe)}
+.pk .pk-tg.on{background:var(--pa);border-color:var(--pa)}
+.pk .pk-tg.on i{left:auto;right:3px;background:var(--pai)}
+.pk .pk-pg{display:inline-grid;gap:4px;align-content:start;width:52px;min-height:58px;padding:6px 5px;border:1.5px solid var(--ink);border-radius:3px;background:var(--bg)}
+.pk .pk-pg b{font-size:10px;line-height:1.1;overflow:hidden}
+.pk .pk-pg i{height:2.5px;border-radius:2px;background:var(--muted)}
+.pk .pk-pg i:last-child{width:60%}
+.pk .pk-gr{display:inline-grid;gap:2px}
+.pk .pk-grr{display:flex;gap:2px}
+.pk .pk-grr i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.pk .pk-grr i.pk-no{box-shadow:inset 0 0 0 1px var(--line)}
+.pk .pk-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none;overscroll-behavior-x:contain}
+.pk .pk-strip::-webkit-scrollbar{display:none}
+.pk .pk-strip>.pk-pic{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pk .pk-strip figcaption{font-size:21px;margin:8px 0 0}
+.pk .pk-flip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk .pk-arr{flex:none;width:60px;height:52px;border-radius:16px;border:3px solid var(--ink);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pk .pk-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pk .pk-dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.pk .pk-dots i.on{background:var(--ink)}
+details.pk-words{margin:2px 0 0;border:0}
+details.pk-words>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);cursor:pointer;list-style:none}
+details.pk-words>summary::-webkit-details-marker{display:none}
+details.pk-words>summary::after{content:"+";width:24px;text-align:center;font-size:22px;font-weight:700;color:var(--muted)}
+details.pk-words[open]>summary::after{content:"\2212"}
+@media (forced-colors:active){.pk canvas,.pk .pk-i{forced-color-adjust:auto}}
+.pk,.pk-words{--muted:var(--ink-2);--accent:var(--react);--accent-ink:var(--panel);--edge:var(--ink-3);--line:var(--rule)}
+#pkHow{font-size:14px}
+
+.bar{display:flex;justify-content:space-between;gap:8px;padding:10px 16px 0}#runs{display:flex;gap:8px}#reset{margin:0}#pause{position:static;min-width:84px;background:var(--react);color:var(--panel);border-color:var(--react)}
+.hide{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.ctl.wide{grid-column:1/-1}.ctl input[type=text]{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font-weight:400}#controls button{align-self:end}
+#prints{margin:0 0 4px;padding:10px;border-radius:8px;background:var(--chip);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto}#as-code .small{margin:0 0 4px}.card p code,dd code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+#side{max-width:520px}#steps{max-height:none}
+@media(max-width:820px){.bar{background:var(--panel);padding-bottom:8px}}
+</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="DTWIN">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<script>window.HOME_HUB={"name":"Engineeringification","short":"ENG","url":"../","back":"../physics-for-games/","how":"../install/","flag":"eng:in"};</script>
+</head><body>
+<style id="ribbon-css">#ribbon{--rb:#fff;--rbi:#1D2230;--rbl:#D5DAE3;--rbc:#E3E8EF;--rba:#3D4FB5;--rbm:#5B6375;position:sticky;top:0;left:0;right:0;z-index:50;flex:none;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--rb);color:var(--rbi);border:0;border-bottom:1px solid var(--rbl);border-radius:0;box-shadow:none;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;letter-spacing:normal;box-sizing:border-box;max-width:none;user-select:none;-webkit-user-select:none}
+#ribbon *{box-sizing:border-box}#ribbon [hidden]{display:none!important}
+#ribbon.in-app{position:relative}#ribbon.in-game{position:fixed}
+#ribbon .rb-row{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto;padding:4px 8px}
+#ribbon.in-app .rb-row{max-width:1180px}
+#ribbon .rb-row>a,#ribbon .rb-row>button,#ribbon-share .rb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--rbi);font:650 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+#ribbon .rb-mid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--rbm);font-size:15px}#ribbon .rb-mid b{color:var(--rbi)}
+#ribbon svg{width:20px;height:20px;flex:none;display:block}
+#ribbon .rb-row>button[aria-expanded="true"]{background:var(--rbi);color:var(--rb)}
+#ribbon .rb-row>a:hover,#ribbon .rb-row>button[aria-expanded="false"]:hover,#ribbon-share .rb-b:hover{background:var(--rbc)}
+#ribbon a:focus-visible,#ribbon button:focus-visible,#ribbon input:focus-visible{outline:3px solid var(--rba);outline-offset:-2px}
+#ribbon-share{position:absolute;right:8px;top:calc(100% + 6px);width:min(360px,calc(100vw - 16px));padding:14px;background:var(--rb);color:var(--rbi);border:1px solid var(--rbl);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:15px}
+#ribbon-share p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--rbi)}#ribbon-share .rb-h{font-weight:700;font-size:17px;margin-bottom:4px}#ribbon-share .rb-s{color:var(--rbm);font-size:14px;margin:10px 0 0;min-height:1.4em}
+#ribbon-share input{display:block;width:100%;height:44px;margin:0 0 10px;padding:0 10px;border:1px solid var(--rbl);border-radius:10px;background:var(--rbc);color:var(--rbi);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ribbon-share .rb-hs{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--rbl)}#ribbon-share .rb-hs a{display:flex;width:max-content;align-items:center;min-height:44px;color:var(--rba);font-weight:700}
+#ribbon-share .rb-acts{display:flex;flex-wrap:wrap;gap:8px}#ribbon-share .rb-b{border:1px solid var(--rbl)}
+#ribbon .rb-sp{flex:1}
+#ribbon .rb-logo{width:auto;height:20px;overflow:visible}#ribbon .rb-home{display:inline-flex;align-items:center;flex:none;height:44px;padding:0 10px 0 4px}#ribbon .rb-home .rb-logo{height:30px}#ribbon .rb-logo path{fill:var(--c);stroke:var(--c);stroke-width:.8}
+@media (max-width:480px){#ribbon .rb-home{padding:0 4px 0 6px}#ribbon .rb-home .rb-logo{height:24px}#ribbon .rb-row{gap:0;padding:4px}#ribbon .rb-row>a,#ribbon .rb-row>button{padding:0 9px;font-size:15px;gap:5px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root:not([data-theme="light"]) #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}}
+:root[data-theme="dark"] #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root[data-theme="dark"] #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}
+@media print{#ribbon{display:none}}</style>
+<noscript><style>#ribbon.in-game,#ribbon .rb-share{display:none!important}</style></noscript>
+<nav id="ribbon" class="sitebar in-app" aria-label="DTWIN">
+  <div class="rb-row"><a class="rb-back" href="../physics-for-games/" aria-label="Back to ENG, Engineeringification">‹ <svg class="rb-logo" viewBox="-.5 -.5 171 71" fill-rule="evenodd" aria-hidden="true"><path style="--c:#B4532A;--d:#cc8a6e" d="M0 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M40 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#0F766E;--d:#5ba29c" d="M20 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M40 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M70 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M80 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M90 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#6D28D9;--d:#b28eeb" d="M100 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/></svg></a><span class="rb-mid"><b>DTWIN</b><span class="rb-n"> Digital Engineering and Digital Twins</span></span><button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share DTWIN" data-url="https://david-i-schwartz.github.io/engineeringification/digital-twins/" data-title="DTWIN: Digital Engineering and Digital Twins" data-text="See how a model and a real machine stay in step: eight scenes with a pretend pump, from one shared set of numbers to a twin that learns, warns, and tests ideas first."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg><span class="rb-w">Share</span></button></div>
+  <div id="ribbon-share" role="group" aria-label="Share DTWIN" hidden>
+    <p class="rb-h">Share DTWIN</p>
+    <p>This sends a link that opens DTWIN. Nothing you’ve made or saved goes with it.</p>
+    <input type="text" readonly value="https://david-i-schwartz.github.io/engineeringification/digital-twins/" aria-label="Link to DTWIN">
+    <div class="rb-acts"><button type="button" class="rb-b" data-by="send" hidden>Send This Link</button><button type="button" class="rb-b" data-by="copy">Copy Link</button><a class="rb-b" data-by="email" href="#">Email</a><a class="rb-b" data-by="text" href="#">Text Message</a><button type="button" class="rb-b" data-by="close">Close</button></div>
+    <p class="rb-s" role="status"></p>
+    <p class="rb-hs" hidden>Want ENG on your Home Screen? This button can’t do that. <a href="../install/">Show Me How</a></p>
+  </div>
+</nav>
+<script>(function(){/* ---------- the ribbon: one bar at the top of every page of a site (1.18) ----------
+   The site build (web.js, ribbon()) writes the bar into the front page, the category pages and every app and game, whoever made
+   them; this script runs its Share button and fits the bar to a page it didn't make. It isn't part of an app's own file.
+   Share sends the page's public address, name and one-line description, all fixed when the site is built. It never reads the address
+   bar: a page's address can carry private things after ? or # (a family key, an invite). A page with no public address has no Share.
+   On a phone or tablet Share opens the device's own share sheet (Messages, Gmail and so on). On a computer, or where there is no
+   share sheet, a small panel offers Copy Link, Email and, on a phone, Text Message.
+   1.28.2: in a browser on an iPhone or iPad, Share opens the panel first, with Send This Link (the share sheet) and a line that leads to
+   the Home Screen steps, because the sheet a page opens has no Add to Home Screen. Opened from the Home Screen, it goes straight to the sheet. */
+function siteRibbon(){
+  const d=document,bar=d.getElementById('ribbon');if(!bar)return;
+  /* an app's own page can have padding or a width limit: stretch the bar across the screen anyway */
+  if(bar.classList.contains('in-app')&&!bar.classList.contains('in-game')){
+    const fit=()=>{bar.style.margin=bar.style.width='';const w=d.documentElement.clientWidth,r=bar.getBoundingClientRect(),cs=getComputedStyle(d.body),top=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.marginTop)||0);
+      if(Math.abs(r.left)>0.5||Math.abs(r.width-w)>0.5){bar.style.width=w+'px';bar.style.marginLeft=-r.left+'px'}
+      if(top>0){bar.style.marginTop=-top+'px';bar.style.marginBottom=top+'px'}};
+    fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);   /* the page below isn't drawn yet the first time */
+  }
+  const btn=bar.querySelector('[data-share]'),box=d.getElementById('ribbon-share');if(!btn||!box)return;
+  const url=btn.dataset.url,title=btn.dataset.title,text=btn.dataset.text,msg=box.querySelector('[role=status]'),q=encodeURIComponent;
+  const phone=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(x){return false}})();
+  const ua=navigator.userAgent||'',hs=box.querySelector('.rb-hs'),send=box.querySelector('[data-by=send]');
+  let home=navigator.standalone===true;try{home=home||matchMedia('(display-mode: standalone)').matches}catch(x){}
+  const steps=!!hs&&!home&&(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1));
+  const open=on=>{box.hidden=!on;btn.setAttribute('aria-expanded',on);if(on){msg.textContent='';box.querySelector('button:not([hidden]),a:not([hidden])').focus()}};
+  const body=(text?text+'\n\n':'')+url;
+  box.querySelector('[data-by=email]').href='mailto:?subject='+q(title)+'&body='+q(body);
+  const sms=box.querySelector('[data-by=text]');sms.href='sms:?&body='+q(title+'\n'+url);sms.hidden=!phone;
+  const sheet=async()=>{try{await navigator.share({title,text:text||title,url});return true}catch(e){return!!e&&e.name==='AbortError'}};
+  if(steps){hs.hidden=false;
+    if(navigator.share){send.hidden=false;box.querySelector('[data-by=email]').hidden=sms.hidden=true;   /* the sheet has both */
+      send.addEventListener('click',async()=>{if(await sheet())open(false);else msg.textContent='That didn’t open. Use Copy Link instead.'})}}
+  btn.addEventListener('click',async()=>{
+    if(!box.hidden){open(false);return}
+    if(!steps&&phone&&navigator.share&&await sheet())return;
+    open(true);
+  });
+  box.querySelector('[data-by=copy]').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(url);msg.textContent='Link copied. Paste it into an email or a text.'}
+    catch(x){const f=box.querySelector('input');f.focus();f.select();msg.textContent='Copy the link in the box above.'}
+  });
+  box.querySelector('[data-by=close]').addEventListener('click',()=>{open(false);btn.focus()});
+  /* keys typed here are for the panel, not for a game underneath */
+  bar.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){open(false);btn.focus()}e.stopPropagation()});
+  d.addEventListener('pointerdown',e=>{if(!box.hidden&&!bar.contains(e.target))open(false)});
+}
+
+siteRibbon();})();</script>
+
+<header><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect x="3" y="11" width="11" height="12" rx="2" fill="currentColor"/><rect x="20" y="11" width="11" height="12" rx="2" fill="none" stroke="var(--react)" stroke-width="2.4" stroke-dasharray="3 2"/><path d="M9 8C12 3 22 3 25 8m0 0-4-1m4 1 1-4M25 26c-3 5-13 5-16 0m0 0 4 1m-4-1-1 4" fill="none" stroke="var(--handle)" stroke-width="2.2" stroke-linecap="round"/></svg>
+<div><h1>Digital Engineering and Digital Twins</h1><p>One model, one machine, and the loop between them</p></div><button type="button" id="helpbtn" aria-haspopup="dialog">How to Use It</button><nav aria-label="Scenes"><button type="button" id="prev" aria-label="Previous scene">◀</button><label for="scene">Find a Scene</label><select id="scene"></select><button type="button" id="next" aria-label="Next scene">▶</button></nav></header>
+<main>
+<section class="stage" aria-label="Scene">
+<div class="picture"><canvas id="view" tabindex="0" role="img"></canvas></div>
+<div class="bar"><div id="runs"><button type="button" id="pause">Play</button><button type="button" id="step">One Step</button></div><button type="button" id="reset">Reset</button></div>
+<p class="how" id="how"></p>
+<div id="controls"></div><p id="say" role="status" class="hide"></p>
+</section>
+<section class="panel" aria-label="Worksheet">
+<div class="card"><details id="group"><summary id="group-name"></summary><p id="group-why"></p><div id="group-list" class="chips"></div></details><h2 id="title"></h2><p class="lead" id="ask"></p></div>
+<div class="card" id="side-card"><h2 id="side-title"></h2><p id="side-text"></p><canvas id="side" tabindex="0" role="img" aria-labelledby="side-title"></canvas></div>
+<div class="card"><h2 id="steps-title"></h2><dl id="steps"></dl><p class="small" id="foot"></p></div>
+<div class="card"><h2 id="code-title">How It Works</h2>
+<label class="ctl" for="as"><span>Show It As</span><select id="as"><option value="js">JavaScript</option><option value="py">Python</option><option value="cpp">C++</option><option value="cs">C#</option><option value="steps">Algorithm (Plain Words)</option><option value="math">Math and Words</option></select></label>
+<p id="code-text"></p>
+<div id="as-code"><pre id="other" tabindex="0" role="region" aria-label="The code"></pre><p class="small">It prints:</p><pre id="prints"></pre></div>
+<div id="as-words"><ol id="algo"></ol><div id="formulas"></div><h3 id="words-title">Words</h3><dl class="words" id="words"></dl></div></div>
+<div class="card"><h2>Try It</h2><ol id="tasks"></ol></div>
+<div class="card"><h2>Read More</h2><ul id="sources"></ul><p class="small">Nothing you do here is sent anywhere. Your settings stay in this browser.</p></div>
+<div class="card"><details id="credits"><summary>Credits</summary><p>Designed by Dave Schwartz, and built with Claude. Every picture and line of code here was made for this page. The pump is made up, and so are its numbers. No real machine is connected, and nothing here is advice for running one.</p><p>Free to use, share, and change under the GNU General Public License, version 3.0.</p></details>
+<details id="version"><summary>About This Version: 0.1</summary><ul><li><b>0.1</b> (January 2, 2027): the first public version, with eight scenes in three categories.</li></ul></details></div>
+</section></main>
+<dialog id="help" aria-labelledby="help-title"><div class="helptop"><h2 id="help-title">How to Use It</h2><button type="button" id="helpclose">Close</button></div>
+<div id="help-pics"></div><h3>In This Scene</h3><ul id="help-here"></ul>
+<h3>The Categories</h3><div id="help-groups"></div>
+<h3>With a Keyboard</h3><p>Select a picture with Tab. The arrow keys move a ring, and Enter goes to the next ring.</p></dialog>
+<script>
+'use strict';
+/* ===== Small helpers for numbers and drawing. Nothing here knows about a scene. ===== */
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, TAU = 2 * Math.PI;
+const num = (x, d = 2) => { if (!isFinite(x)) return x > 0 ? '∞' : x < 0 ? '−∞' : '?'; const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t).replace('-', '−'); };
+const pct = x => num(100 * x, 0) + '%';
+/* Chance that is the same every time: the next number from the last one */
+const dice = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const bell = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(TAU * r());
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let cssKeep = {}; const css = n => n[0] === '-' ? cssKeep[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim() : n;
+const SET = ['--react', '--load', '--pe', '--ke', '--handle']; // the colors of things, in order
+function canvas2d(cv, w, h) { const k = Math.min(devicePixelRatio || 1, 2), W = Math.round(w * k), H = Math.round(h * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h); return c; }
+/* A pen for one canvas. Rings that it draws can be dragged. */
+function pen(c, w, h, rings) {
+  const P = { c, w, h, rings, small: w < 430,
+    alpha(a, f) { c.save(); c.globalAlpha *= a; f(); c.restore(); },
+    line(pts, col = '--ink', lw = 2, dash) { if (pts.length < 2) return; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = css(col); c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); },
+    poly(pts, fill, col, lw = 2) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } },
+    circ(x, y, r, fill, col, lw = 2) { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.stroke(); } },
+    box(x, y, bw, bh, fill, col, r = 6, lw = 2) { c.beginPath(); c.roundRect(x, y, bw, bh, Math.max(0, Math.min(r, bw / 2, bh / 2))); if (fill) { c.fillStyle = css(fill); c.fill(); } if (col) { c.strokeStyle = css(col); c.lineWidth = lw; c.stroke(); } },
+    font(size = 13, bold = 600) { c.font = `${bold} ${size}px system-ui, sans-serif`; },
+    wide(s, size = 13, bold) { P.font(size, bold); return c.measureText(s).width; },
+    /* words with a halo in the paper's color, kept inside the picture */
+    text(s, x, y, o = {}) { const { size = 13, col = '--ink', align = 'center', halo = '--paper', bold = 600, max } = o; let z = size; P.font(z, bold); if (max) while (z > 8 && c.measureText(s).width > max) P.font(--z, bold); const tw = c.measureText(s).width; let l = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x; if (!o.free) l = clamp(l, 3, Math.max(3, w - tw - 3)); c.textAlign = 'left'; c.textBaseline = 'middle'; if (halo) { c.strokeStyle = css(halo); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText(s, l, y); } c.fillStyle = css(col); c.fillText(s, l, y); return tw; },
+    arrow(a, b, col = '--ink', lw = 2.5, head = 9) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 1) return; const x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d, q = Math.min(head, d * 0.7); P.line([a, [b[0] - x * q * 0.8, b[1] - y * q * 0.8]], col, lw); P.poly([b, [b[0] - x * q - y * q * 0.55, b[1] - y * q + x * q * 0.55], [b[0] - x * q + y * q * 0.55, b[1] - y * q - x * q * 0.55]], col); },
+    /* A box with words: wraps nothing, shrinks to fit */
+    tag(s, x, y, o = {}) { const size = o.size || 13, bw = o.w || P.wide(s, size) + 16, bh = o.h || size + 13; P.box(x - bw / 2, y - bh / 2, bw, bh, o.fill || '--card', o.edge || '--rule', o.r ?? 7, o.lw || 1.5); P.text(s, x, y + 0.5, { size, col: o.col || '--ink', halo: null, max: bw - 6, free: true, bold: o.bold }); return [bw, bh]; },
+    ring(id, x, y, name) { rings.push({ id, x, y }); P.circ(x, y, 9, null, '#fff', 6); P.circ(x, y, 9, null, '--handle', 3.2); if (name) P.text(name, x, y - 20, { size: 13 }); },
+    /* A track along the bottom of the picture, with a ring at t from 0 to 1 */
+    track(id, name, t, y = h - 15) { P.line([[16, y], [w - 16, y]], '--rule', 6); P.text(name, 10, y - 21, { size: 12, align: 'left', col: '--ink-2' }); P.ring(id, 16 + (w - 32) * clamp(t, 0, 1), y); },
+    along: x => clamp((x - 16) / (w - 32), 0, 1),
+    dot(x, y, col = '--handle', r = 5) { P.circ(x, y, r + 2, '#fff'); P.circ(x, y, r, col); },
+    /* A graph: gives the functions between numbers and places on the screen */
+    plot(o) { const { x0 = 0, x1 = 1, y0 = 0, y1 = 1, l = 38, r = 10, t = 12, b = 28 } = o, W = w - l - r, H = h - t - b, X = v => l + W * (v - x0) / (x1 - x0), Y = v => t + H * (1 - (v - y0) / (y1 - y0)); const G = { X, Y, x: p => x0 + (x1 - x0) * clamp((p - l) / W, 0, 1), y: p => y0 + (y1 - y0) * clamp(1 - (p - t) / H, 0, 1), l, t, W, H };
+      P.box(l, t, W, H, o.back || '--card', '--rule', 2, 1); for (const v of o.xs || []) { P.line([[X(v), t + H], [X(v), t + H + 4]], '--ink-2', 1); P.text((o.xt || String)(v), X(v), t + H + 13, { size: 11, col: '--ink-2', halo: null, bold: 500 }); } for (const v of o.ys || []) { P.line([[l, Y(v)], [l + W, Y(v)]], '--rule', 1); P.text((o.yt || String)(v), l - 5, Y(v), { size: 11, col: '--ink-2', align: 'right', halo: null, bold: 500 }); }
+      if (o.xn) P.text(o.xn, l + W - 5, t + H - 9, { size: 11, col: '--ink-2', align: 'right', bold: 600, halo: '--card' }); if (o.yn) P.text(o.yn, l + 6, t + 10, { size: 11, col: '--ink-2', align: 'left', bold: 600, halo: '--card' }); return G; },
+    /* Square cells, as large as fit */
+    cells(cols, rows, o = {}) { const pad = o.pad ?? 8, top = o.top || 0, z = Math.min((w - 2 * pad) / cols, (h - 2 * pad - top) / rows), ox = (w - z * cols) / 2, oy = top + (h - top - z * rows) / 2; return { z, ox, oy, x: i => ox + i * z, y: j => oy + j * z, mid: (i, j) => [ox + (i + 0.5) * z, oy + (j + 0.5) * z], at: (x, y) => [clamp(Math.floor((x - ox) / z), 0, cols - 1), clamp(Math.floor((y - oy) / z), 0, rows - 1)], in: (x, y) => x >= ox && y >= oy && x < ox + z * cols && y < oy + z * rows }; },
+  }; return P;
+}
+/* One color between two colors of the page, for heat maps: t from 0 to 1 */
+const rgbOf = n => { const s = css(n), m = s.match(/^#(.)(.)(.)$/); const h = m ? '#' + m.slice(1).map(x => x + x).join('') : s; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const blend = (a, b, t) => { const p = rgbOf(a), q = rgbOf(b); t = clamp(t, 0, 1); return `rgb(${p.map((x, i) => Math.round(lerp(x, q[i], t))).join()})`; };
+const heat = (v, lo = '--card', hi = '--react') => blend(lo, hi, v), signed = v => v >= 0 ? blend('--card', '--react', v) : blend('--card', '--load', -v);
+const inkOn = t => t > 0.55 ? '--panel' : '--ink';
+/* ===== Notes: for each scene, the steps of its starting code in plain words, and its formulas ===== */
+/* A small piece of TeX into MathML, which every current browser can draw */
+const mathML = (() => {
+  const SIGN = { cdot: '·', times: '×', le: '≤', ge: '≥', ne: '≠', approx: '≈', pm: '±', to: '→', in: '∈', infty: '∞', dots: '…', ldots: '…', propto: '∝', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', lVert: '‖', rVert: '‖', mid: '|', cup: '∪' };
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', mu: 'μ', epsilon: 'ε', theta: 'θ', lambda: 'λ', pi: 'π', rho: 'ρ', sigma: 'σ', phi: 'φ', omega: 'ω', Delta: 'Δ', Omega: 'Ω', Phi: 'Φ' }, WORD = new Set(['max', 'min', 'sin', 'cos', 'tan', 'log', 'exp', 'clamp', 'mix']);
+  const safe = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  return (tex, block) => {
+    let i = 0; const skip = () => { while (tex[i] === ' ') i++; }, row = a => a.length === 1 ? a[0] : `<mrow>${a.join('')}</mrow>`, op = s => `<mo>${safe(s)}</mo>`, group = () => { skip(); if (tex[i] === '{') { i++; const r = list('}'); i++; return row(r); } return atom(); };
+    const raw = () => { skip(); const a = tex.indexOf('}', i), s = tex.slice(i + 1, a); i = a + 1; return s; };
+    function atom() {
+      skip(); const c = tex[i];
+      if (c === '\\') {
+        const n = tex.slice(i + 1).match(/^([a-zA-Z]+|.)/)[0]; i += n.length + 1; if (n === ',') return '<mspace width="0.3em"/>'; if (n === ';') return '<mspace width="1em"/>'; if (n === '{' || n === '}') return op(n);
+        if (n === 'frac') { const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; } if (n === 'sqrt') return `<msqrt>${group()}</msqrt>`; if (n === 'vec') return `<mi mathvariant="normal" style="font-weight:700">${safe(raw())}</mi>`; if (n === 'hat') return `<mover accent="true">${group()}<mo>^</mo></mover>`; if (n === 'text') return `<mtext>${safe(raw()).replace(/ /g, '\u00a0')}</mtext>`;
+        if (n === 'sum') return '<mo data-big>∑</mo>'; if (n === 'int') return '<mo>∫</mo>'; if (WORD.has(n)) return `<mi>${n}</mi>`; if (SIGN[n]) return op(SIGN[n]); if (GREEK[n]) return `<mi>${GREEK[n]}</mi>`; throw Error('no such sign: ' + n);
+      }
+      const d = tex.slice(i).match(/^[\d.]+/); if (d && c !== '.') { i += d[0].length; return `<mn>${d[0]}</mn>`; } i++; if (c === '{') { const r = list('}'); i++; return row(r); }
+      return /[a-zA-Z]/.test(c) ? `<mi>${c}</mi>` : op(c === '-' ? '−' : c);
+    }
+    function list(end) {
+      const out = []; for (;;) { skip(); if (i >= tex.length || tex[i] === end) return out; const a = atom(); skip(); let lo = '', hi = ''; while (tex[i] === '_' || tex[i] === '^') { const k = tex[i++]; if (k === '_') lo = group(); else hi = group(); skip(); }
+        const big = a.includes('data-big') && block, t = a.replace(' data-big', ''); out.push(lo && hi ? `<${big ? 'munderover' : 'msubsup'}>${t}${lo}${hi}</${big ? 'munderover' : 'msubsup'}>` : lo ? `<${big ? 'munder' : 'msub'}>${t}${lo}</${big ? 'munder' : 'msub'}>` : hi ? `<msup>${t}${hi}</msup>` : t); }
+    }
+    const r = list(''); return `<math${block ? ' display="block"' : ''}>${r.join('')}</math>`;
+  };
+})();
+const withMath = s => s.replace(/\$([^$]+)\$/g, (_, t) => mathML(t, false));
+
+/* steps: an algorithm, where an inner list is done inside the step before it. math: [formula, what it says]. */
+const GROUPS = {
+  'One Source of Truth': ['Design with models, not with a pile of documents.', 'This is digital engineering. A product used to be described by drawings and reports, and each one was a copy. Now the model itself is the original, and everything else reads from it. That makes changes safer, and it lets you try designs before anything is built.'],
+  'From Model to Twin': ['Connect the model to one real machine.', 'A model describes a kind of machine. A twin follows one machine, the one with the clogged filter in the corner. For that, readings have to come in, and something has to go back. These three scenes build a twin for a pretend pump, one part at a time.'],
+  'Can You Trust It?': ['A twin can be wrong, and sure of itself.', 'A twin is useful when somebody acts on it, and that is also what makes it dangerous. So you need to know how sure it is, when acting pays off, and what happens if the sensor lies.'],
+};
+/* A pen for the part of the picture below a height. Its rings land in the right place. */
+const below = (P, top, h = P.h - top) => pen(P.c, P.w, h, []);
+function inset(P, top, f, h = P.h - top) { P.c.save(); P.c.translate(0, top); const Q = below(P, top, h); f(Q); P.c.restore(); for (const r of Q.rings) P.rings.push({ ...r, y: r.y + top }); }
+function wrapText(P, s, x, y, w, size, o = {}) { size = Math.max(10, size); const out = []; let line = ''; for (const q of s.split(' ')) { if (line && P.wide(line + ' ' + q, size, o.bold || 500) > w) { out.push(line); line = q; } else line = line ? line + ' ' + q : q; } out.push(line); out.forEach((l, i) => P.text(l, x, y + (i - (out.length - 1) / 2) * size * (size < 10.6 ? 1.06 : 1.22), { size, align: 'left', halo: null, bold: 500, free: true, max: w, ...o })); return out.length; }
+const NAS = 'https://www.nationalacademies.org/read/26894/chapter/4', DODI = 'https://www.cto.mil/wp-content/uploads/2024/01/info-dodi-500097-de-summary.pdf', STRATEGY = 'https://ac.cto.mil/wp-content/uploads/2019/06/USA001603-18-DSD.pdf';
+function versionOf(week, often) {                    // the design changes once every few weeks
+  return Math.floor(week / often);
+}
+function lastLook(reader, week, every) {             // when did this reader last copy the design?
+  const ago = (((week - reader) % every) + every) % every;
+  return Math.max(0, week - ago);
+}
+function staleCopies(week, often, every, readers) {  // who works with an old version now?
+  const now = versionOf(week, often), old = [];
+  for (let i = 0; i < readers; i++)
+    if (versionOf(lastLook(i, week, every), often) < now) old.push(i);
+  return old;
+}
+const READERS = ['Drawing', 'Strength Check', 'Shop', 'Test Plan', 'Manual'], WEEKS = 24, sizeAt = (S, v) => S.size + [0, 4, -3, 6, 2, -4][v % 6];
+const truthScene = {
+  id: 'truth', tab: 'One Source of Truth', group: 'One Source of Truth', title: 'Five People, Five Copies, One Shaft',
+  ask: 'The shaft of a pump changes every few weeks. The drawing, the strength check, the shop, the test plan, and the manual each keep a copy of its size. How many of them are right today?', how: 'Press Play to let the weeks go by. Drag the ring to change the newest size of the shaft.', alt: 'A shaft in the middle, and five copies of its size around it. Old copies are red.',
+  defaults: { week: 5, often: 4, every: 3, one: false, size: 40 }, free: { size: [25, 55] },
+  controls: [{ k: 'week', label: 'Week', min: 0, max: WEEKS, step: 1, clock: 2 }, { k: 'often', label: 'The Design Changes Every', min: 1, max: 8, step: 1, unit: ' weeks' }, { k: 'every', label: 'Copies Are Renewed Every', min: 1, max: 8, step: 1, unit: ' weeks' }, { k: 'one', label: 'Everyone Reads One Model', check: true }],
+  solve(S) { const ev = S.one ? 1 : S.every, line = Array.from({ length: WEEKS + 1 }, (_, w) => staleCopies(w, S.often, ev, 5).length); return { ev, line, mean: line.slice(S.often).reduce((a, b) => a + b, 0) / Math.max(1, WEEKS + 1 - S.often) }; },
+  geo: P => ({ cx: P.w / 2, cy: P.h * 0.5, u: Math.min(P.h * 0.36, 130) / 62 }),
+  draw(P, S, r) { const g = this.geo(P), v = versionOf(S.week, S.often), now = sizeAt(S, v), old = staleCopies(S.week, S.often, r.ev, 5), at = [[0.19, 0.16], [0.81, 0.16], [0.16, 0.5], [0.84, 0.5], [0.5, 0.87]], bw = Math.min(P.w * 0.3, 190), bh = Math.min(P.h * 0.2, 84);
+    at.forEach(([x, y], i) => P.line([[P.w * x, P.h * y], [g.cx, g.cy]], S.one ? '--pe' : '--rule', S.one ? 4 : 2, S.one ? undefined : [6, 6])); const h = now * g.u, w = Math.min(P.w * 0.24, 200); P.box(g.cx - w / 2, g.cy - h / 2, w, h, blend('--card', '--react', 0.35), '--react', 4, 2.5); P.text(`${now} mm`, g.cx, g.cy, { size: 19, halo: null }); P.text(`version ${v + 1}`, g.cx, g.cy + 19, { size: 12, halo: null, col: '--ink-2' });
+    at.forEach(([x, y], i) => { const bad = old.includes(i), vi = versionOf(lastLook(i, S.week, r.ev), S.often), X = clamp(P.w * x, bw / 2 + 4, P.w - bw / 2 - 4); P.box(X - bw / 2, P.h * y - bh / 2, bw, bh, '--card', bad ? '--load' : '--pe', 7, 3); P.text(READERS[i], X, P.h * y - bh * 0.22, { size: 13, halo: null, max: bw - 10 }); P.text(`${sizeAt(S, vi)} mm${bad ? ' ✗' : ' ✓'}`, X, P.h * y + bh * 0.2, { size: 16, halo: null, col: bad ? '--load' : '--pe' }); }); P.ring('size', g.cx, g.cy - h / 2); },
+  drag(S, id, x, y, P) { const g = this.geo(P); S.size = clamp(Math.round(2 * (g.cy - y) / g.u - (sizeAt(S, versionOf(S.week, S.often)) - S.size)), 25, 55); }, grid(P) { return this.geo(P).u / 2 * 1.01; },
+  side: { title: 'Wrong Copies, Week by Week', ratio: 1.7, text: 'How many of the five copies are out of date. Drag the ring along the weeks.', plot: P => P.plot({ x0: 0, x1: WEEKS, y0: 0, y1: 5.4, xs: [0, 6, 12, 18, 24], ys: [0, 1, 2, 3, 4, 5], l: 26, xn: 'Week', yn: 'Out of date' }), draw(P, S, r) { const G = this.plot(P), w = G.W / WEEKS * 0.7; r.line.forEach((n, i) => n && P.box(G.X(i) - w / 2, G.Y(n), w, G.Y(0) - G.Y(n), i === S.week ? '--load' : blend('--card', '--load', 0.5), null, 2)); P.line([[G.X(0), G.Y(r.mean)], [G.X(WEEKS), G.Y(r.mean)]], '--ink-2', 1.5, [5, 5]); P.ring('w', G.X(S.week), G.Y(r.line[S.week])); }, drag(S, id, x, y, P) { S.week = Math.round(this.plot(P).x(x)); }, grid: P => (P.w - 36) / WEEKS },
+  stepsTitle: 'This Week', steps(S, r) { const v = versionOf(S.week, S.often), old = staleCopies(S.week, S.often, r.ev, 5); return [['Newest version', `week ${S.week} ÷ ${S.often}, rounded down, + 1 = ${v + 1}`], ['Newest size', `${sizeAt(S, v)} mm`], ...READERS.map((n, i) => { const l = lastLook(i, S.week, r.ev); return [n, `looked in week ${l}: ${sizeAt(S, versionOf(l, S.often))} mm${old.includes(i) ? ', old' : ''}`]; }), ['On average', `${num(r.mean, 1)} of 5 copies are old`]]; },
+  foot: 'With one model, a reader never keeps a copy, so here that means “renewed every week”. In real life, one source of truth also needs clear rules: who may change it, and who has to agree.',
+  algo: ['Give each change a version number.', 'For each reader, find out when the reader last looked.', 'Compare the version of that day with the newest one.', 'If they differ, this reader works with an old number.', 'To repair it for good, take away the copies. Let everyone read the same model.'],
+  math: [['v(t) = \\lfloor \\frac{t}{n} \\rfloor', 'The version in week $t$, if the design changes every $n$ weeks.'], ['p = \\frac{m - 1}{2 n} \\text{ for } m \\le n', 'The part of the copies that is old on average, if copies are renewed every $m$ weeks. For $m = 3$ and $n = 4$, it is a quarter.']],
+  words: [['Digital engineering', 'To design, build, test, and run a system with connected digital models, rather than with documents.'], ['Authoritative source of truth', 'The one place where the current, agreed data and models are.'], ['Version', 'A numbered state of the design.'], ['Configuration management', 'The rules for who changes what, and how everyone learns of it.'], ['Model', 'In digital engineering, any description of the thing that a computer can read: shape, loads, rules, or costs.']],
+  tasks: [['The design changes every week. How often must the copies be renewed so that none is ever old?', 'Every week, too. As soon as copies are older than the time between two changes, at least some are wrong. That is a lot of work, and the reason to have no copies at all.'], ['Find a week in which the shop is wrong and the drawing is right. What could happen?', 'Week 13, with the starting settings: only the shop is wrong then. It cuts a shaft that doesn’t fit, and nobody notices until assembly.'], ['Is one model always better?', 'It removes old copies. But if the one model is wrong, everybody is wrong in the same way. That is why changes to it need a review.']],
+  sources: [['US Department of Defense: Digital Engineering Strategy (2018)', STRATEGY], ['DoD Instruction 5000.97, Digital Engineering: a summary', DODI]],
+};
+
+function reach(links, start) {                       // thing -> how many links away it is
+  const far = { [start]: 0 }, line = [start];
+  for (const thing of line)
+    for (const next of links[thing] || [])
+      if (!(next in far)) { far[next] = far[thing] + 1; line.push(next); }
+  return far;
+}
+const THINGS = { need: ['Pump 30 Liters a Second', 0.06, 0.5], load: ['Load on the Shaft', 0.25, 0.2], motor: ['Motor', 0.25, 0.8], shaft: ['Shaft Size', 0.45, 0.34], bearing: ['Bearing', 0.63, 0.12], check: ['Strength Check', 0.63, 0.56], house: ['Housing', 0.8, 0.22], wire: ['Wiring', 0.5, 0.92], shop: ['Shop Program', 0.94, 0.4], test: ['Test Plan', 0.8, 0.72], book: ['Manual', 0.94, 0.9] };
+const LINKS = [['need', 'load'], ['need', 'motor'], ['need', 'test'], ['load', 'shaft'], ['motor', 'shaft'], ['motor', 'wire'], ['shaft', 'bearing'], ['shaft', 'check'], ['bearing', 'house'], ['house', 'shop'], ['shaft', 'shop'], ['check', 'test'], ['test', 'book'], ['wire', 'book']];
+const TKEYS = Object.keys(THINGS);
+const threadScene = {
+  id: 'thread', tab: 'Pull the Thread', group: 'One Source of Truth', title: 'Change One Thing. What Else Must You Check?',
+  ask: 'You make the shaft 4 millimeters thicker. It is a small change. Who needs to know?', how: 'Drag the ring to a part, or tap one. Turn a link off in the second picture.', alt: 'Parts and papers of a pump, joined by arrows. The ones that a change reaches are lit.',
+  defaults: { at: 3, dir: 'on', off: LINKS.map(() => 0) }, free: { at: [0, TKEYS.length - 1], off: [0, 1] }, fix(S) { S.at = Math.round(S.at); S.off = S.off.map(Math.round); S.at = clamp(S.at, 0, TKEYS.length - 1); },
+  controls: [{ k: 'dir', label: 'Ask', pick: [['on', 'What must I check again?'], ['back', 'Why is it like this?']] }, { act: 'mend', label: 'Mend All Links' }], acts: { mend(S) { S.off = LINKS.map(() => 0); } },
+  solve(S) { const make = off => { const L = {}; LINKS.forEach(([a, b], i) => { if (off[i]) return; const [p, q] = S.dir === 'on' ? [a, b] : [b, a]; (L[p] ??= []).push(q); }); return L; }, k = TKEYS[S.at], far = reach(make(S.off), k), full = reach(make(LINKS.map(() => 0)), k); return { k, far, full, missed: Object.keys(full).filter(q => !(q in far)) }; },
+  at: (P, k) => [P.small ? 38 + (P.w - 76) * THINGS[k][1] : 60 + (P.w - 130) * THINGS[k][1], 18 + (P.h - 50) * THINGS[k][2]],
+  draw(P, S, r) { LINKS.forEach(([a, b], i) => { const [p, q] = [this.at(P, a), this.at(P, b)], from = S.dir === 'on' ? a : b, on = from in r.far && !S.off[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]), e = [p[0] + (q[0] - p[0]) * (1 - 13 / d), p[1] + (q[1] - p[1]) * (1 - 13 / d)]; if (S.off[i]) P.line([p, e], '--load', 1.5, [3, 7]); else P.arrow(p, e, on ? '--ke' : '--rule', on ? 3 : 2, 9); }); for (const k of TKEYS) { const [x, y] = this.at(P, k), d = r.far[k], miss = r.missed.includes(k); P.circ(x, y, 10, d === 0 ? '--load' : d ? '--ke' : miss ? '--card' : '--rule', miss ? '--load' : '--card', miss ? 3 : 2); if (d) P.text(d, x, y, { size: 12, halo: null, col: '--panel' }); if (miss) P.text('!', x, y, { size: 14, halo: null, col: '--load' }); } for (const k of TKEYS) { const [x, y] = this.at(P, k), two = THINGS[k][0].split(' '), m = Math.ceil(two.length / 2), L = P.small && two.length > 1 ? [two.slice(0, m).join(' '), two.slice(m).join(' ')] : [THINGS[k][0]]; L.forEach((t, i) => P.text(t, x, y + 21 + 13 * i, { size: P.small ? 11.5 : 14, bold: k in r.far ? 800 : 500 })); } P.ring('at', ...this.at(P, r.k)); },
+  near(P, x, y) { return TKEYS.reduce((a, k, i) => { const p = this.at(P, k), d = Math.hypot(p[0] - x, p[1] - y); return d < a[1] ? [i, d] : a; }, [0, 1e9])[0]; }, drag(S, id, x, y, P) { S.at = this.near(P, x, y); }, tap(S, x, y, P) { S.at = this.near(P, x, y); }, grid: P => P.w / 6,
+  side: { title: 'The Same Links as a List', ratio: 1.05, text: 'Each row is one arrow. In a real project, somebody forgets to write one down. Tap a row to lose that link, and see who isn’t told.', help: 'lists the links. Tap one to lose it, and tap it again to mend it.', draw(P, S, r) { const h = P.h / 7, w = P.w / 2; LINKS.forEach(([a, b], i) => { const x = w * Math.floor(i / 7), y = h * (i % 7), on = (S.dir === 'on' ? a : b) in r.far && !S.off[i]; P.box(x + 2, y + 2, w - 5, h - 5, S.off[i] ? '--card' : on ? blend('--card', '--ke', 0.28) : '--chip', S.off[i] ? '--load' : null, 6); wrapText(P, `${S.off[i] ? '✗ ' : ''}${i === 0 || i === 1 || i === 2 ? 'The need' : THINGS[a][0]} → ${THINGS[b][0]}`, x + 8, y + h / 2 - 1, w - 18, Math.min(12.5, h * 0.3), { col: S.off[i] ? '--load' : '--ink' }); }); }, tap(S, x, y, P) { const i = 7 * clamp(Math.floor(2 * x / P.w), 0, 1) + clamp(Math.floor(7 * y / P.h), 0, 6); S.off = S.off.map((v, j) => j === i ? 1 - v : v); } },
+  stepsTitle: 'The Thread', steps(S, r) { const by = []; for (const [k, d] of Object.entries(r.far)) (by[d] ??= []).push(THINGS[k][0]); return [[S.dir === 'on' ? 'You change' : 'You ask about', by[0][0]], ...by.slice(1).map((l, i) => [`${i + 1} ${i ? 'links' : 'link'} away`, l.join(', ')]), [S.dir === 'on' ? 'To check again' : 'Reasons behind it', `${Object.keys(r.far).length - 1} of ${TKEYS.length - 1} others`], ['Missed, because a link is lost', r.missed.map(k => THINGS[k][0]).join(', ') || 'nobody']]; },
+  foot: 'This pump has 11 things and 14 links. A car has tens of thousands of parts. Nobody keeps that in mind, and that is why the links belong in the model.',
+  algo: ['Write down the links: this one is used to work out that one.', 'Start at the thing that changes.', 'Go to everything that uses it, and mark it. Then go on from there.', 'What you marked has to be checked again. What you didn’t mark is safe, if no link is missing.', 'To ask why something is the way it is, follow the same links backward.'],
+  math: [['R_0 = \\{ s \\}, \\; R_{i+1} = R_i \\cup \\{ b : a \\to b, \\, a \\in R_i \\}', 'Start with the changed thing $s$. Keep adding whatever has an arrow from something that you already have, until nothing new comes.']],
+  words: [['Digital thread', 'The links that connect data and models through the whole life of a product, from the need to the repair.'], ['Requirement', 'Something that the product must do, written so that it can be tested.'], ['Traceability', 'To be able to follow each part back to its reason, and each need forward to its test.'], ['Impact analysis', 'To find out what a change touches, before you make it.'], ['MBSE', 'Model-based systems engineering: the needs, parts, and links are in a model, and not in text.']],
+  tasks: [['You change the shaft. Which things don’t need a check?', 'The need, the load, the motor, and the wiring. The first three come before the shaft. The wiring hangs only on the motor.'], ['Lose the link from the bearing to the housing. Who isn’t told about a thicker shaft?', 'The housing. The shop is still told, over its own link from the shaft, so the program is changed, but the hole for the bearing stays too small. One lost link can make a mistake that looks finished.'], ['Ask “Why is it like this?” for the test plan. What do you learn?', 'It goes back to the strength check, the shaft, the load, the motor, and the need. If someone wants to drop a test to save time, this is the list of what is at stake.']],
+  sources: [['DoD Instruction 5000.97: a summary, with the digital thread', DODI]],
+};
+
+const FORCE = 1000, LENGTH = 1, STIFF = 2e11, DENSE = 7850;
+function measure(wide, high) {                       // a steel bar, fixed at one end, pulled down at the other
+  const mass = DENSE * LENGTH * wide * high;
+  const sag = 4 * FORCE * LENGTH ** 3 / (STIFF * wide * high ** 3);
+  return { wide, high, mass, sag };
+}
+function front(designs) {                            // those that no other design beats in both ways
+  const best = [], byMass = [...designs].sort((a, b) => a.mass - b.mass || a.sag - b.sag);
+  let least = Infinity;
+  for (const d of byMass) if (d.sag < least) { best.push(d); least = d.sag; }
+  return best;
+}
+const TRIES = (() => { const r = dice(77); return Array.from({ length: 2000 }, () => measure(0.01 + 0.07 * r(), 0.02 + 0.1 * r())); })();
+const designsScene = {
+  id: 'designs', tab: 'A Thousand Designs', group: 'One Source of Truth', title: 'Try a Thousand Before You Build One',
+  ask: 'A steel arm holds 1,000 newtons at its end. It may sag only a little, and it should be light. How do you find a good shape without building any?', how: 'Drag the upper ring to change how much the arm may sag. In the second picture, draw your own shape.', alt: 'Each dot is a design. To the right, it is heavier. Higher up, it sags more.',
+  defaults: { n: 1000, sag: 5, thin: false, w: 50, h: 40 }, free: { w: [10, 80], h: [20, 120] }, controls: [{ k: 'n', label: 'Designs to Try', pick: [[10, '10'], [100, '100'], [1000, '1,000'], [2000, '2,000']] }, { k: 'sag', label: 'It May Sag', min: 1, max: 10, step: 0.5, unit: ' mm' }, { k: 'thin', label: 'No Thin Blades', check: true }],
+  solve(S) { const list = TRIES.slice(0, S.n).filter(d => !S.thin || d.high <= 3 * d.wide), F = front(list), ok = list.filter(d => d.sag * 1000 <= S.sag), best = ok.length ? ok.reduce((a, b) => b.mass < a.mass ? b : a) : null; return { list, F, ok, best, mine: measure(S.w / 1000, S.h / 1000) }; },
+  plot: P => P.plot({ x0: 0, x1: 40, y0: 0, y1: 12, xs: [0, 10, 20, 30, 40], ys: [0, 2, 4, 6, 8, 10, 12], l: 34, xn: 'Mass (kg)', yn: 'Sag (mm)' }),
+  draw(P, S, r) { const G = this.plot(P), at = d => [G.X(Math.min(40, d.mass)), G.Y(Math.min(12, d.sag * 1000))]; P.alpha(0.1, () => P.box(G.l, G.Y(S.sag), G.W, G.Y(0) - G.Y(S.sag), '--pe', null, 0)); const c = P.c; for (const [list, col] of [[r.list.filter(d => d.sag * 1000 > S.sag), '--ink-2'], [r.ok, '--pe']]) { c.fillStyle = css(col); c.globalAlpha = 0.6; for (const d of list) { if (d.sag > 0.012) continue; const [x, y] = at(d); c.fillRect(x - 1.7, y - 1.7, 3.4, 3.4); } c.globalAlpha = 1; } P.line(r.F.filter(d => d.sag <= 0.012).map(at), '--react', 2.5); P.line([[G.l, G.Y(S.sag)], [G.l + G.W, G.Y(S.sag)]], '--handle', 2, [6, 5]); const m = at(r.mine); P.circ(...m, 7, '--ke', '--card', 2); P.text('yours', m[0], m[1] - 16, { size: 13, col: '--ke' }); if (r.best) { const b = at(r.best); P.circ(...b, 7, '--react', '--card', 2); P.text(`lightest: ${num(r.best.mass, 1)} kg`, b[0] + 12, b[1] + 14, { size: 13, align: 'left', col: '--react' }); } P.ring('sag', G.l + G.W - 16, G.Y(S.sag)); },
+  drag(S, id, x, y, P) { S.sag = clamp(Math.round(2 * this.plot(P).y(y)) / 2, 1, 10); }, grid: P => (P.h - 40) / 24,
+  side: { title: 'Your Own Arm, Seen From the End', ratio: 1.4, text: 'Drag the corner. The dashed shape is the lightest one that the computer found.', geo: P => { const u = (P.h - 30) / 125; return { u, x: P.w * 0.36, y: P.h / 2 }; }, draw(P, S, r) { const g = this.geo(P), b = (w, h, f, e, d) => { P.c.setLineDash(d || []); P.box(g.x - w * g.u / 2, g.y - h * g.u / 2, w * g.u, h * g.u, f, e, 1, 2.5); P.c.setLineDash([]); }; b(S.w, S.h, blend('--card', '--ke', 0.4), '--ke'); if (r.best) b(r.best.wide * 1000, r.best.high * 1000, null, '--react', [6, 4]); [[`${num(S.w, 0)} × ${num(S.h, 0)} mm`, '--ke'], [`${num(r.mine.mass, 1)} kg`, '--ink'], [`sags ${num(r.mine.sag * 1000, 1)} mm`, r.mine.sag * 1000 <= S.sag ? '--pe' : '--load'], [r.best ? `found: ${num(r.best.wide * 1000, 0)} × ${num(r.best.high * 1000, 0)} mm` : 'none fits', '--react']].forEach(([t, c], i) => P.text(t, P.w - 8, P.h * (0.2 + 0.19 * i), { size: 15, align: 'right', col: c, halo: null })); P.ring('c', g.x + S.w * g.u / 2, g.y - S.h * g.u / 2); }, drag(S, id, x, y, P) { const g = this.geo(P); S.w = clamp(Math.round(2 * (x - g.x) / g.u), 10, 80); S.h = clamp(Math.round(2 * (g.y - y) / g.u), 20, 120); } },
+  stepsTitle: 'Yours, and the Computer’s', steps(S, r) { const b = r.best; return [['Your mass', `7850 × 1 × ${num(S.w / 1000, 3)} × ${num(S.h / 1000, 3)} = ${num(r.mine.mass, 1)} kg`], ['Your sag', `4 × 1000 × 1³ ÷ (200 GPa × ${num(S.w / 1000, 3)} × ${num(S.h / 1000, 3)}³) = ${num(r.mine.sag * 1000, 1)} mm`], ['Designs tried', r.list.length], ['Sag little enough', r.ok.length], ['The lightest of them', b ? `${num(b.wide * 1000, 0)} × ${num(b.high * 1000, 0)} mm, ${num(b.mass, 1)} kg, sags ${num(b.sag * 1000, 1)} mm` : 'none'], ['On the blue line', `${r.F.length} designs`]]; },
+  foot: 'The model knows only about mass and sag. It knows nothing about tipping sideways, rust, price, or how a shop would cut it. Everything that you don’t tell it, it will use against you.',
+  algo: ['Describe a design with a few numbers. Here, they are the width and the height.', 'Make many designs by chance, and work out the mass and the sag of each.', 'Sort them by mass. Go from light to heavy, and keep each one that sags less than all the lighter ones. That is the blue line.', 'Throw out the ones that break a rule, and take the lightest that is left.', 'Look at the winner, and ask what is silly about it. Then add the rule that was missing.'],
+  math: [['m = \\rho L b h', 'Mass: density, times length, times width $b$, times height $h$.'], ['\\delta = \\frac{4 F L^3}{E b h^3}', 'The sag at the end, for a bar that is fixed at the other end. Height counts three times, and width only once.']],
+  words: [['Design space', 'All the designs that you could choose.'], ['Trade-off', 'When you can’t improve one thing without making another worse.'], ['Pareto front', 'The designs that no other one beats in every way. Here, it is the blue line.'], ['Constraint', 'A rule that a design must not break.'], ['Surrogate', 'A quick stand-in for a slow simulation, so that you can try thousands.']],
+  tasks: [['What shape does the computer like? Why is it a bad arm?', 'As thin as it may be, and high instead, because height counts three times. A thin blade like that twists and tips over sideways, and the model doesn’t know it. Turn on “No Thin Blades”. The winner gets heavier, and better.'], ['Go from 10 designs to 2,000. What gets better, and what doesn’t?', 'The lightest design falls from 9.7 to 6.1 kilograms. But more tries never fix a missing rule: the blade only gets thinner.'], ['Can your own hand beat the computer?', 'With “No Thin Blades” on, try 20 × 59 mm at a sag of 5 mm. It weighs 9.3 kilograms, and the computer’s best weighs 9.5. You win, because the computer’s tries are random. Real tools start with random tries, and then improve the best ones step by step.']],
+  sources: [['US Department of Defense: Digital Engineering Strategy (2018)', STRATEGY], ['Strength of Materials, a tutorial on this site: how far a beam sags', 'https://david-i-schwartz.github.io/engineeringification/strength-of-materials/']],
+};
+const AIR = 20, HEAT = 30, LIMIT = 85, STEP = 0.5;
+const PUMP_JS = 'const AIR = 20, HEAT = 30, LIMIT = 85, STEP = 0.5;       // °C, °C per hour at full speed, °C, hours';
+function stepPump(T, load, cool) {                   // half an hour later
+  return T + STEP * (HEAT * load - cool * (T - AIR));
+}
+function coolingAt(hour, clogAt) {                   // the filter clogs over 24 hours
+  return 0.5 - 0.25 * Math.min(1, Math.max(0, (hour - clogAt) / 24));
+}
+function runPump(hours, clogAt, readingsIn, adviceOut) {
+  let T = 68, mirror = 68, guess = 0.5, load = 0.8;
+  const log = [{ hour: 0, T, mirror, load, guess }];
+  for (let i = 1; i <= hours / STEP; i++) {
+    const hour = i * STEP, before = T;
+    T = stepPump(T, load, coolingAt(hour, clogAt));      // the real pump
+    if (readingsIn) {                                    // the copy listens, and learns the cooling
+      guess = (HEAT * load - (T - before) / STEP) / (before - AIR);
+      mirror = T;
+    } else mirror = stepPump(mirror, load, guess);       // the copy only repeats its old idea
+    if (adviceOut) load = Math.min(0.8, guess * (LIMIT - 5 - AIR) / HEAT);   // stay 5 degrees below the limit
+    log.push({ hour, T, mirror, load, guess });
+  }
+  return log;
+}
+/* The pretend pump: a motor with a fan, a filter that gets gray, and a thermometer */
+function drawPump(P, cx, cy, z, { T, load, cool, turn = 0, name, ghost }) {
+  const c = P.c, hot = clamp((T - 50) / 45, 0, 1), body = ghost ? '--card' : blend('--chip', '--load', hot * 0.75); c.save(); if (ghost) c.setLineDash([6, 4]); P.box(cx - z, cy - z * 0.5, z * 1.5, z, body, ghost ? '--react' : '--ink', 8, 2.5); P.box(cx - z * 1.32, cy - z * 0.42, z * 0.24, z * 0.84, blend('--card', '--ink', clamp((0.5 - cool) / 0.25, 0, 1) * 0.8), ghost ? '--react' : '--ink', 3, 2); c.setLineDash([]);
+  const r = z * 0.34, fx = cx - z * 0.5; P.circ(fx, cy, r, '--card', ghost ? '--react' : '--ink', 2); for (let i = 0; i < 4; i++) { const a = turn + i * TAU / 4; P.line([[fx, cy], [fx + r * 0.82 * Math.cos(a), cy + r * 0.82 * Math.sin(a)]], ghost ? '--react' : '--ink', 3.5); }
+  P.box(cx + z * 0.5, cy - z * 0.14, z * 0.5, z * 0.28, body, ghost ? '--react' : '--ink', 2, 2); const tx = cx + z * 0.25, th = z * 0.72; P.box(tx - 4, cy - th / 2, 8, th, '--card', '--ink', 4, 1.5); P.box(tx - 2.5, cy + th / 2 - 1 - (th - 2) * clamp((T - 20) / 90, 0, 1), 5, (th - 2) * clamp((T - 20) / 90, 0, 1), '--load', null, 2); c.restore();
+  P.text(name, cx - z * 0.2, cy - z * 0.5 - 13, { size: 13 }); P.text(`${num(T, 0)} °C`, cx - z * 0.2, cy + z * 0.5 + 14, { size: 15, col: T > LIMIT ? '--load' : '--ink', bold: 800 });
+}
+const KIND = S => S.into && S.back ? ['Digital Twin', 'Readings come in, and advice goes back. Both work by themselves.'] : S.into ? ['Digital Shadow', 'It follows the pump, but nobody acts on it.'] : S.back ? ['A Model Giving Orders', 'It sends advice without ever listening. This is the worst of the four.'] : ['Digital Model', 'It was right on the first day. It doesn’t know this pump.'];
+const kindsScene = {
+  id: 'kinds', tab: 'Model, Shadow, or Twin?', group: 'From Model to Twin', title: 'What Makes It a Twin?',
+  ask: 'A pretend pump runs day and night, and its filter slowly clogs. Above 85 °C, it breaks. On the screen, there is a copy of it. What does the copy need, to save the pump?', how: 'Turn the two arrows on and off. Press Play, or drag the ring through the hours.', alt: 'The real pump on the left, and its copy on the right, with two arrows between them. Below, both temperatures over 72 hours.',
+  defaults: { hour: 40, clog: 20, into: false, back: false }, controls: [{ k: 'hour', label: 'Hour', min: 0, max: 72, step: 0.5, clock: 16, show: v => num(v, 1) }, { k: 'clog', label: 'The Filter Starts to Clog at Hour', min: 0, max: 48, step: 1 }, { k: 'into', label: 'Readings Go to the Copy', check: true }, { k: 'back', label: 'Advice Goes Back', check: true }],
+  solve(S) { const L = runPump(72, S.clog, S.into, S.back); return { L, over: L.find(q => q.T > LIMIT), top: L.reduce((a, b) => b.T > a.T ? b : a) }; },
+  top: P => Math.round(P.h * 0.46), plot: Q => Q.plot({ x0: 0, x1: 72, y0: 55, y1: 125, xs: [0, 24, 48, 72], ys: [60, 80, 100, 120], l: 34, t: 6, xn: 'Hours', yn: '°C' }),
+  draw(P, S, r) { const q = r.L[Math.round(S.hour / STEP)], H = this.top(P), z = Math.min(P.w / 7.4, H * 0.42), y = H * 0.53, turn = r.L.slice(0, Math.round(S.hour / STEP)).reduce((a, b) => a + b.load, 0) * 1.3; drawPump(P, P.w * 0.22, y, z, { T: q.T, load: q.load, cool: coolingAt(S.hour, S.clog), turn, name: 'The Real Pump' }); drawPump(P, P.w * 0.82, y, z, { T: q.mirror, load: q.load, cool: q.guess, turn, name: KIND(S)[0], ghost: true }); const a = P.w * 0.22 + z * 1.15, b = P.w * 0.82 - z * 1.45, arrow = (on, p, e, t, dy) => { if (on) P.arrow(p, e, '--handle', 4, 12); else P.line([p, e], '--rule', 3, [4, 7]); P.text(t, (p[0] + e[0]) / 2, p[1] + dy, { size: P.small ? 11.5 : 14, col: on ? '--ink' : '--ink-2' }); }; arrow(S.into, [a, y - z * 0.28], [b, y - z * 0.28], 'readings', -12); arrow(S.back, [b, y + z * 0.28], [a, y + z * 0.28], 'advice', 14);
+    inset(P, H, Q => { const G = this.plot(Q); Q.line([[G.X(0), G.Y(LIMIT)], [G.X(72), G.Y(LIMIT)]], '--load', 2, [7, 5]); Q.text('breaks above this', G.X(1), G.Y(LIMIT) - 9, { size: 11.5, align: 'left', col: '--load', halo: '--card' }); Q.line(r.L.map(q => [G.X(q.hour), G.Y(Math.min(125, q.T))]), '--ink', 3); Q.line(r.L.map(q => [G.X(q.hour), G.Y(Math.min(125, q.mirror))]), '--react', 2.5, [7, 5]); Q.line([[G.X(S.hour), G.t], [G.X(S.hour), G.t + G.H]], '--handle', 1.5); Q.ring('h', G.X(S.hour), G.Y(Math.min(125, q.T))); }); },
+  drag(S, id, x, y, P) { S.hour = Math.round(2 * this.plot(below(P, this.top(P))).x(x)) / 2; }, grid: P => (P.w - 44) / 36,
+  side: { title: 'How Fast the Pump Runs', ratio: 1.9, text: 'Black is the speed of the pump, and gray is how well its filter still cools. Only a copy that listens and answers slows the pump in time. Drag the ring to move the start of the clog.', plot: P => P.plot({ x0: 0, x1: 72, y0: 0, y1: 1, xs: [0, 24, 48, 72], ys: [0, 0.5, 1], yt: pct, l: 42, xn: 'Hours' }), draw(P, S, r) { const G = this.plot(P); P.line(r.L.map(q => [G.X(q.hour), G.Y(2 * coolingAt(q.hour, S.clog))]), '--ink-2', 3); P.line(r.L.map(q => [G.X(q.hour), G.Y(q.load)]), '--ink', 3); P.text('filter', G.X(3), G.Y(1) + 13, { size: 12, align: 'left', col: '--ink-2', halo: '--card' }); P.text('speed', G.X(3), G.Y(0.8) + 13, { size: 12, align: 'left', halo: '--card' }); P.ring('c', G.X(S.clog), G.Y(1)); }, drag(S, id, x, y, P) { S.clog = clamp(Math.round(this.plot(P).x(x)), 0, 48); }, grid: P => (P.w - 52) / 72 * 1.01 },
+  stepsTitle: 'At This Hour', steps(S, r) { const q = r.L[Math.round(S.hour / STEP)]; return [['This copy is a', KIND(S)[0]], ['Because', KIND(S)[1]], ['Real pump', `${num(q.T, 1)} °C at ${pct(q.load)} speed`], ['The copy says', `${num(q.mirror, 1)} °C, off by ${num(Math.abs(q.T - q.mirror), 1)}`], ['Cooling, real and guessed', `${num(coolingAt(S.hour, S.clog), 2)} and ${num(q.guess, 2)} per hour`], ['In 72 hours', r.over ? `over the limit from hour ${num(r.over.hour, 1)} on` : `never over the limit, ${num(r.top.T, 0)} °C at most`]]; },
+  foot: 'The names follow a sorting by Kritzinger and others from 2018. The US National Academies also ask for the loop: “The bidirectional interaction between the virtual and the physical is central to the digital twin.” Their loop may include people, so a twin may advise a person, who then acts.',
+  algo: ['Model the pump: what heats it, and what cools it.', 'Each half hour, step the real pump ahead.', 'If readings come in, use them: how fast did the temperature change? From that, work out how well the filter cools now.', 'If advice goes back, choose the highest speed that will stay 5 degrees below the limit.', 'If nothing comes in, the copy repeats what it knew on the first day.'],
+  math: [['\\frac{dT}{dt} = q u - k (T - T_a)', 'The pump heats with its speed $u$, and cools with $k$, the more so the hotter it is. $T_a$ is the air.'], ['k = \\frac{q u - dT / dt}{T - T_a}', 'The same rule, turned around: from the readings, you get the cooling.'], ['u = \\frac{k (T_s - T_a)}{q}', 'The speed at which the pump settles at the safe temperature $T_s$.']],
+  words: [['Digital model', 'A copy with no automatic connection to the real thing.'], ['Digital shadow', 'A copy that takes readings in by itself, but sends nothing back.'], ['Digital twin', 'A virtual copy of one real thing, kept up to date with its data, able to predict, and used to decide. The effect goes both ways.'], ['Physical twin', 'The real thing. Here, it is pretend, too.'], ['Actuator', 'The part that turns advice into action, such as a speed control.']],
+  tasks: [['Turn on only “Readings Go to the Copy”. The copy is now perfect. Is the pump saved?', 'No. The copy shows exactly how the pump gets too hot. Knowing isn’t doing. Somebody, or something, has to act.'], ['Turn on only “Advice Goes Back”. Why doesn’t it help?', 'The copy still believes that the filter is clean, so its advice is “go on like this”. Advice from a model that doesn’t listen looks just as sure as good advice.'], ['With both on, what does it cost to save the pump?', 'Speed. By the end, the pump runs at half its full speed, where it used to run at 80%. The twin buys time. It doesn’t clean the filter.']],
+  sources: [['National Academies (2024): Foundational Research Gaps and Future Directions for Digital Twins, Chapter 2', NAS], ['Kritzinger and others (2018): model, shadow, and twin', 'https://doi.org/10.1016/j.ifacol.2018.08.474'], ['A Brief History of Digital Twin Technology', 'https://arxiv.org/abs/2511.20695']],
+};
+
+function listen(readings, start, gain, cool, load) { // the copy's temperature after each reading
+  const out = [];
+  let T = start;
+  for (const seen of readings) {
+    T = stepPump(T, load, cool);                     // first guess with the model
+    T = T + gain * (seen - T);                       // then move part of the way to the reading
+    out.push(T);
+  }
+  return out;
+}
+const syncScene = {
+  id: 'sync', tab: 'Listen, but Not Too Hard', group: 'From Model to Twin', title: 'The Sensor Is Shaky, and the Model Is a Bit Wrong',
+  ask: 'The model of the pump isn’t quite right. The sensor jumps around. Neither one is good enough alone. How much should the copy believe each?', how: 'Drag the ring: to the left, the copy believes the model, and to the right, the sensor.', alt: 'Shaky readings as dots, the real temperature as a black line, and the copy’s idea as a blue line.',
+  defaults: { gain: 1, noise: 4, off: 0.06, seed: 3 }, free: { seed: [1, 9999] }, controls: [{ k: 'gain', label: 'Believe the Sensor', min: 0, max: 1, step: 0.02, show: pct }, { k: 'noise', label: 'The Sensor Shakes by', min: 0, max: 10, step: 0.5, unit: ' °C' }, { k: 'off', label: 'The Model Is Wrong by', min: 0, max: 0.15, step: 0.01 }, { act: 'again', label: 'New Readings' }], acts: { again(S) { S.seed = Math.round(S.seed) * 31 % 9973 + 1; } },
+  solve(S) { const r = dice(Math.round(S.seed) * 733), real = [30], load = 0.8; for (let i = 1; i <= 96; i++) real.push(stepPump(real[i - 1], load, 0.5 - S.off)); const seen = real.slice(1).map(T => T + S.noise * bell(r)), err = g => { const L = listen(seen, 30, g, 0.5, load); return Math.sqrt(L.reduce((a, v, i) => a + (v - real[i + 1]) ** 2, 0) / L.length); }, line = Array.from({ length: 51 }, (_, i) => [i / 50, err(i / 50)]); return { real, seen, copy: listen(seen, 30, S.gain, 0.5, load), line, err: err(S.gain), best: line.reduce((a, b) => b[1] < a[1] ? b : a) }; },
+  plot: P => P.plot({ x0: 0, x1: 48, y0: 20, y1: 110, xs: [0, 12, 24, 36, 48], ys: [20, 40, 60, 80, 100], l: 34, b: 66, xn: 'Hours', yn: '°C' }),
+  draw(P, S, r) { const G = this.plot(P), y = v => G.Y(clamp(v, 20, 110)); r.seen.forEach((v, i) => P.circ(G.X((i + 1) / 2), y(v), 2.6, '--ke')); P.line(r.real.map((v, i) => [G.X(i / 2), y(v)]), '--ink', 3); P.line([[G.X(0), y(30)], ...r.copy.map((v, i) => [G.X((i + 1) / 2), y(v)])], '--react', 2.5); [['real', '--ink'], ['copy', '--react'], ['sensor', '--ke']].forEach(([t, c], i) => P.text(t, G.l + G.W - 8, G.Y(53) + 16 * i, { size: 13, col: c, align: 'right', halo: '--card' })); P.line([[16, P.h - 14], [P.w - 16, P.h - 14]], '--rule', 6); P.text('believe the model', 12, P.h - 32, { size: 12, align: 'left', col: '--ink-2' }); P.text('believe the sensor', P.w - 12, P.h - 32, { size: 12, align: 'right', col: '--ink-2' }); P.ring('g', 16 + (P.w - 32) * S.gain, P.h - 14); },
+  drag(S, id, x, y, P) { S.gain = Math.round(50 * P.along(x)) / 50; }, grid: P => (P.w - 32) / 50 * 1.01,
+  side: { title: 'How Wrong Is the Copy?', ratio: 1.7, text: 'The typical error for every setting. The lowest point is the best mix. Drag the ring to find it.', plot: (P, r) => { const m = Math.max(...r.line.map(q => q[1]), 1) * 1.15; return P.plot({ x0: 0, x1: 1, y0: 0, y1: m, xs: [0, 0.25, 0.5, 0.75, 1], xt: pct, ys: [0, m / 3, 2 * m / 3], yt: v => num(v, 1), l: 34, r: 18, xn: 'Believe the sensor', yn: 'Typical error (°C)' }); }, draw(P, S, r) { const G = this.plot(P, r); P.line(r.line.map(q => [G.X(q[0]), G.Y(q[1])]), '--react', 3); P.circ(G.X(r.best[0]), G.Y(r.best[1]), 5, '--pe'); P.ring('g', G.X(S.gain), G.Y(r.err)); }, drag(S, id, x, y, P, r) { S.gain = Math.round(50 * this.plot(P, r).x(x)) / 50; }, grid: P => (P.w - 52) / 50 * 1.01 },
+  stepsTitle: 'One Step, in the 20th Hour', steps(S, r) { const i = 39, was = r.copy[i - 1], m = stepPump(was, 0.8, 0.5); return [['The copy thought', `${num(was, 2)} °C`], ['The model steps on to', `${num(was, 2)} + 0.5 × (30 × 0.8 − 0.5 × (${num(was, 2)} − 20)) = ${num(m, 2)}`], ['The sensor says', num(r.seen[i], 2)], ['Mix', `${num(m, 2)} + ${num(S.gain, 2)} × (${num(r.seen[i], 2)} − ${num(m, 2)}) = ${num(r.copy[i], 2)}`], ['Really', num(r.real[i + 1], 2)], ['Typical error', `${num(r.err, 2)} °C. The best mix gives ${num(r.best[1], 2)}, at ${pct(r.best[0])}`]]; },
+  foot: 'In real life, you can’t see the black line, so you can’t draw the error curve. A Kalman filter works out a good mix from how shaky the sensor is, and how wrong the model may be.',
+  algo: ['Step the model ahead. That is your guess.', 'Read the sensor.', 'Take the difference, and move the guess by a part of it. That part is the gain.', 'Repeat with the next reading.', 'A shakier sensor calls for a smaller gain, and a worse model for a bigger one.'],
+  math: [['T^{+} = \\hat{T} + g (z - \\hat{T})', 'The new idea is the guess of the model $\\hat{T}$, moved by the gain $g$ toward the reading $z$.'], ['g = \\frac{P}{P + R}', 'The Kalman gain: how unsure the guess is, $P$, against how unsure the sensor is, $R$.']],
+  words: [['Gain', 'The part of the difference that you believe.'], ['Noise', 'Random jumps in a reading, which say nothing about the real thing.'], ['Kalman filter', 'The well-known way to mix a model with readings. It works out the gain by itself, step by step.'], ['Data assimilation', 'The same idea for big models, such as the weather.'], ['Bias', 'An error that always goes the same way. The gain can hide it, but not remove it.']],
+  tasks: [['At the start, the copy believes only the sensor. Find the best mix.', 'With these readings, it is near 44%, and the typical error falls from 4.0 to 2.6 °C. The exact place changes with “New Readings”.'], ['Make the model perfect: wrong by 0. Where is the best mix now?', 'At 0. If the model is right, and starts right, each reading only adds noise. Nobody has a model like that, though.'], ['Make the sensor perfect: it shakes by 0. And now?', 'At 100%. Then you could do without the model, until you want to know the future. Only a model can tell you that.']],
+  sources: [['Welch and Bishop: An Introduction to the Kalman Filter', 'https://www.csd.uoc.gr/~hy475/resources/kalmanFilter.pdf'], ['National Academies (2024): digital twins, Chapter 2', NAS]],
+};
+
+function warmUp(cool, heat, start, n) {              // the temperatures at 80% speed, one per half hour
+  const out = [start];
+  for (let i = 1; i < n; i++) {
+    const T = out[i - 1];
+    out.push(T + 0.5 * (heat * 0.8 - cool * (T - AIR)));
+  }
+  return out;
+}
+function misfit(cool, heat, seen) {                  // typical distance between the model and the readings
+  const T = warmUp(cool, heat, seen[0], seen.length);
+  return Math.sqrt(T.reduce((sum, t, i) => sum + (t - seen[i]) ** 2, 0) / seen.length);
+}
+const learnScene = {
+  id: 'learn', tab: 'What Changed Inside?', group: 'From Model to Twin', title: 'Find the Clog Without Opening the Pump',
+  ask: 'The pump is hotter than it should be. Either the filter cools less, or the motor makes more heat. You can’t open it. Can the temperature alone tell you which?', how: 'Drag the ring in the second picture until the blue line fits the dots.', alt: 'Temperature readings as dots, and the line of the model for your guess.',
+  defaults: { cool: 0.5, heat: 30, data: 'steady', trueCool: 0.38, trueHeat: 30 }, free: { cool: [0.15, 0.7], heat: [10, 50], trueCool: [0.15, 0.7], trueHeat: [10, 50] },
+  controls: [{ k: 'data', label: 'Readings From', pick: [['steady', 'A pump that runs all day'], ['cold', 'A pump that starts cold']] }, { act: 'find', label: 'Find the Best Fit' }, { act: 'secret', label: 'Hide a New Problem' }], acts: { find(S, l, r) { S.cool = r.low.cool; S.heat = r.low.heat; }, secret(S) { const L = [[0.38, 30], [0.5, 39], [0.34, 25], [0.44, 34]], i = L.findIndex(q => q[0] === S.trueCool); [S.trueCool, S.trueHeat] = L[(i + 1) % 4]; S.cool = 0.5; S.heat = 30; } },
+  NX: 28, NY: 20, solve(S) { const r = dice(991), steady = AIR + 0.8 * S.trueHeat / S.trueCool, seen = warmUp(S.trueCool, S.trueHeat, S.data === 'steady' ? steady : AIR, 33).map((T, i) => T + (i ? 0.7 * bell(r) : 0)), map = []; let low = null; for (let j = 0; j < this.NY; j++) for (let i = 0; i < this.NX; i++) { const cool = 0.16 + 0.02 * i, heat = 11 + 2 * j, e = misfit(cool, heat, seen); map.push(e); if (!low || e < low.e) low = { cool, heat, e }; } for (let z = 0.01; z > 0.0004; z /= 2) for (let k = 0; k < 9; k++) { const c = low.cool + z * (k % 3 - 1), h = low.heat + 100 * z * (Math.floor(k / 3) - 1), e = misfit(c, h, seen); if (e < low.e) low = { cool: c, heat: h, e }; } return { seen, map, low, fit: warmUp(S.cool, S.heat, seen[0], 33), e: misfit(S.cool, S.heat, seen), close: map.filter(e => e < 1.5).length }; },
+  plot: P => P.plot({ x0: 0, x1: 16, y0: 10, y1: 110, xs: [0, 4, 8, 12, 16], ys: [20, 40, 60, 80, 100], l: 34, b: 28, xn: 'Hours', yn: '°C' }),
+  draw(P, S, r) { const G = this.plot(P), y = v => G.Y(clamp(v, 10, 110)); P.line(r.fit.map((v, i) => [G.X(i / 2), y(v)]), '--react', 3.5); r.seen.forEach((v, i) => { P.line([[G.X(i / 2), y(v)], [G.X(i / 2), y(r.fit[i])]], '--load', 1.2); P.circ(G.X(i / 2), y(v), 4, '--ke', '--card', 1); }); P.text(`typical miss: ${num(r.e, 1)} °C`, G.l + G.W - 8, G.t + G.H - 32, { size: 15, align: 'right', halo: '--card', col: r.e < 1 ? '--pe' : '--load' }); P.ring('end', G.X(16), y(r.fit[32])); },
+  drag(S, id, x, y, P) { const T = Math.max(AIR + 4, this.plot(P).y(y)); S.heat = clamp(S.cool * (T - AIR) / 0.8, 10, 50); },
+  side: { title: 'Every Possible Guess', ratio: 1.25, text: 'Left to right is how well the filter cools. Up is how much heat the motor makes. The palest cells in light mode, or the darkest in dark mode, fit the readings. The star is the truth. Drag the ring.', plot: P => P.plot({ x0: 0.15, x1: 0.71, y0: 10, y1: 50, xs: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7], xt: v => num(v, 1), ys: [10, 20, 30, 40, 50], l: 30, b: 34 }), draw(P, S, r) { const G = this.plot(P), w = G.W / 28, h = G.H / 20, c = P.c; r.map.forEach((e, k) => { const i = k % 28, j = Math.floor(k / 28); c.fillStyle = blend('--card', '--react', clamp(Math.log(1 + e) / 3.6 - 0.12, 0, 1)); c.fillRect(G.l + w * i, G.t + G.H - h * (j + 1), w + 0.6, h + 0.6); }); P.text('★', G.X(S.trueCool), G.Y(S.trueHeat), { size: 17, col: '--ke' }); P.text('Cooling →', G.l + G.W - 4, P.h - 8, { size: 11.5, align: 'right', halo: null, col: '--ink-2' }); P.text('↑ Heat', G.l + 5, G.t + 11, { size: 11.5, align: 'left' }); P.ring('g', G.X(S.cool), G.Y(S.heat)); }, drag(S, id, x, y, P) { const G = this.plot(P); S.cool = clamp(Math.round(G.x(x) * 200) / 200, 0.15, 0.7); S.heat = clamp(Math.round(G.y(y) * 2) / 2, 10, 50); } },
+  stepsTitle: 'Your Guess', steps(S, r) { return [['Cooling', `${num(S.cool, 3)} per hour`], ['Heat', `${num(S.heat, 1)} °C per hour at full speed`], ['It would settle at', `20 + 0.8 × ${num(S.heat, 1)} ÷ ${num(S.cool, 3)} = ${num(AIR + 0.8 * S.heat / S.cool, 1)} °C`], ['Typical miss', `${num(r.e, 2)} °C`], ['Cells that fit well', `${r.close} of 560`], ['The best fit', `cooling ${num(r.low.cool, 3)}, heat ${num(r.low.heat, 1)}`], ['The truth', `cooling ${num(S.trueCool, 2)}, heat ${num(S.trueHeat, 0)}`]]; },
+  foot: 'In the steady case, the best fit can land far from the star and still fit the readings perfectly. The data just doesn’t hold the answer.',
+  algo: ['Guess the two hidden numbers.', 'Run the model with them, and compare it with each reading.', 'Square the differences, take the average, and then the root. That is the typical miss.', 'Try other numbers, and keep the better ones.', 'Look at how many guesses fit equally well. If there are many, you don’t need a better search. You need other data.'],
+  math: [['T_\\infty = T_a + \\frac{q u}{k}', 'Where a running pump settles. It depends only on the ratio of heat $q$ and cooling $k$. Double both, and nothing changes.'], ['T(t) - T_\\infty \\propto e^{-k t}', 'How fast it gets there depends on $k$ alone. So a cold start shows what a steady day hides.']],
+  words: [['Calibration', 'To choose the hidden numbers of a model so that it fits one real thing.'], ['Identifiable', 'Said of a number that the data can pin down.'], ['Inverse problem', 'To go from the effect back to the cause.'], ['Residual', 'The difference between a reading and the model.'], ['Least squares', 'To choose the numbers with the smallest sum of squared differences.']],
+  tasks: [['With a pump that runs all day, find two very different guesses that both fit.', 'For example, cooling 0.38 with heat 30, and cooling 0.5 with heat 39.5. The cells that fit form a straight band: only the ratio counts. So you can’t tell a clogged filter from a hot motor.'], ['Switch to a pump that starts cold. What happens to the band?', 'It shrinks to a spot around the star. The warm-up shows how fast the pump cools, and that separates the two causes. Sometimes the best sensor is a clever experiment.'], ['Your twin fits all the data perfectly. Is it right?', 'Not for sure. It may be right for the wrong reason, and then it will fail as soon as something changes.']],
+  sources: [['National Academies (2024): digital twins, on calibration and trust', NAS], ['Welch and Bishop: An Introduction to the Kalman Filter', 'https://www.csd.uoc.gr/~hy475/resources/kalmanFilter.pdf']],
+};
+function failHours(coolNow, coolFail, rates) {       // when does each possible future pass the limit?
+  return rates.map(rate => (coolNow - coolFail) / rate);
+}
+function costPerHour(cleanAt, fails, costClean, costFail) {
+  let cost = 0, hours = 0;
+  for (const fail of fails) {                        // clean in time, or break down first
+    cost += fail > cleanAt ? costClean : costFail;
+    hours += Math.min(fail, cleanAt);
+  }
+  return cost / hours;
+}
+const RATES = (() => { const r = dice(4242); return Array.from({ length: 300 }, () => bell(r)); })();
+const aheadScene = {
+  id: 'ahead', tab: 'Look Ahead', group: 'Can You Trust It?', title: 'Three Hundred Futures, One Decision',
+  ask: 'The filter is clogging, but the twin isn’t sure how fast. Cleaning costs a little. A breakdown costs a lot. When should you clean?', how: 'Drag the ring to choose the hour at which the filter is cleaned.', alt: 'Many possible temperature curves that fan out into the future, and a line where the pump breaks.',
+  defaults: { at: 72, unsure: 0.35, fail: 12 }, controls: [{ k: 'at', label: 'Clean at Hour', min: 4, max: 120, step: 1 }, { k: 'unsure', label: 'The Twin Is Unsure by', min: 0, max: 0.8, step: 0.05, show: pct }, { k: 'fail', label: 'A Breakdown Costs', min: 1, max: 40, step: 1, show: v => `${v} ${v === 1 ? 'cleaning' : 'cleanings'}` }],
+  solve(S) { const end = 24 / (LIMIT - AIR), rates = RATES.map(z => 0.002 * Math.exp(S.unsure * z)), F = failHours(0.5, end, rates), cost = h => costPerHour(h, F, 1, S.fail), line = Array.from({ length: 117 }, (_, i) => [i + 4, cost(i + 4)]); return { rates, F, p: F.filter(f => f <= S.at).length / F.length, line, cost: cost(S.at), best: line.reduce((a, b) => b[1] < a[1] ? b : a), end }; },
+  plot: P => P.plot({ x0: 0, x1: 120, y0: 60, y1: 100, xs: [0, 24, 48, 72, 96, 120], ys: [60, 70, 80, 90, 100], l: 34, xn: 'Hours from now', yn: '°C' }),
+  draw(P, S, r) { const G = this.plot(P), T = (q, h) => AIR + 24 / Math.max(0.1, 0.5 - q * h), c = P.c; c.save(); c.beginPath(); c.rect(G.l, G.t, G.W, G.H); c.clip(); r.rates.slice(0, 70).forEach((q, i) => { const pts = []; for (let h = 0; h <= S.at; h += 6) { pts.push([G.X(h), G.Y(Math.min(104, T(q, h)))]); if (T(q, h) > 104) break; } if (T(q, S.at) < 104) pts.push([G.X(S.at), G.Y(T(q, S.at))]); P.alpha(0.38, () => P.line(pts, r.F[i] <= S.at ? '--load' : '--react', 1.4)); }); c.restore(); P.line([[G.X(0), G.Y(LIMIT)], [G.X(120), G.Y(LIMIT)]], '--load', 2.5, [7, 5]); P.text('breaks', G.X(2), G.Y(LIMIT) - 11, { size: 13, align: 'left', col: '--load', halo: '--card' }); P.line([[G.X(S.at), G.t], [G.X(S.at), G.t + G.H]], '--handle', 2.5); P.text(`${pct(r.p)} break before`, G.X(S.at) + (S.at > 60 ? -10 : 10), G.Y(97), { size: 15, align: S.at > 60 ? 'right' : 'left', col: '--load', halo: '--card' }); P.text('clean here', G.X(S.at) + (S.at > 60 ? -10 : 10), G.Y(63), { size: 13, align: S.at > 60 ? 'right' : 'left', halo: '--card' }); P.ring('at', G.X(S.at), G.Y(74)); },
+  drag(S, id, x, y, P) { S.at = clamp(Math.round(this.plot(P).x(x)), 4, 120); }, grid: P => (P.w - 44) / 120 * 1.01,
+  side: { title: 'What Each Hour Costs', ratio: 1.6, text: 'The cost per running hour, counting both cleaning and breakdowns. Too early wastes cleanings, and too late risks the pump. Drag the ring to the lowest point.', plot: (P, r) => { const m = Math.min(0.5, 1.9 * Math.max(r.best[1], 0.02) + 0.02); return P.plot({ x0: 0, x1: 120, y0: 0, y1: m, xs: [0, 24, 48, 72, 96, 120], ys: [0, m / 2], yt: v => num(v, 2), l: 38, xn: 'Clean at hour', yn: 'Cleanings per hour' }); }, draw(P, S, r) { const G = this.plot(P, r), m = G.y(G.t), y = v => G.Y(Math.min(v, m)); P.line(r.line.map(q => [G.X(q[0]), y(q[1])]), '--react', 3); P.circ(G.X(r.best[0]), y(r.best[1]), 5.5, '--pe'); P.ring('at', G.X(S.at), y(r.cost)); }, drag(S, id, x, y, P, r) { S.at = clamp(Math.round(this.plot(P, r).x(x)), 4, 120); }, grid: P => (P.w - 48) / 120 * 1.01 },
+  stepsTitle: 'The Decision', steps(S, r) { const n = r.F.length, k = Math.round(r.p * n), hours = r.F.reduce((a, f) => a + Math.min(f, S.at), 0); return [['Futures', n], [`Broken before hour ${S.at}`, `${k} = ${pct(r.p)}`], ['Cost of all', `${n - k} × 1 + ${k} × ${S.fail} = ${n - k + k * S.fail} cleanings`], ['Hours that they run', num(hours, 0)], ['Cost per hour', `${n - k + k * S.fail} ÷ ${num(hours, 0)} = ${num(r.cost, 4)}`], ['Cheapest', `clean at hour ${r.best[0]}, for ${num(r.best[1], 4)}`], ['A middle future breaks at', `hour ${num([...r.F].sort((a, b) => a - b)[n >> 1], 0)}`]]; },
+  foot: 'Each curve is the same pump with another clogging speed. In engineering, this choice is called age replacement. The costs are made up, and the pump is assumed to follow its speed without delay.',
+  algo: ['Don’t ask the twin for one future. Ask for many, each with another guess for what it isn’t sure about.', 'For each future, find the hour at which it breaks.', 'For a cleaning hour, add up the costs: one cleaning if the pump lasts that long, or one breakdown.', 'Divide by all the hours that the pumps ran.', 'Try every hour, and take the cheapest.'],
+  math: [['t_i = \\frac{k_0 - k_f}{r_i}', 'The cooling falls from $k_0$ at the speed $r_i$. The pump breaks when it reaches $k_f$.'], ['C(h) = \\frac{\\sum_i [t_i > h] \\, c + [t_i \\le h] \\, f}{\\sum_i \\min(t_i, h)}', 'The cost per hour if you clean at hour $h$: a cleaning costs $c$, and a breakdown $f$.']],
+  words: [['Ensemble', 'Many runs of a model with slightly different guesses.'], ['Uncertainty', 'How much you don’t know, as a number.'], ['Predictive maintenance', 'To repair when the data says so, and not by the calendar, or after the crash.'], ['Risk', 'How likely something bad is, together with how bad it is.'], ['VVUQ', 'Verification, validation, and uncertainty quantification. Is the code right, does it match the world, and how sure are you?']],
+  tasks: [['At the start, you clean at hour 72. How many futures break first? What is the cheapest hour?', 'More than half break first. The cheapest hour is much earlier: 32. Read it at the green dot.'], ['Make the twin sure: unsure by 0%. What does that save?', 'Now all futures break at the same hour, about 65, so you can clean just before it, and the cost per hour falls from 0.039 to 0.015 cleanings. That difference is what better data is worth.'], ['Set the cost of a breakdown to 1 cleaning. What is the best plan?', 'To wait until it breaks. If a breakdown costs no more than a cleaning, then looking ahead is worth nothing. A twin isn’t always worth its price.']],
+  sources: [['National Academies (2024): digital twins, on uncertainty and decisions', NAS]],
+};
+
+function looksStuck(readings, many) {                // a real sensor always shakes a little
+  const last = readings.slice(-many);
+  return last.length === many && last.every(v => v === last[0]);
+}
+function safeLoad(cool) {                            // the highest speed that stays at 80 degrees
+  return Math.min(0.8, Math.max(0.2, cool * (80 - 20) / 30));
+}
+const loopScene = {
+  id: 'loop', tab: 'Close the Loop', group: 'Can You Trust It?', title: 'The Twin Is Calm. The Pump Is on Fire.',
+  ask: 'The loop is closed: the twin reads the sensor, and sets the speed of the pump by itself. On the screen, everything is green. What could go wrong?', how: 'Choose a problem. Press Play, or drag the ring through the hours. Then give the twin a way to notice.', alt: 'The real pump and its twin over 72 hours, with the temperature of both.',
+  defaults: { hour: 60, fault: 'stuck', check: false, late: 0, fast: 24 },
+  controls: [{ k: 'hour', label: 'Hour', min: 0, max: 72, step: 0.5, clock: 16, show: v => num(v, 1) }, { k: 'fault', label: 'Problem', pick: [['none', 'None, only the clog'], ['stuck', 'The sensor gets stuck'], ['drift', 'The sensor reads too low'], ['cut', 'The link breaks']] }, { k: 'late', label: 'The Link Is Late by', min: 0, max: 12, step: 0.5, unit: ' h' }, { k: 'fast', label: 'The Filter Clogs Within', min: 6, max: 48, step: 1, unit: ' h' }, { k: 'check', label: 'Check the Sensor', check: true }],
+  solve(S) { const r = dice(31), seen = [], L = [], d = Math.round(S.late / STEP), orders = []; let T = 68, load = 0.8, k = 0.5, twin = 68, safe = null, stuckAt = 0; for (let i = 0; i <= 144; i++) { const hour = i * STEP, cool = 0.5 - 0.25 * clamp((hour - 20) / S.fast, 0, 1); if (i) T = stepPump(T, load, cool); let z = T + 0.4 * bell(r); if (S.fault === 'stuck' && hour >= 24) z = stuckAt ||= z; if (S.fault === 'drift') z -= clamp(0.9 * (hour - 24), 0, 30); const arrives = S.fault === 'cut' && hour >= 24 ? null : z; seen.push(arrives); const got = seen[i - d], list = seen.slice(0, Math.max(0, i - d + 1)), was = twin; let miss = null;
+      if (got !== undefined && got !== null) { const guess = i ? stepPump(twin, orders[i - 1 - d] ?? 0.8, k) : got; miss = got - guess; twin = guess + 0.4 * miss; k = clamp(k - 0.25 * miss / Math.max(10, twin - AIR), 0.15, 0.6); } else if (i) twin = stepPump(twin, load, k);
+      if (S.check && safe === null) { if (S.fault === 'cut' && got === null) safe = [hour, 'no reading came']; else if (looksStuck(list, 5)) safe = [hour, 'five readings in a row were equal']; } const order = safe ? 0.35 : safeLoad(k); orders.push(order); load = orders[i - d] ?? 0.8; L.push({ hour, T, twin, seen: arrives, load, k, cool, miss }); } return { L, safe, over: L.find(q => q.T > LIMIT), top: L.reduce((a, b) => b.T > a.T ? b : a) }; },
+  top: P => Math.round(P.h * 0.42), plot: Q => Q.plot({ x0: 0, x1: 72, y0: 45, y1: 125, xs: [0, 24, 48, 72], ys: [60, 80, 100, 120], l: 34, t: 6, xn: 'Hours', yn: '°C' }),
+  draw(P, S, r) { const n = Math.round(S.hour / STEP), q = r.L[n], H = this.top(P), z = Math.min(P.w / 7.6, H * 0.4), y = H * 0.55, turn = r.L.slice(0, n).reduce((a, b) => a + b.load, 0) * 1.3, safe = r.safe && S.hour >= r.safe[0], bad = S.fault !== 'none' && S.hour >= 24; drawPump(P, P.w * 0.22, y, z, { T: q.T, load: q.load, cool: q.cool, turn, name: 'The Real Pump' }); drawPump(P, P.w * 0.82, y, z, { T: q.twin, load: q.load, cool: q.k, turn, name: 'The Twin', ghost: true }); const a = P.w * 0.22 + z * 1.15, b = P.w * 0.82 - z * 1.45; if (bad && S.fault === 'cut') P.line([[a, y - z * 0.28], [b, y - z * 0.28]], '--load', 3, [3, 8]); else P.arrow([a, y - z * 0.28], [b, y - z * 0.28], bad ? '--load' : '--handle', 4, 12); P.arrow([b, y + z * 0.28], [a, y + z * 0.28], '--handle', 4, 12); P.text(bad ? { stuck: 'stuck!', drift: 'too low!', cut: 'broken!' }[S.fault] : 'readings', (a + b) / 2, y - z * 0.28 - 12, { size: 12.5, col: bad ? '--load' : '--ink' }); P.text(safe ? 'slow down!' : 'speed', (a + b) / 2, y + z * 0.28 + 14, { size: 12.5 }); const ok = q.twin <= LIMIT; P.tag(safe ? 'ALARM' : ok ? 'ALL GOOD' : 'TOO HOT', P.w * 0.82 - z * 0.2, 12, { size: 12, fill: safe ? '--ke' : ok ? '--pe' : '--load', col: '--panel', edge: safe ? '--ke' : ok ? '--pe' : '--load' });
+    inset(P, H, Q => { const G = this.plot(Q), Y = v => G.Y(clamp(v, 45, 125)); Q.line([[G.X(0), Y(LIMIT)], [G.X(72), Y(LIMIT)]], '--load', 2, [7, 5]); r.L.forEach((q, i) => i % 2 || q.seen === null || Q.circ(G.X(q.hour), Y(q.seen), 1.9, '--ke')); Q.line(r.L.map(q => [G.X(q.hour), Y(q.T)]), '--ink', 3); Q.line(r.L.map(q => [G.X(q.hour), Y(q.twin)]), '--react', 2.5, [7, 5]); if (r.safe) { Q.line([[G.X(r.safe[0]), G.t], [G.X(r.safe[0]), G.t + G.H]], '--ke', 2); Q.text('alarm', G.X(r.safe[0]) + 5, G.t + 12, { size: 12, align: 'left', col: '--ke', halo: '--card' }); } [['real', '--ink'], ['twin', '--react'], ['sensor', '--ke']].forEach(([t, c], i) => Q.text(t, G.X(1) + 42 * i, G.Y(48) - 2, { size: 12, align: 'left', col: c, halo: '--card' })); Q.ring('h', G.X(S.hour), Y(q.T)); }); },
+  drag(S, id, x, y, P) { S.hour = Math.round(2 * this.plot(below(P, this.top(P))).x(x)) / 2; }, grid: P => (P.w - 44) / 36,
+  side: { title: 'What the Twin Could Have Noticed', ratio: 1.7, text: 'The difference between each reading and what the twin expected. A healthy one shakes around zero. A line that is too quiet is a warning, too. Drag the ring.', plot: P => P.plot({ x0: 0, x1: 72, y0: -5, y1: 5, xs: [0, 24, 48, 72], ys: [-4, -2, 0, 2, 4], yt: v => num(v, 0), l: 30, xn: 'Hours', yn: 'Reading minus expected (°C)' }), draw(P, S, r) { const G = this.plot(P); P.line([[G.X(0), G.Y(0)], [G.X(72), G.Y(0)]], '--ink-2', 1.5); for (const q of r.L) if (q.miss !== null) P.line([[G.X(q.hour), G.Y(0)], [G.X(q.hour), G.Y(clamp(q.miss, -5, 5))]], '--react', 2); const q = r.L[Math.round(S.hour / STEP)]; if (q.miss === null) P.text('nothing came', G.X(S.hour), G.Y(1.6), { size: 12, col: '--load', halo: '--card' }); P.ring('h', G.X(S.hour), G.Y(clamp(q.miss || 0, -5, 5))); }, drag(S, id, x, y, P) { S.hour = Math.round(2 * this.plot(P).x(x)) / 2; }, grid: P => (P.w - 40) / 36 },
+  stepsTitle: 'At This Hour', steps(S, r) { const q = r.L[Math.round(S.hour / STEP)]; return [['Real pump', `${num(q.T, 1)} °C at ${pct(q.load)} speed`], ['The twin believes', `${num(q.twin, 1)} °C, off by ${num(Math.abs(q.T - q.twin), 1)}`], ['The sensor says', q.seen === null ? 'nothing' : `${num(q.seen, 2)} °C`], ['Cooling, real and believed', `${num(q.cool, 2)} and ${num(q.k, 2)} per hour`], ['Alarm', r.safe ? `at hour ${num(r.safe[0], 1)}: ${r.safe[1]}` : S.check ? 'none' : 'nobody checks'], ['In 72 hours', r.over ? `over the limit from hour ${num(r.over.hour, 1)} on, up to ${num(r.top.T, 0)} °C` : `never over the limit, ${num(r.top.T, 0)} °C at most`]]; },
+  foot: 'A real pump would also have a switch of its own that turns it off when it is too hot, without asking any twin. Never let the twin be the only thing that stands between a machine and an accident.',
+  algo: ['Read the sensor. Is there a reading at all? Did it change since last time?', 'If not, raise an alarm, and choose a speed that is safe without knowing anything.', 'If so, mix it with the model, as in “Listen, but Not Too Hard”.', 'If the model is always wrong in the same direction, change its idea of the filter.', 'From that, choose the highest safe speed, and send it back.', 'Do this again every half hour.'],
+  math: [['e = z - \\hat{T}', 'The surprise: the reading minus what the twin expected. Many people call it the innovation.'], ['u = \\frac{k (80 - T_a)}{q}', 'The highest speed at which the pump settles at 80 °C. It is only as good as the twin’s idea of $k$.']],
+  words: [['Closed loop', 'When the result of an action is measured, and decides the next action.'], ['Latency', 'How late a message arrives.'], ['Fail-safe', 'Built so that it goes to a safe state when something breaks.'], ['Sensor fault', 'A sensor that is stuck, drifts, or is silent.'], ['Human in the loop', 'A person who sees the advice, and decides.']],
+  tasks: [['The sensor gets stuck. Why does the twin say that all is good?', 'The reading stays at a fine temperature, so the twin has no reason to slow down. It agrees perfectly with its sensor, and both are wrong. Turn on “Check the Sensor”: five equal readings in a row give it away.'], ['Now choose “The sensor reads too low”. Does the check help?', 'No, the alarm never comes. A sensor that drifts slowly looks healthy: it shakes as it should. You need a second sensor of another kind, or a person who puts a hand near the pump.'], ['No problem, but a link that is 12 hours late, and a filter that clogs within 6 hours. What happens?', 'The pump passes the limit before the advice arrives. A loop has to be faster than the trouble that it should prevent.']],
+  sources: [['National Academies (2024): digital twins, on trust and on people in the loop', NAS], ['DoD Instruction 5000.97: a summary', DODI]],
+};
+const CODE = {"truth": {"js": "const readers = ['drawing', 'strength check', 'shop', 'test plan', 'manual'];\nfor (const week of [5, 13]) {\n  const old = staleCopies(week, 4, 3, readers.length);   // a change every 4 weeks, new copies every 3\n  console.log(`week ${week}: version ${versionOf(week, 4) + 1}, old copies: ${old.map(i => readers[i]).join(', ')}`);\n}\n", "py": "def version_of(week, often):                # the design changes once every few weeks\n    return week // often\n\n\ndef last_look(reader, week, every):         # when did this reader last copy the design?\n    return max(0, week - (week - reader) % every)\n\n\ndef stale_copies(week, often, every, readers):\n    now = version_of(week, often)\n    return [i for i in range(readers)\n            if version_of(last_look(i, week, every), often) < now]\n\n\nreaders = [\"drawing\", \"strength check\", \"shop\", \"test plan\", \"manual\"]\nfor week in (5, 13):\n    old = stale_copies(week, 4, 3, len(readers))      # a change every 4 weeks, new copies every 3\n    print(f\"week {week}: version {version_of(week, 4) + 1}, old copies: {', '.join(readers[i] for i in old)}\")\n", "cpp": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nint versionOf(int week, int often) { return week / often; }   // the design changes once every few weeks\n\nint lastLook(int reader, int week, int every) {               // when did this reader last copy the design?\n    int ago = (((week - reader) % every) + every) % every;\n    return std::max(0, week - ago);\n}\n\nstd::vector<int> staleCopies(int week, int often, int every, int readers) {\n    std::vector<int> old;\n    for (int i = 0; i < readers; i++)\n        if (versionOf(lastLook(i, week, every), often) < versionOf(week, often)) old.push_back(i);\n    return old;\n}\n\nint main() {\n    std::vector<std::string> readers = {\"drawing\", \"strength check\", \"shop\", \"test plan\", \"manual\"};\n    for (int week : {5, 13}) {\n        std::cout << \"week \" << week << \": version \" << versionOf(week, 4) + 1 << \", old copies: \";\n        bool first = true;\n        for (int i : staleCopies(week, 4, 3, (int)readers.size())) {   // a change every 4 weeks, new copies every 3\n            std::cout << (first ? \"\" : \", \") << readers[i];\n            first = false;\n        }\n        std::cout << \"\\n\";\n    }\n}\n", "cs": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nstatic class Program\n{\n    static int VersionOf(int week, int often) => week / often;      // the design changes once every few weeks\n\n    static int LastLook(int reader, int week, int every)            // when did this reader last copy the design?\n    {\n        int ago = (((week - reader) % every) + every) % every;\n        return Math.Max(0, week - ago);\n    }\n\n    static List<int> StaleCopies(int week, int often, int every, int readers) =>\n        Enumerable.Range(0, readers)\n            .Where(i => VersionOf(LastLook(i, week, every), often) < VersionOf(week, often)).ToList();\n\n    static void Main()\n    {\n        string[] readers = { \"drawing\", \"strength check\", \"shop\", \"test plan\", \"manual\" };\n        foreach (int week in new[] { 5, 13 })\n        {\n            var old = StaleCopies(week, 4, 3, readers.Length);      // a change every 4 weeks, new copies every 3\n            Console.WriteLine($\"week {week}: version {VersionOf(week, 4) + 1}, old copies: {string.Join(\", \", old.Select(i => readers[i]))}\");\n        }\n    }\n}\n"}, "thread": {"js": "const links = { need: ['load', 'motor'], load: ['shaft'], motor: ['shaft', 'wiring'],\n  shaft: ['bearing', 'check'], bearing: ['housing'], check: ['test'] };\nfor (const [thing, far] of Object.entries(reach(links, 'shaft'))) console.log(`${thing}: ${far}`);\n", "py": "from collections import deque\n\n\ndef reach(links, start):                     # thing -> how many links away it is\n    far, line = {start: 0}, deque([start])\n    while line:\n        thing = line.popleft()\n        for other in links.get(thing, []):\n            if other not in far:\n                far[other] = far[thing] + 1\n                line.append(other)\n    return far\n\n\nlinks = {\"need\": [\"load\", \"motor\"], \"load\": [\"shaft\"], \"motor\": [\"shaft\", \"wiring\"],\n         \"shaft\": [\"bearing\", \"check\"], \"bearing\": [\"housing\"], \"check\": [\"test\"]}\nfor thing, far in reach(links, \"shaft\").items():\n    print(f\"{thing}: {far}\")\n", "cpp": "#include <iostream>\n#include <map>\n#include <string>\n#include <utility>\n#include <vector>\n\nusing Links = std::map<std::string, std::vector<std::string>>;\n\n// Each thing, and how many links away it is, in the order in which they are found\nstd::vector<std::pair<std::string, int>> reach(const Links& links, const std::string& start) {\n    std::vector<std::pair<std::string, int>> line = {{start, 0}};\n    std::map<std::string, bool> seen = {{start, true}};\n    for (size_t i = 0; i < line.size(); i++) {\n        auto [thing, far] = line[i];\n        auto found = links.find(thing);\n        if (found == links.end()) continue;\n        for (const std::string& next : found->second)\n            if (!seen[next]) { seen[next] = true; line.push_back({next, far + 1}); }\n    }\n    return line;\n}\n\nint main() {\n    Links links = {{\"need\", {\"load\", \"motor\"}}, {\"load\", {\"shaft\"}}, {\"motor\", {\"shaft\", \"wiring\"}},\n                   {\"shaft\", {\"bearing\", \"check\"}}, {\"bearing\", {\"housing\"}}, {\"check\", {\"test\"}}};\n    for (auto& [thing, far] : reach(links, \"shaft\")) std::cout << thing << \": \" << far << \"\\n\";\n}\n", "cs": "using System;\nusing System.Collections.Generic;\n\nstatic class Program\n{\n    static List<(string Thing, int Far)> Reach(Dictionary<string, string[]> links, string start)\n    {\n        var line = new List<(string, int)> { (start, 0) };   // in the order in which they are found\n        var seen = new HashSet<string> { start };\n        for (int i = 0; i < line.Count; i++)\n        {\n            var (thing, far) = line[i];\n            if (!links.TryGetValue(thing, out var others)) continue;\n            foreach (string next in others)\n                if (seen.Add(next)) line.Add((next, far + 1));\n        }\n        return line;\n    }\n\n    static void Main()\n    {\n        var links = new Dictionary<string, string[]>\n        {\n            [\"need\"] = new[] { \"load\", \"motor\" }, [\"load\"] = new[] { \"shaft\" }, [\"motor\"] = new[] { \"shaft\", \"wiring\" },\n            [\"shaft\"] = new[] { \"bearing\", \"check\" }, [\"bearing\"] = new[] { \"housing\" }, [\"check\"] = new[] { \"test\" },\n        };\n        foreach (var (thing, far) in Reach(links, \"shaft\")) Console.WriteLine($\"{thing}: {far}\");\n    }\n}\n"}, "designs": {"js": "const designs = [[0.02, 0.06], [0.04, 0.05], [0.03, 0.08], [0.05, 0.06], [0.02, 0.09]].map(([w, h]) => measure(w, h));\nfor (const d of front(designs))\n  console.log(`${d.wide} x ${d.high} m: ${d.mass.toFixed(2)} kg, sags ${(1000 * d.sag).toFixed(2)} mm`);\n", "py": "from dataclasses import dataclass\n\nFORCE, LENGTH, STIFF, DENSE = 1000, 1, 2e11, 7850     # newtons, meters, pascals, kilograms per cubic meter\n\n\n@dataclass\nclass Design:                                # a steel bar, fixed at one end, pulled down at the other\n    wide: float\n    high: float\n\n    @property\n    def mass(self):\n        return DENSE * LENGTH * self.wide * self.high\n\n    @property\n    def sag(self):\n        return 4 * FORCE * LENGTH ** 3 / (STIFF * self.wide * self.high ** 3)\n\n\ndef front(designs):                          # those that no other design beats in both ways\n    best, least = [], float(\"inf\")\n    for d in sorted(designs, key=lambda d: (d.mass, d.sag)):\n        if d.sag < least:\n            best.append(d)\n            least = d.sag\n    return best\n\n\ndesigns = [Design(0.02, 0.06), Design(0.04, 0.05), Design(0.03, 0.08), Design(0.05, 0.06), Design(0.02, 0.09)]\nfor d in front(designs):\n    print(f\"{d.wide} x {d.high} m: {d.mass:.2f} kg, sags {1000 * d.sag:.2f} mm\")\n", "cpp": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <limits>\n#include <vector>\n\nconst double FORCE = 1000, LENGTH = 1, STIFF = 2e11, DENSE = 7850;   // newtons, meters, pascals, kilograms per cubic meter\n\nstruct Design {                              // a steel bar, fixed at one end, pulled down at the other\n    double wide, high;\n    double mass() const { return DENSE * LENGTH * wide * high; }\n    double sag() const { return 4 * FORCE * std::pow(LENGTH, 3) / (STIFF * wide * std::pow(high, 3)); }\n};\n\nstd::vector<Design> front(std::vector<Design> designs) {   // those that no other design beats in both ways\n    std::sort(designs.begin(), designs.end(), [](const Design& a, const Design& b) { return a.mass() < b.mass(); });\n    std::vector<Design> best;\n    double least = std::numeric_limits<double>::infinity();\n    for (const Design& d : designs)\n        if (d.sag() < least) { best.push_back(d); least = d.sag(); }\n    return best;\n}\n\nint main() {\n    for (const Design& d : front({{0.02, 0.06}, {0.04, 0.05}, {0.03, 0.08}, {0.05, 0.06}, {0.02, 0.09}}))\n        std::printf(\"%g x %g m: %.2f kg, sags %.2f mm\\n\", d.wide, d.high, d.mass(), 1000 * d.sag());\n}\n", "cs": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nrecord Design(double Wide, double High)      // a steel bar, fixed at one end, pulled down at the other\n{\n    const double Force = 1000, Length = 1, Stiff = 2e11, Dense = 7850;   // newtons, meters, pascals, kilograms per cubic meter\n    public double Mass => Dense * Length * Wide * High;\n    public double Sag => 4 * Force * Math.Pow(Length, 3) / (Stiff * Wide * Math.Pow(High, 3));\n}\n\nstatic class Program\n{\n    static List<Design> Front(IEnumerable<Design> designs)   // those that no other design beats in both ways\n    {\n        var best = new List<Design>();\n        double least = double.PositiveInfinity;\n        foreach (var d in designs.OrderBy(d => d.Mass).ThenBy(d => d.Sag))\n            if (d.Sag < least) { best.Add(d); least = d.Sag; }\n        return best;\n    }\n\n    static void Main()\n    {\n        Design[] designs = { new(0.02, 0.06), new(0.04, 0.05), new(0.03, 0.08), new(0.05, 0.06), new(0.02, 0.09) };\n        foreach (var d in Front(designs))\n            Console.WriteLine($\"{d.Wide} x {d.High} m: {d.Mass:F2} kg, sags {1000 * d.Sag:F2} mm\");\n    }\n}\n"}, "kinds": {"js": "for (const [name, into, back] of [['model', false, false], ['shadow', true, false], ['twin', true, true]]) {\n  const end = runPump(72, 20, into, back).at(-1);      // the filter starts to clog at hour 20\n  console.log(`${name}: pump ${end.T.toFixed(1)}, copy ${end.mirror.toFixed(1)}, speed ${end.load.toFixed(2)}`);\n}\n", "py": "AIR, HEAT, LIMIT, STEP = 20, 30, 85, 0.5       # °C, °C per hour at full speed, °C, hours\n\n\ndef step_pump(T, load, cool):                # half an hour later\n    return T + STEP * (HEAT * load - cool * (T - AIR))\n\n\ndef cooling_at(hour, clog_at):               # the filter clogs over 24 hours\n    return 0.5 - 0.25 * min(1, max(0, (hour - clog_at) / 24))\n\n\ndef run_pump(hours, clog_at, readings_in, advice_out):\n    T = mirror = 68.0\n    guess, load = 0.5, 0.8\n    for i in range(1, int(hours / STEP) + 1):\n        before = T\n        T = step_pump(T, load, cooling_at(i * STEP, clog_at))        # the real pump\n        if readings_in:                                              # the copy listens, and learns the cooling\n            guess = (HEAT * load - (T - before) / STEP) / (before - AIR)\n            mirror = T\n        else:\n            mirror = step_pump(mirror, load, guess)                  # the copy only repeats its old idea\n        if advice_out:\n            load = min(0.8, guess * (LIMIT - 5 - AIR) / HEAT)        # stay 5 degrees below the limit\n    return T, mirror, load\n\n\nfor name, into, back in ((\"model\", False, False), (\"shadow\", True, False), (\"twin\", True, True)):\n    T, mirror, load = run_pump(72, 20, into, back)                   # the filter starts to clog at hour 20\n    print(f\"{name}: pump {T:.1f}, copy {mirror:.1f}, speed {load:.2f}\")\n", "cpp": "#include <algorithm>\n#include <cstdio>\n\nconst double AIR = 20, HEAT = 30, LIMIT = 85, STEP = 0.5;   // °C, °C per hour at full speed, °C, hours\n\ndouble stepPump(double T, double load, double cool) {       // half an hour later\n    return T + STEP * (HEAT * load - cool * (T - AIR));\n}\n\ndouble coolingAt(double hour, double clogAt) {              // the filter clogs over 24 hours\n    return 0.5 - 0.25 * std::clamp((hour - clogAt) / 24, 0.0, 1.0);\n}\n\nstruct Pump { double T = 68, mirror = 68, guess = 0.5, load = 0.8; };\n\nPump runPump(double hours, double clogAt, bool readingsIn, bool adviceOut) {\n    Pump p;\n    for (int i = 1; i <= hours / STEP; i++) {\n        double before = p.T;\n        p.T = stepPump(p.T, p.load, coolingAt(i * STEP, clogAt));        // the real pump\n        if (readingsIn) {                                                // the copy listens, and learns the cooling\n            p.guess = (HEAT * p.load - (p.T - before) / STEP) / (before - AIR);\n            p.mirror = p.T;\n        } else {\n            p.mirror = stepPump(p.mirror, p.load, p.guess);              // the copy only repeats its old idea\n        }\n        if (adviceOut) p.load = std::min(0.8, p.guess * (LIMIT - 5 - AIR) / HEAT);   // stay 5 degrees below the limit\n    }\n    return p;\n}\n\nint main() {\n    struct { const char* name; bool into, back; } kinds[] = {{\"model\", false, false}, {\"shadow\", true, false}, {\"twin\", true, true}};\n    for (auto& k : kinds) {\n        Pump p = runPump(72, 20, k.into, k.back);                        // the filter starts to clog at hour 20\n        std::printf(\"%s: pump %.1f, copy %.1f, speed %.2f\\n\", k.name, p.T, p.mirror, p.load);\n    }\n}\n", "cs": "using System;\n\nstatic class Program\n{\n    const double Air = 20, Heat = 30, Limit = 85, Step = 0.5;        // °C, °C per hour at full speed, °C, hours\n\n    static double StepPump(double T, double load, double cool) =>    // half an hour later\n        T + Step * (Heat * load - cool * (T - Air));\n\n    static double CoolingAt(double hour, double clogAt) =>           // the filter clogs over 24 hours\n        0.5 - 0.25 * Math.Clamp((hour - clogAt) / 24, 0, 1);\n\n    static (double T, double Mirror, double Load) RunPump(double hours, double clogAt, bool readingsIn, bool adviceOut)\n    {\n        double T = 68, mirror = 68, guess = 0.5, load = 0.8;\n        for (int i = 1; i <= hours / Step; i++)\n        {\n            double before = T;\n            T = StepPump(T, load, CoolingAt(i * Step, clogAt));      // the real pump\n            if (readingsIn)                                          // the copy listens, and learns the cooling\n            {\n                guess = (Heat * load - (T - before) / Step) / (before - Air);\n                mirror = T;\n            }\n            else mirror = StepPump(mirror, load, guess);             // the copy only repeats its old idea\n            if (adviceOut) load = Math.Min(0.8, guess * (Limit - 5 - Air) / Heat);   // stay 5 degrees below the limit\n        }\n        return (T, mirror, load);\n    }\n\n    static void Main()\n    {\n        foreach (var (name, into, back) in new[] { (\"model\", false, false), (\"shadow\", true, false), (\"twin\", true, true) })\n        {\n            var (T, mirror, load) = RunPump(72, 20, into, back);     // the filter starts to clog at hour 20\n            Console.WriteLine($\"{name}: pump {T:F1}, copy {mirror:F1}, speed {load:F2}\");\n        }\n    }\n}\n"}, "sync": {"js": "const readings = [44, 49, 51, 60, 58, 66];\nfor (const gain of [0, 0.4, 1])\n  console.log(`gain ${gain}: ${listen(readings, 30, gain, 0.5, 0.8).map(T => T.toFixed(1)).join(', ')}`);\n", "py": "AIR, HEAT, STEP = 20, 30, 0.5                  # °C, °C per hour at full speed, hours\n\n\ndef step_pump(T, load, cool):                # half an hour later\n    return T + STEP * (HEAT * load - cool * (T - AIR))\n\n\ndef listen(readings, start, gain, cool, load):       # the copy's temperature after each reading\n    out, T = [], start\n    for seen in readings:\n        T = step_pump(T, load, cool)         # first guess with the model\n        T = T + gain * (seen - T)            # then move part of the way to the reading\n        out.append(T)\n    return out\n\n\nreadings = [44, 49, 51, 60, 58, 66]\nfor gain in (0, 0.4, 1):\n    print(f\"gain {gain}:\", \", \".join(f\"{T:.1f}\" for T in listen(readings, 30, gain, 0.5, 0.8)))\n", "cpp": "#include <cstdio>\n#include <vector>\n\nconst double AIR = 20, HEAT = 30, STEP = 0.5;               // °C, °C per hour at full speed, hours\n\ndouble stepPump(double T, double load, double cool) {       // half an hour later\n    return T + STEP * (HEAT * load - cool * (T - AIR));\n}\n\n// The copy's temperature after each reading\nstd::vector<double> listen(const std::vector<double>& readings, double start, double gain, double cool, double load) {\n    std::vector<double> out;\n    double T = start;\n    for (double seen : readings) {\n        T = stepPump(T, load, cool);                        // first guess with the model\n        T = T + gain * (seen - T);                          // then move part of the way to the reading\n        out.push_back(T);\n    }\n    return out;\n}\n\nint main() {\n    std::vector<double> readings = {44, 49, 51, 60, 58, 66};\n    for (double gain : {0.0, 0.4, 1.0}) {\n        std::printf(\"gain %g:\", gain);\n        const char* gap = \" \";\n        for (double T : listen(readings, 30, gain, 0.5, 0.8)) { std::printf(\"%s%.1f\", gap, T); gap = \", \"; }\n        std::printf(\"\\n\");\n    }\n}\n", "cs": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nstatic class Program\n{\n    const double Air = 20, Heat = 30, Step = 0.5;                    // °C, °C per hour at full speed, hours\n\n    static double StepPump(double T, double load, double cool) =>    // half an hour later\n        T + Step * (Heat * load - cool * (T - Air));\n\n    // The copy's temperature after each reading\n    static IEnumerable<double> Listen(IEnumerable<double> readings, double start, double gain, double cool, double load)\n    {\n        double T = start;\n        foreach (double seen in readings)\n        {\n            T = StepPump(T, load, cool);                             // first guess with the model\n            T = T + gain * (seen - T);                               // then move part of the way to the reading\n            yield return T;\n        }\n    }\n\n    static void Main()\n    {\n        double[] readings = { 44, 49, 51, 60, 58, 66 };\n        foreach (double gain in new[] { 0, 0.4, 1 })\n            Console.WriteLine($\"gain {gain}: {string.Join(\", \", Listen(readings, 30, gain, 0.5, 0.8).Select(T => T.ToString(\"F1\")))}\");\n    }\n}\n"}, "learn": {"js": "const seen = warmUp(0.38, 30, 20, 17);               // a clogged filter, from a cold start\nlet best = { miss: Infinity };\nfor (let c = 30; c <= 60; c += 2)                    // try every pair on a grid\n  for (let heat = 20; heat <= 40; heat++) {\n    const miss = misfit(c / 100, heat, seen);\n    if (miss < best.miss) best = { cool: c / 100, heat, miss };\n  }\nconsole.log(`best: cooling ${best.cool.toFixed(2)}, heat ${best.heat}`);\nconsole.log(`clean filter, same heat: off by ${misfit(0.5, 30, seen).toFixed(1)} degrees`);\n", "py": "from math import sqrt\n\nAIR = 20                                     # degrees Celsius\n\n\ndef warm_up(cool, heat, start, n):           # the temperatures at 80% speed, one per half hour\n    out = [start]\n    for _ in range(n - 1):\n        T = out[-1]\n        out.append(T + 0.5 * (heat * 0.8 - cool * (T - AIR)))\n    return out\n\n\ndef misfit(cool, heat, seen):                # typical distance between the model and the readings\n    T = warm_up(cool, heat, seen[0], len(seen))\n    return sqrt(sum((a - b) ** 2 for a, b in zip(T, seen)) / len(seen))\n\n\nseen = warm_up(0.38, 30, 20, 17)             # a clogged filter, from a cold start\npairs = [(c / 100, heat) for c in range(30, 61, 2) for heat in range(20, 41)]   # every pair on a grid\ncool, heat = min(pairs, key=lambda p: misfit(*p, seen))\nprint(f\"best: cooling {cool:.2f}, heat {heat}\")\nprint(f\"clean filter, same heat: off by {misfit(0.5, 30, seen):.1f} degrees\")\n", "cpp": "#include <cmath>\n#include <cstdio>\n#include <vector>\n\nconst double AIR = 20;                                      // degrees Celsius\n\nstd::vector<double> warmUp(double cool, double heat, double start, size_t n) {   // at 80% speed, one per half hour\n    std::vector<double> out = {start};\n    while (out.size() < n) {\n        double T = out.back();\n        out.push_back(T + 0.5 * (heat * 0.8 - cool * (T - AIR)));\n    }\n    return out;\n}\n\ndouble misfit(double cool, double heat, const std::vector<double>& seen) {       // typical distance from the readings\n    std::vector<double> T = warmUp(cool, heat, seen[0], seen.size());\n    double sum = 0;\n    for (size_t i = 0; i < seen.size(); i++) sum += (T[i] - seen[i]) * (T[i] - seen[i]);\n    return std::sqrt(sum / seen.size());\n}\n\nint main() {\n    std::vector<double> seen = warmUp(0.38, 30, 20, 17);    // a clogged filter, from a cold start\n    double bestMiss = 1e9, bestCool = 0;\n    int bestHeat = 0;\n    for (int c = 30; c <= 60; c += 2)                       // try every pair on a grid\n        for (int heat = 20; heat <= 40; heat++) {\n            double miss = misfit(c / 100.0, heat, seen);\n            if (miss < bestMiss) { bestMiss = miss; bestCool = c / 100.0; bestHeat = heat; }\n        }\n    std::printf(\"best: cooling %.2f, heat %d\\n\", bestCool, bestHeat);\n    std::printf(\"clean filter, same heat: off by %.1f degrees\\n\", misfit(0.5, 30, seen));\n}\n", "cs": "using System;\nusing System.Linq;\n\nstatic class Program\n{\n    const double Air = 20;                                           // degrees Celsius\n\n    static double[] WarmUp(double cool, double heat, double start, int n)   // at 80% speed, one per half hour\n    {\n        var result = new double[n];\n        result[0] = start;\n        for (int i = 1; i < n; i++)\n            result[i] = result[i - 1] + 0.5 * (heat * 0.8 - cool * (result[i - 1] - Air));\n        return result;\n    }\n\n    static double Misfit(double cool, double heat, double[] seen)    // typical distance from the readings\n    {\n        double[] T = WarmUp(cool, heat, seen[0], seen.Length);\n        return Math.Sqrt(T.Zip(seen, (a, b) => (a - b) * (a - b)).Average());\n    }\n\n    static void Main()\n    {\n        double[] seen = WarmUp(0.38, 30, 20, 17);                    // a clogged filter, from a cold start\n        var pairs = from i in Enumerable.Range(0, 16)                // every pair on a grid\n                    from heat in Enumerable.Range(20, 21)\n                    select (Cool: (30 + 2 * i) / 100.0, Heat: heat);\n        var best = pairs.MinBy(p => Misfit(p.Cool, p.Heat, seen));\n        Console.WriteLine($\"best: cooling {best.Cool:F2}, heat {best.Heat}\");\n        Console.WriteLine($\"clean filter, same heat: off by {Misfit(0.5, 30, seen):F1} degrees\");\n    }\n}\n"}, "ahead": {"js": "const rates = [0.0012, 0.0016, 0.002, 0.0025, 0.0032];     // how much cooling is lost per hour\nconst fails = failHours(0.5, 0.37, rates);                 // the pump breaks when its cooling falls to 0.37\nconsole.log('breaks at hour', fails.map(h => Math.floor(h + 0.5)).join(', '));\nfor (const cleanAt of [30, 40, 60, 90])                    // a cleaning costs 1, and a breakdown 12\n  console.log(`clean at ${cleanAt}: ${costPerHour(cleanAt, fails, 1, 12).toFixed(4)} per hour`);\n", "py": "from math import floor\n\n\ndef fail_hours(cool_now, cool_fail, rates):  # when does each possible future pass the limit?\n    return [(cool_now - cool_fail) / rate for rate in rates]\n\n\ndef cost_per_hour(clean_at, fails, cost_clean, cost_fail):\n    cost = sum(cost_clean if fail > clean_at else cost_fail for fail in fails)   # clean in time, or break down first\n    hours = sum(min(fail, clean_at) for fail in fails)\n    return cost / hours\n\n\nrates = [0.0012, 0.0016, 0.002, 0.0025, 0.0032]      # how much cooling is lost per hour\nfails = fail_hours(0.5, 0.37, rates)                 # the pump breaks when its cooling falls to 0.37\nprint(\"breaks at hour\", \", \".join(str(floor(h + 0.5)) for h in fails))\nfor clean_at in (30, 40, 60, 90):                    # a cleaning costs 1, and a breakdown 12\n    print(f\"clean at {clean_at}: {cost_per_hour(clean_at, fails, 1, 12):.4f} per hour\")\n", "cpp": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <vector>\n\n// When does each possible future pass the limit?\nstd::vector<double> failHours(double coolNow, double coolFail, const std::vector<double>& rates) {\n    std::vector<double> out;\n    for (double rate : rates) out.push_back((coolNow - coolFail) / rate);\n    return out;\n}\n\ndouble costPerHour(double cleanAt, const std::vector<double>& fails, double costClean, double costFail) {\n    double cost = 0, hours = 0;\n    for (double fail : fails) {                             // clean in time, or break down first\n        cost += fail > cleanAt ? costClean : costFail;\n        hours += std::min(fail, cleanAt);\n    }\n    return cost / hours;\n}\n\nint main() {\n    std::vector<double> rates = {0.0012, 0.0016, 0.002, 0.0025, 0.0032};   // how much cooling is lost per hour\n    std::vector<double> fails = failHours(0.5, 0.37, rates);               // the pump breaks when its cooling falls to 0.37\n    std::printf(\"breaks at hour\");\n    for (size_t i = 0; i < fails.size(); i++) std::printf(\"%s%.0f\", i ? \", \" : \" \", std::floor(fails[i] + 0.5));\n    std::printf(\"\\n\");\n    for (double cleanAt : {30, 40, 60, 90})                                // a cleaning costs 1, and a breakdown 12\n        std::printf(\"clean at %.0f: %.4f per hour\\n\", cleanAt, costPerHour(cleanAt, fails, 1, 12));\n}\n", "cs": "using System;\nusing System.Linq;\n\nstatic class Program\n{\n    static double[] FailHours(double coolNow, double coolFail, double[] rates) =>   // when does each future pass the limit?\n        rates.Select(rate => (coolNow - coolFail) / rate).ToArray();\n\n    static double CostPerHour(double cleanAt, double[] fails, double costClean, double costFail)\n    {\n        double cost = fails.Sum(fail => fail > cleanAt ? costClean : costFail);     // clean in time, or break down first\n        double hours = fails.Sum(fail => Math.Min(fail, cleanAt));\n        return cost / hours;\n    }\n\n    static void Main()\n    {\n        double[] rates = { 0.0012, 0.0016, 0.002, 0.0025, 0.0032 };      // how much cooling is lost per hour\n        double[] fails = FailHours(0.5, 0.37, rates);                    // the pump breaks when its cooling falls to 0.37\n        Console.WriteLine(\"breaks at hour \" + string.Join(\", \", fails.Select(h => Math.Floor(h + 0.5))));\n        foreach (double cleanAt in new[] { 30, 40, 60, 90 })             // a cleaning costs 1, and a breakdown 12\n            Console.WriteLine($\"clean at {cleanAt}: {CostPerHour(cleanAt, fails, 1, 12):F4} per hour\");\n    }\n}\n"}, "loop": {"js": "const readings = [67.8, 68.3, 68.1, 69.0, 69.0, 69.0, 69.0, 69.0];\nfor (let n = 4; n <= readings.length; n++) {\n  const stuck = looksStuck(readings.slice(0, n), 5);\n  console.log(`after ${n} readings: ${stuck ? 'stuck! slow down to 0.35' : `speed ${safeLoad(0.38).toFixed(2)}`}`);\n}\n", "py": "def looks_stuck(readings, many):             # a real sensor always shakes a little\n    last = readings[-many:]\n    return len(last) == many and all(v == last[0] for v in last)\n\n\ndef safe_load(cool):                         # the highest speed that stays at 80 degrees\n    return min(0.8, max(0.2, cool * (80 - 20) / 30))\n\n\nreadings = [67.8, 68.3, 68.1, 69.0, 69.0, 69.0, 69.0, 69.0]\nfor n in range(4, len(readings) + 1):\n    stuck = looks_stuck(readings[:n], 5)\n    print(f\"after {n} readings:\", \"stuck! slow down to 0.35\" if stuck else f\"speed {safe_load(0.38):.2f}\")\n", "cpp": "#include <algorithm>\n#include <cstdio>\n#include <vector>\n\nbool looksStuck(const std::vector<double>& readings, size_t many) {   // a real sensor always shakes a little\n    if (readings.size() < many) return false;\n    return std::all_of(readings.end() - many, readings.end(), [&](double v) { return v == readings.back(); });\n}\n\ndouble safeLoad(double cool) {                              // the highest speed that stays at 80 degrees\n    return std::clamp(cool * (80 - 20) / 30, 0.2, 0.8);\n}\n\nint main() {\n    std::vector<double> readings;\n    for (double seen : {67.8, 68.3, 68.1, 69.0, 69.0, 69.0, 69.0, 69.0}) {\n        readings.push_back(seen);\n        if (readings.size() < 4) continue;\n        std::printf(\"after %zu readings: \", readings.size());\n        if (looksStuck(readings, 5)) std::printf(\"stuck! slow down to 0.35\\n\");\n        else std::printf(\"speed %.2f\\n\", safeLoad(0.38));\n    }\n}\n", "cs": "using System;\nusing System.Linq;\n\nstatic class Program\n{\n    static bool LooksStuck(double[] readings, int many) =>           // a real sensor always shakes a little\n        readings.Length >= many && readings.TakeLast(many).Distinct().Count() == 1;\n\n    static double SafeLoad(double cool) =>                           // the highest speed that stays at 80 degrees\n        Math.Clamp(cool * (80 - 20) / 30, 0.2, 0.8);\n\n    static void Main()\n    {\n        double[] readings = { 67.8, 68.3, 68.1, 69.0, 69.0, 69.0, 69.0, 69.0 };\n        for (int n = 4; n <= readings.Length; n++)\n        {\n            bool stuck = LooksStuck(readings[..n], 5);\n            Console.WriteLine($\"after {n} readings: \" + (stuck ? \"stuck! slow down to 0.35\" : $\"speed {SafeLoad(0.38):F2}\"));\n        }\n    }\n}\n"}};
+const PRINTS = {"truth": "week 5: version 2, old copies: drawing, test plan\nweek 13: version 4, old copies: shop", "thread": "shaft: 0\nbearing: 1\ncheck: 1\nhousing: 2\ntest: 2", "designs": "0.02 x 0.06 m: 9.42 kg, sags 4.63 mm\n0.02 x 0.09 m: 14.13 kg, sags 1.37 mm\n0.03 x 0.08 m: 18.84 kg, sags 1.30 mm", "kinds": "model: pump 116.0, copy 68.0, speed 0.80\nshadow: pump 116.0, copy 116.0, speed 0.80\ntwin: pump 80.0, copy 80.0, speed 0.50", "sync": "gain 0: 39.5, 46.6, 52.0, 56.0, 59.0, 61.2\ngain 0.4: 41.3, 48.4, 52.4, 57.8, 59.4, 63.3\ngain 1: 44.0, 49.0, 51.0, 60.0, 58.0, 66.0", "learn": "best: cooling 0.38, heat 30\nclean filter, same heat: off by 8.7 degrees", "ahead": "breaks at hour 108, 81, 65, 52, 41\nclean at 30: 0.0333 per hour\nclean at 40: 0.0250 per hour\nclean at 60: 0.0990 per hour\nclean at 90: 0.1490 per hour", "loop": "after 4 readings: speed 0.76\nafter 5 readings: speed 0.76\nafter 6 readings: speed 0.76\nafter 7 readings: speed 0.76\nafter 8 readings: stuck! slow down to 0.35"};
+const NOCODE = {};
+for (const [k, v] of Object.entries({ truth: [versionOf, lastLook, staleCopies], thread: [reach], designs: [`const FORCE = ${FORCE}, LENGTH = ${LENGTH}, STIFF = ${STIFF}, DENSE = ${DENSE};   // newtons, meters, pascals, kilograms per cubic meter`, measure, front], kinds: [PUMP_JS, stepPump, coolingAt, runPump], sync: [PUMP_JS, stepPump, listen], learn: [`const AIR = ${AIR};                                        // degrees Celsius`, warmUp, misfit], ahead: [failHours, costPerHour], loop: [looksStuck, safeLoad] })) CODE[k].uses = v;
+/* ---------- pics: picture instructions (picture part 1.0, Kit request 33) ----------
+   How to Play and ? help shown as pictures instead of text. An app or game gives a list of pictures; this part lays them out,
+   labels them for screen readers, and keeps the full text one tap away under In Words. It uses nothing else on the page, so an app
+   that Manifest didn't make can carry this file and pics.css too.
+   One picture: {cap, alt, show} or {cap, alt, draw}
+     cap    two to five words shown with it: 'Hop over.'
+     alt    the whole instruction as a sentence, for screen readers: 'Press Jump to hop over logs.' (needed: without it the console shows an error)
+     show   the app's own pieces, drawn as markup: a list of steps with an arrow between them; a step that is a list sits side by side.
+            show: [[PICS.field('milk, eggs'), PICS.btn('Add')], PICS.list('milk', 'eggs')]
+     draw   (c, w, h, k) => paint it on a canvas w by h (160 x 112, or 320 x 200 on cards); k has ready-made pieces (below).
+            In a game, c is the game's own context, so the game's own drawing functions work as they are.
+   A game sets GAME.pics = () => [pictures] and keeps its text in GAME.how; the core shows the pictures in How to Play and on the pause
+   screen. GAME.picsAs = 'cards' or 'screen' picks the layout (up to six share one screen, more become cards). GAME.keyNames =
+   {J: 'Space'} says which key does what a touch button does.
+   An app calls PICS.help('t-list', [pictures]) once for each ? help box: the box's own text folds up under In Words.
+   Anywhere else: PICS.show(pictures, 'rows' | 'screen' | 'cards') and PICS.words(html) return markup. */
+const PICS=(()=>{
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n=0,sets=[],due=0;
+  const TILE=[160,112],CARD=[320,200],SHARP=3;
+  /* the device and the canvas a picture is drawn for; a game fills these in at the end of this file */
+  const host={mode:()=>matchMedia('(pointer: coarse)').matches?'pad':'keys',button:()=>null,onArt:null,
+    say:t=>{const l=document.getElementById('live')||document.getElementById('sr');if(l){l.textContent='';l.textContent=t}}};
+
+  /* ----- icons: 24 x 24 line drawings made for this part ----- */
+  const I={
+    go:'M3 12h17M13 5l7 7-7 7',back:'M21 12H4M11 5l-7 7 7 7',up:'M12 21V4M5 11l7-7 7 7',down:'M12 3v17M5 13l7 7 7-7',
+    check:'M4 13l5 5L20 6',x:'M5 5l14 14M19 5L5 19',plus:'M12 4v16M4 12h16',minus:'M4 12h16',
+    search:'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L21 21',pencil:'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4',
+    trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',save:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4',open:'M3 19V5h6l2 3h10v11z',
+    share:'M12 15V3M7 7l5-4 5 4M5 12v8h14v-8',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',copy:'M8 8h12v13H8zM16 8V3H4v13h4',paste:'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6',
+    undo:'M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4',redo:'M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4',refresh:'M20 5v5h-5M20 10a8 8 0 1 0 0 5',
+    gear:'M12 8.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.700 2.700M16.300 16.300L19 19M19 5l-2.700 2.700M7.700 16.300L5 19',
+    photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 8.500h.01',camera:'M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7',
+    phone:'M7 2h10v20H7zM11 19h2',computer:'M3 4h18v12H3zM9 20h6M12 16v4',mic:'M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4',
+    sound:'M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12',quiet:'M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',stop:'M6 6h12v12H6z',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3',
+    person:'M12 3a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9M3.500 21a8.500 7 0 0 1 17 0',people:'M8 4a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7M1.500 20a6.500 6 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.500a6.500 6 0 0 1 5 5.500',
+    clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l4 2',calendar:'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5',mail:'M3 5h18v14H3zM3 6l9 7 9-7',link:'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1',
+    page:'M5 2h9l5 5v15H5zM14 2v5h5M8 12h8M8 16h8',list:'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+    star:'M12 3l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.500l-5.700 3.100 1.200-6.400L2.800 9.700l6.400-.8z',heart:'M12 20.500C5 15.500 2.500 12 2.500 8.500a4.700 4.700 0 0 1 9.500-1.500 4.700 4.700 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z',pin:'M12 22c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12M12 7.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5',
+    eye:'M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',bulb:'M8.500 16a7 7 0 1 1 7 0v2h-7zM10 21.500h4',flag:'M5 22V3h14l-3 5 3 5H5',money:'M2 6h20v12H2zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M5.500 12h.01M18.500 12h.01',chart:'M3 3v18h18M8 17v-6M13 17V7M18 17v-9',
+    move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',swap:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',dice:'M4 4h16v16H4zM8.500 8.500h.01M15.500 15.500h.01M12 12h.01M15.500 8.500h.01M8.500 15.500h.01',
+    talk:'M3 4h18v12H11l-5 5v-5H3z',warn:'M12 3l10 18H2zM12 9.500v5M12 17.800h.01',crop:'M6 2v16h16M2 6h16v16',drop:'M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-11.500',brush:'M20 3L10 13M8 13c-3 0-4 2-4 4 0 1.500-1 2.500-2 3 5 1.500 9-1 9-4z',
+    finger:'M9 22c-1.500-3-4.500-5.500-4.500-7.500 0-1.500 2-2 3.500 0V4.500a1.800 1.800 0 0 1 3.600 0V11c0-1.500 3-1.500 3 .3 0-1.500 2.700-1.300 2.700.5 0-1.200 2.200-1 2.200.8V17c0 2-1 3.500-1.500 5z'};
+  const icon=(name,size)=>'<svg class="pk-i" width="'+(size||24)+'" height="'+(size||24)+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(I[name]||I.star)+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ----- pieces for show: plain text is escaped, so words from the app are safe; every piece returns markup ----- */
+  const sp=(cls,inner)=>'<span class="'+cls+'">'+inner+'</span>';
+  const inner=x=>Array.isArray(x)?x.map(inner).join(''):String(x);
+  const text=t=>sp('pk-t',esc(t));
+  const field=t=>sp('pk-f',esc(t)+'<i class="pk-cur"></i>');                         /* a text box with words in it */
+  const btn=t=>sp('pk-b1',/^<svg/.test(t)?t:esc(t));                                /* the app's main button */
+  const soft=t=>sp('pk-b2',/^<svg/.test(t)?t:esc(t));                               /* its other buttons */
+  const chip=(t,ic)=>sp('pk-ch',(ic?icon(ic,16):'')+esc(t));
+  const tap=x=>sp('pk-tap',inner(x));                                               /* a ring round the thing to tap */
+  const gone=t=>sp('pk-t pk-gone',esc(t));                                            /* crossed out */
+  const row=(t,on,cross)=>sp('pk-row2','<i class="pk-ck'+(on?' on':'')+'">'+(on?icon('check',13):'')+'</i>'+(cross?gone(t):text(t)));
+  const list=(...a)=>sp('pk-li',a.map(t=>t&&typeof t==='object'?row(t.done||t.on,true,!!t.done):row(t)).join(''));     /* list('milk', {done: 'eggs'}, {on: 'tea'}): done is ticked and crossed out, on is only ticked */
+  const stack=(...a)=>sp('pk-li',a.map(x=>sp('pk-row2',inner(x))).join(''));          /* any pieces, one under the other */
+  const key=t=>sp('pk-key',esc(t));
+  const bubble=t=>sp('pk-say',/^<svg/.test(t)?t:esc(t));                               /* a speech bubble */
+  const color=(...a)=>sp('pk-cols',a.map(h=>'<i style="background:'+esc(h)+'"></i>').join(''));
+  const slide=p=>sp('pk-sl','<i style="left:'+Math.max(0,Math.min(100,+p||0))+'%"></i>');
+  const toggle=on=>sp('pk-tg'+(on?' on':''),'<i></i>');
+  const page=t=>sp('pk-pg',(t?'<b>'+esc(t)+'</b>':'')+'<i></i><i></i><i></i>');     /* a finished page or file */
+  const cells=(...rows)=>sp('pk-gr',rows.map(r=>sp('pk-grr',r.map(h=>h?'<i style="background:'+esc(h)+'"></i>':'<i class="pk-no"></i>').join(''))).join(''));    /* a small grid of colours; '' is an empty cell */
+  const steps=a=>a.map(s=>sp('pk-st',inner(s))).join(sp('pk-to',icon('go',20)));
+
+  /* ----- one picture, and the three layouts ----- */
+  function pic(p,set,i,size){
+    if(!p.alt){console.error('PICS: the picture "'+p.cap+'" needs an alt sentence for screen readers.')}
+    const say=esc(p.alt||p.cap),cap='<figcaption aria-hidden="true">'+esc(p.cap)+'</figcaption>';
+    if(p.draw)return'<figure class="pk-pic"><canvas data-pic="'+set+'-'+i+'" width="'+size[0]*SHARP+'" height="'+size[1]*SHARP+'" role="img" aria-label="'+say+'"></canvas>'+cap+'</figure>';
+    return'<figure class="pk-pic pk-row1">'+cap+'<div class="pk-v" role="img" aria-label="'+say+'"><div class="pk-vi" aria-hidden="true">'+steps(p.show||[])+'</div></div></figure>';
+  }
+  function show(list,as){
+    if(typeof list==='function')list=list();
+    as=as||(list.every(p=>!p.draw)?'rows':list.length>6?'cards':'screen');
+    const id='p'+(++n),size=as==='cards'?CARD:TILE;
+    sets.push({id,list,size});soon();
+    const all=list.map((p,i)=>pic(p,id,i,size)).join('');
+    if(as!=='cards')return'<div class="pk pk-'+as+'">'+all+'</div>';
+    return'<div class="pk pk-deck"><div class="pk-strip" tabindex="0" role="group" aria-label="Picture instructions, '+list.length+' cards">'+all+'</div><div class="pk-flip"><button class="pk-arr" type="button" data-pflip="-1" aria-label="Last picture">'+icon('back',26)
+      +'</button><span class="pk-dots" aria-hidden="true">'+list.map((p,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</span><button class="pk-arr" type="button" data-pflip="1" aria-label="Next picture">'+icon('go',26)+'</button></div></div>';
+  }
+  const words=h=>h?'<details class="pk-words"><summary>In Words</summary><div>'+h+'</div></details>':'';
+  /* a ? help box: the pictures go first, and the text it already has folds up under In Words */
+  function help(id,list,as){
+    const el=typeof id==='string'?document.getElementById(id):id;if(!el||el.querySelector('.pk'))return;
+    const had=[...el.childNodes],some=el.textContent.trim();
+    el.insertAdjacentHTML('beforeend',show(list,as)+(some?words(' '):''));
+    if(some){const d=el.querySelector('.pk-words>div');had.forEach(x=>d.appendChild(x))}
+  }
+
+  /* ----- drawing the canvas pictures: after they are on the page, and again when the controls or the colours change ----- */
+  function soon(){if(!due)due=setTimeout(()=>{due=0;paint()},0)}
+  function paint(){
+    const all=[...document.querySelectorAll('canvas[data-pic]')];
+    all.forEach(cv=>{const[a,i]=cv.dataset.pic.split('-'),s=sets.find(s=>s.id===a);if(!s)return;
+      const[w,h]=s.size,x=cv.getContext('2d'),f=s.list[+i].draw;
+      const draw=c=>f(c,w,h,kit(c));
+      if(host.onArt)host.onArt(x,cv,w,h,draw);else{x.setTransform(SHARP,0,0,SHARP,0,0);x.clearRect(0,0,w,h);x.save();draw(x);x.restore()}});
+    if(sets.length>40){const live=new Set(all.map(c=>c.dataset.pic.split('-')[0]));sets=sets.filter((s,i)=>live.has(s.id)||i>sets.length-9)}
+  }
+  new MutationObserver(()=>{if(sets.length)soon()}).observe(document.body,{attributes:true,attributeFilter:['class','data-ctl']});
+  new MutationObserver(()=>{if(sets.length)soon()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(sets.length)soon()});
+  const at=st=>Math.round(st.scrollLeft/Math.max(1,st.clientWidth));
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-pflip]');if(!b)return;
+    const st=b.closest('.pk-deck').querySelector('.pk-strip'),len=st.children.length,k=(at(st)+(+b.dataset.pflip)+len)%len;
+    st.scrollTo({left:k*st.clientWidth,behavior:calm?'auto':'smooth'});
+    host.say(st.children[k].querySelector('[role=img]').getAttribute('aria-label'))});
+  document.addEventListener('scroll',e=>{const st=e.target;if(!st.classList||!st.classList.contains('pk-strip'))return;const k=at(st);
+    st.parentNode.querySelectorAll('.pk-dots i').forEach((d,i)=>d.className=i===k?'on':'')},true);
+
+  /* ----- k: ready-made pieces for draw, on the same canvas; x, y is each piece's middle ----- */
+  const INK='#2b1d12';
+  function kit(c){
+    const rr=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+    const paintIt=(fill,line,lw)=>{c.lineJoin='round';if(fill){c.fillStyle=fill;c.fill()}if(line){c.lineWidth=lw||2;c.strokeStyle=line;c.stroke()}};
+    const box=(x,y,w,h,r,fill,line,lw)=>{rr(x-w/2,y-h/2,w,h,r||0);paintIt(fill,line,lw)};
+    const circ=(x,y,r,fill,line,lw)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);paintIt(fill,line,lw)};
+    const line=(pts,col,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineCap=c.lineJoin='round';c.strokeStyle=col||INK;c.lineWidth=lw||2;c.stroke()};
+    const poly=(pts,fill,ln,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();paintIt(fill,ln,lw)};
+    /* words that always fit: size shrinks until they are no wider than max */
+    const word=(t,x,y,size,col,edge,max)=>{t=String(t);c.textAlign='center';c.textBaseline='middle';const set=()=>{c.font='900 '+size+'px ui-rounded,system-ui,sans-serif'};set();
+      while(max&&size>7&&c.measureText(t).width>max){size-=0.5;set()}
+      if(edge){c.lineJoin='round';c.lineWidth=Math.max(2,size/4);c.strokeStyle=edge;c.strokeText(t,x,y)}c.fillStyle=col||INK;c.fillText(t,x,y)};
+    const ico=(name,x,y,size,col,lw)=>{c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.lineCap=c.lineJoin='round';c.strokeStyle=col||INK;c.lineWidth=lw||2.4;c.stroke(new Path2D(I[name]||I.star));c.restore()};
+    /* a pointing finger whose tip is at x, y */
+    const finger=(x,y,s)=>{c.save();c.translate(x,y);c.rotate(-0.25);c.scale(s||1,s||1);c.translate(0,7);c.beginPath();c.moveTo(-9,30);c.lineTo(-9,2);c.arc(0,2,9,Math.PI,0);c.lineTo(9,24);c.quadraticCurveTo(28,24,28,42);c.quadraticCurveTo(28,64,6,64);c.quadraticCurveTo(-18,64,-24,44);c.quadraticCurveTo(-24,34,-9,36);c.closePath();paintIt('#ffd8a8',INK,4);c.restore()};
+    const cap=(t,x,y,w)=>{w=w||(String(t).length>2?14+String(t).length*8:28);box(x,y+2,w,27,6,'#8b8f98','#2b2f36',1.6);box(x,y-1,w,25,6,'#fff','#2b2f36',1.6);word(t,x,y-0.500,13,'#1f2328',null,w-6)};
+    /* a dashed path from a, bending towards b, to c, with an arrowhead */
+    const path=(ax,ay,bx,by,cx,cy,col)=>{const a=Math.atan2(cy-by,cx-bx);for(const[ink,w]of[['rgba(20,20,20,.75)',7],[col||'#fff',3.6]]){c.strokeStyle=c.fillStyle=ink;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.setLineDash([7,8]);c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(bx,by,cx,cy);c.stroke();c.setLineDash([]);
+      c.beginPath();c.moveTo(cx+Math.cos(a)*9,cy+Math.sin(a)*9);c.lineTo(cx+Math.cos(a+2.3)*9,cy+Math.sin(a+2.3)*9);c.lineTo(cx+Math.cos(a-2.3)*9,cy+Math.sin(a-2.3)*9);c.closePath();if(w>5){c.lineWidth=4;c.stroke()}c.fill()}};
+    /* a fat arrow: this, then that */
+    const then=(x,y,s,col)=>{c.save();c.translate(x,y);c.scale(s||1,s||1);poly([[-14,-6],[0,-6],[0,-15],[17,0],[0,15],[0,6],[-14,6]],col||'#ffd43b',INK,2.6);c.restore()};
+    /* the control to press, as it looks on this device: a key, a round button, or a button from the bar */
+    const press=(id,x,y,s)=>{const b=host.button(id)||{label:id,key:id},m=host.mode();c.save();c.translate(x,y);c.scale(s||1,s||1);
+      if(m==='keys')cap(b.key,0,0);
+      else if(m==='stick'){circ(0,0,21,b.bg||'#fff',INK,1.6);circ(0,0,19,null,'#fff',2);word(b.label,0,1,12,b.ink||INK,null,33)}
+      else{box(0,0,82,29,8,b.bg||'#fffaf0',b.edge||INK,2);word(b.label,0,1,14,b.ink||INK,null,74)}
+      c.restore()};
+    /* moving: which is any of l, r, u, d, in the way this device moves. ids names the bar's own buttons for them: {l: 'L', r: 'R'} */
+    const move=(which,x,y,s,ids)=>{const m=host.mode(),D={l:['←',-1,0],r:['→',1,0],u:['↑',0,-1],d:['↓',0,1]},on=[...which].filter(d=>D[d]);c.save();c.translate(x,y);c.scale(s||1,s||1);
+      const tip=(px,py,dx,dy,r,col)=>poly([[px+dx*r,py+dy*r],[px-dx*r*0.7-dy*r*0.9,py-dy*r*0.7-dx*r*0.9],[px-dx*r*0.7+dy*r*0.9,py-dy*r*0.7+dx*r*0.9]],col);
+      if(m==='stick'){circ(0,0,20,'rgba(255,255,255,.4)',INK,1.6);circ(0,0,18.500,null,'#fff',2);const one=on.length===1?D[on[0]]:[0,0,0];circ(one[1]*8,one[2]*8,9,'#fff',INK,1.6);
+        for(const d of on)for(const[r,col]of[[8,INK],[5.500,'#fff']])tip(D[d][1]*29,D[d][2]*29,D[d][1],D[d][2],r,col)}
+      else{const flat=on.filter(d=>D[d][1]),tall=on.filter(d=>D[d][2]),put=(d,px,py)=>{const b=m==='pad'?host.button(ids&&ids[d])||{}:null;
+          if(b){box(px,py,40,28,8,b.bg||'#fffaf0',b.edge||INK,2);tip(px,py,D[d][1],D[d][2],7,b.ink||INK)}
+          else{box(px,py+2,28,27,6,'#8b8f98','#2b2f36',1.6);box(px,py-1,28,25,6,'#fff','#2b2f36',1.6);tip(px,py-1,D[d][1],D[d][2],6,'#1f2328')}},step=m==='pad'?46:32;
+        const mid=flat.length&&tall.length?step:0;
+        flat.forEach((d,i)=>put(d,mid?D[d][1]*step:(i-(flat.length-1)/2)*step,mid&&tall.length>1?15:mid?15:0));
+        tall.forEach((d,i)=>put(d,mid?0:(i-(tall.length-1)/2)*step,mid?(d==='u'?-15:15):0))}
+      c.restore()};
+    return{c,ink:INK,rr,box,circ,line,poly,word,icon:ico,finger,key:cap,path,then,press,move,mode:host.mode()};
+  }
+
+  /* ----- in a game: this device's controls, and the game's own canvas to draw on ----- */
+  if(typeof GAME!=='undefined'&&typeof touchUI!=='undefined'){
+    const C=SPEC.controls||{},look={};
+    for(const b of[...(C.pad?C.pad.rows.flat():[]),...(C.buttons||[])])look[b.id]=look[b.id]||{label:b.label};
+    host.mode=()=>!touchUI?'keys':ctl==='stick'?'stick':'pad';
+    host.button=id=>{if(!id)return null;const m=host.mode(),el=document.getElementById((m==='pad'?'p':'b')+id)||document.getElementById('b'+id)||document.getElementById('p'+id);
+      const s=el?getComputedStyle(el):null,L=[...(m==='pad'&&C.pad?C.pad.rows.flat():[]),...(C.buttons||[])].find(b=>b.id===id)||look[id]||{label:id};
+      return{label:L.label,key:(GAME.keyNames||{})[id]||id,bg:s&&s.backgroundColor,ink:s&&s.color,edge:s&&m==='pad'?s.borderTopColor:null}};
+    /* draw on the game's own canvas, copy the result, and let the game draw its next frame over it. Its context is the one the
+       game's drawing functions already use. */
+    const art=cv.getContext('2d');
+    if(art)host.onArt=(x,out,w,h,draw)=>{
+      const s=Math.min(SHARP,cv.width/w,cv.height/h),W1=Math.round(w*s),H1=Math.round(h*s);if(!(W1>0&&H1>0))return;
+      /* what the game had there goes back afterwards, and chance is fenced off, so a picture never changes the game or a seeded test */
+      const keep=document.createElement('canvas');keep.width=W1;keep.height=H1;keep.getContext('2d').drawImage(cv,0,0,W1,H1,0,0,W1,H1);
+      const r0=clockRand,m0=Math.random;clockRand=clockGen(7);Math.random=clockGen(7);
+      art.save();try{art.setTransform(s,0,0,s,0,0);art.globalAlpha=1;art.globalCompositeOperation='source-over';art.shadowBlur=0;art.shadowColor='transparent';art.filter='none';art.setLineDash([]);
+        art.beginPath();art.rect(0,0,w,h);art.clip();art.clearRect(0,0,w,h);draw(art);
+        x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,out.width,out.height);x.drawImage(cv,0,0,W1,H1,0,0,out.width,out.height)}
+      finally{art.restore();clockRand=r0;Math.random=m0;
+        art.save();art.setTransform(1,0,0,1,0,0);art.globalAlpha=1;art.filter='none';art.shadowColor='transparent';art.globalCompositeOperation='copy';art.beginPath();art.rect(0,0,W1,H1);art.clip();art.drawImage(keep,0,0);art.restore()}};
+  }
+  return{show,words,help,paint,kit,icon,icons:Object.keys(I),host,text,field,btn,soft,chip,tap,gone,list,stack,key,say:bubble,color,slide,toggle,page,cells};
+})();
+/* ===== Help: how to use the page, in pictures, and this scene's own rings and controls in words ===== */
+const HELP = (() => {
+  const PINK = '#d81b86', bg = (c, w, h, k) => k.box(w / 2, h / 2, w, h, 0, '#eaf2e5'), ring = (k, x, y, r = 10) => { k.circ(x, y, r, null, '#fff', 7); k.circ(x, y, r, null, PINK, 4); };
+  return [
+    { cap: 'Drag a ring.', alt: 'Anything with a pink ring can be dragged. The picture and all the numbers follow your finger.', draw(c, w, h, k) { bg(c, w, h, k); k.line([[20, 84], [140, 24]], '#1b5ea6', 4); ring(k, 56, 66); k.path(70, 58, 90, 44, 112, 38, PINK); k.finger(58, 70, 0.55); } },
+    { cap: 'Here, too!', alt: 'Most scenes have a second picture, below the controls. If it has a ring, that ring can be dragged as well, and the top picture follows.', draw(c, w, h, k) { bg(c, w, h, k); k.box(80, 50, 136, 78, 8, '#fff', k.ink, 2); const P = []; for (let i = 0; i <= 24; i++) P.push([26 + i * 4.5, 50 - 16 * Math.sin(i / 4)]); k.line(P, '#1b5ea6', 4); ring(k, 62, 41); k.path(78, 44, 96, 62, 112, 62, PINK); k.finger(64, 46, 0.5); } },
+    { cap: 'Play it, or step.', alt: 'Play runs the method. One Step moves it ahead by one. The slider with the step number goes back and forth.', draw(c, w, h, k) { bg(c, w, h, k); k.box(44, 40, 62, 34, 9, PINK, k.ink, 2); k.word('Play', 44, 41, 17, '#fff'); k.box(116, 40, 72, 34, 9, '#fff', k.ink, 2); k.word('One Step', 116, 41, 14); k.line([[20, 86], [140, 86]], '#9fb09a', 6); k.circ(70, 86, 10, PINK, '#fff', 3); k.finger(50, 50, 0.42); } },
+    { cap: 'Change something.', alt: 'Move the sliders and lists under the picture, and watch what changes. Reset puts everything back.', draw(c, w, h, k) { bg(c, w, h, k); k.line([[22, 34], [138, 34]], '#9fb09a', 7); k.line([[22, 34], [84, 34]], PINK, 7); k.circ(84, 34, 11, PINK, '#fff', 3); k.box(80, 82, 116, 30, 7, '#fff', k.ink, 2); k.word('Cost = 14', 80, 83, 15); k.finger(86, 40, 0.42); } },
+    { cap: 'Read the work.', alt: 'Below the pictures, the work is written out for the place that you chose, number by number.', draw(c, w, h, k) { bg(c, w, h, k); k.box(80, 54, 128, 88, 7, '#fff', k.ink, 2); ['3 + 4 = 7', '7 × 0.5 = 3.5', '3.5 wins'].forEach((t, i) => k.word(t, 80, 28 + i * 27, 15, i === 2 ? PINK : k.ink)); } },
+    { cap: 'Pick how to see it.', alt: 'In How It Works, choose JavaScript, Python, C++, C#, the algorithm in plain words, or the math with its words. A scene with nothing to program has only the last two.', draw(c, w, h, k) { bg(c, w, h, k); ['JavaScript', 'Python', 'C++', 'C#', 'Algorithm', 'Math'].forEach((t, i) => { k.box(80, 13 + i * 17.3, 112, 16, 4, i === 1 ? PINK : '#fff', k.ink, 1.5); k.word(t, 80, 13.5 + i * 17.3, 11.5, i === 1 ? '#fff' : k.ink); }); } },
+  ];
+})();
+function helpHere() { // what this scene lets you do, from the scene itself
+  const sc = App.scene, out = [sc.how], n = App.rings.view.length; if (n > 1) out.push(`The top picture has ${n} rings that you can drag now.`); if (App.clock) out.push(`Play moves “${App.clock.label}” ahead. You can also drag that slider, or press One Step.`); else if (sc.tick) out.push('Play and Pause start and stop the picture.');
+  if (sc.side) out.push(`The picture called “${sc.side.title}”, below the controls, ${sc.side.help || (sc.side.drag ? 'has a ring that you can drag. The top picture follows.' : 'is only for looking.')}`);
+  out.push(`The list called “${sc.stepsTitle}” shows the work, number by number.`); return out;
+}
+/* ===== The page ===== */
+const SCENES = Object.fromEntries([truthScene, threadScene, designsScene, kindsScene, syncScene, learnScene, aheadScene, loopScene].map(s => [s.id, s])), KEY = 'dt:v1', LANGS = ['js', 'py', 'cpp', 'cs'];
+const chips = list => list.map(s => `<button type="button" data-go="${s.id}"${s.id === App.now ? ' aria-current="true"' : ''}>${s.tab}</button>`).join('');
+const fill = (x, ...a) => typeof x === 'function' ? x(...a) : x;
+const App = {
+  now: 'truth', S: {}, rings: { view: [], side: [] }, size: { view: [300, 300], side: [300, 200] }, live: null, t: 0, due: 0, playing: false, as: 'js', away: { side: false, steps: false }, late: {},
+  get scene() { return SCENES[this.now]; }, get s() { return this.S[this.now]; }, get clock() { return this.scene.controls.find(q => q.clock); },
+  controls(sc = this.scene) { return sc.controls; },
+  load() {
+    let old = {}; try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* no storage here: start fresh */ }
+    for (const [id, sc] of Object.entries(SCENES)) { const s = this.S[id] = structuredClone(sc.defaults), was = old.S && old.S[id]; if (was && typeof was === 'object') this.tidy(sc, s, was); }
+    if ([...LANGS, 'steps', 'math'].includes(old.as)) this.as = old.as;
+    const want = location.hash.slice(1); this.now = Object.hasOwn(SCENES, want) ? want : Object.hasOwn(SCENES, String(old.now)) ? old.now : 'truth';
+  },
+  /* Keep only saved values that this version still understands */
+  tidy(sc, s, was) {
+    for (const k of Object.keys(s)) { const v = was[k], d = s[k], q = sc.controls.find(q => q.k === k), b = (sc.free || {})[k]; if (v === undefined) continue;
+      if (q && q.pick) { const o = fill(q.pick, s).find(o => String(o[0]) === String(v)); if (o) s[k] = o[0]; }
+      else if (typeof d === 'number') { if (typeof v === 'number' && isFinite(v)) s[k] = q && q.min !== undefined ? clamp(v, q.min, fill(q.max, s)) : b ? clamp(v, b[0], b[1]) : v; }
+      else if (typeof d === 'boolean') { if (typeof v === 'boolean') s[k] = v; }
+      else if (typeof d === 'string') { if (typeof v === 'string' && v.length <= (q && q.text ? q.most || 60 : 400)) s[k] = v; }
+      else if (Array.isArray(d)) { const like = (a, e) => typeof a === typeof e && (typeof e === 'number' ? isFinite(a) && (!b || a >= b[0] && a <= b[1]) : Array.isArray(e) ? Array.isArray(a) && a.length === e.length && a.every((x, i) => like(x, e[i])) : true); if (Array.isArray(v) && (sc.grows && sc.grows[k] ? v.length <= sc.grows[k] && v.every(x => like(x, d[0])) : v.length === d.length && v.every((x, i) => like(x, d[i])))) s[k] = v; } }
+    if (sc.fix) sc.fix(s);
+  },
+  save() { clearTimeout(this.saver); this.saver = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ now: this.now, as: this.as, S: this.S })); } catch (e) { /* the page still works */ } }, 300); },
+  /* What the scene works out from its settings, kept until a setting other than the clock changes */
+  result() { const sc = this.scene, S = this.s, q = this.clock, key = sc.id + JSON.stringify(S, (k, v) => q && k === q.k ? undefined : v); if (key !== this.rKey) { this.rKey = key; this.r = sc.solve ? sc.solve(S) : {}; if (q) S[q.k] = clamp(S[q.k], q.min, fill(q.max, S, this.r)); } return this.r; },
+  go(id) {
+    this.now = id; const sc = this.scene; this.rKey = null; this.live = sc.start ? sc.start(this.s) : null; this.t = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.playing = !calm && !!sc.auto; $('scene').value = id; $('how').textContent = sc.how; $('view').setAttribute('aria-label', sc.alt);
+    $('title').textContent = sc.title; $('ask').innerHTML = sc.ask; $('side-card').hidden = !sc.side; if (sc.side) { $('side-title').textContent = sc.side.title; $('side-text').innerHTML = sc.side.text; $('side').style.aspectRatio = sc.side.ratio || 1.4; $('side').style.touchAction = sc.side.drag || sc.side.tap ? 'pan-y' : 'auto'; $('side').style.cursor = sc.side.drag ? 'grab' : ''; }
+    $('steps-title').textContent = sc.stepsTitle; $('foot').innerHTML = sc.foot || ''; $('foot').hidden = !sc.foot;
+    $('tasks').innerHTML = sc.tasks.map(([q, a]) => `<li><p>${q}</p><details><summary>Show the Answer</summary><p>${a}</p></details></li>`).join('');
+    $('sources').innerHTML = sc.sources.map(([t, u]) => `<li><a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a></li>`).join('');
+    const [what, why] = GROUPS[sc.group], list = Object.values(SCENES).filter(s => s.group === sc.group), steps = a => a.map((x, i) => Array.isArray(x) ? '' : `<li>${x}${Array.isArray(a[i + 1]) ? `<ol>${steps(a[i + 1])}</ol>` : ''}</li>`).join('');
+    $('group-name').textContent = `${sc.group}, ${list.indexOf(sc) + 1} of ${list.length}: ${what}`; $('group-why').textContent = why; $('group-list').innerHTML = chips(list);
+    $('algo').innerHTML = steps(sc.algo); $('formulas').innerHTML = sc.math.map(([f, t]) => `<div class="formula"><div tabindex="0" role="group" aria-label="Formula">${mathML(f, true)}</div><p>${withMath(t)}</p></div>`).join(''); $('words').innerHTML = sc.words.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('');
+    this.build(); this.other(); this.changed();
+  },
+  other() {
+    const own = !!CODE[this.now], as = own || !LANGS.includes(this.as) ? this.as : 'steps', code = LANGS.includes(as); for (const o of $('as').options) o.hidden = o.disabled = !own && LANGS.includes(o.value); $('as').value = as; $('as-code').hidden = !code; $('as-words').hidden = code; $('algo').hidden = as !== 'steps'; $('formulas').hidden = $('words-title').hidden = $('words').hidden = as !== 'math';
+    $('code-text').textContent = as === 'js' ? 'This is the same code that this page runs for the picture, with a small example at the end.' : as === 'steps' ? 'The method in plain words, one step at a time.' + (own ? '' : ' ' + NOCODE[this.now]) : as === 'math' ? 'The formulas behind the picture, and the words of this scene.' : `The same method as a whole program in ${{ py: 'Python, with nothing to install', cpp: 'C++17', cs: 'C#' }[as]}. It prints the same lines as the JavaScript.`;
+    if (code) { $('other').textContent = codeText(this.now, as); $('prints').textContent = PRINTS[this.now] || ''; }
+  },
+  build() {
+    const S = this.s, sc = this.scene, runs = !!(this.clock || sc.tick); $('runs').hidden = !runs; $('step').hidden = !this.clock;
+    $('controls').innerHTML = sc.controls.map(q => { const id = 'c-' + (q.k || q.act), L = `<span>${q.label}`;
+      if (q.act) return `<button type="button" id="${id}" data-act="${q.act}">${q.label}</button>`;
+      if (q.pick) return `<label class="ctl" for="${id}">${L}</span><select id="${id}" data-k="${q.k}">${fill(q.pick, S).map(([v, n]) => `<option value="${esc(v)}">${n}</option>`).join('')}</select></label>`;
+      if (q.check) return `<label class="ctl chk"><input type="checkbox" id="${id}" data-k="${q.k}">${L}</span></label>`;
+      if (q.text) return `<label class="ctl wide" for="${id}">${L}</span><input type="text" id="${id}" data-k="${q.k}" maxlength="${q.most || 60}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+      return `<label class="ctl" for="${id}">${L} <output id="o-${q.k}"></output></span><input type="range" id="${id}" data-k="${q.k}" min="${q.min}" max="${fill(q.max, S, {})}" step="${q.step}"></label>`; }).join(''); this.sync();
+  },
+  sync() { const S = this.s, r = this.clock ? this.result() : null; for (const q of this.scene.controls) { if (!q.k) continue; const e = $('c-' + q.k), v = S[q.k]; if (q.check) e.checked = v; else { if (q.clock) e.max = fill(q.max, S, r); if (e.value !== String(v)) e.value = v; } if (q.step) { const t = q.show ? q.show(v, S) : num(v, q.step >= 1 ? 0 : q.step >= 0.1 ? 1 : 2) + (q.unit || ''); $('o-' + q.k).textContent = t; e.setAttribute('aria-valuetext', t); } } $('pause').textContent = this.playing ? 'Pause' : 'Play'; },
+  set(k, raw) { const S = this.s, q = this.scene.controls.find(q => q.k === k); S[k] = q.check || q.text ? raw : q.pick ? fill(q.pick, S).find(o => String(o[0]) === raw)[0] : +raw; if (q.after) { q.after(S); } if (q.clock) this.playing = false; if (q.redo) this.live = this.scene.start(S); this.sync(); this.changed(); },
+  act(name) { const sc = this.scene; sc.acts[name](this.s, this.live, this.result()); this.sync(); this.changed(); },
+  play(on) { const q = this.clock; if (on && q && this.s[q.k] >= fill(q.max, this.s, this.result())) this.s[q.k] = q.min; this.playing = on; this.last = null; this.sync(); this.changed(); },
+  step(d) { const q = this.clock; this.playing = false; this.s[q.k] = clamp(this.s[q.k] + d * q.step, q.min, fill(q.max, this.s, this.result())); this.sync(); this.changed(); },
+  changed() { this.dirty = true; this.save(); this.ask(); },
+  ask() { if (!this.wait) this.wait = requestAnimationFrame(t => { this.wait = 0; this.frame(t); }); },
+  frame(t) {
+    const sc = this.scene, S = this.s, q = this.clock;
+    if (this.playing && !document.hidden) { const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 0; this.last = t;
+      if (q) { this.due += dt * fill(q.clock, S, this.result()); const n = Math.floor(this.due); if (n) { this.due -= n; const max = fill(q.max, S, this.result()); S[q.k] = Math.min(max, S[q.k] + n * q.step); if (S[q.k] >= max) this.playing = false; this.sync(); this.dirty = true; } }
+      if (sc.tick) { sc.tick(S, this.live, dt); this.dirty = true; } if (this.playing) this.ask(); } else this.last = null;
+    const v = $('view'), size = v.clientWidth + 'x' + v.clientHeight + 'x' + $('side').clientWidth; if (!this.dirty && size === this.was) return; this.dirty = false; this.was = size;
+    const r = this.result(), P = this.pen('view', v.clientWidth, v.clientHeight); sc.draw(P, S, r, this.live); this.late = { side: !!sc.side, steps: true }; this.below(t);
+  },
+  pen(id, w, h) { this.size[id] = [w, h]; this.rings[id] = []; return pen(canvas2d($(id), w, h), w, h, this.rings[id]); },
+  /* The lower picture and the steps, each only while it is on the screen, or close to it */
+  below(t = 0) {
+    const sc = this.scene, S = this.s, r = this.result();
+    if (this.late.side && !this.away.side) { const w = $('side').clientWidth, h = Math.round(w / (sc.side.ratio || 1.4)); if (w) { this.late.side = false; sc.side.draw(this.pen('side', w, h), S, r, this.live); } }
+    if (this.late.steps && !this.away.steps && (!this.playing || t - (this.wrote || 0) > 150 || t < (this.wrote || 0))) { this.late.steps = false; this.wrote = t; const html = sc.steps(S, r, this.live).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); if (html !== this.html) $('steps').innerHTML = this.html = html; }
+  },
+  /* A finger or a key on one of the two pictures */
+  move(id, ring, x, y) { const sc = id === 'side' ? this.scene.side : this.scene, [w, h] = this.size[id]; sc.drag(this.s, ring, clamp(x, 0, w), clamp(y, 0, h), this.pens(id), this.result(), this.live); this.sync(); this.changed(); },
+  pens(id) { const [w, h] = this.size[id]; return pen($(id).getContext('2d'), w, h, []); },
+};
+/* The JavaScript on show is the page's own functions, word for word, and a small example after them */
+const codeText = (id, as) => { const k = CODE[id]; return as === 'js' ? k.uses.map(f => typeof f === 'string' ? f : String(f)).join('\n') + '\n\n' + k.js.trim() : k[as].trim(); };
+
+function boot() {
+  const ids = Object.keys(SCENES), groups = Object.keys(GROUPS);
+  $('scene').innerHTML = groups.map(g => `<optgroup label="${g}">${Object.values(SCENES).filter(s => s.group === g).map(s => `<option value="${s.id}">${s.tab}</option>`).join('')}</optgroup>`).join('');
+  App.load(); const open = id => { history.replaceState(null, '', '#' + id); App.go(id); };
+  $('scene').onchange = e => open(e.target.value);
+  for (const [b, k] of [['prev', -1], ['next', 1]]) $(b).onclick = () => open(ids[(ids.indexOf(App.now) + k + ids.length) % ids.length]);
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (Object.hasOwn(SCENES, id) && id !== App.now) { App.go(id); scrollTo(0, 0); } });
+  $('controls').oninput = e => { const k = e.target.dataset.k; if (k) App.set(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value); };
+  $('controls').onclick = e => { const a = e.target.dataset.act; if (a) App.act(a); };
+  $('as').onchange = e => { App.as = e.target.value; App.other(); App.save(); };
+  $('pause').onclick = () => App.play(!App.playing); $('step').onclick = () => App.step(1);
+  $('reset').onclick = () => { const sc = App.scene; Object.assign(App.s, structuredClone(sc.defaults)); App.live = sc.start ? sc.start(App.s) : null; App.rKey = null; App.build(); App.changed(); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-go]'); if (!b) return; if ($('help').open) $('help').close(); open(b.dataset.go); scrollTo({ top: 0 }); });
+  $('helpbtn').onclick = () => {
+    if (!$('help-pics').innerHTML) $('help-pics').innerHTML = PICS.show(HELP, 'screen'); $('help-here').innerHTML = helpHere().map(x => `<li>${x}</li>`).join('');
+    $('help-groups').innerHTML = Object.entries(GROUPS).map(([g, [what, why]]) => `<details${g === App.scene.group ? ' open' : ''}><summary>${g}: ${what}</summary><p>${why}</p><div class="chips">${chips(Object.values(SCENES).filter(s => s.group === g))}</div></details>`).join('');
+    $('help').showModal(); $('help').scrollTop = 0; PICS.paint();
+  };
+  $('helpclose').onclick = () => $('help').close(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
+  /* Drag a ring, or tap. Up and down scrolls the page on a touch screen, unless the finger starts on a ring, or on a picture that is for painting. */
+  for (const id of ['view', 'side']) {
+    const v = $(id), part = () => id === 'side' ? App.scene.side : App.scene, at = e => { const r = v.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, find = (e, far = 30) => { const [x, y] = at(e); let best = null, near = far; for (const p of App.rings[id]) { const d = Math.hypot(p.x - x, p.y - y); if (d < near) { near = d; best = p; } } return best; };
+    let d = null; const paints = e => { const p = part(); return p && p.paint && p.paint(App.s, ...at(e), App.pens(id)); };
+    v.addEventListener('touchstart', e => { if (e.touches.length === 1 && (find(e.touches[0]) || paints(e.touches[0]))) e.preventDefault(); }, { passive: false });
+    v.onpointerdown = e => { const g = find(e), [x, y] = at(e); d = { x, y, far: 0, ring: g && g.id, off: g ? [g.x - x, g.y - y] : [0, 0] }; if (!g && paints(e)) { d.brush = part().brush(App.s, x, y, App.pens(id), undefined); App.sync(); App.changed(); } if (g || d.brush !== undefined) { App.hold = true; v.setPointerCapture(e.pointerId); v.focus({ preventScroll: true }); if (g) App.held = g.id; } };
+    v.onpointermove = e => { if (!d) { if (e.pointerType === 'mouse') v.style.cursor = find(e) ? 'grab' : ''; return; } const [x, y] = at(e); d.far = Math.max(d.far, Math.hypot(x - d.x, y - d.y)); if (d.ring !== null && d.ring !== undefined) App.move(id, d.ring, x + d.off[0], y + d.off[1]); else if (d.brush !== undefined) { part().brush(App.s, x, y, App.pens(id), d.brush); App.sync(); App.changed(); } };
+    v.onpointerup = e => { const was = d; d = null; App.hold = false; if (was && (was.ring === null || was.ring === undefined) && was.brush === undefined && was.far < 8 && part() && part().tap) { part().tap(App.s, ...at(e), App.pens(id), App.result(), App.live); App.sync(); App.changed(); } App.ask(); };
+    v.onpointercancel = () => { d = null; App.hold = false; };
+    v.onkeydown = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], R = App.rings[id]; if (!R.length) return; let g = R.find(p => p.id === App.held) || R[0];
+      if (k) { e.preventDefault(); const z = e.shiftKey ? 3 : 1, q = part().grid ? part().grid(App.pens(id), App.s) : 6; App.held = g.id; App.move(id, g.id, g.x + k[0] * q * z, g.y + k[1] * q * z); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g = R[(R.indexOf(g) + 1) % R.length]; App.held = g.id; $('say').textContent = `Ring ${R.indexOf(g) + 1} of ${R.length}`; } };
+  }
+  if (window.IntersectionObserver) { const o = new IntersectionObserver(l => { for (const e of l) App.away[e.target.id] = !e.isIntersecting; App.below(); }, { rootMargin: '150px' }); o.observe($('side')); o.observe($('steps')); }
+  addEventListener('resize', () => App.ask()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { cssKeep = {}; App.changed(); });
+  document.addEventListener('visibilitychange', () => App.ask());
+  App.go(App.now);
+}
+boot();
+</script><script id="hh-helper">/* Home Screen helper from Manifest 1.28.2 */
+(function(){
+/* ---------- home screen: helps people put the app on a phone's Home Screen ----------
+   Works out where the page is running (iPhone or iPad, Android, a computer, inside another app's browser, already on the
+   Home Screen, opened as a file, or inside another page) and shows the taps that apply, with pictures of the buttons.
+   On a phone it shows once as a card at the bottom until it's dismissed; the steps also go in `mount` if given.
+   Self-contained, so it can also be added to apps the generator didn't make (FIG, BIG): homeHint({code, name, url, key, mount, version, guard}).
+   A site with a launcher (DIS) sets window.HOME_HUB = {name, short, url, how, flag} in each app's web folder. Then, on an iPhone or
+   iPad, the card offers the launcher instead of this one app, and an app opened from inside the launcher gets a Back button and a
+   button that fetches the newest version (a Home Screen app has no address bar to reload from).
+   Core 1.7, the DIS slot: an app can say where those buttons go, in its own screens, with elements marked data-hub:
+     icons      ‹ DIS and ↻, small (a game's menu)          words  "‹ Back to DIS" and "↻ Get the Newest Version", full width (pause)
+     back       "‹ Back to DIS" (end screens, Turn Your Phone)   back-icon  "‹ DIS" (a picture app's header)
+     fresh      "↻ Get the Newest Version" (This Version)
+   data-hub-class="b" gives the buttons the app's own class. With slots (cfg.slots, or any data-hub on the page) there is no
+   floating bar. Opened anywhere but inside the launcher, every slot stays empty and hidden. homeHint.fill(root) fills the
+   slots in root, for a screen drawn after start-up; each is filled once (data-hub-done). Apps without slots keep the bar. */
+function homeHint(cfg){
+  const d=document,ua=navigator.userAgent||'',code=String(cfg.code||'this app'),name=String(cfg.name||code);
+  const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua),android=/Android/.test(ua);
+  let standalone=navigator.standalone===true;try{standalone=standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(x){}
+  let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
+  const web=/^https?:$/.test(location.protocol);
+  const inApp=/GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Twitter|Snapchat|Pinterest|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+  const iosOther=/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  /* From iOS 26 Safari stops raising the iOS number in its name, so go by its own Version/ number to guess the layout */
+  const sv=/Version\/(\d+)/.exec(ua),safari=sv?+sv[1]:0;
+  const where=standalone?'installed':!web?'file':framed?'framed':ios?(inApp?'ios-app':'ios'):android?(inApp?'android-app':'android'):'computer';
+  const url=cfg.url||(web&&!framed?location.href.split('#')[0]:'');
+  const pre=cfg.key||code.toLowerCase()+':',key=pre+'homeHint',freshKey=pre+'fresh';
+  /* the launcher, if the site has one (checked, since it comes from the page) */
+  let hub=cfg.hub||(typeof window!=='undefined'?window.HOME_HUB:null);
+  hub=hub&&typeof hub==='object'&&typeof hub.url==='string'&&hub.short?{name:String(hub.name||hub.short),short:String(hub.short),url:hub.url,back:typeof hub.back==='string'&&hub.back?hub.back:hub.url,how:String(hub.how||hub.url),flag:String(hub.flag||'')}:null;   /* core 1.7.3: back, where ‹ goes (an app's category page); url stays the launcher itself */
+  let inHub=false;if(hub&&standalone&&hub.flag)try{inHub=sessionStorage.getItem(hub.flag)==='1'}catch(x){}
+  /* pictures of the buttons to tap (drawn here, not taken from any system) */
+  const svg=p=>`<span class="hh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  const I={share:svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/>'),dots:svg('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
+    plus:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),kebab:svg('<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>'),
+    more:svg('<circle cx="12" cy="12" r="9"/><path d="M8 10.5l4 4 4-4"/>'),
+    compass:svg('<circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/>')};
+  let prompt=null;
+  /* where Share is, from Apple's iPhone and iPad User Guides (iOS 18, 26 and 27): in the bar, behind the three dots, or in the Page Menu */
+  function shareStep(){
+    if(iosOther)return`Tap ${I.share} <b>Share</b> (in the address bar or the ${I.dots} menu).`;
+    if(ipad)return`Tap ${I.share} <b>Share</b> (top right).`;
+    const bar=` A Share button ${I.share} in the bar at the bottom? Tap that instead.`;
+    if(safari>=27)return`Tap the three lines at the <b>left end of the address bar</b>, then <b>Share</b>.`+bar;
+    if(safari===26)return`Tap ${I.dots} to the right of the address bar, then <b>Share</b>.`+bar;
+    if(safari)return`Tap ${I.share} <b>Share</b>.`;
+    return`Tap ${I.share} <b>Share</b>. No Share button? Tap ${I.dots} or the button at the left end of the address bar, then <b>Share</b>.`;
+  }
+  function steps(){
+    if(where==='ios')return{lead:'It opens like an app, with its own icon.',list:[shareStep()+(d.querySelector('#ribbon [data-share]')?' Use the browser’s own Share, not the one at the top of this page.':''),
+      /* 1.10.1: from iOS 26, Safari's Compact layout folds the list away behind View More */
+      (!iosOther&&(safari>=26||!safari)?`Tap ${I.more} <b>View More</b>, if you see it, then`:'Scroll down and tap')+` ${I.plus} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions</b> at the bottom of the list and add it.`,
+      'If you see <b>Open as Web App</b>, leave it on.','Tap <b>Add</b>.'],note:'Best done before you start: the Home Screen app keeps its own copy of your work.'};
+    if(where==='ios-app')return{lead:'This page is open inside another app, which can’t add it to your Home Screen.',list:[
+      `Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b>. (Or copy the link and paste it into Safari.)`,
+      `In Safari, find ${I.share} <b>Share</b>, then tap ${I.plus} <b>Add to Home Screen</b>.`],copy:true};
+    if(where==='android')return{lead:'It opens like an app, with its own icon.',list:prompt?[`Tap <b>Install ${e(code)}</b> below.`]:[
+      `Tap ${I.kebab} (top right).`,'Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b> or <b>Add</b>.']};
+    if(where==='android-app')return{lead:'This page is open inside another app, which can’t add it to your Home screen.',list:[
+      `Tap ${I.kebab} and choose <b>Open in Chrome</b> (or your browser).`,`Then tap ${I.kebab} again and <b>Add to Home screen</b>.`],copy:true};
+    if(where==='installed')return{lead:inHub?`You opened ${e(code)} from ${e(hub.short)}. Use <b>‹ ${e(hub.short)}</b> at the top to go back.`:`${e(code)} is on your Home Screen. Open it from there any time.`,list:[]};
+    if(where==='file')return{lead:`You opened ${e(code)} as a file. It works here, but a phone can’t run a file like this.`+
+      (url?` On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a> instead and follow the steps it shows.`:' To use it on a phone, it needs a web address.'),list:[],copy:!!url};
+    return{lead:url?`On a phone or tablet, open <a href="${e(url)}" target="_blank" rel="noopener">${e(url)}</a>, and it shows the taps that put ${e(code)} on the Home Screen. On a computer, bookmark it.`:
+      `To put ${e(code)} on a phone, open its web address there.`,list:[],copy:!!url};
+  }
+  /* on an iPhone or iPad with a launcher, the card offers the launcher: one install for every app */
+  const hubCard=!!hub&&(where==='ios'||where==='ios-app');
+  function cardHtml(){
+    return`<div class="hh-t"><span>Get All of ${e(hub.name)}</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`+
+      `<p class="hh-lead">Put ${e(hub.short)} on your Home Screen: every app and game behind one icon.</p>`+
+      (where==='ios-app'?`<p class="hh-note"><b>This page is open inside another app.</b> Tap ${I.dots} or ${I.compass} and choose <b>Open in Safari</b> first.</p>`:'<p class="hh-note">Safari can hide its Share button. Show Me How has pictures of where it is.</p>')+
+      `<div class="hh-btns"><a class="hh-b hh-go" href="${e(hub.how)}">Show Me How</a><button type="button" class="hh-b" data-hh="done">Already Did It</button><button type="button" class="hh-b" data-hh="later">Not Now</button><span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  function html(withTitle){
+    if(withTitle&&hubCard)return cardHtml();
+    const s=steps();
+    return(withTitle?`<div class="hh-t"><span>Put ${e(code)} on your Home Screen</span><button type="button" class="hh-x" aria-label="Close">×</button></div>`:'')+
+      `<p class="hh-lead">${s.lead}</p>`+(s.list.length?`<ol class="hh-steps">${s.list.map(l=>`<li>${l}</li>`).join('')}</ol>`:'')+(s.note?`<p class="hh-note">${s.note}</p>`:'')+
+      (!withTitle&&hub&&!inHub?`<p class="hh-note">Want every app behind one icon? Put <a href="${e(hub.url)}">${e(hub.name)}</a> on your Home Screen instead. <a href="${e(hub.how)}">Show me how</a>.</p>`:'')+
+      `<div class="hh-btns">${prompt?`<button type="button" class="hh-b hh-go" data-hh="install">Install ${e(code)}</button>`:''}${s.copy&&url?'<button type="button" class="hh-b" data-hh="copy">Copy link</button>':''}${withTitle?'<button type="button" class="hh-b" data-hh="later">Not now</button>':''}`+
+      (!withTitle&&web&&!framed?'<button type="button" class="hh-b" data-hh="fresh">Get the Newest Version</button>':'')+`<span class="hh-msg" aria-live="polite"></span></div>`;
+  }
+  if(!d.getElementById('hh-style')){const st=d.createElement('style');st.id='hh-style';st.textContent=
+`#hh{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:var(--panel,#fff);color:var(--ink,#1b1f24);border:1px solid var(--edge,#c3c9d2);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.28);padding:12px 14px 10px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh .hh-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.hh-lead{margin:4px 0}.hh-steps{margin:6px 0;padding-left:1.4em}.hh-steps li{margin:5px 0}
+.hh-i{display:inline-flex;vertical-align:-5px;width:24px;height:24px;align-items:center;justify-content:center;border-radius:7px;background:var(--chip,#e9edf2);color:var(--accent,#0E7C7B);margin:0 1px}.hh-i svg{width:18px;height:18px}
+.hh-note,.hh-msg{color:var(--muted,#5b6470);font-size:13px;margin:4px 0}.hh-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.hh-b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--chip,#e9edf2);color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.hh-go{background:var(--accent,#0E7C7B);color:var(--accent-ink,#fff);border-color:transparent}
+#hh .hh-x{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+#hh-bar{position:absolute;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:9998;display:flex;gap:6px;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#hh-bar a,#hh-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,#c3c9d2);background:var(--panel,#fff);color:var(--ink,#1b1f24);font:inherit;text-decoration:none;opacity:.92;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+#hh-bar button{padding:0;font-size:20px}
+[data-hub][hidden]{display:none!important}
+.hh-s{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--edge,var(--line,#c3c9d2));background:var(--panel,#fff);color:var(--ink,#1b1f24);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+button.hh-s:not(.hh-w){padding:0;font-size:20px}
+.hh-w{display:flex;width:100%;box-sizing:border-box;justify-content:center;text-align:center;text-decoration:none}
+.hh-s:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+#hh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));z-index:9999;background:var(--ink,#1b1f24);color:var(--panel,#fff);padding:10px 16px;border-radius:12px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:90vw}
+#hh-bar a:focus-visible,#hh-bar button:focus-visible,.hh-b:focus-visible{outline:3px solid var(--accent,#0E7C7B);outline-offset:2px}
+@media (prefers-color-scheme:dark){#hh,#hh-bar a,#hh-bar button,.hh-s{background:var(--panel,#1d2229);color:var(--ink,#e8ebef);border-color:var(--edge,#3a424d)}.hh-i,.hh-b{background:var(--chip,#2a313a)}.hh-go{background:var(--accent,#3FB8B6);color:var(--accent-ink,#0B1F1F)}}`;
+    d.head.appendChild(st)}
+  const phone=where==='ios'||where==='ios-app'||where==='android'||where==='android-app';
+  let later=0,seen='';try{seen=localStorage.getItem(key)||'';later=+seen||0}catch(x){}
+  let card=null;
+  /* fetch the newest copy: ask the offline helper to check, then reload; after the reload, say which version this is */
+  async function fresh(m){
+    if(navigator.onLine===false){if(m)m.textContent='You’re offline. Connect to the internet, then try again.';return}
+    if(m)m.textContent='Getting the newest version…';
+    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}
+    try{sessionStorage.setItem(freshKey,'1')}catch(x){}
+    location.reload();
+  }
+  function wire(box){box.addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-hh],.hh-x');if(!b)return;const m=box.querySelector('.hh-msg'),act=b.dataset.hh||'later';
+    if(act==='install'&&prompt){prompt.prompt();try{const r=await prompt.userChoice;if(r&&r.outcome==='accepted')hide()}catch(x){}prompt=null;draw()}
+    else if(act==='copy'){try{await navigator.clipboard.writeText(url);if(m)m.textContent='Link copied.'}catch(x){if(m)m.textContent=url}}
+    else if(act==='fresh')fresh(m);
+    else if(act==='done'){try{localStorage.setItem(key,'done')}catch(x){}hide()}
+    else if(act==='later'){try{localStorage.setItem(key,String(Date.now()))}catch(x){}hide()}
+  })}
+  function hide(){if(card){card.remove();card=null}}
+  function draw(){
+    if(cfg.mount){cfg.mount.innerHTML=html(false);if(!cfg.mount.dataset.hh){cfg.mount.dataset.hh='1';wire(cfg.mount)}}
+    if(card)card.innerHTML=html(true);
+  }
+  if(phone&&seen!=='done'&&Date.now()-later>30*864e5){card=d.createElement('div');card.id='hh';card.setAttribute('role','dialog');card.setAttribute('aria-label',hubCard?'Get all of '+hub.name:'Put '+code+' on your Home Screen');d.body.appendChild(card);wire(card)}
+  /* opened from inside the launcher: a way back, and a way to fetch the newest version */
+  /* cfg.guard(kind, go), if given, is asked first ('back' or 'fresh'): a game in the middle of a run returns false, pauses,
+     asks the player, and calls go() if they say yes. Anything else goes ahead at once. */
+  const guard=typeof cfg.guard==='function'?cfg.guard:null,ask=(k,go)=>{try{return!guard||guard(k,go)!==false}catch(x){return true}};
+  const backTo=a=>a.addEventListener('click',ev=>{if(!ask('back',()=>{location.href=hub.back}))ev.preventDefault()});
+  const freshBy=(b,m)=>b.addEventListener('click',()=>{if(ask('fresh',()=>fresh(m)))fresh(m)});
+  const rib=d.getElementById('ribbon');
+  function fillHub(root){
+    root=root||d;
+    root.querySelectorAll('[data-hub]:not([data-hub-done])').forEach(el=>{
+      el.setAttribute('data-hub-done','');
+      if(!inHub){el.hidden=true;el.innerHTML='';return}
+      if(rib&&/^(icons|back-icon)$/.test(el.getAttribute('data-hub'))){el.hidden=true;el.innerHTML='';return}   /* 1.18: the ribbon has them */
+      const kind=el.getAttribute('data-hub'),c=e(el.getAttribute('data-hub-class')||'hh-s'),wide=kind==='words'||kind==='back'||kind==='fresh';
+      const back=w=>`<a href="${e(hub.back)}" class="${c}${wide?' hh-w':''}"${w?'':` aria-label="Back to ${e(hub.name)}"`}>‹ ${w?'Back to ':''}${e(hub.short)}</a>`;
+      const fr=w=>`<button type="button" class="${c}${wide?' hh-w':''}" ${w?'':`aria-label="Get the newest version of ${e(code)}"`}>↻${w?' Get the Newest Version':''}</button>`;
+      el.innerHTML=kind==='icons'?back(false)+fr(false):kind==='words'?back(true)+fr(true):kind==='back'?back(true):kind==='back-icon'?back(false)
+        :kind==='fresh'?fr(true)+'<span class="hh-msg" aria-live="polite"></span>':'';
+      el.hidden=!el.innerHTML;
+      el.querySelectorAll('a').forEach(backTo);el.querySelectorAll('button').forEach(b=>freshBy(b,el.querySelector('.hh-msg')));
+    });
+  }
+  homeHint.fill=fillHub;homeHint.inHub=inHub;
+  const slots=!!cfg.slots||!!d.querySelector('[data-hub]');
+  /* 1.18: with the site's ribbon, ‹ is always there (asking first in a game), and ↻ joins it inside the launcher; nothing floats */
+  if(rib){const a=rib.querySelector('.rb-back');if(a)a.addEventListener('click',ev=>{if(!ask('back',()=>{location.href=a.href}))ev.preventDefault()});
+    if(inHub){const b=d.createElement('button');b.type='button';b.textContent='↻';b.setAttribute('aria-label','Get the newest version of '+code);freshBy(b,null);if(a)a.after(b);else rib.querySelector('.rb-row').prepend(b)}}
+  if(inHub&&!rib&&!slots&&!d.getElementById('hh-bar')){
+    const bar=d.createElement('nav');bar.id='hh-bar';bar.setAttribute('aria-label',hub.short);
+    bar.innerHTML=`<a href="${e(hub.back)}" aria-label="Back to ${e(hub.name)}">‹ ${e(hub.short)}</a><button type="button" aria-label="Get the newest version of ${e(code)}">↻</button>`;
+    backTo(bar.querySelector('a'));freshBy(bar.querySelector('button'),null);d.body.appendChild(bar);
+    /* a page that scrolls makes room for the buttons above its heading; a full-screen game keeps its layout and they sit over its corner */
+    const room=()=>{if(d.documentElement.scrollHeight>innerHeight+8&&!d.body.style.paddingTop)d.body.style.paddingTop='calc(56px + env(safe-area-inset-top))'};
+    room();setTimeout(room,600);
+  }
+  fillHub(d);
+  let was=null;try{was=sessionStorage.getItem(freshKey);if(was)sessionStorage.removeItem(freshKey)}catch(x){}
+  if(was){const t=d.createElement('div');t.id='hh-toast';t.setAttribute('role','status');d.body.appendChild(t);
+    setTimeout(()=>{t.textContent=cfg.version?`${code} is up to date: version ${cfg.version}.`:`${code} is up to date.`},50);setTimeout(()=>t.remove(),5000)}
+  window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();prompt=ev;draw()});
+  window.addEventListener('appinstalled',()=>{hide()});
+  draw();
+  return where;
+}
+
+homeHint({code:"DTWIN",name:"Digital Engineering and Digital Twins",url:"https://david-i-schwartz.github.io/engineeringification/digital-twins/",key:"dtwin:"});})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>

@@ -16,6 +16,10 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`classic-ai/`](https://david-i-schwartz.github.io/engineeringification/classic-ai/): CAI, Classic AI
 - [`all-the-ls/`](https://david-i-schwartz.github.io/engineeringification/all-the-ls/): LS, All the Ls
 - [`vibe-coding/`](https://david-i-schwartz.github.io/engineeringification/vibe-coding/): VIBE, Vibe Coding
+- [`siggraph-guide/`](https://david-i-schwartz.github.io/engineeringification/siggraph-guide/): SIGG, Finding Your Way in SIGGRAPH
+- [`digital-twins/`](https://david-i-schwartz.github.io/engineeringification/digital-twins/): DTWIN, Digital Engineering and Digital Twins
+- [`xr-tutorial/`](https://david-i-schwartz.github.io/engineeringification/xr-tutorial/): XRT, XR Tutorial
+- [`data-visualization/`](https://david-i-schwartz.github.io/engineeringification/data-visualization/): DVIZ, Data Visualization Tutorial
 
 ### Mechanics
 

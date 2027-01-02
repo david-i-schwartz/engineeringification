@@ -1,0 +1,28 @@
+{
+  "name": "DVIZ: Data Visualization Tutorial",
+  "short_name": "DVIZ",
+  "description": "See your data, choose the right picture for it, and be honest about it: seven scenes you can drag, each with its code in four languages, its algorithm, and its math.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#B4532A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
