@@ -1,7 +1,7 @@
 {
   "name": "VIBE: Vibe Coding",
   "short_name": "VIBE",
-  "description": "Build programs with an AI, and still know what you built: six scenes on what to ask for, how big a step to take, and how to check what you got.",
+  "description": "Build programs with an AI, and still know what you built: seven scenes on what to ask for, how big a step to take, how to check what you got, and how your own experience can guide what you ask.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -6,13 +6,13 @@
 const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "1d51c1e3044d",
+ "./": "6b8f60167f5e",
  "./manifest.webmanifest": "af8d8dac0bd1",
  "./icon-192.png": "3e02d1a3e93e",
  "./icon-512.png": "7191459a799c",
  "./apple-touch-icon.png": "23f38b160609",
  "./formulas/": "d38df685b223",
- "./physics-for-games/": "71912d51b7ea",
+ "./physics-for-games/": "cb6f2d19ac3d",
  "./mechanics/": "f91091f0cede",
  "./install/": "537c3e7e7487",
  "./mechanics-lab/": "7248146e14e7",
@@ -75,8 +75,8 @@ const FILES={
  "./all-the-ls/icon-192.png": "e6a0e0ad4753",
  "./all-the-ls/icon-512.png": "e03aeac31f1f",
  "./all-the-ls/apple-touch-icon.png": "34f4741f4f2c",
- "./vibe-coding/": "12a211884b66",
- "./vibe-coding/manifest.webmanifest": "ab7d17eb2a22",
+ "./vibe-coding/": "2b8fc89f2e6a",
+ "./vibe-coding/manifest.webmanifest": "e196a2a532da",
  "./vibe-coding/icon-192.png": "a6de18767296",
  "./vibe-coding/icon-512.png": "f77dfbe6238e",
  "./vibe-coding/apple-touch-icon.png": "cf4cac0aebff"
