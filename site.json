@@ -6,9 +6,9 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.9.0",
+    "version": "0.10.0",
     "date": "2 Jan 2027",
-    "changes": "Two new tiles, AI and Graphics, hold the tutorials about them, which used to sit under Game Physics. Every address is the same. New in 0.8.0: opening ENG once online saves every tool on the device, so it works offline."
+    "changes": "A new tile, Engineering, holds the tutorials on digital twins, XR, data visualization, and finding your way in SIGGRAPH. New in 0.9.0: two tiles, AI and Graphics, hold the tutorials about them, which used to sit under Game Physics. Every address is the same. New in 0.8.0: opening ENG once online saves every tool on the device, so it works offline."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "offline": true,
@@ -29,6 +29,12 @@
       "folder": "ai",
       "accent": "#B0176E",
       "blurb": "How machines search, learn, and help you build."
+    },
+    {
+      "name": "Engineering",
+      "folder": "engineering",
+      "accent": "#A16207",
+      "blurb": "Digital twins, XR, data, and how to find your way in a big field."
     },
     {
       "name": "Formulas",
@@ -195,7 +201,7 @@
       "name": "Finding Your Way in SIGGRAPH",
       "tagline": "Learn where to start in a huge field: eight scenes on its areas, trends, and papers, from judging a title to tracing an idea back, and a plan that works for any subject.",
       "accent": "#6D28D9",
-      "category": "Graphics"
+      "category": ["Engineering", "Graphics"]
     },
     {
       "file": "src/digital-twins.html",
@@ -204,7 +210,7 @@
       "name": "Digital Engineering and Digital Twins",
       "tagline": "See how a model and a real machine stay in step: eight scenes with a pretend pump, from one shared set of numbers to a twin that learns, warns, and tests ideas first.",
       "accent": "#0F766E",
-      "category": "Game Physics"
+      "category": "Engineering"
     },
     {
       "file": "src/xr-tutorial.html",
@@ -213,7 +219,7 @@
       "name": "XR Tutorial",
       "tagline": "See how AR, MR, and VR work on an ordinary screen: seven scenes, on what your two eyes need, how a headset knows where it is, and how you point and walk in a made-up place.",
       "accent": "#0F6E9C",
-      "category": "Graphics"
+      "category": ["Engineering", "Graphics"]
     },
     {
       "file": "src/data-visualization.html",
@@ -222,7 +228,7 @@
       "name": "Data Visualization Tutorial",
       "tagline": "See your data, choose the right picture for it, and be honest about it: seven scenes you can drag, each with its code in four languages, its algorithm, and its math.",
       "accent": "#B4532A",
-      "category": "Graphics"
+      "category": ["Engineering", "Graphics"]
     }
   ]
 }

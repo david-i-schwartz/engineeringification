@@ -9,6 +9,13 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`all-the-ls/`](https://david-i-schwartz.github.io/engineeringification/all-the-ls/): LS, All the Ls
 - [`vibe-coding/`](https://david-i-schwartz.github.io/engineeringification/vibe-coding/): VIBE, Vibe Coding
 
+### Engineering
+
+- [`siggraph-guide/`](https://david-i-schwartz.github.io/engineeringification/siggraph-guide/): SIGG, Finding Your Way in SIGGRAPH
+- [`digital-twins/`](https://david-i-schwartz.github.io/engineeringification/digital-twins/): DTWIN, Digital Engineering and Digital Twins
+- [`xr-tutorial/`](https://david-i-schwartz.github.io/engineeringification/xr-tutorial/): XRT, XR Tutorial
+- [`data-visualization/`](https://david-i-schwartz.github.io/engineeringification/data-visualization/): DVIZ, Data Visualization Tutorial
+
 ### Formulas
 
 - [`formula-tables/`](https://david-i-schwartz.github.io/engineeringification/formula-tables/): OFT, Open Formula Tables
@@ -16,7 +23,6 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 ### Game Physics
 
 - [`game-physics/`](https://david-i-schwartz.github.io/engineeringification/game-physics/): GPHYS, Game Physics Tutorial
-- [`digital-twins/`](https://david-i-schwartz.github.io/engineeringification/digital-twins/): DTWIN, Digital Engineering and Digital Twins
 
 ### Graphics
 
