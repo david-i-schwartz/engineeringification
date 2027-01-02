@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Graphics Tutorial</title>
-<meta name="description" content="Thirty-one hands-on scenes about computer graphics: see what a shader does to one pixel, and change its code.">
+<meta name="description" content="Thirty-six hands-on scenes about computer graphics: see what a shader does to one pixel, and change its code.">
 <style>
 :root{color-scheme:light;--bg:#dce5d8;--paper:#eaf2e5;--panel:#f6f9f3;--card:#fff;--ink:#17241e;--ink-2:#4b5b53;--rule:#c5d2bf;--chip:#e2eadd;--load:#c13a26;--react:#1b5ea6;--pe:#24784a;--ke:#b85f00;--handle:#c0177a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08131f;--paper:#0e2240;--panel:#0c1a2c;--card:#102238;--ink:#e4eefb;--ink-2:#a5b9d3;--rule:#22395a;--chip:#16304f;--load:#ff7c62;--react:#6db6ff;--pe:#5fd49b;--ke:#ffb24d;--handle:#ff5fae}}
@@ -142,7 +142,7 @@ details.pk-words[open]>summary::after{content:"\2212"}
 @media print{#ribbon{display:none}}</style>
 <noscript><style>#ribbon.in-game,#ribbon .rb-share{display:none!important}</style></noscript>
 <nav id="ribbon" class="sitebar in-app" aria-label="GRAPH">
-  <div class="rb-row"><a class="rb-back" href="../graphics/" aria-label="Back to ENG, Engineeringification">‹ <svg class="rb-logo" viewBox="-.5 -.5 171 71" fill-rule="evenodd" aria-hidden="true"><path style="--c:#B4532A;--d:#cc8a6e" d="M0 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#A16207;--d:#bf9556" d="M40 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#15803D;--d:#60a87b" d="M10 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M70 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#0F766E;--d:#5ba29c" d="M40 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M80 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M90 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#1B5EA6;--d:#769ec9" d="M100 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#6D28D9;--d:#b28eeb" d="M160 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#B0176E;--d:#d585b2" d="M160 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/></svg></a><span class="rb-mid"><b>GRAPH</b><span class="rb-n"> Graphics Tutorial</span></span><button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share GRAPH" data-url="https://david-i-schwartz.github.io/engineeringification/graphics-tutorial/" data-title="GRAPH: Graphics Tutorial" data-text="See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in thirty-one scenes, each with its live shader, C++, Python, algorithm, and math."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg><span class="rb-w">Share</span></button></div>
+  <div class="rb-row"><a class="rb-back" href="../graphics/" aria-label="Back to ENG, Engineeringification">‹ <svg class="rb-logo" viewBox="-.5 -.5 171 71" fill-rule="evenodd" aria-hidden="true"><path style="--c:#B4532A;--d:#cc8a6e" d="M0 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#A16207;--d:#bf9556" d="M40 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#15803D;--d:#60a87b" d="M10 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M70 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#0F766E;--d:#5ba29c" d="M40 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M80 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M90 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#1B5EA6;--d:#769ec9" d="M100 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#6D28D9;--d:#b28eeb" d="M160 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#B0176E;--d:#d585b2" d="M160 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/></svg></a><span class="rb-mid"><b>GRAPH</b><span class="rb-n"> Graphics Tutorial</span></span><button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share GRAPH" data-url="https://david-i-schwartz.github.io/engineeringification/graphics-tutorial/" data-title="GRAPH: Graphics Tutorial" data-text="See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in thirty-six scenes, each with its live shader, C++, Python, algorithm, and math."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg><span class="rb-w">Share</span></button></div>
   <div id="ribbon-share" role="group" aria-label="Share GRAPH" hidden>
     <p class="rb-h">Share GRAPH</p>
     <p>This sends a link that opens GRAPH. Nothing you’ve made or saved goes with it.</p>
@@ -226,7 +226,7 @@ siteRibbon();})();</script>
 <div class="card"><h2>Try It</h2><ol id="tasks"></ol></div>
 <div class="card"><h2>Read More</h2><ul id="sources"></ul><p class="small">Nothing you do here is sent anywhere. Your settings stay in this browser.</p></div>
 <div class="card"><details id="credits"><summary>Credits</summary><p>Designed by Dave Schwartz, and built with Claude. Every picture, shape, and line of code here was made for this page. The ideas come from the papers and books under Read More in each scene.</p><p>Free to use, share, and change under the GNU General Public License, version 3.0.</p></details>
-<details id="version"><summary>About This Version: 0.6</summary><ul><li><b>0.6</b> (January 1, 2027): four scenes about real-time ray tracing: One Tree, Many Copies; Rays Where They Help; Reuse the Last Frames; and Clean Up the Noise.</li><li><b>0.5</b> (January 1, 2027): the first public version. Twenty-seven scenes in six categories, picture help, rings that you can drag in both pictures, and every scene as a live shader, C++, Python, an algorithm, and math.</li></ul></details></div>
+<details id="version"><summary>About This Version: 0.7</summary><ul><li><b>0.7</b> (January 2, 2027): five scenes about the pipeline: From CPU to Screen, Order of Matrices, Cut at the Edge of the View, Who Runs Your Shader?, and Pictures You Draw Into.</li><li><b>0.6</b> (January 1, 2027): four scenes about real-time ray tracing: One Tree, Many Copies; Rays Where They Help; Reuse the Last Frames; and Clean Up the Noise.</li><li><b>0.5</b> (January 1, 2027): the first public version. Twenty-seven scenes in six categories, picture help, rings that you can drag in both pictures, and every scene as a live shader, C++, Python, an algorithm, and math.</li></ul></details></div>
 </section></main>
 <dialog id="help" aria-labelledby="help-title"><div class="helptop"><h2 id="help-title">How to Use It</h2><button type="button" id="helpclose">Close</button></div>
 <div id="help-pics"></div><h3>In This Scene</h3><ul id="help-here"></ul>
@@ -352,7 +352,7 @@ const Translate = (() => {
   const TYPES = /^(void|bool|int|uint|float|vec[234]|ivec[234]|bvec[234]|mat[234]|Material|Hit)$/, BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']], SET = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=']);
   const PLAIN = { PI: 'float', FLOOR: 'float', gl_FragCoord: 'vec4', LAMP_GLOW: 'vec3', LAMP_AREA: 'float', WALL: 'int', LAMP: 'int', BALL: 'int', BOX: 'int', uMix: 'bool', uTime: 'float', uEyeZ: 'float' };
   const FIELD = { Material: { base: 'vec3', rough: 'float', metal: 'float', bump: 'vec3' }, Hit: { found: 'bool', t: 'float', p: 'vec3', N: 'vec3', paint: 'vec3', glow: 'vec3', kind: 'int' } };
-  const GIVES = { texture: 'vec4', textureLod: 'vec4', texelFetch: 'vec4', dot: 'float', length: 'float', distance: 'float', corner: 'float', corner3: 'float', noise3: 'float', random: 'float', melt: 'float', drawn: 'float', wall: 'float', room: 'vec3', light: 'vec3', place: 'vec3', scatter: 'vec3', lampSpot: 'vec3', look: 'Hit', clearPath: 'bool', blocked: 'bool', seen: 'vec3', toLamp: 'vec3', anyWay: 'vec3', unturn: 'vec3', paint: 'vec4', cross: 'vec3', toLinear: 'vec3', toSRGB: 'vec3', sky: 'vec3' };
+  const GIVES = { texture: 'vec4', textureLod: 'vec4', texelFetch: 'vec4', dot: 'float', length: 'float', distance: 'float', corner: 'float', corner3: 'float', noise3: 'float', random: 'float', melt: 'float', drawn: 'float', wall: 'float', room: 'vec3', light: 'vec3', place: 'vec3', scatter: 'vec3', lampSpot: 'vec3', look: 'Hit', clearPath: 'bool', blocked: 'bool', seen: 'vec3', toLamp: 'vec3', anyWay: 'vec3', unturn: 'vec3', lampAt: 'vec3', lampColor: 'vec3', paint: 'vec4', cross: 'vec3', toLinear: 'vec3', toSRGB: 'vec3', sky: 'vec3' };
   function tokens(s) {
     const out = [], re = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(\s+)|((?:\d+\.\d*|\.\d+|\d+(?=[eE]))(?:[eE][+-]?\d+)?[fF]?)|(0x[\da-fA-F]+u?|\d+u?)|([A-Za-z_]\w*)|(<<=|>>=|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*\/%&|^]=|[-+*\/%=<>!&|^~?:;,.(){}\[\]])/gy; let m, line = 1;
     while (re.lastIndex < s.length) { const at = re.lastIndex; m = re.exec(s); if (!m) throw Error(`Line ${line}: “${s[at]}” isn’t something this can translate.`); const k = m[1] ? 'note' : m[2] ? 'note' : m[3] ? 'gap' : m[4] ? 'float' : m[5] ? 'int' : m[6] ? 'name' : 'op'; if (k !== 'gap') out.push({ k, v: m[0], at, end: re.lastIndex, line }); line += m[0].split('\n').length - 1; }
@@ -507,7 +507,7 @@ const float PI = 3.14159265;
 vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 toSRGB(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 `;
-const INTS = new Set(['uView', 'uPicture', 'uNormalMap', 'uTableMap', 'uMode', 'uFix', 'uCut', 'uPre', 'uBits', 'uFill', 'uLayers', 'uPaintAs', 'uMost', 'uMany', 'uFirst', 'uBounces', 'uFrame', 'uTilesX', 'uTilesY', 'uWay', 'uEvery']);
+const INTS = new Set(['uView', 'uPicture', 'uNormalMap', 'uTableMap', 'uMode', 'uFix', 'uCut', 'uPre', 'uBits', 'uFill', 'uLayers', 'uPaintAs', 'uMost', 'uMany', 'uFirst', 'uBounces', 'uFrame', 'uTilesX', 'uTilesY', 'uWay', 'uEvery', 'uLanesX', 'uLanesY', 'uFlight', 'uPictures', 'uSides']);
 const EYE = 4.6, LENS = 1 / Math.tan(17.5 * RAD);
 const G3 = {
   gl: null, cv: null, meshes: {}, tex: {}, prog: {}, scale: 1, coarse: 0, exact: false, box: null, asked: false, playing: false, last: 0, slow: [],
@@ -561,9 +561,9 @@ const G3 = {
     return this.tex[name] = t;
   },
   /* Builds the shader. A mistake in the person's code comes back as text, with their own line numbers.
-     scene.before and scene.after go around the code. scene.vertex is another vertex shader: one text, or two that go around the code as well. */
+     scene.before and scene.after go around the code. scene.head stands in for HEAD. scene.vertex is another vertex shader: one text, or two that go around the code as well. */
   compile(scene, code) {
-    const gl = this.gl, lines = code.split('\n').length, two = Array.isArray(scene.vertex), top = HEAD + scene.before;
+    const gl = this.gl, lines = code.split('\n').length, two = Array.isArray(scene.vertex), top = (scene.head ?? HEAD) + scene.before;
     const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = make(gl.VERTEX_SHADER, two ? scene.vertex[0] + code + '\n' + scene.vertex[1] : scene.vertex || VERT), fs = make(gl.FRAGMENT_SHADER, top + (scene.only ? '' : code + '\n') + scene.after), p = gl.createProgram();
     gl.attachShader(p, vs); gl.attachShader(p, fs); if (scene.feedback) gl.transformFeedbackVaryings(p, scene.feedback, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p);
@@ -3511,6 +3511,526 @@ void main() {
   foot: 'This page made its splats from known shapes, with a fixed light. Splats learned from photographs also store how the color changes with the direction you look from. The colors are mixed as stored numbers, as the original method does. Vulkan, WebGPU, and neural rendering are only described here, in the words and the questions.',
   sources: [['3D Gaussian Splatting for Real-Time Radiance Field Rendering, Kerbl, Kopanas, Leimkühler, and Drettakis (2023)', 'https://arxiv.org/abs/2308.04079'], ['NeRF, Mildenhall and others (2020)', 'https://arxiv.org/abs/2003.08934'], ['The Vulkan Tutorial, Khronos', 'https://docs.vulkan.org/tutorial/latest/00_Introduction.html'], ['WebGPU, W3C', 'https://www.w3.org/TR/webgpu/']],
 };
+/* ===== Scene: From CPU to Screen ===== */
+const FRAMES_START = `// When does one frame get its work done? All times are in milliseconds.
+// It gives back: processor starts, processor ends, card starts, card ends.
+// setFree: the card is done with the memory that this frame writes into.
+// pictureFree: a picture is off the screen, so the card may draw into it.
+vec4 plan(float cpuFree, float cardFree, float setFree, float pictureFree) {
+  float cpu0 = max(cpuFree, setFree);              // wait for free memory
+  float cpu1 = cpu0 + uCpu;                        // the game's rules, and the draw calls
+  float card0 = max(cpu1, max(cardFree, pictureFree));
+  float card1 = card0 + uCard;
+  return vec4(cpu0, cpu1, card0, card1);
+}
+
+// When does a finished picture reach the screen? last: when the one before it did.
+float show(float done, float last) {
+  if (uWay == 0) return done;                      // right away
+  return max(ceil(done / uTick - 0.001) * uTick, last + uTick);
+}`, framesSwap = variant(FRAMES_START), FRAME_COLORS = ['#3f74b5', '#d98a2b', '#3d9a5f', '#b04a8c', '#7a6bd0', '#c8483a'], CALL_COST = 0.002, FRAMES_ROWS = [0.8, 0.5, 0.2];
+const framesScene = {
+  id: 'frames', group: 'The Pipeline', tab: 'From CPU to Screen', title: 'What Happens Before Your Shader Runs?', ask: 'Two machines work on each frame. The processor (CPU) runs the game and writes a list of orders. The card (GPU) carries them out. The screen shows the result. Who waits for whom?', flat: true, alt: 'Three rows, for the processor, the card, and the screen, with time running to the right. Each color is one frame. Tap a moment to see what the memory holds then.',
+  how: 'Time runs to the right, and each color is one frame. Tap a moment to see who is working then, and who waits.', codeTitle: 'Who Waits for What', codeText: 'This is the timetable of a small engine. In a real one, these waits are fences and semaphores. Change a rule, and the picture changes as you type.',
+  vertex: QUAD, before: 'uniform float uCpu, uCard, uTick, uSpan, uOrders; uniform int uWay, uFlight, uPictures;\n',
+  after: `vec3 tint(int n) { int k = n % 6; return ${FRAME_COLORS.slice(0, 5).map((c, i) => `k == ${i} ? vec3(${hexRGB(c).map(x => x.toFixed(4)).join(', ')}) : `).join('')}vec3(${hexRGB(FRAME_COLORS[5]).map(x => x.toFixed(4)).join(', ')}); }
+void main() {
+  float t = vUV.x * uSpan, y = vUV.y, dot1 = uSpan * fwidth(vUV.x); outColor = vec4(0.0);
+  int row = abs(y - 0.8) < 0.1 ? 0 : abs(y - 0.5) < 0.1 ? 1 : abs(y - 0.2) < 0.1 ? 2 : 3; float done[4], shown[4]; for (int i = 0; i < 4; i++) { done[i] = 0.0; shown[i] = 0.0; }
+  float cpuFree = 0.0, cardFree = 0.0, last = uWay == 0 ? 0.0 : -uTick;
+  if (row < 3) outColor = vec4(0.5, 0.5, 0.5, 1.0) * 0.18;
+  for (int n = 0; n < 240; n++) {
+    float setFree = n < uFlight ? 0.0 : done[(n - uFlight) % 4], pictureFree = n < uPictures - 1 ? 0.0 : shown[(n - uPictures + 1) % 4];
+    vec4 p = plan(cpuFree, cardFree, setFree, pictureFree); float s = show(p.w, last);
+    if (p.x > uSpan + 200.0) break; float edge = 0.0; vec3 c = tint(n); bool on = false;
+    if (row == 0 && t >= p.x && t < p.y) { on = true; edge = t - p.x; if (t > p.y - uOrders) c *= 0.72; if (t < setFree && mod(t * 0.5 + y * 20.0, 1.0) < 0.5) c = vec3(0.9, 0.05, 0.05); }
+    if (row == 1 && t >= p.z && t < p.w) { on = true; edge = t - p.z; }
+    if (row == 2 && t >= s) { on = true; edge = t - s; }
+    if (on) outColor = vec4(edge < 1.5 * dot1 ? c * 0.4 : c, 1.0);
+    cpuFree = p.y; cardFree = p.w; last = s; done[n % 4] = p.w; shown[n % 4] = s;
+  }
+  float beat = abs(t / uTick - floor(t / uTick + 0.5)) * uTick; if (row == 3 && y < 0.92 && beat < 0.7 * dot1) outColor = vec4(0.35, 0.35, 0.35, 0.7) * 0.7;
+}`,
+  start: FRAMES_START,
+  defaults: { logic: 5, calls: 2000, card: 12, flight: 2, pictures: 3, hz: 60, way: 1, span: 120, mt: 0.52, my: 0.5, example: 'start', code: null }, free: { mt: [0, 1], my: [0, 1] },
+  controls: [
+    { k: 'logic', label: 'Game rules', min: 1, max: 30, step: 1, unit: ' ms' }, { k: 'calls', label: 'Draw calls', min: 0, max: 10000, step: 500, text: v => `${v.toLocaleString('en-US')} (${num(v * CALL_COST, 0)} ms)` }, { k: 'card', label: 'Card’s work', min: 2, max: 40, step: 1, unit: ' ms' },
+    { k: 'flight', label: 'Frames in flight', min: 1, max: 3, step: 1 }, { k: 'pictures', label: 'Pictures to swap', min: 2, max: 4, step: 1 }, { k: 'hz', label: 'Screen', pick: () => [[60, '60 Times a Second'], [120, '120 Times a Second']] }, { k: 'way', label: 'Show a finished picture', pick: () => [[1, 'At the Next Refresh'], [0, 'Right Away']] }, { k: 'span', label: 'Time on the page', min: 40, max: 200, step: 20, unit: ' ms' },
+  ],
+  examples: {
+    start: ['Two at a Time', FRAMES_START, 'While the card draws one frame, the processor already prepares the next.'],
+    one: ['Wait for Each Other', framesSwap(['max(cpuFree, setFree);              // wait for free memory', 'max(cpuFree, cardFree);             // wait until the card is idle']), 'The processor starts only when the card is done. One of the two machines is always idle.'],
+    just: ['Just in Time', framesSwap(['max(cpuFree, setFree);              // wait for free memory', 'max(max(cpuFree, setFree), max(cardFree, pictureFree) - uCpu); // start late']), 'The processor waits before it reads the controls, and finishes just as the card gets free. The speed is the same, and the delay is shorter. The hard part is to guess how long the work will take.'],
+    early: ['Hand Over in Pieces', framesSwap(['max(cpu1, max(cardFree, pictureFree));\n  float card1 = card0 + uCard;', 'max(cpu0 + 0.3 * uCpu, max(cardFree, pictureFree));\n  float card1 = max(card0 + uCard, cpu1 + 1.0);   // the last piece comes late']), 'The processor sends the orders in several lists, so the card starts before all of them are written.'],
+    bug: ['Find the Mistake', framesSwap(['max(cpuFree, setFree);              // wait for free memory', 'cpuFree;                            // no time to lose']), 'Red stripes: the processor writes into memory that the card is still reading. Things on the screen would jump and tear. Put the missing wait back.'],
+  },
+  tasks: [
+    ['Set Frames in flight to 1, and then to 2. How do the gaps in the card’s row change?', 'With 1, the card often waits while the processor writes the next orders. With 2, the next orders are ready when the card gets free. The price is a second copy of every buffer that changes from frame to frame.'],
+    ['Set the card’s work to 18 ms, with 2 pictures and then with 3. What happens to the frames per second?', 'With 2 pictures, 18 ms just misses a refresh, so each frame waits for the one after it: 30 frames a second. With a third picture, the card goes on with that one, and the rate climbs to about 55.'],
+    ['Choose Right Away. What would you see in the blue, orange, and green row of the screen?', 'A picture is swapped in the middle of a refresh. The top of the screen still shows the old frame, and the bottom the new one. This is called tearing. In return, the picture arrives sooner.'],
+    ['Raise the draw calls to 10,000. Which machine is the slow one now? Would a faster card help?', 'The processor is: 20 ms of orders, plus the game’s rules. The card waits, so a faster one would only wait longer. Draw many copies with one call, or send fewer and larger meshes.'],
+    ['Compare the delay in Two at a Time and in Just in Time, with a card that needs 16 ms. Where does the extra delay come from?', 'In Two at a Time, the processor finishes early, and its orders lie around until the card is free. They already hold old news about the controls. Just in Time reads the controls later.'],
+    ['Open Find the Mistake. Why might this bug stay hidden on your own computer?', 'If your card is faster than your processor, it has always finished reading in time. The stripes appear only when the card is the slow one, for example on somebody else’s laptop.'],
+  ],
+  words: [['Buffer', 'A block of memory that the card can read: corners, the order to join them, or values such as a turn.'], ['Draw call', 'One order to the card: draw these corners with this shader.'], ['Command buffer', 'A list of orders. The processor writes it, and then hands it over whole.'], ['Frame in flight', 'A frame that the processor has begun and the card hasn’t finished.'], ['Fence', 'A signal from the card that the processor can wait for.'], ['Semaphore', 'In Vulkan, a signal between steps on the card, such as “this picture is free”.'], ['Swapchain', 'The pictures that take turns on the screen.'], ['Vsync', 'Swap pictures only between two refreshes of the screen.']],
+  cpu: S => S.logic + S.calls * CALL_COST,
+  /* The whole timetable, with the starting code */
+  all(S) {
+    const key = JSON.stringify([S.logic, S.calls, S.card, S.flight, S.pictures, S.hz, S.way]); if (this.keep?.key === key) return this.keep; const tick = 1000 / S.hz, list = []; let cpuFree = 0, cardFree = 0, last = S.way ? -tick : 0;
+    for (let n = 0; n < 240; n++) { const setFree = n < S.flight ? 0 : list[n - S.flight].card1, pictureFree = n < S.pictures - 1 ? 0 : list[n - S.pictures + 1].show, cpu0 = Math.max(cpuFree, setFree), cpu1 = cpu0 + this.cpu(S), card0 = Math.max(cpu1, cardFree, pictureFree), card1 = card0 + S.card, show = S.way ? Math.max(Math.ceil(card1 / tick - 0.001) * tick, last + tick) : card1; list.push({ n, cpu0, cpu1, card0, card1, show, setFree, pictureFree, cardFree }); cpuFree = cpu1; cardFree = card1; last = show; }
+    return this.keep = { key, list, tick, rate: 60000 / (list[200].show - list[140].show), delay: list.slice(141, 201).reduce((s, f) => s + f.show - f.cpu0, 0) / 60 };
+  },
+  draw(S, prog) { G3.begin(prog, { uCpu: this.cpu(S), uOrders: S.calls * CALL_COST, uCard: S.card, uTick: 1000 / S.hz, uSpan: S.span, uWay: +S.way, uFlight: S.flight, uPictures: S.pictures }); G3.fill(); },
+  tap(S, x, y) { S.mt = clamp(x / G3.cv.clientWidth, 0, 1); S.my = clamp(y / G3.cv.clientHeight, 0, 1); },
+  probe(S) {
+    const a = this.all(S), t = S.mt * S.span, L = a.list, cpu = L.find(f => t >= f.cpu0 && t < f.cpu1), card = L.find(f => t >= f.card0 && t < f.card1), nextC = L.find(f => f.cpu0 > t), nextG = L.find(f => f.card0 > t); let on = null; for (const f of L) if (f.show <= t) on = f;
+    const sets = Array.from({ length: S.flight }, (_, k) => { let f = null; for (const q of L) if (q.n % S.flight === k && q.cpu0 <= t) f = q; return !f || t >= f.card1 ? { say: 'free' } : { f, say: t < f.cpu1 ? 'processor writes' : t < f.card0 ? 'waits for the card' : 'card reads' }; });
+    const pictures = Array.from({ length: S.pictures }, (_, k) => { let f = null; for (const q of L) if (q.n % S.pictures === k && q.card0 <= t) f = q; return !f || t >= L[f.n + 1].show ? { say: 'free' } : { f, say: t < f.card1 ? 'card draws' : t < f.show ? 'waits its turn' : 'on the screen' }; });
+    return { at: [S.mt * G3.cv.clientWidth, S.my * G3.cv.clientHeight], t, a, cpu, card, on, nextC, nextG, sets, pictures };
+  },
+  overlay(S, c) {
+    const w = G3.cv.clientWidth, h = G3.cv.clientHeight, r = this.probe(S), X = t => t / S.span * w; ['Processor', 'Card', 'Screen'].forEach((s, i) => label(c, 8, h * (1 - FRAMES_ROWS[i] - 0.1) - 12, s)); label(c, w - 8, 12, S.span + ' ms', 'right', '--ink-2');
+    if (S.example === 'start' && S.code === null) for (const f of r.a.list) { if (f.cpu0 > S.span) break; [[f.cpu0, f.cpu1], [f.card0, f.card1], [f.show, r.a.list[f.n + 1]?.show ?? S.span]].forEach(([a, b], i) => { const m = (X(a) + Math.min(X(b), w)) / 2; if (X(b) - X(a) > 18 && m < w - 8 && a < S.span) { c.font = FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(String(f.n + 1), m, h * (1 - FRAMES_ROWS[i])); } }); }
+    c.strokeStyle = css('--handle'); c.lineWidth = 2; c.beginPath(); c.moveTo(r.at[0], 0); c.lineTo(r.at[0], h); c.stroke(); ring(c, r.at);
+  },
+  side: { title: 'The Memory at That Moment', ratio: 0.95, text: 'Each box is a block of memory on the card. The color and the number are the frame that it belongs to.',
+    draw(S, c, w, h) {
+      const r = framesScene.probe(S), row = (name, list, y, tall) => { label(c, 8, y - 12, name); const n = list.length, bw = (w - 16 - 8 * (n - 1)) / n; list.forEach((q, i) => { const x = 8 + i * (bw + 8); c.fillStyle = q.f ? FRAME_COLORS[q.f.n % 6] : css('--chip'); c.fillRect(x, y, bw, tall); c.strokeStyle = css('--ink-2'); c.lineWidth = 1.5; c.strokeRect(x, y, bw, tall); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = q.f ? '#fff' : css('--ink'); if (q.f) { c.font = '700 17px system-ui, sans-serif'; c.fillText(q.f.n + 1, x + bw / 2, y + tall * 0.3); } c.font = '600 12px system-ui, sans-serif'; const words = q.say.split(' '), two = c.measureText(q.say).width > bw - 6 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [q.say]; two.forEach((s, k) => c.fillText(s, x + bw / 2, y + tall * (q.f ? 0.66 : 0.5) + k * 13 - (two.length - 1) * 4)); }); };
+      const tall = (h - 84) / 3; row('Corners and pictures that never change: one copy', [{ say: 'read by every frame' }], 26, tall * 0.7); row('Turns, places, and orders: one set for each frame in flight', r.sets, 26 + tall * 0.7 + 28, tall * 1.1); row('Pictures that take turns on the screen', r.pictures, 26 + tall * 1.8 + 56, tall * 1.1);
+    } },
+  stepsTitle: 'At the Marked Moment',
+  steps(S) {
+    const r = this.probe(S), L = r.a.list, ms = x => num(x, 1) + ' ms', wait = (f, a) => a.filter(x => x[0] > r.t).sort((x, y) => y[0] - x[0])[0], whyC = r.nextC && wait(r.nextC, [[r.nextC.setFree, `the card to finish frame ${r.nextC.n - S.flight + 1}, and free its memory`]]), whyG = r.nextG && wait(r.nextG, [[r.nextG.cpu1, `the orders for frame ${r.nextG.n + 1}`], [r.nextG.pictureFree, 'a free picture']]);
+    return [['Time', ms(r.t)], ['The processor', r.cpu ? `Works on frame ${r.cpu.n + 1}, ${r.t < r.cpu.cpu0 + S.logic ? 'the game’s rules' : 'the draw calls'}` : `Waits for ${whyC ? whyC[1] : 'nothing'}`], ['The card', r.card ? `Draws frame ${r.card.n + 1}` : `Waits for ${whyG ? whyG[1] : 'nothing'}`], ['The screen', r.on ? `Shows frame ${r.on.n + 1}` : 'Is still empty'],
+      ...(r.on ? [[`Frame ${r.on.n + 1}: processor, card, and screen start at`, [r.on.cpu0, r.on.card0, r.on.show].map(ms).join(', ')], ['Its delay, from the game’s rules to the screen', ms(r.on.show - r.on.cpu0)]] : []),
+      ['Processor time for each frame: rules + draw calls', `${S.logic} + ${num(S.calls * CALL_COST, 0)} = ${ms(this.cpu(S))}`], ['Time between two refreshes', ms(r.a.tick)], ['In the long run: frames a second, and the average delay', `${num(r.a.rate, 1)} and ${ms(r.a.delay)}`], ['For size: a box has 24 corners, with place, normal, uv, and tangent, 11 numbers of 4 bytes each', '24 × 11 × 4 = 1,056 bytes'], ['Its 12 triangles are a list of 36 corner numbers, 2 bytes each', '72 bytes']];
+  },
+  foot: 'This is a model. Every frame takes the same time here, and a draw call always costs 0.002 ms, which is a round number and not a measurement. In this web page, the browser handles the waits and the swapping for you.',
+  sources: [['Vulkan Tutorial: Frames in Flight', 'https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/03_Drawing/03_Frames_in_flight.html'], ['Vulkan Samples: Choosing the Number of Swapchain Images', 'https://docs.vulkan.org/samples/latest/samples/performance/swapchain_images/README.html']],
+};
+/* ===== Scene: Order of Matrices ===== */
+const ORDER_START = `// Each matrix holds one move. Read a product from right to left.
+mat3 turned(float a) {
+  float c = cos(a), s = sin(a);
+  return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0);
+}
+mat3 moved(float x) {
+  return mat3(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, x, 0.0, 1.0);
+}
+
+// From bone i's own place to the picture. 0: upper arm, 1: lower arm, 2: hand.
+mat3 bone(int i) {
+  mat3 m = turned(uAngle.x);
+  if (i > 0) m = m * moved(uLong.x) * turned(uAngle.y);
+  if (i > 1) m = m * moved(uLong.y) * turned(uAngle.z);
+  return m;
+}
+
+// One corner of the skin. p is its place on the straight arm.
+// uStart[i] is where bone i begins on the straight arm.
+vec2 place(vec2 p, int i, float share) {
+  vec2 a = (bone(i) * vec3(p.x - uStart[i], p.y, 1.0)).xy;
+  if (share == 0.0) return a;
+  vec2 b = (bone(i + 1) * vec3(p.x - uStart[i + 1], p.y, 1.0)).xy;
+  return mix(a, b, share);                  // near a joint, two bones pull
+}`, orderSwap = variant(ORDER_START), ORDER_PARTS = 32, ARM = [[-0.16, 0.17], [0.3, 0.19], [0.5, 0.15], [1, 0.13], [1.3, 0.14], [2, 0.09], [2.3, 0.14], [2.7, 0.13], [3, 0.03]];
+const orderScene = {
+  id: 'order', group: 'The Pipeline', tab: 'Order of Matrices', title: 'Does It Matter Which Comes First?', ask: 'Turn, and then move. Or move, and then turn. The same two matrices end up in two different places. An arm uses this rule at every joint.', flat: true, only: true, alt: 'An arm with a shoulder, an elbow, and a wrist. Drag the elbow, the wrist, or the fingertips. Tap the arm to mark a spot on the skin.',
+  how: 'Drag ring A, B, or C: the elbow, the wrist, or the fingertips. Everything after that joint comes along. Tap the arm to follow one spot of its skin. With a keyboard, press A, B, or C, and then the arrow keys.', codeTitle: 'How the Arm Bends', codeText: 'This is part of a vertex shader. It runs once for each corner of the arm’s skin.',
+  vertex: [`#version 300 es
+precision highp float; precision highp int;
+uniform vec3 uAngle, uLong, uStart; uniform vec2 uSoft; uniform vec4 uPlan; uniform float uTime; out vec3 vRest; out float vBend;
+`, `float thick(float s) { ${ARM.slice(1).map(([x, y], i) => `if (s < ${x.toFixed(2)}) return mix(${ARM[i][1].toFixed(3)}, ${y.toFixed(3)}, smoothstep(${ARM[i][0].toFixed(2)}, ${x.toFixed(2)}, s));`).join(' ')} return 0.0; }
+void main() {
+  int k = gl_VertexID / 6, q = gl_VertexID % 6, i = k / ${ORDER_PARTS}; float s = float(k % ${ORDER_PARTS}) + float(q == 1 || q == 2 || q == 4), y = q == 2 || q == 4 || q == 5 ? 1.0 : -1.0, part = s / ${ORDER_PARTS}.0;
+  if (i == 0) part = mix(-0.16, 1.0, part); vec2 p = vec2(uStart[i] + part * uLong[i], y * thick(float(i) + part)); int b = i; float share = 0.0;
+  if (i > 0 && p.x < uStart[i] + uSoft[i - 1]) { b = i - 1; share = (p.x - uStart[i]) / (2.0 * uSoft[i - 1]) + 0.5; }
+  else if (i < 2 && p.x > uStart[i + 1] - uSoft[i]) share = (p.x - uStart[i + 1]) / (2.0 * uSoft[i]) + 0.5;
+  vRest = vec3(p.x, y, float(b) + share); vec2 at = place(p, b, share); gl_Position = vec4(uPlan.xy + at * uPlan.zw, 0.0, 1.0);
+}`],
+  before: 'in vec3 vRest;\n', after: `void main() { float k = vRest.z; vec3 c = k < 1.0 ? mix(vec3(0.75, 0.22, 0.15), vec3(0.12, 0.42, 0.62), k) : mix(vec3(0.12, 0.42, 0.62), vec3(0.85, 0.55, 0.12), k - 1.0);
+  float s = fract(vRest.x * 10.0), e = fwidth(vRest.x * 10.0), band = smoothstep(0.0, e, s) - smoothstep(0.12, 0.12 + e, s); c *= (1.0 - 0.3 * band) * (1.05 - 0.45 * vRest.y * vRest.y); outColor = vec4(toSRGB(c), 1.0); }`,
+  start: ORDER_START,
+  defaults: { a: 62, b: -55, c: -35, la: 0.8, lb: 0.7, lc: 0.4, smooth: 1, axes: true, mx: 1.06, my: -0.7, example: 'start', code: null }, free: { la: [0.25, 1.3], lb: [0.25, 1.3], lc: [0.25, 1.3], mx: [-0.16, 3], my: [-1, 1] },
+  controls: [{ k: 'a', label: 'Shoulder', min: -180, max: 180, step: 1, unit: '°' }, { k: 'b', label: 'Elbow', min: -180, max: 180, step: 1, unit: '°' }, { k: 'c', label: 'Wrist', min: -180, max: 180, step: 1, unit: '°' }, { k: 'smooth', label: 'Skin', pick: () => [[1, 'Smooth: Two Bones Share a Joint'], [0, 'Stiff Parts']] }, { k: 'axes', label: 'Show each bone’s own directions', check: true }],
+  examples: {
+    start: ['An Arm', ORDER_START, 'Each bone starts with the matrix of the bone before it. So the hand comes along when the shoulder turns.'],
+    alone: ['Nobody Holds On', orderSwap(['  mat3 m = turned(uAngle.x);\n  if (i > 0) m = m * moved(uLong.x) * turned(uAngle.y);\n  if (i > 1) m = m * moved(uLong.y) * turned(uAngle.z);\n  return m;', '  return moved(uStart[i]) * turned(uAngle[i]);   // no bone knows the one before it']), 'Each part turns around its own joint on the straight arm, and the skin stretches between them. The parents are missing.'],
+    wave: ['Hello!', orderSwap(['turned(uAngle.x)', 'turned(uAngle.x + 0.15 * sin(2.0 * uTime))'], ['turned(uAngle.y)', 'turned(uAngle.y + 0.35 * sin(2.0 * uTime))'], ['turned(uAngle.z)', 'turned(uAngle.z + 0.6 * sin(2.0 * uTime - 0.8))']), 'Animation changes a few angles in each frame. The skin and its corners stay as they are in memory.'],
+    curl: ['One Angle for All', orderSwap(['turned(uAngle.y)', 'turned(uAngle.x)'], ['turned(uAngle.z)', 'turned(uAngle.x)']), 'The same turn at every joint adds up, and the arm curls. Change only the shoulder.'],
+    small: ['Each Bone Smaller', orderSwap(['  if (i > 0) m = m * moved(uLong.x) * turned(uAngle.y);\n  if (i > 1) m = m * moved(uLong.y) * turned(uAngle.z);', '  mat3 small = mat3(0.65, 0.0, 0.0, 0.0, 0.65, 0.0, 0.0, 0.0, 1.0);\n  if (i > 0) m = m * moved(uLong.x) * turned(uAngle.y) * small;\n  if (i > 1) m = m * moved(uLong.y) * turned(uAngle.z) * small;']), 'A size is a matrix, too, and children get it from their parents. The hand is 0.65 × 0.65 as large.'],
+    bug: ['Find the Mistake', orderSwap(['moved(uLong.x) * turned(uAngle.y)', 'turned(uAngle.y) * moved(uLong.x)']), 'The elbow has come off. The dashes show where the bones belong. Two matrices trade places in one line. Fix it here.'],
+  },
+  tasks: [
+    ['In the lower picture, both flags use the same turn and the same move. Why do they end up in different places?', 'Read from right to left. In move × turn, the flag turns around its own foot first, and then slides along the floor. In turn × move, it slides first, and then the turn swings it around the starting point.'],
+    ['Change only the wrist. Which matrices change? Now change only the shoulder.', 'The wrist’s angle is only in bone 2’s product. The shoulder’s angle is the leftmost matrix in all three, so everything moves.'],
+    ['Where does the elbow’s matrix send the point (0, 0)? Why is that the elbow?', 'Its own turn leaves (0, 0) where it is. Then the move pushes it along the upper arm, and the shoulder’s turn swings it into place. Each bone’s own zero is at its joint.'],
+    ['Choose Stiff Parts, and bend the elbow a lot. What does the smooth skin repair, and how?', 'Stiff parts leave a gap on the outside of the bend, and overlap on the inside. In smooth skin, corners near a joint listen to both bones, and take a blend of the two places.'],
+    ['With smooth skin, turn the elbow to 170°. What goes wrong?', 'The arm gets pinched at the elbow. Halfway between two places that lie across from each other is a point close to the joint. Artists call it the candy wrapper, or a collapsing elbow. Extra bones, or blending turns and not places, help.'],
+    ['Open Find the Mistake. Which joint is wrong, and why does the hand go wrong with it?', 'The elbow turns after the move, so the lower arm swings around the shoulder, and no longer starts where the upper arm ends. The hand’s matrix is built from that one, so it carries the mistake along.'],
+  ],
+  words: [['Matrix product', 'One matrix that does the work of several. The one on the right works first.'], ['Own place', 'Where a point is as its bone sees it. Also called local space.'], ['Parent', 'The bone that another bone hangs on. Its matrix goes on the left.'], ['Homogeneous coordinate', 'The extra 1 at the end of a point. It lets a matrix move things, and not only turn them.'], ['Skinning', 'Moving the corners of a skin with the bones below it.'], ['Weight', 'How much one bone pulls at a corner. The weights of a corner add up to 1.'], ['Bind pose', 'The pose in which the skin was made. Here, it is the straight arm.']],
+  plan() { const w = G3.cv.clientWidth, h = G3.cv.clientHeight, k = Math.min(w, h) / 2.35; return { w, h, k, X: p => [w / 2 + (p[0] - 0.8) * k, h / 2 - (p[1] - 0.7) * k], back: (x, y) => [(x - w / 2) / k + 0.8, 0.7 - (y - h / 2) / k] }; },
+  mul: (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j])), turned: a => [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]], moved: x => [[1, 0, x], [0, 1, 0], [0, 0, 1]], go: (M, p) => [0, 1].map(k => M[k][0] * p[0] + M[k][1] * p[1] + M[k][2]),
+  bones(S) { const A = this.turned(S.a * RAD), B = this.mul(this.mul(A, this.moved(S.la)), this.turned(S.b * RAD)); return [A, B, this.mul(this.mul(B, this.moved(S.lb)), this.turned(S.c * RAD))]; },
+  long: S => [S.la, S.lb, S.lc], start3: S => [0, S.la, S.la + S.lb], soft: S => +S.smooth ? [Math.min(0.2, 0.45 * Math.min(S.la, S.lb)), Math.min(0.12, 0.45 * Math.min(S.lb, S.lc))] : [0, 0],
+  thick(s) { for (let i = 1; i < ARM.length; i++) if (s < ARM[i][0]) { const t = clamp((s - ARM[i - 1][0]) / (ARM[i][0] - ARM[i - 1][0]), 0, 1); return lerp(ARM[i - 1][1], ARM[i][1], t * t * (3 - 2 * t)); } return 0; },
+  /* A spot on the skin: s counts bones along the arm, and y goes from one side to the other */
+  skin(S, s, y) {
+    const i = clamp(Math.floor(s), 0, 2), part = s - i, L = this.long(S), T = this.start3(S), q = this.soft(S), p = [T[i] + part * L[i], y * this.thick(s)], M = this.bones(S); let b = i, share = 0; if (i > 0 && p[0] < T[i] + q[i - 1]) { b = i - 1; share = (p[0] - T[i]) / (2 * q[i - 1]) + 0.5; } else if (i < 2 && p[0] > T[i + 1] - q[i]) share = (p[0] - T[i + 1]) / (2 * q[i]) + 0.5;
+    const own = [p[0] - T[b], p[1]], a = this.go(M[b], own), own2 = share ? [p[0] - T[b + 1], p[1]] : null, a2 = share ? this.go(M[b + 1], own2) : null; return { p, b, share, own, a, own2, a2, out: share ? mix(a, a2, share) : a, M };
+  },
+  draw(S, prog, time) {
+    const g = G3, q = this.plan(), gl = g.gl; g.begin(prog, { uAngle: [S.a * RAD, S.b * RAD, S.c * RAD], uLong: this.long(S), uStart: this.start3(S), uSoft: this.soft(S), uTime: time, uPlan: [-0.8 * 2 * q.k / q.w, -0.7 * 2 * q.k / q.h, 2 * q.k / q.w, 2 * q.k / q.h] }); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(g.empty ||= gl.createVertexArray()); gl.drawArrays(gl.TRIANGLES, 0, 18 * ORDER_PARTS);
+  },
+  ends(S) { const M = this.bones(S), L = this.long(S); return M.map((m, i) => this.go(m, [L[i], 0])); },
+  handles(S) { const q = this.plan(); return this.ends(S).map(q.X); },
+  pull(S, i, p) { const M = this.bones(S), from = this.go(M[i], [0, 0]), d = [p[0] - from[0], p[1] - from[1]], k = 'abc'[i], before = ['a', 'b', 'c'].slice(0, i).reduce((s, x) => s + S[x], 0); S['l' + k] = clamp(Math.hypot(...d), 0.25, 1.3); let t = Math.atan2(d[1], d[0]) / RAD - before; t = ((t + 180) % 360 + 360) % 360 - 180; S[k] = Math.round(t * 10) / 10; },
+  move(S, i, x, y) { this.pull(S, i, this.plan().back(x, y)); }, keys(S, i, x, y) { const e = this.ends(S)[i]; this.pull(S, i, [e[0] + 0.05 * x, e[1] - 0.05 * y]); },
+  tap(S, x, y) { const q = this.plan(); let best = 1e9; for (let i = 0; i <= 158; i++) for (let j = -8; j <= 8; j++) { const s = Math.min(-0.16 + i * 0.02, 2.999), p = q.X(this.skin(S, s, j / 8).out), d = Math.hypot(p[0] - x, p[1] - y); if (d < best) { best = d; S.mx = s; S.my = j / 8; } } },
+  probe(S) { const r = this.skin(S, Math.min(S.mx, 2.999), S.my); return { ...r, at: this.plan().X(r.out) }; },
+  overlay(S, c) {
+    const q = this.plan(), M = this.bones(S), hs = this.handles(S), plain = S.example === 'start' && S.code === null, pts = [q.X([0, 0]), ...hs]; for (const [w, k] of plain ? [[4, 'rgba(255,255,255,0.75)'], [1.5, '#1d1d1d']] : [[2, css('--ink')]]) { c.strokeStyle = k; c.lineWidth = w; c.setLineDash(plain ? [] : [7, 5]); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]);
+    if (S.axes) M.forEach(m => { const o = q.X(this.go(m, [0, 0])); arrow(c, o, q.X(this.go(m, [0.28, 0])), '--react'); arrow(c, o, q.X(this.go(m, [0, 0.28])), '--ke'); }); dot(c, this.probe(S).at);
+    c.fillStyle = css('--ink'); c.beginPath(); c.arc(...pts[0], 6, 0, 7); c.fill(); hs.forEach((p, i) => { ring(c, p); const a = pts[i], d = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1; label(c, clamp(p[0] + (p[0] - a[0]) / d * 22, 10, q.w - 10), clamp(p[1] + (p[1] - a[1]) / d * 22, 10, q.h - 10), 'ABC'[i], 'center'); });
+  },
+  side: { title: 'The Same Turn and the Same Move', ratio: 1.5, text: 'A flag, before and after. Both halves use the elbow’s angle and the length of the upper arm. Only the order is different.',
+    draw(S, c, w, h) {
+      const T = orderScene, R = T.turned(S.b * RAD), D = T.moved(S.la), flag = [[0, 0], [0, 0.55], [0.34, 0.42], [0, 0.29]]; [[T.mul(D, R), 'move × turn', T.turned, 1], [T.mul(R, D), 'turn × move', null, 0]].forEach(([M, name, , first], i) => {
+        const k = Math.min(w / 2 / 2.9, h / 3.1), o = [w / 4 + i * w / 2 - 0.25 * k, h / 2 + 0.1 * k], X = p => [o[0] + p[0] * k, o[1] - p[1] * k], put = (m, col, dash) => { c.strokeStyle = c.fillStyle = col; c.lineWidth = 2.5; c.setLineDash(dash); const q = flag.map(p => X(T.go(m, p))); c.beginPath(); c.moveTo(...q[0]); c.lineTo(...q[1]); c.lineTo(...q[2]); c.lineTo(...q[3]); c.stroke(); if (!dash.length) { c.beginPath(); c.moveTo(...q[1]); c.lineTo(...q[2]); c.lineTo(...q[3]); c.fill(); } c.setLineDash([]); };
+        c.save(); c.beginPath(); c.rect(i * w / 2, 0, w / 2, h); c.clip(); c.strokeStyle = css('--rule'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(i * w / 2 + 6, o[1]); c.lineTo((i + 1) * w / 2 - 6, o[1]); c.moveTo(o[0], 30); c.lineTo(o[0], h - 8); c.stroke(); put([[1, 0, 0], [0, 1, 0], [0, 0, 1]], css('--ink-2'), [4, 4]); put(first ? R : D, css('--ink-2'), [4, 4]); put(M, css(first ? '--react' : '--ke'), []); c.restore(); label(c, (i + 0.5) * w / 2, 14, name, 'center', first ? '--react' : '--ke');
+      }); c.strokeStyle = css('--rule'); c.lineWidth = 2; c.beginPath(); c.moveTo(w / 2, 4); c.lineTo(w / 2, h - 4); c.stroke();
+    } },
+  stepsTitle: 'The Marked Spot, From Right to Left',
+  steps(S) {
+    const r = this.probe(S), N = ['upper arm', 'lower arm', 'hand'], J = ['shoulder', 'elbow', 'wrist'], A = [S.a, S.b, S.c], L = this.long(S), list = []; const walk = (b, own) => { list.push([`As the ${N[b]} sees it`, tup(own)]); let p = own; for (let i = b; i >= 0; i--) { p = this.go(this.turned(A[i] * RAD), p); list.push([`Turn by the ${J[i]}’s ${num(A[i], 1)}°`, tup(p)]); if (i) { p = [p[0] + L[i - 1], p[1]]; list.push([`Move along the ${N[i - 1]}, by ${num(L[i - 1])}`, tup(p)]); } } };
+    walk(r.b, r.own); if (r.share) { walk(r.b + 1, r.own2); list.push([`Blend: ${num(100 * (1 - r.share), 0)}% ${N[r.b]}, and ${num(100 * r.share, 0)}% ${N[r.b + 1]}`, tup(r.out)]); } const m = r.M[r.b + (r.share > 0.5)]; return [['On the straight arm', tup(r.p)], ...list, [`All of the ${N[r.b + (r.share > 0.5)]}’s steps in one matrix, row by row`, m.map(q => tup(q)).join('<br>')]];
+  },
+  foot: 'In three dimensions, the matrices are 4 by 4, and the rule is the same. Some books write a point as a row and put it on the left. Then everything is read from left to right. This page writes points as columns, as GLSL and GLM do.',
+  sources: [['WebGL Fundamentals: 2D Matrices', 'https://webglfundamentals.org/webgl/lessons/webgl-2d-matrices.html'], ['WebGL2 Fundamentals: Skinning', 'https://webgl2fundamentals.org/webgl/lessons/webgl-skinning.html'], ['Vulkan Tutorial: The Math of Skinning', 'https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Skeletal_Compute_Skinning/02_skinning_math.html']],
+};
+/* ===== Scene: Cut at the Edge of the View ===== */
+const CUT_START = `// How far inside one side of the view is a corner? Below 0 is outside.
+// p.x and p.y: sideways and up, times the zoom. p.z: how far in front of the eye.
+float inside(vec3 p, int side) {
+  if (side == 0) return p.z - uNear;    // past the near line
+  if (side == 1) return p.z + p.x;      // right of the left side
+  if (side == 2) return p.z - p.x;      // left of the right side
+  return uFar - p.z;                    // before the far line
+}
+
+// An edge runs from a corner inside (a is above 0) to one outside (b is below 0).
+// What share of the way is the new corner?
+float crossing(float a, float b) {
+  return a / (a - b);
+}`, cutSwap = variant(CUT_START), CUT_SIDES = ['near', 'left', 'right', 'far'], CUT_UP = [-0.9, 1.1, -0.7];
+const cutScene = {
+  id: 'cut', group: 'The Pipeline', tab: 'Cut at the Edge of the View', title: 'What If a Corner Is Behind You?', ask: 'Perspective divides by the distance in front of the eye. Behind the eye, that distance is below 0. What does the card do with a triangle that is half in view?', flat: true, only: true, alt: 'A triangle seen from above, with the eye and its view. Drag the corners, or press A, B, or C and then the arrow keys.',
+  how: 'You look down from above, and the eye looks up the page. Drag a corner behind the eye or out of the side. Tap a spot to check it. With a keyboard, press A, B, or C, and then the arrow keys.', codeTitle: 'The Two Questions', codeText: 'The page walks around the triangle once for each side of the view, and asks these two questions. The card does this after the vertex shader, and nobody can change it there. Here you can.',
+  vertex: [`#version 300 es
+precision highp float; precision highp int;
+uniform vec3 uA, uB, uC, uColA, uColB, uColC; uniform vec4 uPlan; uniform float uNear, uFar, uZoom, uWide; uniform int uSides, uView; out vec4 vMix;
+`, `void main() {
+  vec3 P[12], C[12], Q[12], D[12]; int n = 3; P[0] = uA; P[1] = uB; P[2] = uC; C[0] = uColA; C[1] = uColB; C[2] = uColC;
+  for (int s = 0; s < uSides; s++) {
+    int m = 0;
+    for (int i = 0; i < n; i++) {
+      int j = i + 1 == n ? 0 : i + 1; float a = inside(P[i], s), b = inside(P[j], s);
+      if (a >= 0.0 && m < 12) { Q[m] = P[i]; D[m] = C[i]; m++; }
+      if ((a >= 0.0) != (b >= 0.0) && m < 12) { float t = a >= 0.0 ? crossing(a, b) : 1.0 - crossing(b, a); Q[m] = mix(P[i], P[j], t); D[m] = mix(C[i], C[j], t); m++; }
+    }
+    n = m; for (int i = 0; i < n; i++) { P[i] = Q[i]; C[i] = D[i]; }
+  }
+  int tri = gl_VertexID / 3, k = gl_VertexID % 3, i = k == 0 ? 0 : tri + k; vMix = vec4(0.0); if (tri > n - 3) { gl_Position = vec4(3.0, 3.0, 3.0, 1.0); return; }
+  if (uView == 0) { vMix = vec4(C[i], 1.0); gl_Position = vec4(uPlan.xy + vec2(P[i].x / uZoom, P[i].z) * uPlan.zw, 0.0, 1.0); }
+  else { float w = abs(P[i].z) < 1e-4 ? 1e-4 : P[i].z; vMix = vec4(C[i], 1.0) / w; gl_Position = vec4(P[i].x / w, P[i].y / w * uWide, 0.0, 1.0); }
+}`],
+  before: 'in vec4 vMix;\n', after: 'void main() { outColor = vec4(toSRGB(vMix.rgb / vMix.a), 1.0); }',
+  start: CUT_START,
+  defaults: { view: 0, sides: 4, near: 1, far: 7.5, lens: 70, ax: -1.6, ad: 6.3, bx: 4.3, bd: 4.9, cx: 0.7, cd: -1.3, mx: 0.2, md: 3.2, example: 'start', code: null }, free: { ax: [-5.3, 5.3], bx: [-5.3, 5.3], cx: [-5.3, 5.3], ad: [-3.8, 8.3], bd: [-3.8, 8.3], cd: [-3.8, 8.3], mx: [-9, 9], md: [-9, 20] },
+  controls: [
+    { k: 'sides', label: 'Cut with', min: 0, max: 4, step: 1, text: v => ['no side', 'near', 'near, left', '3 sides', 'all 4 sides'][v] }, { k: 'view', label: 'Show', pick: () => [[0, 'From Above'], [1, 'What the Eye Sees']] },
+    { k: 'near', label: 'Near line', min: 0.1, max: 4, step: 0.1 }, { k: 'far', label: 'Far line', min: 4.5, max: 8.3, step: 0.1 }, { k: 'lens', label: 'Lens angle, side to side', min: 30, max: 110, step: 1, unit: '°' },
+  ],
+  examples: {
+    start: ['Four Sides', CUT_START, 'One side at a time: keep the corners that are inside, and add a new corner wherever an edge crosses.'],
+    near: ['Only the Near Line', cutSwap(['  if (side == 1) return p.z + p.x;      // right of the left side\n  if (side == 2) return p.z - p.x;      // left of the right side\n  return uFar - p.z;                    // before the far line', '  return 1.0;                           // never mind the other sides']), 'Show What the Eye Sees, and compare it with Four Sides. The picture is the same inside the frame.'],
+    none: ['No Cutting', cutSwap(['  if (side == 0) return p.z - uNear;    // past the near line\n  if (side == 1) return p.z + p.x;      // right of the left side\n  if (side == 2) return p.z - p.x;      // left of the right side\n  return uFar - p.z;                    // before the far line', '  return 1.0;                           // everyone may stay']), 'Show What the Eye Sees. The corner behind the eye lands on the wrong side of the picture, upside down.'],
+    water: ['Cut Along Any Line', cutSwap(['return p.z - uNear;    // past the near line', 'return 1.0 + 0.35 * p.x - 0.5 * (p.z - 4.5);  // a slanted wall']), 'The same questions work for any flat side. Games cut the world at a mirror or at the surface of a lake.'],
+    bug: ['Find the Mistake', cutSwap(['a / (a - b)', 'a / (a + b)']), 'The new corners are in strange places, and no longer on the edges. Remember the sign of b. Fix it here.'],
+  },
+  tasks: [
+    ['Drag corner C slowly from in front of the eye to behind it. Watch how many corners the shape has.', 'With one corner behind the near line, the triangle becomes a shape with four corners, which the card draws as two triangles. With two corners behind it, it is a triangle again.'],
+    ['Put C behind the eye, set “Cut with” to no side, and show What the Eye Sees. What went wrong?', 'C is divided by a distance below 0. Left and right trade places, and so do up and down. The triangle then points the wrong way. At a distance of exactly 0, there is no answer at all.'],
+    ['Keep that view, and cut with one side, then two, and so on. After the near line, what changes in the picture?', 'Nothing, unless the triangle crosses the far line. Parts outside the left and right sides fall outside the picture anyway, and the card can skip those pixels later. So many cards cut at the sides only when a triangle reaches very far out.'],
+    ['A corner has the inside number 3, and the next one has −1. Where is the crossing?', 'At 3 ÷ (3 − (−1)) = 3/4 of the way from the first to the second.'],
+    ['The new corner needs a color, too. Where does it come from?', 'From the same share. Three quarters of the way along the edge, the color is one quarter of the first and three quarters of the second. Normals and uvs are cut in the same way.'],
+    ['Open Find the Mistake. Why does a + b give a wrong place?', 'b is below 0, so a + b is smaller than a, and the share comes out above 1 or below 0. The new corner lands past the end of the edge. The whole length is a plus the size of b, which is a − b.'],
+  ],
+  words: [['Clipping', 'Cutting away the parts of a shape that are outside the view, before the division.'], ['Near plane', 'The closest distance that is drawn. Here, seen from above, it is a line.'], ['View frustum', 'The part of the world that the picture can show: a pyramid with its tip cut off.'], ['Clip space', 'The corners’ numbers after the vertex shader, and before the division. The questions are easy there: is x between −w and w?'], ['Sutherland–Hodgman', 'The method used here, from 1974: cut with one side at a time.'], ['Guard band', 'Extra room around the picture. Triangles that stay within it don’t get cut at the sides.']],
+  zoom: S => 1 / Math.tan(S.lens * RAD / 2),
+  plan() { const w = G3.cv.clientWidth, h = G3.cv.clientHeight, k = Math.min(w / 11, h / 12.6); return { w, h, k, X: x => w / 2 + x * k, Y: d => h / 2 + (2.25 - d) * k, back: (x, y) => [(x - w / 2) / k, 2.25 - (y - h / 2) / k] }; },
+  points(S) { const f = this.zoom(S); return ['a', 'b', 'c'].map((k, i) => ({ p: [S[k + 'x'] * f, CUT_UP[i], S[k + 'd']], c: hexRGB(CORNERS[i]).map(toLinear), name: 'ABC'[i] })); },
+  inside(S, p, s) { return s === 0 ? p[2] - S.near : s === 1 ? p[2] + p[0] : s === 2 ? p[2] - p[0] : S.far - p[2]; },
+  cut(S, sides = S.sides) { let P = this.points(S); for (let s = 0; s < sides; s++) { const Q = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], x = this.inside(S, a.p, s), y = this.inside(S, b.p, s); if (x >= 0) Q.push(a); if (x >= 0 !== y >= 0) { const t = x / (x - y); Q.push({ p: mix(a.p, b.p, t), c: mix(a.c, b.c, t), side: s, t, from: a.name, to: b.name }); } }); P = Q; } return P; },
+  draw(S, prog) {
+    const g = G3, P = this.points(S), q = this.plan(); g.begin(prog, { uA: P[0].p, uB: P[1].p, uC: P[2].p, uColA: P[0].c, uColB: P[1].c, uColC: P[2].c, uNear: S.near, uFar: S.far, uZoom: this.zoom(S), uWide: q.w / q.h, uSides: S.sides, uView: +S.view, uPlan: [0, -2.25 * 2 * q.k / q.h, 2 * q.k / q.w, 2 * q.k / q.h] }); const gl = g.gl; gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(g.empty ||= gl.createVertexArray()); gl.drawArrays(gl.TRIANGLES, 0, 30);
+  },
+  handles(S) { if (+S.view) return []; const q = this.plan(); return ['a', 'b', 'c'].map(k => [q.X(S[k + 'x']), q.Y(S[k + 'd'])]); },
+  put(S, k, x, d) { const q = this.plan(), X = Math.min(5.3, q.w / 2 / q.k), hi = Math.min(8.3, q.back(0, 0)[1]), lo = Math.max(-3.8, q.back(0, q.h)[1]); S[k + 'x'] = clamp(x, -X, X); S[k + 'd'] = clamp(d, lo, hi); },
+  move(S, i, x, y) { const q = this.plan(); this.put(S, 'abc'[i], ...q.back(x, y)); }, keys(S, i, x, y) { const k = 'abc'[i]; this.put(S, k, S[k + 'x'] + 0.1 * x, S[k + 'd'] - 0.1 * y); },
+  tap(S, x, y) { if (!+S.view) [S.mx, S.md] = this.plan().back(x, y); },
+  probe(S) { const q = this.plan(), f = this.zoom(S), p = [S.mx * f, 0, S.md], n = CUT_SIDES.map((_, s) => this.inside(S, p, s)), P = this.points(S).map(a => [a.p[0], a.p[2]]), e = triScene.edge, m = [p[0], p[2]], all = e(...P), w = [e(P[1], P[2], m), e(P[2], P[0], m), e(P[0], P[1], m)].map(v => v / all), color = [0, 1, 2].map(k => toSRGB(this.points(S).reduce((s, a, i) => s + a.c[k] * w[i], 0))); return { at: [q.X(S.mx), q.Y(S.md)], n, w, color, tri: Math.min(...w) >= 0, kept: Math.min(...w) >= 0 && n.slice(0, S.sides).every(x => x >= 0) }; },
+  overlay(S, c) {
+    const q = this.plan(); if (+S.view) { c.strokeStyle = css('--ink-2'); c.lineWidth = 2; c.strokeRect(1, 1, q.w - 2, q.h - 2); return; }
+    const T = Math.tan(S.lens * RAD / 2), hs = this.handles(S), line = (a, b, col, w = 2, dash = []) => { c.strokeStyle = css(col); c.lineWidth = w; c.setLineDash(dash); c.beginPath(); c.moveTo(q.X(a[0]), q.Y(a[1])); c.lineTo(q.X(b[0]), q.Y(b[1])); c.stroke(); c.setLineDash([]); };
+    line([-S.near * T, S.near], [S.near * T, S.near], '--ke', 3); line([-S.far * T, S.far], [S.far * T, S.far], '--ke', 3); line([-S.near * T, S.near], [-S.far * T, S.far], '--ke', 3); line([S.near * T, S.near], [S.far * T, S.far], '--ke', 3); line([0, 0], [-S.near * T, S.near], '--ink-2', 1, [4, 4]); line([0, 0], [S.near * T, S.near], '--ink-2', 1, [4, 4]);
+    c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); hs.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]);
+    label(c, q.X(0), q.Y(S.far) - 12, 'far', 'center', '--ke'); label(c, q.X(S.near * T) + 8, q.Y(S.near), 'near', 'left', '--ke'); c.fillStyle = css('--ink'); c.beginPath(); c.arc(q.X(0), q.Y(0), 7, 0, 7); c.fill(); label(c, q.X(0) - 12, q.Y(0), 'eye', 'right');
+    if (this.plain(S)) for (const a of this.cut(S)) if (a.side !== undefined) { const x = q.X(a.p[0] / this.zoom(S)), y = q.Y(a.p[2]); c.fillStyle = css('--paper'); c.strokeStyle = css('--ink'); c.lineWidth = 2.5; c.beginPath(); c.rect(x - 5, y - 5, 10, 10); c.fill(); c.stroke(); } dot(c, this.probe(S).at);
+    const mid = [0, 1].map(k => (hs[0][k] + hs[1][k] + hs[2][k]) / 3); hs.forEach((p, i) => { ring(c, p); const d = V3.norm([p[0] - mid[0], p[1] - mid[1], 0]); label(c, clamp(p[0] + d[0] * 22, 10, q.w - 10), clamp(p[1] + d[1] * 22, 10, q.h - 10), 'ABC'[i], 'center'); });
+  }, plain: S => S.example === 'start' && S.code === null,
+  side: { title: 'In the Picture', ratio: 1.3, text: 'The frame is the picture that the eye sees. The solid shape is what is left after all four cuts. The thin line shows the part beyond the frame, after the near cut alone. The red dashes show the triangle with no cut at all.',
+    draw(S, c, w, h) {
+      const T = cutScene, k = w * 0.3, a = 0.75, X = p => w / 2 + clamp(p[0] / p[2], -99, 99) * k, Y = p => h / 2 - clamp(p[1] / p[2], -99, 99) * k, path = P => { c.beginPath(); P.forEach((q, i) => i ? c.lineTo(X(q.p), Y(q.p)) : c.moveTo(X(q.p), Y(q.p))); c.closePath(); }; c.fillStyle = css('--paper'); c.fillRect(0, 0, w, h); c.fillStyle = css('--chip'); c.fillRect(w / 2 - k, h / 2 - k * a, 2 * k, 2 * k * a);
+      const full = T.cut(S, 4), near = T.cut(S, 1), raw = T.points(S); c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); if (full.length > 2) { path(full); c.fillStyle = css('--react'); c.globalAlpha = 0.8; c.fill(); c.globalAlpha = 1; } if (near.length > 2) { path(near); c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.stroke(); }
+      if (raw.every(q => Math.abs(q.p[2]) > 0.02)) { path(raw); c.strokeStyle = '#d13f31'; c.lineWidth = 2; c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); raw.forEach(q => label(c, clamp(X(q.p), 10, w - 10), clamp(Y(q.p), 10, h - 10), q.name, 'center')); } c.restore(); c.strokeStyle = css('--ink-2'); c.lineWidth = 3; c.strokeRect(w / 2 - k, h / 2 - k * a, 2 * k, 2 * k * a);
+    } },
+  stepsTitle: 'Corner by Corner',
+  steps(S) {
+    const r = this.probe(S), P = this.points(S), C = this.cut(S), got = C.filter(a => a.side !== undefined), t = P.map((a, i) => [`Corner ${a.name}, inside near, left, right, and far`, a.p && CUT_SIDES.map((_, s) => num(this.inside(S, a.p, s), 1)).join(', ') + (CUT_SIDES.some((_, s) => s < S.sides && this.inside(S, a.p, s) < 0) ? '<br>Below 0, so it is cut away.' : '<br>It stays.')]);
+    for (const a of got) t.push([a.from && a.to ? `New corner between ${a.from} and ${a.to}, on the ${CUT_SIDES[a.side]} side` : `New corner on the ${CUT_SIDES[a.side]} side, next to another new one`, `${num(100 * a.t, 0)}% of the way`]);
+    return [...t, ['Corners now', C.length < 3 ? 'None. Nothing is left to draw.' : `${C.length}, so the card draws ${C.length - 2} triangle${C.length > 3 ? 's' : ''}`], ['The dot, inside near, left, right, and far', r.n.map(x => num(x, 1)).join(', ')], ['Is the dot drawn?', r.kept ? swatch(r.color) + 'Yes' : r.tri ? 'No. It is in the triangle, and outside the view.' : 'No. It isn’t in the triangle.']];
+  },
+  foot: 'This is a flat version. In a real view there are six sides, with one above and one below, and the numbers come from the perspective matrix. The far line cuts the same way, and some games turn it off.',
+  sources: [['Reentrant Polygon Clipping, Sutherland and Hodgman (1974)', 'https://cacmb4.acm.org/magazines/1974/1/11767-reentrant-polygon-clipping'], ['Clipping Using Homogeneous Coordinates, Blinn and Newell (1978)', 'https://history.siggraph.org/?p=103260']],
+};
+/* ===== Scene: Who Runs Your Shader? ===== */
+const QUADS_START = `// One pixel. p is its middle, from 0 to 1 across the picture.
+// It counts its own work in steps: x on one side of the if, and y on the other.
+vec3 shade(vec2 p, inout vec2 steps) {
+  float d = distance(p, uSpot);
+  vec3 c = vec3(0.0);
+  if (d < uSpotSize) {                 // the costly side
+    for (int i = 0; i < 20; i++) {
+      c += 0.05 * (0.5 + 0.5 * cos(vec3(0.0, 2.0, 4.0) + 14.0 * d + 0.1 * float(i)));
+      steps.x += 1.0;
+    }
+  } else {                             // the cheap side
+    c = vec3(0.90, 0.72, 0.42);
+    steps.y += 4.0;
+  }
+  return c;
+}`, quadsSwap = variant(QUADS_START), QUADS_TOP = QUADS_START.split('\n').slice(0, 3).join('\n'), TEAMS = { 4: [2, 2], 8: [4, 2], 16: [4, 4], 32: [8, 4], 64: [8, 8] };
+const heat = t => t < 0.5 ? mix([0.06, 0.1, 0.35], [0.95, 0.45, 0.1], 2 * t) : mix([0.95, 0.45, 0.1], [1, 0.95, 0.6], 2 * Math.min(t, 1) - 1);
+const quadsScene = {
+  id: 'quads', group: 'The Pipeline', tab: 'Who Runs Your Shader?', title: 'Does a Pixel Ever Work Alone?', ask: 'You write a shader for one pixel. The card never runs it for one pixel. What does it run, and who pays when two neighbors want different things?', flat: true, alt: 'A triangle on a grid of big pixels, with the teams that color them. Drag its corners, or press A, B, or C and then the arrow keys. Tap a pixel to mark its team.',
+  how: 'Drag a corner, or tap a pixel to see its team at work. With a keyboard, press A, B, or C, and then the arrow keys.', codeText: 'This runs once for each lane, and a lane is one pixel’s copy of the shader. Change it, and the cost changes as you type.',
+  vertex: QUAD, before: 'uniform vec2 uA, uB, uC, uSpot; uniform float uSpotSize, uAcross; uniform int uWay, uLanesX, uLanesY; uniform sampler2D uStepMap;\n',
+  after: `float side(vec2 a, vec2 b, vec2 p) { return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x); }
+bool covered(vec2 p) { float all = side(uA, uB, uC); vec3 w = vec3(side(uB, uC, p), side(uC, uA, p), side(uA, uB, p)) / all; return min(w.x, min(w.y, w.z)) >= 0.0; }
+vec3 heat(float t) { return mix(mix(vec3(0.06, 0.1, 0.35), vec3(0.95, 0.45, 0.1), min(2.0 * t, 1.0)), vec3(1.0, 0.95, 0.6), clamp(2.0 * t - 1.0, 0.0, 1.0)); }
+void main() {
+  if (uWay == 0) {                                       // first, every lane runs, and writes down its steps
+    vec2 me = floor(gl_FragCoord.xy), four = 2.0 * floor(me / 2.0) + 0.5; bool mine = covered(me + 0.5), any4 = covered(four) || covered(four + vec2(1.0, 0.0)) || covered(four + vec2(0.0, 1.0)) || covered(four + 1.0);
+    vec2 steps = vec2(0.0); if (any4) shade((me + 0.5) / uAcross, steps); outColor = vec4(min(steps, 64.0) / 64.0, mine ? 1.0 : 0.0, any4 ? 1.0 : 0.0); return;
+  }
+  ivec2 at = ivec2(floor(vUV * uGrid)); vec4 s = texelFetch(uStepMap, at, 0); if (s.a == 0.0 && uView != 3) { outColor = vec4(0.0); return; }
+  if (uView == 0) { vec2 steps = vec2(0.0); outColor = s.b > 0.5 ? vec4(toSRGB(shade((vec2(at) + 0.5) / uAcross, steps)), 1.0) : vec4(0.0); return; }
+  if (uView == 1) { outColor = s.b > 0.5 ? vec4(0.13, 0.45, 0.62, 1.0) : vec4(0.93, 0.62, 0.18, 1.0); return; }
+  if (uView == 2) { outColor = s.b > 0.5 ? vec4(heat((s.x + s.y) * 64.0 / 24.0), 1.0) : vec4(0.0); return; }
+  ivec2 from = at / ivec2(uLanesX, uLanesY) * ivec2(uLanesX, uLanesY); vec2 most = vec2(0.0); float ran = 0.0;
+  for (int j = 0; j < uLanesY; j++) for (int i = 0; i < uLanesX; i++) { vec4 q = texelFetch(uStepMap, from + ivec2(i, j), 0); most = max(most, q.xy); ran = max(ran, q.a); }
+  outColor = ran > 0.5 ? vec4(heat((most.x + most.y) * 64.0 / 24.0), 1.0) : vec4(0.0);
+}`,
+  start: QUADS_START,
+  defaults: { n: 32, team: 32, size: 0.2, view: 0, ax: 0.1, ay: 0.14, bx: 0.9, by: 0.3, cx: 0.44, cy: 0.9, px: 0.33, py: 0.42, example: 'start', code: null }, free: Object.fromEntries(['ax', 'ay', 'bx', 'by', 'cx', 'cy', 'px', 'py'].map(k => [k, [0, 1]])),
+  controls: [
+    { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [1, 'Kept and Helper Pixels'], [2, 'Steps That Each Pixel Needs'], [3, 'Steps That Its Team Pays']] }, { k: 'team', label: 'Lanes in a team', pick: () => [[4, '4 (2 by 2)'], [8, '8 (4 by 2)'], [16, '16 (4 by 4)'], [32, '32 (8 by 4)'], [64, '64 (8 by 8)']] },
+    { k: 'size', label: 'Size of the costly spot', min: 0, max: 0.6, step: 0.01 }, { k: 'n', label: 'Pixels across', min: 16, max: 64, step: 8 },
+  ],
+  examples: {
+    start: ['A Costly Spot', QUADS_START, 'Twenty steps in the spot, and four outside it. A team that touches both sides pays for both.'],
+    both: ['No If at All', `${QUADS_TOP}
+  float d = distance(p, uSpot);
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < 20; i++) {
+    c += 0.05 * (0.5 + 0.5 * cos(vec3(0.0, 2.0, 4.0) + 14.0 * d + 0.1 * float(i)));
+    steps.x += 1.0;
+  }
+  steps.y += 4.0;
+  return mix(vec3(0.90, 0.72, 0.42), c, step(d, uSpotSize));   // work out both, and pick one
+}`, 'Every pixel works out both colors, and then picks one. No lane waits for another. Is that better?'],
+    checks: ['The Worst Case', quadsSwap(['if (d < uSpotSize) {                 // the costly side', 'if (mod(floor(p.x * uAcross) + floor(p.y * uAcross), 2.0) < 0.5) {']), 'The costly pixels and the cheap ones alternate, like a checkerboard. Every team pays for both sides, everywhere.'],
+    early: ['Stop When You Are Done', `${QUADS_TOP}
+  vec2 c = (p - uSpot) * 2.6 - vec2(0.6, 0.0), z = vec2(0.0);
+  for (int i = 0; i < 24; i++) {
+    if (dot(z, z) > 4.0) break;        // this lane is finished
+    z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
+    steps.x += 1.0;
+  }
+  return mix(vec3(0.05, 0.10, 0.30), vec3(1.0, 0.75, 0.25), steps.x / 24.0);
+}`, 'The Mandelbrot set. Each pixel needs a different number of turns around the loop, and a team leaves when its slowest lane does.'],
+    bug: ['Find the Mistake', quadsSwap(['d < uSpotSize', 'd > uSpotSize']), 'The pattern should fill only the small spot. Show “Steps That Its Team Pays”, and see what one wrong sign costs. Fix it here.'],
+  },
+  tasks: [
+    ['Show Kept and Helper Pixels. What are the orange pixels, and why does the card run them?', 'They are helpers. The card always runs blocks of two by two, so that each pixel can compare itself with its neighbors. That is how it knows how fast a uv changes, and which smaller copy of a picture to read. The helpers’ colors are thrown away.'],
+    ['Squeeze the triangle into a thin sliver. What happens to the share of lanes that were kept?', 'It drops. A sliver touches many blocks and owns few pixels in each, so many of the lanes are helpers. This is one reason why far models get simpler meshes with larger triangles.'],
+    ['Tap a team on the rim of the costly spot. How many steps does a cheap pixel there wait for?', 'Twenty. The team runs the costly side first, and the cheap lanes sit still. Then it runs the cheap side, and the costly lanes wait for 4 steps. The team pays 24.'],
+    ['Compare teams of 4 and of 64, with “Steps That Its Team Pays”. Which size wastes less here? Why don’t cards use the small one?', 'Small teams waste less, because fewer of them touch both sides. But each team needs its own control, which reads the code and decides what comes next. One control for 32 or 64 lanes leaves more room on the chip for math.'],
+    ['Try No If at All. When is it better to work out both sides?', 'Rarely, if one side is costly: now every team pays 24, even far from the spot. For a side with only a few steps, it makes little difference, and the compiler often does it for you.'],
+    ['Open Find the Mistake. Why would a player notice it only by the slow picture?', 'In a real game both sides often look alike, such as good shadows nearby and cheap ones far away. With the sign turned around, the costly side runs for almost the whole screen. Nothing looks broken. It is just slow.'],
+  ],
+  words: [['Lane', 'One copy of the shader, working on one pixel. Also called an invocation.'], ['Team', 'This page’s word for lanes that run the same instruction at the same time. Makers call it a wave, a warp, or a subgroup. It often has 32 or 64 lanes.'], ['Quad', 'A block of two by two pixels. It always runs whole.'], ['Helper pixel', 'A pixel of a quad that the triangle misses. It runs, and its color is thrown away.'], ['Divergence', 'When lanes of one team take different sides of an if, or leave a loop at different times.']],
+  grid(S) { const w = G3.cv.clientWidth, h = G3.cv.clientHeight, cell = w / S.n; return { w, h, cell, rows: h / cell }; },
+  corners(S) { const g = this.grid(S); return ['a', 'b', 'c'].map(k => [S[k + 'x'] * S.n, S[k + 'y'] * g.rows]); }, spot(S) { return [0.5, 0.5 * this.grid(S).rows / S.n]; },
+  draw(S, prog) {
+    const g = G3; g.size(); const q = this.grid(S), [a, b, c] = this.corners(S), v = { uA: a, uB: b, uC: c, uSpot: this.spot(S), uSpotSize: S.size, uAcross: S.n, uGrid: [S.n, q.rows], uLanesX: TEAMS[S.team][0], uLanesY: TEAMS[S.team][1], uView: +S.view, uStepMap: 0 }, to = g.target('quads', S.n, 8 * Math.ceil(q.rows / 8), 'light');
+    g.bind(0, null); g.into(to, prog, { ...v, uWay: 0 }); g.fill(); g.begin(prog, { ...v, uWay: 1 }); g.bind(0, to.t); g.fill();
+  },
+  /* One pixel, with the starting code */
+  one(S, i, j) { const s = this.spot(S), d = Math.hypot((i + 0.5) / S.n - s[0], (j + 0.5) / S.n - s[1]), hot = d < S.size; let c = [0.9, 0.72, 0.42]; if (hot) { c = [0, 0, 0]; for (let k = 0; k < 20; k++) c = c.map((x, m) => x + 0.05 * (0.5 + 0.5 * Math.cos(2 * m + 14 * d + 0.1 * k))); } return { d, hot, steps: hot ? [20, 0] : [0, 4], c }; },
+  /* Every lane and every team */
+  all(S) {
+    const g = this.grid(S), key = JSON.stringify([S.n, S.team, S.size, g.rows, this.corners(S)]); if (this.keep?.key === key) return this.keep; const [a, b, c] = this.corners(S), e = triScene.edge, whole = e(a, b, c), W = S.n, H = 8 * Math.ceil(g.rows / 8), on = new Uint8Array(W * H), ran = new Uint8Array(W * H), hot = new Uint8Array(W * H), [X, Y] = TEAMS[S.team], s = this.spot(S); let kept = 0, lanes = 0, need = 0, paid = 0, teams = 0, torn = 0;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const p = [i + 0.5, j + 0.5]; if (whole && Math.min(e(b, c, p) / whole, e(c, a, p) / whole, e(a, b, p) / whole) >= 0) { on[j * W + i] = 1; const q = (j & ~1) * W + (i & ~1); ran[q] = ran[q + 1] = ran[q + W] = ran[q + W + 1] = 1; } hot[j * W + i] = +(Math.hypot(p[0] / W - s[0], p[1] / W - s[1]) < S.size); }
+    for (let j = 0; j < H; j += Y) for (let i = 0; i < W; i += X) { let A = 0, B = 0; for (let v = 0; v < Y; v++) for (let u = 0; u < X; u++) { const q = (j + v) * W + i + u; if (!ran[q]) continue; lanes++; hot[q] ? A = 20 : B = 4; if (on[q]) { kept++; need += hot[q] ? 20 : 4; } } if (A + B) { teams++; paid += (A + B) * X * Y; if (A && B) torn++; } }
+    return this.keep = { key, W, H, on, ran, hot, kept, lanes, need, paid, teams, torn };
+  },
+  probe(S) {
+    const g = this.grid(S), t = this.all(S), i = clamp(Math.floor(S.px * S.n), 0, S.n - 1), j = clamp(Math.floor(S.py * g.rows), 0, Math.ceil(g.rows) - 1), [X, Y] = TEAMS[S.team], x0 = Math.floor(i / X) * X, y0 = Math.floor(j / Y) * Y, list = [];
+    for (let v = 0; v < Y; v += 2) for (let u = 0; u < X; u += 2) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = x0 + u + a, y = y0 + v + b, q = y * t.W + x; list.push({ x, y, on: t.on[q], ran: t.ran[q], steps: !t.ran[q] ? [0, 0] : t.hot[q] ? [20, 0] : [0, 4] }); }
+    const most = [0, 1].map(k => Math.max(...list.map(l => l.steps[k]))), q = j * t.W + i; return { i, j, X, Y, x0, y0, list, most, cost: most[0] + most[1], on: t.on[q], ran: t.ran[q], me: this.one(S, i, j), t };
+  },
+  handles(S) { const g = this.grid(S); return ['a', 'b', 'c'].map(k => [S[k + 'x'] * g.w, (1 - S[k + 'y']) * g.h]); },
+  move(S, i, x, y) { const g = this.grid(S), k = 'abc'[i]; S[k + 'x'] = clamp(x / g.w, 0, 1); S[k + 'y'] = clamp(1 - y / g.h, 0, 1); },
+  keys(S, i, x, y) { const g = this.grid(S), k = 'abc'[i]; S[k + 'x'] = clamp(S[k + 'x'] + x * 0.25 / S.n, 0, 1); S[k + 'y'] = clamp(S[k + 'y'] - y * 0.25 / g.rows, 0, 1); },
+  tap(S, x, y) { const g = this.grid(S); S.px = clamp(x / g.w, 0, 0.9999); S.py = clamp(1 - y / g.h, 0, 0.9999); },
+  overlay(S, c) {
+    const g = this.grid(S), r = this.probe(S), hs = this.handles(S), Y = j => g.h - j * g.cell; c.strokeStyle = css('--rule'); const lines = (x, y, w, a) => { c.lineWidth = w; c.globalAlpha = a; c.beginPath(); for (let i = x; i < S.n; i += x) { c.moveTo(i * g.cell, 0); c.lineTo(i * g.cell, g.h); } for (let j = y; j < g.rows; j += y) { c.moveTo(0, Y(j)); c.lineTo(g.w, Y(j)); } c.stroke(); c.globalAlpha = 1; };
+    if (g.cell >= 4) lines(2, 2, 1, 0.8); c.strokeStyle = css('--ink-2'); lines(r.X, r.Y, 1.5, 0.7);
+    for (const [w, k] of [[5, css('--paper')], [2, css('--ink')]]) { c.lineWidth = w; c.strokeStyle = k; c.lineJoin = 'round'; c.beginPath(); hs.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); }
+    const box = (x, y, w, h) => { for (const [l, k] of [[6, '#fff'], [3, css('--ink')]]) { c.lineWidth = l; c.strokeStyle = k; c.strokeRect(x * g.cell, Y(y + h), w * g.cell, h * g.cell); } }; box(r.x0, r.y0, r.X, r.Y); box(r.i, r.j, 1, 1);
+    const mid = [0, 1].map(k => (hs[0][k] + hs[1][k] + hs[2][k]) / 3); hs.forEach((p, i) => { ring(c, p); const d = V3.norm([p[0] - mid[0], p[1] - mid[1], 0]); label(c, clamp(p[0] + d[0] * 22, 10, g.w - 10), clamp(p[1] + d[1] * 22, 10, g.h - 10), 'ABC'[i], 'center'); });
+  },
+  side: { title: 'The Marked Team at Work', text: 'Each row is one lane, and time runs to the right. Blue is the costly side, and orange is the cheap side. Pale lanes are helpers. In the gray parts, a lane waits for the others.',
+    draw(S, c, w) {
+      const r = quadsScene.probe(S), m = 30, n = r.list.length, h = (w - m - 8) / n, T = Math.max(r.cost, 1), X = t => 8 + t / 24 * (w - 16), at = r.list.findIndex(l => l.x === r.i && l.y === r.j);
+      if (!r.cost) { label(c, w / 2, w / 2, 'This team has nothing to do here.', 'center'); return; }
+      r.list.forEach((l, i) => { const y = 8 + i * h, b = Math.max(1, h - (h > 6 ? 2 : 0.6)); if (!l.ran) { c.strokeStyle = css('--rule'); c.lineWidth = 1; c.strokeRect(X(0), y, X(T) - X(0), b); return; } c.fillStyle = css('--rule'); c.fillRect(X(0), y, X(T) - X(0), b); c.globalAlpha = l.on ? 1 : 0.4; c.fillStyle = css('--react'); c.fillRect(X(0), y, X(l.steps[0]) - X(0), b); c.fillStyle = css('--ke'); c.fillRect(X(r.most[0]), y, X(l.steps[1]) - X(0), b); c.globalAlpha = 1; });
+      c.strokeStyle = css('--handle'); c.lineWidth = 2.5; c.strokeRect(X(0) - 2, 8 + at * h - 1, X(T) - X(0) + 4, h); for (const t of [0, 4, 8, 12, 16, 20, 24]) label(c, clamp(X(t), 10, w - 12), w - 10, String(t), 'center', '--ink-2');
+    } },
+  stepsTitle: 'The Marked Pixel and Its Team',
+  steps(S) {
+    const r = this.probe(S), t = r.t, n = f => r.list.filter(f).length, many = x => Math.round(x).toLocaleString('en-US'), L = this.one(S, r.i & ~1, r.j).d, R = this.one(S, r.i | 1, r.j).d, all = [['All teams: pixels kept, and helper pixels', `${many(t.kept)} and ${many(t.lanes - t.kept)}`], ['Teams that took both sides of the if', `${t.torn} of ${t.teams}`], ['Steps that the kept pixels needed', many(t.need)], ['Steps paid: each team’s cost, times its lanes', many(t.paid)], ['Share of the work that was needed', t.paid ? pct(t.need / t.paid) : 'no work']];
+    return [['Pixel, counted from the bottom left', `column ${r.i}, row ${r.j}`], ['This pixel', r.on ? 'Kept: its middle is in the triangle.' : r.ran ? 'A helper. It runs, and its color is thrown away.' : 'The triangle misses its whole block, so it doesn’t run.'], ...(r.ran ? [['Its side of the if', r.me.hot ? 'Costly: 20 steps' : 'Cheap: 4 steps'], ['How fast d changes here: right pixel of the block minus the left one', num(R - L, 4)]] : []),
+      ['Its team: kept, helpers, and empty', `${n(l => l.on)}, ${n(l => l.ran && !l.on)}, and ${n(l => !l.ran)}`], ['Lanes on the costly side, and on the cheap side', `${n(l => l.steps[0])} and ${n(l => l.steps[1])}`], ['The team pays: longest costly lane + longest cheap lane', `${r.most[0]} + ${r.most[1]} = ${r.cost} steps`], ...all];
+  },
+  foot: 'This is a model. Here, each team is a fixed rectangle on the screen, and empty lanes stay empty. Real cards try to fill a team with blocks from several places, and they count in clock ticks, not in steps. But blocks of two by two, helpers, and paying for both sides are real.',
+  sources: [['Vulkan: Quads and Helper Invocations', 'https://docs.vulkan.org/features/latest/features/proposals/VK_KHR_shader_quad_control.html'], ['Shader Clippy: Control Flow, and Its Cost', 'https://nelcit.github.io/shader-clippy/blog/control-flow-overview']],
+};
+/* ===== Scene: Pictures You Draw Into ===== */
+const LAYERS_START = `// The shapes are already drawn. This pixel reads what they left behind:
+// its paint, the way it faces, and where it is. Now it adds up the light.
+vec3 relight(vec3 paint, vec3 N, vec3 P) {
+  vec3 c = 0.04 * paint;                      // a little light from everywhere
+  for (int i = 0; i < uMany; i++) {
+    vec3 to = lampAt(i) - P;
+    float d = length(to);
+    c += paint * lampColor(i) * max(dot(N, to / d), 0.0) / (0.05 + d * d);
+  }
+  return c;
+}`, layersSwap = variant(LAYERS_START), LAYERS_OUT = [['none', 'Nothing'], ['ball', 'The Ball'], ['box', 'The Box'], ['ring', 'The Ring']], STENCILS = ['#0d1a3a', '#8a8f98', '#c8483a', '#3f74b5', '#d99a2b'];
+/* The first pass: one drawing, and two pictures of color plus the distances at the same time */
+const LAYERS_STORE = {
+  head: `#version 300 es
+precision highp float; precision highp int;
+in vec3 vWorld, vN; uniform vec3 uPaint; uniform int uView;
+layout(location=0) out vec4 outPaint; layout(location=1) out vec4 outFace;
+vec3 toSRGB(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+`, vertex: STAGE_VERT,
+  after: 'void main() { vec2 q = floor(vWorld.xz * 3.0); vec3 c = uView == 1 && mod(q.x + q.y, 2.0) > 0.5 ? 0.45 * uPaint : uPaint; outPaint = vec4(toSRGB(c), 1.0); outFace = vec4(normalize(vN) * 0.5 + 0.5, 1.0); }',
+}, LAYERS_FAT = {
+  vertex: `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; uniform mat3 uPut, uTurn; uniform vec3 uMove; uniform float uSize, uEyeZ, uFat, uBoxy; uniform vec2 uLens;
+void main() { vec3 p = uTurn * (uPut * (aPos * uSize + uFat * mix(aNormal, sign(aPos), uBoxy)) + uMove); float z = uEyeZ - p.z; gl_Position = vec4(p.xy * uLens, (z * 21.0 - 40.0) / 19.0, z); }`, after: 'void main() { outColor = vec4(1.0, 0.2, 0.62, 1.0); }',
+}, LAYERS_FLAT = { vertex: QUAD, before: 'uniform vec3 uPaint;\n', after: 'void main() { outColor = vec4(uPaint, 1.0); }' }, LAYERS_SHOW = { vertex: QUAD, before: 'uniform sampler2D uPaintMap;\n', after: 'void main() { outColor = texelFetch(uPaintMap, ivec2(gl_FragCoord.xy), 0); }' };
+const layersScene = {
+  id: 'layers', group: 'The Pipeline', tab: 'Pictures You Draw Into', title: 'Must the Card Draw to the Screen?', ask: 'No. It can draw into pictures that nobody sees, and into several at once. Then a later step reads them. What is that good for?', alt: 'A table with a ball, a box, and a ring, lit by small colored lamps. Drag or use the arrow keys to turn it. Tap a spot to see what each picture holds there.', codeTitle: 'The Second Pass', codeText: 'This runs once for each pixel of the screen, after the shapes have left their paint, their normals, and their distances. Change it, and no shape is drawn again.',
+  how: 'Drag sideways to turn the table, and use ▲ and ▼ to tilt it. Tap a spot to see what each picture holds there.', turns: STAGE_TURNS, vertex: QUAD,
+  before: `uniform mat3 uTurn; uniform vec2 uLens; uniform int uMany; uniform float uGlow, uSpin; uniform sampler2D uPaintMap, uFaceMap, uDeepMap;
+${RANDOM}vec3 lampAt(int i) { float k = float(i), a = radians(uSpin) + 2.39996 * k, far = 0.25 + 1.0 * sqrt(corner(vec2(k, 91.0))); return vec3(far * cos(a), -0.38 + 1.2 * corner(vec2(k, 92.0)), far * sin(a)); }
+vec3 lampColor(int i) { vec3 q = abs(mod(6.0 * corner(vec2(float(i), 93.0)) + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0; return uGlow * (0.12 + 0.88 * clamp(q, 0.0, 1.0)); }
+`,
+  after: `void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy); float deep = texelFetch(uDeepMap, at, 0).r; if (deep == 1.0) { outColor = vec4(0.0); return; }
+  float z = 40.0 / (21.0 - 19.0 * (2.0 * deep - 1.0)); vec3 P = vec3((vUV * 2.0 - 1.0) / uLens * z, uEyeZ - z) * uTurn;   // the place, from the distance alone
+  vec3 paint = texelFetch(uPaintMap, at, 0).rgb, N = normalize(texelFetch(uFaceMap, at, 0).xyz * 2.0 - 1.0);
+  if (uView == 1) { outColor = vec4(paint, 1.0); return; } if (uView == 2) { outColor = vec4(N * 0.5 + 0.5, 1.0); return; } if (uView == 3) { outColor = vec4(vec3(clamp((z - 2.5) / 4.0, 0.0, 1.0)), 1.0); return; }
+  vec3 c = relight(toLinear(paint), N, P); outColor = vec4(toSRGB(c / (1.0 + dot(c, vec3(0.2126, 0.7152, 0.0722)))), 1.0);
+}`,
+  start: LAYERS_START,
+  defaults: { view: 0, many: 24, bright: 1, spin: 0, out: 'ball', hide: false, yaw: 0.35, pitch: 0.5, x: -0.12, y: 0.06, example: 'start', code: null }, ...tapMark,
+  controls: [
+    { k: 'view', label: 'Show', pick: () => [[0, 'Final Picture'], [1, 'Picture 1: Paint'], [2, 'Picture 2: Normals'], [3, 'Picture 3: Distance'], [4, 'Picture 4: Stencil']] }, { k: 'many', label: 'Lamps', min: 1, max: 100, step: 1 }, { k: 'bright', label: 'Brightness', min: 0.2, max: 3, step: 0.1 }, { k: 'spin', label: 'Move the lamps around', min: 0, max: 360, step: 5, unit: '°' },
+    { k: 'out', label: 'Outline with the stencil', pick: () => LAYERS_OUT }, { k: 'hide', label: 'Nearer shapes hide the outline', check: true },
+  ],
+  examples: {
+    start: ['Add Up the Lamps', LAYERS_START, 'Each pixel asks every lamp, but only for the one surface that won. Hidden surfaces cost no light work.'],
+    clay: ['Everything Is Clay', layersSwap(['vec3 c = 0.04 * paint; ', 'paint = vec3(0.6);\n  vec3 c = 0.04 * paint; ']), 'Ignore the paint picture. Artists use this view to judge the light alone.'],
+    bands: ['Cartoon Light', layersSwap(['  return c;', '  float much = dot(c, vec3(0.33));\n  return paint * (0.15 + floor(4.0 * sqrt(much)) / 4.0);']), 'Add up the light, and cut it into a few steps. The shapes never find out.'],
+    fog: ['Fog on the Floor', layersSwap(['  return c;', '  float low = clamp(1.0 - 3.0 * (P.y + 0.55), 0.0, 1.0);\n  return mix(c, vec3(0.35, 0.45, 0.55), 0.8 * low);']), 'The place P is enough to add fog that lies low. Any effect that needs only these pictures can be added in the same way.'],
+    bug: ['Find the Mistake', layersSwap(['lampAt(i) - P', 'P - lampAt(i)']), 'The table is almost black, though the lamps hang right above it. One line points the wrong way. Fix it here.'],
+  },
+  tasks: [
+    ['Look at Pictures 1, 2, and 3. Is there any light in them? How many times were the shapes drawn to make them?', 'There is no light, only facts about the surface. The shapes were drawn once. The shader wrote the paint and the normal at the same time, each into its own picture, and the card kept the distance. This is called multiple render targets.'],
+    ['Tap a spot where the ball covers the table. How much work does storing first save there?', 'The steps count the shapes at that pixel. If each one were lit as it was drawn, the hidden ones could cost as much as the one you see. Here, each pixel is lit once, whatever lies behind it. With 24 lamps, one hidden shape is 24 wasted questions.'],
+    ['Set the lamps to 1, and then to 100. When is it better to light the shapes directly?', 'With few lamps. The pictures cost memory, and the card has to write and read them for each frame. They pay off with many lamps and many layers.'],
+    ['Outline the ball, and show Picture 4. How does the card draw a ring around a shape without finding its edge?', 'Each shape writes its own number into the stencil picture. Then the card draws the ball again, a little fatter and in pink, but only where the number isn’t the ball’s. What is left is a rim.'],
+    ['Outline the box. Tilt the table down low, and turn it until the ball covers part of the box. Turn “Nearer shapes hide the outline” on and off. Why does pink fill the hidden part when it is off?', 'Where the ball covers the box, the stencil holds the ball’s number and not the box’s. So the fat box may draw there. Games use this on purpose, to show a friend behind a wall.'],
+    ['Open Find the Mistake. Why isn’t the picture completely black?', 'The line from the lamp to the surface points away from the light, so surfaces that face a lamp get 0. What remains is the little light from everywhere, plus a few spots that face away from a lamp and are now lit by it, as if light came through the shape.'],
+  ],
+  words: [['Render target', 'A picture that the card draws into. It doesn’t have to be the screen.'], ['Multiple render targets', 'Writing several pictures in one drawing, for example paint and normals.'], ['G-buffer', 'The set of pictures that keeps the facts about each pixel’s surface. G is for geometry.'], ['Deferred shading', 'Store the facts first, and add the light afterward, once for each pixel.'], ['Forward shading', 'Light each surface as it is drawn. It handles see-through things and smooth edges more easily.'], ['Stencil buffer', 'A picture of small whole numbers. The card can check it before it draws a pixel, and change it after.']],
+  /* The pictures: paint, normals, and distances with the stencil, and the finished one. All the size of the screen. */
+  set(w, h) {
+    const g = G3, gl = g.gl, old = g.tex['to layers']; if (old && old.w === w && old.h === h) return old; if (old) { old.all.forEach(t => gl.deleteTexture(t)); old.f.forEach(f => gl.deleteFramebuffer(f)); }
+    const make = k => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, k, w, h); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE); gl.bindTexture(gl.TEXTURE_2D, null); return t; };
+    const paint = make(gl.RGBA8), face = make(gl.RGB10_A2), deep = make(gl.DEPTH24_STENCIL8), out = make(gl.RGBA8), frame = (colors, ds) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); colors.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); if (ds) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, deep, 0); gl.drawBuffers(colors.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; };
+    return g.tex['to layers'] = { w, h, paint, face, deep, out, all: [paint, face, deep, out], f: [frame([paint, face], true), frame([out], false), frame([out], true)] };
+  },
+  draw(S, prog) {
+    const g = G3, gl = g.gl, M = turn(S.yaw, S.pitch); g.size(); const t = this.set(g.cv.width, g.cv.height), one = o => { g.set({ uPut: o.R, uMove: o.at, uSize: o.s, uPaint: hexRGB(o.c).map(toLinear) }); g.draw(o.mesh); }, into = (f, p, v) => { g.into({ f: t.f[f], w: t.w, h: t.h }, p, v); };
+    for (let i = 0; i < 4; i++) g.bind(i, null); gl.enable(gl.STENCIL_TEST); gl.stencilMask(255); gl.clearStencil(0); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    into(0, g.tool('layers store', LAYERS_STORE), { uTurn: M }); gl.clear(gl.STENCIL_BUFFER_BIT); STAGE.forEach((o, i) => { gl.stencilFunc(gl.ALWAYS, i + 1, 255); g.set({ uView: i ? 0 : 1 }); one(o); }); gl.disable(gl.STENCIL_TEST);
+    into(1, prog, { uTurn: M, uPaintMap: 0, uFaceMap: 1, uDeepMap: 2, uMany: S.many, uGlow: this.glow(S), uSpin: S.spin, uView: +S.view }); g.bind(0, t.paint); g.bind(1, t.face); g.bind(2, t.deep); g.fill(); for (let i = 0; i < 3; i++) g.bind(i, null);
+    const k = STAGE.findIndex(o => o.name === S.out), last = p => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.f[2]); gl.viewport(0, 0, t.w, t.h); gl.useProgram(p.p); g.now = p; gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.depthMask(false); };
+    if (+S.view === 4) { last(g.tool('layers flat', LAYERS_FLAT)); for (let i = 1; i < 5; i++) { gl.stencilFunc(gl.EQUAL, i, 255); g.set({ uPaint: hexRGB(STENCILS[i]) }); g.fill(); } }
+    else if (+S.view === 0 && k > 0) { last(g.tool('layers fat', LAYERS_FAT)); gl.stencilFunc(gl.NOTEQUAL, k + 1, 255); if (S.hide) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST); g.set({ uTurn: M, uEyeZ: EYE, uLens: g.lens, uFat: 0.03, uBoxy: +(S.out === 'box') }); one(STAGE[k]); }
+    gl.disable(gl.STENCIL_TEST); gl.depthMask(true); g.begin(g.tool('layers show', LAYERS_SHOW), { uPaintMap: 0 }); g.bind(0, t.out); g.fill(); g.now = prog;
+  },
+  glow: S => 0.7 * S.bright / Math.sqrt(S.many),
+  lamp(S, i) { const a = S.spin * RAD + 2.39996 * i, far = 0.25 + Math.sqrt(corner3(i, 91)), h = 6 * corner3(i, 93); return { at: [far * Math.cos(a), -0.38 + 1.2 * corner3(i, 92), far * Math.sin(a)], c: [0, 4, 2].map(k => this.glow(S) * (0.12 + 0.88 * clamp(Math.abs((h + k) % 6 - 3) - 1, 0, 1))) }; },
+  paint(r) { const q = Math.floor(r.P[0] * 3) + Math.floor(r.P[2] * 3); return r.k === 0 && q & 1 ? r.c.map(x => 0.45 * x) : r.c; },
+  probe(S) {
+    const at = markAt(S), r = stageSee(S, ...at); if (!r) return { at }; const paint = this.paint(r), d = V3.mul(r.V, -1), eye = unapply(r.M, [0, 0, EYE]), list = [r.k]; let o = V3.add(r.P, V3.mul(d, 0.01)); for (let i = 0; i < 5; i++) { const h = stageRay(o, d); if (!h) break; if (!list.includes(h.k)) list.push(h.k); o = V3.add(h.P, V3.mul(d, 0.01)); }
+    let c = V3.mul(paint, 0.04), best = null; for (let i = 0; i < S.many; i++) { const l = this.lamp(S, i), to = V3.sub(l.at, r.P), e = Math.hypot(...to), much = Math.max(V3.dot(r.N, to) / e, 0) / (0.05 + e * e), add = l.c.map((x, k) => x * paint[k] * much); c = V3.add(c, add); if (!best || much > best.much) best = { much, i, l }; }
+    const z = EYE - r.eye[2]; return { ...r, at, paint, list, z, depth: ((21 - 40 / z) / 19 + 1) / 2, light: c, best, out: toneMap(c).map(toSRGB) };
+  },
+  overlay(S, c) { ring(c, this.probe(S).at); },
+  side: { title: 'What the First Pass Left', ratio: 1.15, text: 'Small copies of the four pictures. The dot is the marked spot, and each picture holds one fact about it.',
+    look(S) { const W = G3.cv.clientWidth, H = G3.cv.clientHeight, key = [S.yaw, S.pitch, W, H].join(); if (this.keep?.key === key) return this.keep; const n = 44, m = Math.max(8, Math.round(n * H / W)), list = []; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const r = stageSee(S, (i + 0.5) / n * W, (j + 0.5) / m * H); list.push(r && [layersScene.paint(r).map(toSRGB), r.N.map(x => x * 0.5 + 0.5), (EYE - r.eye[2] - 2.5) / 4, r.k]); } return this.keep = { key, n, m, list }; },
+    draw(S, c, w, h) {
+      const q = this.look(S), at = markAt(S), bw = w / 2 - 8, bh = h / 2 - 26, k = Math.min(bw / q.n, bh / q.m), rgb = a => `rgb(${a.map(x => Math.round(255 * clamp(x, 0, 1))).join()})`;
+      ['1. Paint', '2. Normals', '3. Distance', '4. Stencil'].forEach((name, p) => { const x0 = (p & 1) * w / 2 + (w / 2 - k * q.n) / 2, y0 = (p >> 1) * h / 2 + 22; label(c, x0, y0 - 10, name); c.fillStyle = css('--chip'); c.fillRect(x0, y0, k * q.n, k * q.m); q.list.forEach((r, i) => { if (!r) return; c.fillStyle = p === 0 ? rgb(r[0]) : p === 1 ? rgb(r[1]) : p === 2 ? rgb([r[2], r[2], r[2]]) : STENCILS[r[3] + 1]; c.fillRect(x0 + i % q.n * k, y0 + Math.floor(i / q.n) * k, k + 0.5, k + 0.5); }); dot(c, [x0 + at[0] / G3.cv.clientWidth * k * q.n, y0 + at[1] / G3.cv.clientHeight * k * q.m]); });
+    } },
+  steps(S) {
+    const r = this.probe(S); if (!r.P) return [['Here', 'Nothing. The stencil holds 0. Tap one of the shapes.']]; const px = G3.cv.width * G3.cv.height, n = r.list.length;
+    return [['Shapes at this pixel, nearest first', r.list.map(k => STAGE[k].name).join(', ')], ['Picture 1 keeps the paint', swatch(r.paint.map(toSRGB)) + tup(r.paint)], ['Picture 2 keeps the normal', tup(r.N)], ['Picture 3 keeps the distance, as the number', num(r.depth, 4)], ['From it, the distance from the eye', num(r.z)], ['And with the pixel’s place on the screen, P', tup(r.P)], ['Picture 4, the stencil, keeps', `${r.k + 1}, the ${r.name}’s number`],
+      ['Light from all the lamps', tup(r.light)], ['Color', swatch(r.out) + tup(r.out)], ['Questions to lamps here: 1 surface × ' + S.many, String(S.many)], ['If every shape were lit as it is drawn: up to ' + n + ' × ' + S.many, String(n * S.many)], ['Memory for the pictures, at 12 bytes a pixel', num(px * 12 / 1e6, 1) + ' MB']];
+  },
+  foot: 'Edges look rough here, because these pictures keep one surface for each pixel. Smoothing them takes extra work, and so do see-through things. That is the price of this method. Many games mix it with lighting shapes directly.',
+  sources: [['Mozilla Hacks: WebGL Deferred Shading', 'https://hacks.mozilla.org/2014/01/webgl-deferred-shading/'], ['CS 418, University of Illinois: Deferred Shading', 'https://cs418.cs.illinois.edu/website/text/deferred.html'], ['LearnOpenGL: Stencil Testing', 'https://learnopengl.com/Advanced-OpenGL/Stencil-testing']],
+};
 /* ===== Notes: for each scene, the steps of its starting code in plain words, and its formulas ===== */
 /* A small piece of TeX into MathML, which every current browser can draw */
 const mathML = (() => {
@@ -3541,6 +4061,21 @@ const withMath = s => s.replace(/\$([^$]+)\$/g, (_, t) => mathML(t, false));
 
 /* steps: an algorithm, where an inner list is done inside the step before it. math: [formula, what it says]. */
 const NOTES = {
+  frames: {
+    steps: ['Before the first frame, set aside memory: one set of changing values for each frame in flight, and two or more pictures for the screen.', 'For each frame, in order, do this:', ['Wait until the processor is free, and until the card has finished with the memory that this frame will use.', 'Run the game’s rules, and write the list of orders: the draw calls.', 'The card waits for three things: the orders, the end of its last frame, and a picture that is off the screen.', 'The card draws. Your shaders run now.', 'Show the picture right away, or wait for the next refresh of the screen.', 'The picture that it replaces is free again.']],
+    math: [['p_n = \\max(p_{n-1} + P, \\; g_{n-F} + G)', 'When the processor starts frame $n$. $P$ is its time for one frame, $G$ is the card’s time, and $F$ is the number of frames in flight.'], ['g_n = \\max(p_n + P, \\; g_{n-1} + G, \\; s_{n-K+1})', 'When the card starts it. $K$ is the number of pictures, and $s$ is when a picture was shown.'], ['s_n = \\max(\\lceil \\frac{g_n + G}{T} \\rceil T, \\; s_{n-1} + T)', 'When it is shown, if it waits for the next refresh. $T$ is the time between two refreshes.'], ['\\text{frames a second} \\le \\frac{1000}{\\max(P, G, T)}', 'The slowest of the three sets the speed. With too few pictures or frames in flight, it is lower still.']] },
+  order: {
+    steps: ['Start with the matrix that turns the shoulder. This is bone 0.', 'For each bone after it, put two more on the right: move along the bone before it, and turn its own joint.', 'For each corner of the skin, do this:', ['Write its place as the bone sees it, counted from the bone’s own joint.', 'Multiply by the bone’s matrix. The one on the right works first, and the shoulder works last.', 'Near a joint, do the same with the next bone, and blend the two places.']],
+    math: [['R(\\theta) T(x) \\ne T(x) R(\\theta)', 'Turning after moving isn’t the same as moving after turning.'], ['M_2 = R(\\theta_0) \\, T(L_0) \\, R(\\theta_1) \\, T(L_1) \\, R(\\theta_2)', 'The hand’s matrix. The wrist’s turn $\\theta_2$ works first, and the shoulder’s turn $\\theta_0$ works last.'], ["x' = x \\cos \\theta - y \\sin \\theta", 'What one turn does to a point.'], ["y' = x \\sin \\theta + y \\cos \\theta", 'And the other half of it.'], ["\\vec{p}' = (1 - w) M_i \\vec{p}_i + w M_{i+1} \\vec{p}_{i+1}", 'Smooth skin: two bones pull, and $w$ is the share of the second one. $\\vec{p}_i$ is the corner as bone $i$ sees it.']] },
+  cut: {
+    steps: ['Start with the three corners, after the vertex shader and before the division.', 'For each side of the view (near, left, right, and far), do this:', ['Walk around the shape, from each corner to the next.', 'Ask how far inside this corner is, and the next one.', 'If this corner is inside, keep it.', 'If one is inside and the other isn’t, find the share of the way to the crossing. Add a new corner there, with its color mixed by the same share.', 'The corners you kept are the shape for the next side.'], 'If fewer than three corners are left, draw nothing. If not, cut the shape into triangles, and only now divide by the distance.'],
+    math: [['-w \\le x \\le w', 'The left and right sides of the view. After the division by $w$, this is the range from −1 to 1.'], ['t = \\frac{a}{a - b}', 'The share of the way to the crossing. $a$ and $b$ are how far inside the two corners are. One of them is below 0.'], ['\\vec{p} = \\vec{p}_a + t (\\vec{p}_b - \\vec{p}_a)', 'The new corner. Its color, normal, and uv are mixed in the same way.']] },
+  quads: {
+    steps: ['Find every block of two by two pixels that the triangle touches.', 'Give each pixel of those blocks a lane, also the pixels that the triangle misses. They are the helpers.', 'Pack the lanes into teams.', 'Each team walks through the code together. At an if, do this:', ['If any lane wants the first side, the whole team spends the time for it. The others wait.', 'If any lane wants the other side, the team spends that time as well.', 'In a loop, the team stays until its last lane is done.'], 'Throw away the helpers’ colors, and keep the others.'],
+    math: [['\\text{cost} = \\max_i a_i + \\max_i b_i', 'What a team pays: its longest lane on one side of the if, plus its longest lane on the other side.'], ['\\text{share used} = \\frac{\\sum_i (a_i + b_i)}{n \\cdot \\text{cost}}', 'How much of the work of $n$ lanes was needed. Only kept pixels count on top.'], ['\\frac{\\Delta f}{\\Delta x} \\approx f(x + 1, y) - f(x, y)', 'Why blocks of two by two run together: the difference between neighbors says how fast a value changes.']] },
+  layers: {
+    steps: ['First pass. Draw each shape once. For each pixel, keep only the nearest surface, and write these down:', ['its paint, into picture 1,', 'its normal, into picture 2,', 'its distance, into picture 3,', 'and the shape’s number, into the stencil.'], 'Second pass. For each pixel of the screen, do this:', ['Read the paint, the normal, and the distance.', 'Work out the place P from the pixel and the distance.', 'For each lamp, add paint × lamp color × how much the surface faces the lamp, and divide by the square of the distance.'], 'Third pass. Draw the chosen shape again, a little fatter, and only where the stencil has another number. That is the outline.', 'Copy the finished picture to the screen.'],
+    math: [['c = \\sum_i k \\, c_i \\frac{\\max(\\vec{N} \\cdot \\vec{L}_i, 0)}{0.05 + d_i^2}', 'The light at one pixel. $k$ is the paint, $c_i$ is the lamp’s color, $\\vec{L}_i$ points to the lamp, and $d_i$ is the distance to it. The 0.05 keeps the light from growing without end.'], ['z = \\frac{2 n f}{f + n - D (f - n)}', 'Back from the stored number $D$ (from −1 to 1) to the distance. Here, the near plane is $n = 1$, and the far plane is $f = 20$.'], ['\\text{direct} = s \\cdot n, \\; \\text{deferred} = n', 'Questions to lamps at a pixel with $s$ surfaces and $n$ lamps, when each surface is lit as it is drawn, and when only the last one is.']] },
   persp: {
     steps: ['Start with the point in eye space: the eye is at (0, 0, 0), and it looks along −z.', 'Set far to −z. This is how far the point is in front of the eye.', 'Work out the zoom from the lens: 1 ÷ tan(half of the angle).', 'Multiply x by the zoom, and divide by the picture’s width ÷ height.', 'Multiply y by the zoom.', 'Work out the depth number from far and the near and far planes.', 'Return x, y, and the depth, with far as the fourth number, w.', 'The graphics card does the rest: it divides the first three numbers by w.'],
     math: [['x_s = \\frac{f x}{a d}, \\; y_s = \\frac{f y}{d}', 'The place on the screen, from −1 to 1. Here $d = -z$ is the distance in front of the eye, and $a$ is the width of the picture divided by its height. Twice as far means half as big.'], ['f = \\frac{1}{\\tan(\\theta / 2)}', 'The zoom, from the angle of the lens, $\\theta$. A wide angle gives a small zoom.'], ['z_s = \\frac{(z_f + z_n) d - 2 z_f z_n}{(z_f - z_n) d}', 'The depth number: −1 at the near plane $z_n$, and 1 at the far plane $z_f$.']] },
@@ -3997,7 +4532,7 @@ function helpHere() { // what this scene lets you do, from the scene itself
   out.push(`The steps under “${sc.stepsTitle || 'At the Marked Spot'}” show the work for that one spot, number by number.`); return out;
 }
 /* ===== The page ===== */
-const $ = id => document.getElementById(id), SCENES = Object.fromEntries([perspScene, triScene, depthScene, linesScene, colorScene, lightScene, uvScene, mipScene, pbrScene, glassScene, patternScene, noiseScene, sdfScene, waveScene, toonScene, meltScene, roomScene, shadowScene, cornersScene, bloomScene, packsScene, copiesScene, partsScene, lampsScene, treeScene, topScene, pathScene, mixedScene, reuseScene, cleanScene, nextScene].map(s => [s.id, s])), KEY = 'graph:v1';
+const $ = id => document.getElementById(id), SCENES = Object.fromEntries([framesScene, orderScene, perspScene, cutScene, triScene, quadsScene, depthScene, layersScene, linesScene, colorScene, lightScene, uvScene, mipScene, pbrScene, glassScene, patternScene, noiseScene, sdfScene, waveScene, toonScene, meltScene, roomScene, shadowScene, cornersScene, bloomScene, packsScene, copiesScene, partsScene, lampsScene, treeScene, topScene, pathScene, mixedScene, reuseScene, cleanScene, nextScene].map(s => [s.id, s])), KEY = 'graph:v1';
 let cssKeep = {}; const css = n => cssKeep[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const swatch = c => `<i class="sw" style="background:rgb(${c.map(x => Math.round(clamp(x, 0, 1) * 255)).join()})"></i>`;
 const FONT = '600 13px system-ui, sans-serif';
