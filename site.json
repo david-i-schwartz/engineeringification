@@ -6,9 +6,9 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.8.0",
-    "date": "27 Dec 2026",
-    "changes": "Works offline: opening ENG once online saves every tool on the device, and a line on the front page says when they are all saved. New in 0.7.0: Instructions, Saves, Credits, and Share in the bar each have an icon."
+    "version": "0.9.0",
+    "date": "2 Jan 2027",
+    "changes": "Two new tiles, AI and Graphics, hold the tutorials about them, which used to sit under Game Physics. Every address is the same. New in 0.8.0: opening ENG once online saves every tool on the device, so it works offline."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "offline": true,
@@ -25,6 +25,12 @@
   "foot": "Each tool is one HTML file that runs in your browser. Nothing is uploaded unless you turn on an optional AI helper and choose where it sends questions. Code licensed under GPL-3.0.",
   "categories": [
     {
+      "name": "AI",
+      "folder": "ai",
+      "accent": "#B0176E",
+      "blurb": "How machines search, learn, and help you build."
+    },
+    {
       "name": "Formulas",
       "folder": "formulas",
       "accent": "#0F766E",
@@ -35,6 +41,12 @@
       "folder": "physics-for-games",
       "accent": "#6D28D9",
       "blurb": "What a game engine does between frames."
+    },
+    {
+      "name": "Graphics",
+      "folder": "graphics",
+      "accent": "#1B5EA6",
+      "blurb": "How pictures are made: shaders, light, materials, and rays."
     },
     {
       "name": "Mechanics",
@@ -111,7 +123,7 @@
       "name": "Graphics Tutorial",
       "tagline": "See what a shader does to one pixel: triangles, materials, textures, shadows, particles, and rays in thirty-one scenes, each with its live shader, C++, Python, algorithm, and math.",
       "accent": "#1B5EA6",
-      "category": "Game Physics"
+      "category": "Graphics"
     },
     {
       "file": "src/strength-of-materials.html",
@@ -138,7 +150,7 @@
       "name": "From Your Eye to a Pixel",
       "tagline": "See why a table of numbers can look like the world: eyes, color, screens, images, jagged edges, and frame rates in seven scenes, each with its live shader, C++, and Python.",
       "accent": "#B0176E",
-      "category": "Game Physics"
+      "category": "Graphics"
     },
     {
       "file": "src/light-and-materials.html",
@@ -147,7 +159,7 @@
       "name": "Light and Materials",
       "tagline": "See why things look like what they are made of: glass, gold, brushed steel, paint, rust, skin, and cloth in ten scenes, each with its live shader, C++, Python, and math.",
       "accent": "#8A5A00",
-      "category": "Game Physics"
+      "category": "Graphics"
     },
     {
       "file": "src/classic-ai.html",
@@ -156,7 +168,7 @@
       "name": "Classic AI",
       "tagline": "See how game characters find a way, decide, plan, and outsmart you: twelve scenes you can drag, each with its code in four languages, its algorithm, and its math.",
       "accent": "#24784A",
-      "category": "Game Physics"
+      "category": "AI"
     },
     {
       "file": "src/all-the-ls.html",
@@ -165,7 +177,7 @@
       "name": "All the Ls",
       "tagline": "See how machine learning leads to large language models, one L at a time: eighteen scenes, from a line through dots to a tiny language model you can look into.",
       "accent": "#1B5EA6",
-      "category": "Game Physics"
+      "category": "AI"
     },
     {
       "file": "src/vibe-coding.html",
@@ -174,7 +186,7 @@
       "name": "Vibe Coding",
       "tagline": "Build programs with an AI, and still know what you built: seven scenes on what to ask for, how big a step to take, how to check what you got, and how your own experience can guide what you ask.",
       "accent": "#B0176E",
-      "category": "Game Physics"
+      "category": "AI"
     },
     {
       "file": "src/siggraph-guide.html",
@@ -183,7 +195,7 @@
       "name": "Finding Your Way in SIGGRAPH",
       "tagline": "Learn where to start in a huge field: eight scenes on its areas, trends, and papers, from judging a title to tracing an idea back, and a plan that works for any subject.",
       "accent": "#6D28D9",
-      "category": "Game Physics"
+      "category": "Graphics"
     },
     {
       "file": "src/digital-twins.html",
@@ -201,7 +213,7 @@
       "name": "XR Tutorial",
       "tagline": "See how AR, MR, and VR work on an ordinary screen: seven scenes, on what your two eyes need, how a headset knows where it is, and how you point and walk in a made-up place.",
       "accent": "#0F6E9C",
-      "category": "Game Physics"
+      "category": "Graphics"
     },
     {
       "file": "src/data-visualization.html",
@@ -210,7 +222,7 @@
       "name": "Data Visualization Tutorial",
       "tagline": "See your data, choose the right picture for it, and be honest about it: seven scenes you can drag, each with its code in four languages, its algorithm, and its math.",
       "accent": "#B4532A",
-      "category": "Game Physics"
+      "category": "Graphics"
     }
   ]
 }
