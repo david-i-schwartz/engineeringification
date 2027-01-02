@@ -201,6 +201,15 @@
       "category": "AI"
     },
     {
+      "file": "src/many-lenses.html",
+      "folder": "many-lenses",
+      "code": "LENS",
+      "name": "Many Lenses",
+      "tagline": "Rough draft, not yet reviewed. Eight hands-on scenes on questioning your own work, with or without an AI, before you call it done: better questions, different eyes, and what nobody sees.",
+      "accent": "#1D5FA8",
+      "category": "AI"
+    },
+    {
       "file": "src/siggraph-guide.html",
       "folder": "siggraph-guide",
       "code": "SIGG",

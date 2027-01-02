@@ -1,0 +1,28 @@
+{
+  "name": "LENS: Many Lenses",
+  "short_name": "LENS",
+  "description": "Rough draft, not yet reviewed. Eight hands-on scenes on questioning your own work, with or without an AI, before you call it done: better questions, different eyes, and what nobody sees.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#1D5FA8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

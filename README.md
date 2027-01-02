@@ -8,6 +8,7 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`classic-ai/`](https://david-i-schwartz.github.io/engineeringification/classic-ai/): CAI, Classic AI
 - [`all-the-ls/`](https://david-i-schwartz.github.io/engineeringification/all-the-ls/): LS, All the Ls
 - [`vibe-coding/`](https://david-i-schwartz.github.io/engineeringification/vibe-coding/): VIBE, Vibe Coding
+- [`many-lenses/`](https://david-i-schwartz.github.io/engineeringification/many-lenses/): LENS, Many Lenses
 
 ### Digital Engineering
 

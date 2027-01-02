@@ -3,15 +3,15 @@
    An app's own sw.js looks after its folder once that app has been opened online; this one covers the rest.
    Online, a page comes from the network, so it's the newest. With no answer after WAIT ms, or no connection, it comes from the saved copy.
    Requests to other sites are never touched. */
-const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding","siggraph-guide","digital-twins","xr-tutorial","data-visualization","intro-to-robotics"];
+const NAME='eng-offline',WAIT=3000,APPS=["mechanics-lab","mechanics-lab-engines","continuum-mechanics","game-physics","formula-tables","graphics-tutorial","strength-of-materials","fluids","from-your-eye-to-a-pixel","light-and-materials","classic-ai","all-the-ls","vibe-coding","many-lenses","siggraph-guide","digital-twins","xr-tutorial","data-visualization","intro-to-robotics"];
 /* each file, and a mark made from its contents: only files that changed are fetched again, and each download is checked against its mark */
 const FILES={
- "./": "e11c3bc92f43",
+ "./": "c124d2a3a056",
  "./manifest.webmanifest": "f1e981c71af7",
  "./icon-192.png": "b9cd3b57d70f",
  "./icon-512.png": "c1e05ec7c4ba",
  "./apple-touch-icon.png": "962a096610f0",
- "./ai/": "e3f70d32b49a",
+ "./ai/": "68ef04c2d90f",
  "./digital-engineering/": "6e42f899b514",
  "./engineering/": "acbea0976f70",
  "./formulas/": "c9cd7bcb7dba",
@@ -84,6 +84,11 @@ const FILES={
  "./vibe-coding/icon-192.png": "a6de18767296",
  "./vibe-coding/icon-512.png": "f77dfbe6238e",
  "./vibe-coding/apple-touch-icon.png": "cf4cac0aebff",
+ "./many-lenses/": "22aae00061c5",
+ "./many-lenses/manifest.webmanifest": "e83238bb0259",
+ "./many-lenses/icon-192.png": "cfa3150839b3",
+ "./many-lenses/icon-512.png": "817d996580c2",
+ "./many-lenses/apple-touch-icon.png": "7d917e8decb0",
  "./siggraph-guide/": "49566d214f31",
  "./siggraph-guide/manifest.webmanifest": "9cb799768b79",
  "./siggraph-guide/icon-192.png": "bc3bd775d45e",
