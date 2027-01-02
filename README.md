@@ -9,6 +9,10 @@ Site: https://david-i-schwartz.github.io/engineeringification/
 - [`all-the-ls/`](https://david-i-schwartz.github.io/engineeringification/all-the-ls/): LS, All the Ls
 - [`vibe-coding/`](https://david-i-schwartz.github.io/engineeringification/vibe-coding/): VIBE, Vibe Coding
 
+### Digital Engineering
+
+- [`digital-twins/`](https://david-i-schwartz.github.io/engineeringification/digital-twins/): DTWIN, Digital Engineering and Digital Twins
+
 ### Engineering
 
 - [`siggraph-guide/`](https://david-i-schwartz.github.io/engineeringification/siggraph-guide/): SIGG, Finding Your Way in SIGGRAPH

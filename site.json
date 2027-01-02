@@ -6,9 +6,9 @@
     "short": "ENG",
     "blurb": "every tool behind one icon",
     "logo": true,
-    "version": "0.10.0",
+    "version": "0.11.0",
     "date": "2 Jan 2027",
-    "changes": "A new tile, Engineering, holds the tutorials on digital twins, XR, data visualization, and finding your way in SIGGRAPH. New in 0.9.0: two tiles, AI and Graphics, hold the tutorials about them, which used to sit under Game Physics. Every address is the same. New in 0.8.0: opening ENG once online saves every tool on the device, so it works offline."
+    "changes": "A new tile, Digital Engineering, holds the tutorial on digital twins, which is still listed under Engineering too. Every address is the same. New in 0.10.0: an Engineering tile. New in 0.9.0: two tiles, AI and Graphics."
   },
   "base": "https://david-i-schwartz.github.io/engineeringification/",
   "offline": true,
@@ -29,6 +29,12 @@
       "folder": "ai",
       "accent": "#B0176E",
       "blurb": "How machines search, learn, and help you build."
+    },
+    {
+      "name": "Digital Engineering",
+      "folder": "digital-engineering",
+      "accent": "#15803D",
+      "blurb": "How a model and a real machine stay in step."
     },
     {
       "name": "Engineering",
@@ -210,7 +216,7 @@
       "name": "Digital Engineering and Digital Twins",
       "tagline": "See how a model and a real machine stay in step: eight scenes with a pretend pump, from one shared set of numbers to a twin that learns, warns, and tests ideas first.",
       "accent": "#0F766E",
-      "category": "Engineering"
+      "category": ["Digital Engineering", "Engineering"]
     },
     {
       "file": "src/xr-tutorial.html",
